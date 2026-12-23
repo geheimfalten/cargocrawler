@@ -9,6 +9,7 @@ var things := {}       ## Raum -> Knoten ("" = draussen)
 var sun: DirectionalLight3D
 var where := "?"
 var _dist := {}
+var by_layer := false     ## Browser: Sonne nur auf Ebene 2
 
 
 func setup(l: Level) -> void:
@@ -21,6 +22,8 @@ func setup(l: Level) -> void:
 	links[""] = []
 	join("", "tor")
 	join("", "leck")
+	if links.has("b_stollen"):
+		join("", "b_stollen")
 	_measure()
 	for n in l.get_children():
 		if n is Loot or n is ReflectionProbe or n is Forces or n is DirectionalLight3D or not n is Node3D:
@@ -60,6 +63,8 @@ func add(n: Node3D, r: String) -> void:
 	if not things.has(r):
 		things[r] = []
 	things[r].push_back(n)
+	if by_layer:
+		layer(n, r == "")
 
 
 func _bfs(from: String) -> Dictionary:
@@ -108,8 +113,25 @@ func update(eye: Vector3) -> void:
 			sun.visible = outside_seen(r)
 
 
+static func layer(n: Node, out: bool) -> void:
+	if n is VisualInstance3D and not n is Light3D:
+		(n as VisualInstance3D).layers = 3 if out else 1
+	for c in n.get_children():
+		layer(c, out)
+
+
+func sort_layers() -> void:
+	for k: String in things:
+		for n in things[k]:
+			if is_instance_valid(n):
+				layer(n, k == "" and not (n is StaticBody3D and level.rooms.has(String(n.name))))
+
+
 ## Loses wandert zwischen Raeumen, deshalb laufend pruefen (ein Teil pro Bild).
 func update_loot(tick: int) -> void:
 	var a := Loot.all
 	for i in range(tick % 6, a.size(), 6):
-		a[i].visible = room_seen(room_at(a[i].global_position, 0.3), where)
+		var r := room_at(a[i].global_position, 0.3)
+		a[i].visible = room_seen(r, where)
+		if by_layer:
+			a[i].mesh_i.layers = 3 if r == "" else 1

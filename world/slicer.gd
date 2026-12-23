@@ -13,10 +13,10 @@ static func soup(m: Mesh) -> Dictionary:
 	var raw := []
 	for s in m.get_surface_count():
 		raw.push_back(m.surface_get_arrays(s))
-	return soup_of(raw)
+	return await soup_of(raw)
 
 
-static func soup_of(raw: Array) -> Dictionary:
+static func soup_of(raw: Array, pace: Pace = null) -> Dictionary:
 	var out := {"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "uv2": PackedVector2Array()}
 	for a: Array in raw:
 		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
@@ -26,6 +26,8 @@ static func soup_of(raw: Array) -> Dictionary:
 		var w: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2] if a[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
 		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
 		for i in idx:
+			if pace and out.v.size() % 64 == 0 and pace.due():
+				await pace.rest()
 			out.v.push_back(v[i])
 			out.n.push_back(n[i])
 			out.c.push_back(c[i] if c.size() else Color.GRAY)
@@ -126,7 +128,7 @@ static func samples(a: Vector3, b: Vector3, c: Vector3, step: float) -> PackedVe
 	return out
 
 
-static func lattice(v: PackedVector3Array, fine := 24.0) -> Dictionary:
+static func lattice(v: PackedVector3Array, pace: Pace = null, fine := 24.0) -> Dictionary:
 	var box := AABB(v[0], Vector3.ZERO)
 	for p in v:
 		box = box.expand(p)
@@ -136,6 +138,8 @@ static func lattice(v: PackedVector3Array, fine := 24.0) -> Dictionary:
 	var sum := PackedVector3Array()
 	var cnt := PackedInt32Array()
 	for t in range(0, v.size(), 3):
+		if pace and t % 48 == 0 and pace.due():
+			await pace.rest()
 		for p in samples(v[t], v[t + 1], v[t + 2], cell * 0.7):
 			var c := Vector3i(((p - o) / cell).floor())
 			var id: int = ids.get(c, -1)
@@ -152,6 +156,8 @@ static func lattice(v: PackedVector3Array, fine := 24.0) -> Dictionary:
 	var ea := PackedInt32Array()
 	var eb := PackedInt32Array()
 	for c: Vector3i in ids:
+		if pace and ids[c] % 16 == 0 and pace.due():
+			await pace.rest()
 		var i: int = ids[c]
 		for x in range(0, 2):
 			for y in range(-1 if x else 0, 2):
@@ -205,7 +211,7 @@ static func lattice(v: PackedVector3Array, fine := 24.0) -> Dictionary:
 	return g
 
 
-static func sever(g: Dictionary, ws: Array) -> int:
+static func sever(g: Dictionary, ws: Array, pace: Pace = null) -> int:
 	var ea: PackedInt32Array = g.ea
 	var eb: PackedInt32Array = g.eb
 	var p: PackedVector3Array = g.p
@@ -222,6 +228,8 @@ static func sever(g: Dictionary, ws: Array) -> int:
 		for i in p.size():
 			side[i] = wn.dot(p[i]) - wd if box.has_point(p[i]) else INF
 		for k in ea.size():
+			if pace and k % 256 == 0 and pace.due():
+				await pace.rest()
 			if off[k]:
 				continue
 			var a := side[ea[k]]
@@ -400,7 +408,7 @@ static func _node_comp(g: Dictionary, comp: PackedInt32Array, ws: Array, p: Vect
 
 
 ## Kompletter Schnitt eines Koerpers. parts leer: er haengt noch zusammen.
-static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf := 0.0) -> Array:
+static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf := 0.0, pace: Pace = null) -> Array:
 	var comp := flood(g)
 	var n := 0
 	for k in comp:
@@ -409,11 +417,11 @@ static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf 
 		return []
 	var pick := func(p: Vector3, near: Array) -> int:
 		return _node_comp(g, comp, near, p)
-	return divide(s, ws, n, pick, now, (g.box as AABB).get_longest_axis_size() * 1e-5, g, comp, kerf)
+	return await divide(s, ws, n, pick, now, (g.box as AABB).get_longest_axis_size() * 1e-5, g, comp, kerf, 0, pace)
 
 
 ## Verteilt alle Dreiecke auf n Teile und verschliesst die Schnittflaechen.
-static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float, eps: float, g := {}, comp := PackedInt32Array(), kerf := 0.0, kerf_from := 0) -> Array:
+static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float, eps: float, g := {}, comp := PackedInt32Array(), kerf := 0.0, kerf_from := 0, pace: Pace = null) -> Array:
 	var parts := []
 	for k in n:
 		parts.push_back({"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "uv2": PackedVector2Array()})
@@ -440,6 +448,8 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 	var plain: Array[PackedInt32Array] = []
 	plain.resize(n)
 	for t in range(0, v.size(), 3):
+		if pace and t % 24 == 0 and pace.due():
+			await pace.rest()
 		var a := v[t]
 		var b := v[t + 1]
 		var c := v[t + 2]
@@ -510,6 +520,8 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		var pu := PackedVector2Array()
 		var pw := PackedVector2Array()
 		for t in plain[k]:
+			if pace and t % 96 == 0 and pace.due():
+				await pace.rest()
 			for i in range(t, t + 3):
 				pv.push_back(v[i])
 				pn.push_back(sn[i])
@@ -523,7 +535,7 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		o.uv.append_array(pu)
 		o.uv2.append_array(pw)
 	for k in ws.size():
-		_caps(parts, edges[k], ws[k], now, eps, kerf, back, kerf_from)
+		await _caps(parts, edges[k], ws[k], now, eps, kerf, back, kerf_from, pace)
 	# Schnittfuge: nur Ecken, an denen wirklich zwei Stuecke aneinandergrenzen, weichen zurueck
 	if back.size():
 		for k in n:
@@ -538,7 +550,7 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 
 
 ## Schnittflaechen: Randkanten beider Seiten einsammeln, orientieren und fuellen.
-static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0) -> void:
+static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0, pace: Pace = null) -> void:
 	if edges.is_empty():
 		return
 	var n: Vector3 = w.n
@@ -555,6 +567,8 @@ static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: fl
 		seen[key] = m | (1 if e[3] > 0.0 else 2)
 	for part in parts.size():
 		for side: float in [1.0, -1.0]:
+			if pace and true and pace.due():
+				await pace.rest()
 			var seg := []
 			for e: Array in edges:
 				if e[0] != part or e[3] != side:
@@ -583,6 +597,8 @@ static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: fl
 			var nn := -n * side
 			var o: Dictionary = parts[part]
 			for z: Array in fill(seg, snap):
+				if pace and o.v.size() % 24 == 0 and pace.due():
+					await pace.rest()
 				_cap_tri(o, base, ux, uy, z[0], z[1], z[2], nn, now)
 				_cap_tri(o, base, ux, uy, z[0], z[2], z[3], nn, now)
 
@@ -682,7 +698,7 @@ static func fill(seg: Array, snap: float) -> Array:
 
 
 ## Gitter fuer ein abgetrenntes Stueck: seine Zellen samt schon gekappter Verbindungen, dazu neue Zellen auf der Schnittflaeche.
-static func inherit(g: Dictionary, comp: PackedInt32Array, part: int, s: Dictionary, ws: Array) -> Dictionary:
+static func inherit(g: Dictionary, comp: PackedInt32Array, part: int, s: Dictionary, ws: Array, pace: Pace = null) -> Dictionary:
 	var cell: float = g.cell
 	var o: Vector3 = g.o
 	var ids := {}
@@ -705,6 +721,8 @@ static func inherit(g: Dictionary, comp: PackedInt32Array, part: int, s: Diction
 	var gb: PackedInt32Array = g.eb
 	var go: PackedByteArray = g.off
 	for k in ga.size():
+		if pace and k % 256 == 0 and pace.due():
+			await pace.rest()
 		if to[ga[k]] >= 0 and to[gb[k]] >= 0:
 			ea.push_back(to[ga[k]])
 			eb.push_back(to[gb[k]])
@@ -715,6 +733,8 @@ static func inherit(g: Dictionary, comp: PackedInt32Array, part: int, s: Diction
 	var nn: PackedVector3Array = s.n
 	var fresh := []
 	for t in range(0, v.size(), 3):
+		if pace and t % 48 == 0 and pace.due():
+			await pace.rest()
 		if uv[t].x < 3.5:
 			continue
 		var inward := nn[t] * cell * 0.15
@@ -728,12 +748,16 @@ static func inherit(g: Dictionary, comp: PackedInt32Array, part: int, s: Diction
 	var open_ := []
 	for w: Dictionary in ws:
 		for k in off.size():
+			if pace and k % 256 == 0 and pace.due():
+				await pace.rest()
 			if off[k] and crosses(w, p[ea[k]], p[eb[k]], cell * 0.1):
 				open_.push_back(w)
 				break
 	s["open"] = open_
 	var first := p.size() - fresh.size()
 	for c: Vector3i in fresh:
+		if pace and ids[c] % 8 == 0 and pace.due():
+			await pace.rest()
 		var i: int = ids[c]
 		for x in range(-1, 2):
 			for y in range(-1, 2):
@@ -789,7 +813,7 @@ static func sweep(a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3, c0: Array,
 
 
 ## Macht aus rohen Teilen fertige Stuecke: skaliert, zentriert, mit Huelle, Volumen und Ausdehnung.
-static func finish(parts: Array, scl: Vector3, recenter: Array) -> void:
+static func finish(parts: Array, scl: Vector3, recenter: Array, pace: Pace = null) -> void:
 	for k in parts.size():
 		var o: Dictionary = parts[k]
 		var v: PackedVector3Array = o.v
@@ -806,7 +830,11 @@ static func finish(parts: Array, scl: Vector3, recenter: Array) -> void:
 		o.v = v
 		o.center = c
 		o.box = box
+		if pace and pace.due():
+			await pace.rest()
 		o.vol = volume(v)
+		if pace and pace.due():
+			await pace.rest()
 		o.hull = hull_points(v) if v.size() else PackedVector3Array()
 
 

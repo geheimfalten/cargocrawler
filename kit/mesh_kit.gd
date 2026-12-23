@@ -449,6 +449,22 @@ func label(text: String, height: float) -> MeshKit:
 	return self
 
 
+## Fuegt ein anderes Modell ein.
+func add_kit(o: MeshKit, xf := Transform3D.IDENTITY) -> MeshKit:
+	var base := _v.size()
+	var t := _x * xf
+	var nb := t.basis.inverse().transposed()
+	for i in o._v.size():
+		_v.push_back(t * o._v[i])
+		_n.push_back((nb * o._n[i]).normalized())
+	_c.append_array(o._c)
+	_uv.append_array(o._uv)
+	_uv2.append_array(o._uv2)
+	for i in o._i:
+		_i.push_back(base + i)
+	return self
+
+
 # --- Abschluss -------------------------------------------------------------------
 
 func tri_count() -> int:

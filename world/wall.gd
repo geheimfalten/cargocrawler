@@ -20,6 +20,7 @@ var dir := Vector3.ZERO
 var queue: Array = []                       ## herausgetrennte Umrisse, die noch gerechnet werden
 var task := -1
 var out := {}
+var ready := false
 var side := 1.0
 
 
@@ -154,8 +155,8 @@ func slant() -> Vector2:
 
 
 ## Hintergrundrechnung: Kern aus dem Wandnetz loesen.
-func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float) -> void:
-	var s := Slicer.soup_of(raw)
+func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace: Pace = null) -> void:
+	var s := await Slicer.soup_of(raw, pace)
 	var ws := []
 	for i in poly.size():
 		var a := poly[i]
@@ -168,9 +169,10 @@ func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float) -> v
 	var pick := func(p: Vector3, _near: Array) -> int:
 		var l := inv * p
 		return 1 if Geometry2D.is_point_in_polygon(Vector2(l.x, l.y) - sl * l.z, poly) else 0
-	var parts := Slicer.divide(s, ws, 2, pick, now, 0.00005, {}, PackedInt32Array(), 0.009, 1)
-	Slicer.finish(parts, Vector3.ONE, [false, true])
+	var parts: Array = await Slicer.divide(s, ws, 2, pick, now, 0.00005, {}, PackedInt32Array(), 0.009, 1, pace)
+	await Slicer.finish(parts, Vector3.ONE, [false, true], pace)
 	out = {"parts": parts, "poly": poly, "sl": sl}
+	ready = true
 
 
 ## Kollision nach einem Loch neu aufbauen: Vorder- und Rueckseite plus Lochrand.

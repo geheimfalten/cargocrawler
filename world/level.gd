@@ -19,6 +19,9 @@ var build_ms := 0
 var sight: Sight
 var cutter: Cutter
 var walls: Array[Wall] = []
+var open_doors := false       ## Testlaeufe ohne Rosttuer
+var base: Hideout
+var ships: Array[Dictionary] = []
 var reactor_field: Forces
 var reactor_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -40,6 +43,8 @@ func _ready() -> void:
 	seed(73)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
 	_cells()
+	base = Hideout.new()
+	base.cells(self)
 	var none: Array[Builder.Cell] = []
 	for c in cells:
 		add_child(Builder.build(c, Builder.faces(cells, c, none), -1.0, rng, walls, _ribs(c.name)))
@@ -52,6 +57,9 @@ func _ready() -> void:
 	_junk()
 	_lights()
 	_space()
+	base.fill(self)
+	_rust_door()
+	_ships()
 	_shadow_walls()
 	sight = Sight.new()
 	add_child(sight)
@@ -428,7 +436,7 @@ func _fields() -> void:
 
 # --- Module mit Halterungen --------------------------------------------------------------------
 
-func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: Vector3, corners: Array, info := "", field: Forces = null) -> Loot:
+func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: Vector3, corners: Array, info := "", field: Forces = null, bracket := "halterung", box := Vector3.ZERO) -> Loot:
 	if not has_mesh(id):
 		if field:
 			field.queue_free()
@@ -438,9 +446,13 @@ func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: 
 	l.position = at
 	l.rotation_degrees = rot
 	l.field = field
+	if box != Vector3.ZERO:
+		var bs := BoxShape3D.new()
+		bs.size = box
+		l.forms = [bs]
 	for c: Vector3 in corners:
 		var m := MeshInstance3D.new()
-		m.mesh = load("res://assets/meshes/halterung.res") if has_mesh("halterung") else BoxMesh.new()
+		m.mesh = load("res://assets/meshes/%s.res" % bracket) if has_mesh(bracket) else BoxMesh.new()
 		m.material_override = Look.variant(2.0)
 		var b := Basis.from_euler(rot * PI / 180.0)
 		m.transform = Transform3D(b * Basis(Vector3.UP, atan2(c.x, c.z)), at + b * c)
@@ -450,6 +462,71 @@ func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: 
 	l.came_loose.connect(func(x: Loot) -> void: module_loose.emit(x))
 	add_child(l)
 	return l
+
+
+## Erstes Hindernis und Tutorial: zugerostete Tuer mit drei Scharnieren.
+func _rust_door() -> void:
+	if open_doors or not has_mesh("rosttuer"):
+		return
+	var l := module("rosttuer", "Zugerostete Tür", 38, 12, Vector3(0, 0, -8.18), Vector3(0, 180, 0), [Vector3(0.72, 0.66, -0.1), Vector3(0.72, 0, -0.1), Vector3(0.72, -0.66, -0.1)], "", null, "rosttuer_scharnier", Vector3(1.54, 1.92, 0.12))
+	l.came_loose.connect(func(x: Loot) -> void: x.linear_velocity = Vector3(0.05, 0, 0.45))
+
+
+# --- Freifliegende Schiffe -----------------------------------------------------------------------
+
+const LANES := [["flug_frachter", "Freier Frachter", 5200.0, Vector3(10, 26, -8), Vector3(62, 9, 78), 4.2, 0.0], ["flug_schlepper", "Schlepper MU-87", 7400.0, Vector3(4, -46, 4), Vector3(74, 5, 60), 3.0, 2.2], ["flug_kreuz", "Bergungskreuz", 2600.0, Vector3(-6, 6, -12), Vector3(58, 18, 96), 5.0, 4.1]]
+
+
+## Liegt ein Brocken mit Radius r auf einer Flugbahn?
+func _on_lane(at: Vector3, r: float) -> bool:
+	for q: Array in LANES:
+		for k in 72:
+			var a := TAU * k / 72.0
+			if at.distance_to(q[3] + Vector3(cos(a), sin(a * 2.0), sin(a)) * (q[4] as Vector3)) < r + 7.0:
+				return true
+	return false
+
+
+func _ships() -> void:
+	for q: Array in LANES:
+		if not has_mesh(q[0]):
+			continue
+		var l := Loot.make(q[0], q[1], q[2], 0, "Fliegt frei durch den Friedhof.")
+		l.is_module = true
+		var a: float = q[6]
+		l.position = q[3] + Vector3(cos(a), sin(a * 2.0), sin(a)) * (q[4] as Vector3)
+		l.look = Look.variant(0.4)
+		add_child(l)
+		var lamp := SpotLight3D.new()
+		lamp.position = Vector3(0, 0, -3.6)
+		lamp.spot_range = 45.0
+		lamp.spot_angle = 24.0
+		lamp.light_energy = 5.0
+		lamp.light_color = Color(1.0, 0.93, 0.8)
+		l.add_child(lamp)
+		ships.push_back({"l": l, "c": q[3], "r": q[4], "v": q[5], "a": a, "lamp": lamp})
+
+
+## Die Schiffe folgen einer weiten Bahn um das Wrack. Zerschnittene Schiffe treiben nur noch.
+func _steer_ships() -> void:
+	for s: Dictionary in ships:
+		if not is_instance_valid(s.l) or (s.l as Loot).share < 0.85:
+			if is_instance_valid(s.lamp):
+				s.lamp.visible = false
+			continue
+		var l: Loot = s.l
+		var r: Vector3 = s.r
+		var at := func(a: float) -> Vector3: return s.c + Vector3(cos(a) * r.x, sin(a * 2.0) * r.y, sin(a) * r.z)
+		if l.global_position.distance_to(at.call(s.a)) < 14.0:
+			s.a += 0.004
+		var to: Vector3 = (at.call(s.a) as Vector3) - l.global_position
+		l.sleeping = false
+		l.apply_central_force((to.normalized() * (s.v as float) - l.linear_velocity).limit_length(1.2) * l.mass)
+		var want := Basis.looking_at(l.linear_velocity.normalized() if l.linear_velocity.length() > 0.5 else -l.global_basis.z, Vector3.UP)
+		var q := (want * l.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
+		if q.w < 0.0:
+			q = -q
+		l.angular_velocity = l.angular_velocity.lerp(Vector3(q.x, q.y, q.z) * 0.9, 0.04)
 
 
 func _modules() -> void:
@@ -589,7 +666,7 @@ func _lights() -> void:
 	reactor_light = _lamp(Vector3(0, 12.9, -27), Vector3.ZERO, teal, 5.0, 12.0, false, false)
 	_lamp(Vector3(-4.6, 8.7, -30), Vector3(180, 0, 0), amber, 1.5, 6.5, true, false)
 	_lamp(Vector3(4.6, 8.7, -23), Vector3(180, 0, 0), amber, 1.2, 6.0, false, false)
-	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor"]:
+	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_kojen"]:
 		var b: AABB = rooms[n]
 		var p := ReflectionProbe.new()
 		p.position = b.get_center() + Vector3(0.3, 0.2, 0.3)
@@ -597,7 +674,7 @@ func _lights() -> void:
 		p.box_projection = true
 		p.interior = true
 		p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-		p.ambient_color = Color(0.62, 0.72, 0.85) if n != "crew" and n != "lager" else Color(0.85, 0.76, 0.64)
+		p.ambient_color = Color(0.62, 0.72, 0.85) if n != "crew" and n != "lager" and not n.begins_with("b_") else Color(0.85, 0.76, 0.64)
 		p.ambient_color_energy = 0.34
 		p.max_distance = 30.0
 		p.intensity = 0.8
@@ -629,7 +706,7 @@ func _space() -> void:
 		var d := Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()).normalized()
 		var at := Vector3(6, 4, -12) + d * rng.randf_range(38, 105)
 		var s := rng.randf_range(0.7, 2.4)
-		if keep.grow(s * 8.0).has_point(at):
+		if keep.grow(s * 8.0).has_point(at) or at.distance_to(Hideout.AT) < 24.0 + s * 8.0 or _on_lane(at, s * 7.5):
 			continue
 		n += 1
 		var b := StaticBody3D.new()
@@ -658,7 +735,7 @@ func _space() -> void:
 		if not has_mesh(id):
 			continue
 		var at := Vector3(-24, 1, 2) + Vector3(rng.randfn() * 9, rng.randfn() * 6, rng.randfn() * 16)
-		if ship_box.grow(2.5).has_point(at):
+		if ship_box.grow(2.5).has_point(at) or at.distance_to(Hideout.AT) < 20.0:
 			continue
 		var names := {"b": "Asteroidenbrocken", "s": "Gesteinssplitter", "t": "Wrackteil"}
 		var kg: float = {"b": 900.0, "s": 16.0, "t": 140.0}[id[0]]
@@ -696,6 +773,7 @@ func _space() -> void:
 func _physics_process(dt: float) -> void:
 	_tick += 1
 	Forces.clock += dt
+	_steer_ships()
 	for l in Loot.all:
 		if l.freeze:
 			continue

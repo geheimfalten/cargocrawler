@@ -7,6 +7,7 @@ var cam: CameraRig
 var view: PlayerView
 var hud: Hud
 var env: Environment
+var closed_door := false
 var bot := false            ## Testlauf: keine Tastatur
 var overlay: ShaderMaterial
 var overlay_cut: ShaderMaterial
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_environment()
 	add_child(Fx.new())
 	level = Level.new()
+	level.open_doors = bot and not closed_door
 	add_child(level)
 	p = Player.new()
 	p.position = Vector3(-1.5, 0.2, 1.0)
@@ -36,10 +38,13 @@ func _ready() -> void:
 	view.p = p
 	add_child(view)
 	cam.make_current()
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		_light_diet()
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	hud = Hud.new()
 	hud.p = p
+	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Anselm Frey", Vector3(-9, 0, 0), 30.0]]
 	ui.add_child(hud)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
@@ -56,9 +61,80 @@ func _ready() -> void:
 		if f > 1.2:
 			Fx.dust(w, n))
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
-	if not bot and DisplayServer.get_name() != "headless":
+	if not bot and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if OS.has_feature("web"):
+		if str(JavaScriptBridge.eval("location.search")).contains("probe"):
+			_probe()
+		hud.say("Ins Bild klicken, um die Maus zu fangen. Bring brauchbare Teile ins orange Bergenetz.", 12.0)
+		return
 	hud.say("Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
+
+
+## Browser: Schatten kosten dort fast die ganze Bildrate. Die Sonne trifft deshalb nur, was wirklich draussen ist
+## (Ebene 2), und durchs Hangartor scheint ein eigener Strahler.
+func _light_diet() -> void:
+	view.lamp.shadow_enabled = false
+	var sun := level.sight.sun
+	sun.shadow_enabled = false
+	sun.light_cull_mask = 2
+	level.sight.by_layer = true
+	level.sight.sort_layers()
+	var beam := SpotLight3D.new()
+	beam.look_at_from_position(Vector3(-7.4, 1.6, 2.6) + Level.SUN * 3.0, Vector3(-3.0, -2.6, -0.6), Vector3.UP)
+	beam.light_color = sun.light_color
+	beam.light_energy = 9.0
+	beam.spot_range = 15.0
+	beam.spot_angle = 34.0
+	beam.spot_attenuation = 0.4
+	level.add_child(beam)
+
+
+## Selbsttest im Browser (Adresse mit ?probe): fliegen, Rosttuer zerschneiden, Werte in die Konsole schreiben.
+func _probe() -> void:
+	bot = true
+	await get_tree().create_timer(2.0).timeout
+	var t := Time.get_ticks_msec()
+	var f := Engine.get_frames_drawn()
+	var from := p.com
+	p.move = Vector3(0, 0, -1)
+	await get_tree().create_timer(2.5).timeout
+	p.move = Vector3.ZERO
+	print("PROBE Threads %s, %.0f Bilder pro Sekunde, geflogen %.1f m" % [level.cutter.threads, (Engine.get_frames_drawn() - f) * 1000.0 / (Time.get_ticks_msec() - t), from.distance_to(p.com)])
+	print("PROBE Grafik %s, Physik %.1f ms, %d Zeichenaufrufe" % [JavaScriptBridge.eval("(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()"), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+	if str(JavaScriptBridge.eval("location.search")).contains("bremse"):
+		for q: Array in [["alles an", func() -> void: pass], ["ohne Sonnenschatten", func() -> void: level.sight.sun.shadow_enabled = false], ["ohne Leuchten", func() -> void: env.glow_enabled = false], ["halbe Aufloesung", func() -> void: get_viewport().scaling_3d_scale = 0.35],
+				["ohne Lampen", func() -> void:
+					for o in level.get_children():
+						if o is OmniLight3D: o.visible = false], ["ohne Spiegelsonden", func() -> void:
+					for o in level.get_children():
+						if o is ReflectionProbe: o.visible = false], ["ohne Kabel", func() -> void:
+					for c: Cable in Cable.all.duplicate(): c.queue_free()
+					Cable.all.clear()], ["Welt unsichtbar", func() -> void: level.visible = false], ["ohne Physik", func() -> void: get_tree().paused = true]]:
+			(q[1] as Callable).call()
+			await get_tree().create_timer(0.4).timeout
+			var t0 := Time.get_ticks_msec()
+			var f0 := Engine.get_frames_drawn()
+			await get_tree().create_timer(1.6).timeout
+			print("PROBE %s: %.0f fps, Physik %.1f ms, Zeichnen %d" % [q[0], (Engine.get_frames_drawn() - f0) * 1000.0 / (Time.get_ticks_msec() - t0), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+		print("PROBE Schnitt entfaellt")
+		return
+	var n: int = level.cutter.stats.pieces
+	t = Time.get_ticks_msec()
+	for k in 31: # schraeg durch die ganze Tuer
+		var x := lerpf(-1.1, 1.1, k / 30.0)
+		level.cutter.beam(Vector3(x, 1.3, -7.0), Vector3(x * 0.8, -1.4, -9.0), k > 0, null, 1.0 / 60.0)
+		await get_tree().physics_frame
+	var cut := false
+	while not cut and Time.get_ticks_msec() - t < 25000:
+		await get_tree().process_frame
+		cut = level.cutter.stats.pieces > n
+	f = Engine.get_frames_drawn()
+	var t2 := Time.get_ticks_msec()
+	await get_tree().create_timer(4.0).timeout
+	print("PROBE danach %.0f Bilder pro Sekunde im Hangar" % ((Engine.get_frames_drawn() - f) * 1000.0 / (Time.get_ticks_msec() - t2)))
+	print("PROBE Schnitt %s nach %d ms, %d Stuecke, laengste Rechnung %d ms" % ["gelungen" if cut else "FEHLT", t2 - t, level.cutter.stats.pieces, level.cutter.stats.slowest])
+	bot = false
 
 
 func _keys() -> void:
@@ -96,8 +172,13 @@ func _environment() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	get_viewport().scaling_3d_scale = 0.77
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	else: # Browser: einfacherer Renderer, dafuer heller abgestimmt
+		env.tonemap_exposure = 1.7
+		env.ambient_light_energy = 0.4
+		get_viewport().scaling_3d_scale = 0.7
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -170,8 +251,11 @@ func _physics_process(dt: float) -> void:
 		c.step(dt, sp, p.com)
 	if _t % 15 == 0:
 		_net()
+	hud.outside = level.sight.where == ""
+	if level.sight.by_layer and _t % 10 == 0:
+		Sight.layer(view, level.sight.room_at(p.com, 0.2) == "")
 	# Im Schiff richtet sich die Kamera am Schiff aus, draussen nicht
-	cam.ref_up = Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) else Vector3.ZERO
+	cam.ref_up = Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) else Vector3.ZERO
 
 
 func _aim() -> void:
@@ -206,6 +290,7 @@ func _aim() -> void:
 	if not h.is_empty() and h.collider is Loot and (h.position as Vector3).distance_to(p.chest.global_position) < 2.3:
 		best = h.collider
 	hud.target = best
+	_story(best)
 	view.look_at_point = best.global_position if best and p.held == null else o + d * 9.0
 	if _marked != best:
 		if is_instance_valid(_marked):
@@ -236,6 +321,26 @@ func _mark(l: Loot, on: bool) -> void:
 	l.mesh_i.material_overlay = overlay if on and l.mounts.is_empty() else null
 	for m in l.mounts:
 		(m as MeshInstance3D).material_overlay = overlay_cut if on else null
+
+
+## Hinweise: Rosttuer als Tutorial, Hinterlassenschaften beim Anfassen.
+var _told := {}
+
+
+func _story(best: Loot) -> void:
+	var l: Loot = p.held as Loot if p.held else best
+	if best and best.id == "rosttuer" and not best.piece:
+		if best.mounts.size() == 3 and not _told.has("t1"):
+			_told["t1"] = true
+			hud.say("Zugerostet. Links sitzen drei Scharniere: rechte Maustaste halten und den Strahl darüberziehen.", 9.0)
+		elif best.mounts.size() < 3 and best.mounts.size() > 0 and not _told.has("t2"):
+			_told["t2"] = true
+			hud.say("Das hält sie nicht mehr lange.", 4.0)
+		elif best.mounts.is_empty() and not _told.has("t3"):
+			_told["t3"] = true
+			hud.say("Die Tür ist lose. Greif sie, zieh sie heraus oder drück dich vorbei.", 7.0)
+	if p.held and l and l.note != "" and not hud.found.has(l.id):
+		hud.found[l.id] = true
 
 
 func _net() -> void:

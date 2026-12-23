@@ -22,6 +22,7 @@ class Solid:
 	var trail: Array = []         ## [a, b, naher Abschnitt]
 	var last_tick := -9
 	var task := -1
+	var ready := false            ## Rechnung fertig
 	var parts: Array = []
 	var comp := PackedInt32Array()
 	var size := 0.1
@@ -39,6 +40,7 @@ var last_b := Vector3.ZERO
 var pieces: Array[Loot] = []
 var stats := {"cuts": 0, "pieces": 0, "holes": 0, "slowest": 0}
 var clock := 0.0
+var threads := (not OS.has_feature("web") or OS.has_feature("threads")) and not OS.get_cmdline_user_args().has("haeppchen")
 var seam: Seam
 var _pairs: Array = []        ## frisch getrennte Haelften: erst nach kurzer Zeit wieder aneinander stossen lassen
 
@@ -294,7 +296,13 @@ func _physics_process(dt: float) -> void:
 		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
 			var raw := [w.mi.mesh.surface_get_arrays(0)]
 			w.out = {}
-			w.task = WorkerThreadPool.add_task(w.compute.bind(raw, w.queue.pop_front(), w.slant(), clock))
+			w.ready = false
+			var poly: PackedVector2Array = w.queue.pop_front()
+			if threads:
+				w.task = WorkerThreadPool.add_task(w.compute.bind(raw, poly, w.slant(), clock))
+			else:
+				w.task = 0
+				w.compute(raw, poly, w.slant(), clock, Pace.make(get_tree()))
 			wall_jobs.push_back(w)
 	for k: int in live.keys():
 		var s: Solid = live[k]
@@ -304,6 +312,8 @@ func _physics_process(dt: float) -> void:
 
 ## Beim Beenden erst alle Hintergrundauftraege abwarten.
 func _exit_tree() -> void:
+	if not threads:
+		return
 	for s in jobs:
 		WorkerThreadPool.wait_for_task_completion(s.task)
 	for w in wall_jobs:
@@ -329,18 +339,28 @@ func _start(s: Solid) -> void:
 	s.dirty = false
 	s.parts = []
 	jobs.push_back(s)
-	s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze))
+	s.ready = false
+	if threads:
+		s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze))
+	else:
+		s.task = 0
+		_work(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, Pace.make(get_tree()))
 
 
-static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool) -> void:
+static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace = null) -> void:
+	await _calc(s, ws, every, now, scl, pinned, pace)
+	s.ready = true
+
+
+static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace) -> void:
 	var t0 := Time.get_ticks_msec()
 	if s.g.is_empty():
-		s.soup = Slicer.soup_of(s.raw)
+		s.soup = await Slicer.soup_of(s.raw, pace)
 		s.raw = []
-		s.g = Slicer.lattice(s.soup.v)
+		s.g = await Slicer.lattice(s.soup.v, pace)
 	var hits := 0
 	for w: Dictionary in ws: # was nichts kappt, muss spaeter auch nicht zerteilen
-		var n := Slicer.sever(s.g, [w])
+		var n: int = await Slicer.sever(s.g, [w], pace)
 		hits += n
 		if n == 0 and not is_same(w, every[every.size() - 1]):
 			every.erase(w)
@@ -354,15 +374,15 @@ static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	if most < 2:
 		return
 	var t1 := Time.get_ticks_msec()
-	var parts := Slicer.cut_solid(s.soup, s.g, every, now, minf(0.006 / scl.x, s.size * 0.012))
+	var parts: Array = await Slicer.cut_solid(s.soup, s.g, every, now, minf(0.006 / scl.x, s.size * 0.012), pace)
 	var t2 := Time.get_ticks_msec()
 	var keep := []
 	for k in parts.size():
 		keep.push_back(not s.fixed and not pinned)
 		if _big(parts[k], (s.g.box as AABB).get_longest_axis_size(), true):
-			parts[k]["g"] = Slicer.inherit(s.g, s.comp, k, parts[k], every)
+			parts[k]["g"] = await Slicer.inherit(s.g, s.comp, k, parts[k], every, pace)
 	var t3 := Time.get_ticks_msec()
-	Slicer.finish(parts, scl, keep)
+	await Slicer.finish(parts, scl, keep, pace)
 	parts[0]["zeiten"] = "%d Dreiecke, %d Keile: Kappen %d, Teilen %d, Gitter %d, Abschluss %d ms" % [s.soup.v.size() / 3, every.size(), t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3]
 	parts[0]["ms"] = Time.get_ticks_msec() - t0
 	s.parts = parts
@@ -370,9 +390,10 @@ static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 
 func _collect() -> void:
 	for s: Solid in jobs.duplicate():
-		if not WorkerThreadPool.is_task_completed(s.task):
+		if not s.ready:
 			continue
-		WorkerThreadPool.wait_for_task_completion(s.task)
+		if threads:
+			WorkerThreadPool.wait_for_task_completion(s.task)
 		s.task = -1
 		jobs.erase(s)
 		if s.parts.size() > 1 and is_instance_valid(s.node) and not s.node.is_queued_for_deletion():
@@ -385,8 +406,9 @@ func _collect() -> void:
 			else:
 				_split_loot(s)
 	for w: Wall in wall_jobs.duplicate():
-		if WorkerThreadPool.is_task_completed(w.task):
-			WorkerThreadPool.wait_for_task_completion(w.task)
+		if w.ready:
+			if threads:
+				WorkerThreadPool.wait_for_task_completion(w.task)
 			w.task = -1
 			wall_jobs.erase(w)
 			_open_wall(w)
@@ -454,7 +476,7 @@ func _split_loot(s: Solid) -> void:
 		var f: float = p.vol / total
 		var free: bool = (mounts[k] as Array).is_empty()
 		if frozen and free:
-			Slicer.finish([p], Vector3.ONE, [true])
+			await Slicer.finish([p], Vector3.ONE, [true])
 		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k])
 		o.share = share * f
 		_carry_on(s, o, p, xf)
@@ -624,13 +646,13 @@ func _split_fixed(s: Solid) -> void:
 			_register(n, m)
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
 		else:
-			_free_part(s, p, rot, mat, Vector3.ZERO)
+			await _free_part(s, p, rot, mat, Vector3.ZERO)
 	_dark(s.node)
 	s.node.queue_free()
 
 
 func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3) -> Loot:
-	Slicer.finish([p], Vector3.ONE, [true])
+	await Slicer.finish([p], Vector3.ONE, [true])
 	var was := String(s.node.get_meta("was", "Wrackteil"))
 	var heavy := 1400.0 if s.size > 5.0 and s.node is StaticBody3D and not s.node.has_meta("was") else 130.0
 	var o := _piece(was, _name(was), clampf(p.vol * heavy, 0.3, 4000.0), 1 + int(minf(p.vol * 40.0, 60.0)), p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
@@ -710,9 +732,9 @@ func _open_wall(w: Wall) -> void:
 			whole.linear_velocity = o.linear_velocity
 			level.add_child(whole)
 		else:
-			var all := Slicer.soup(s.mi.mesh)
-			Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
-			_free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, o.linear_velocity)
+			var all: Dictionary = await Slicer.soup(s.mi.mesh)
+			await Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
+			await _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, o.linear_velocity)
 		_dark(s.node)
 		s.node.queue_free()
 	for q: Dictionary in level.brackets.duplicate():

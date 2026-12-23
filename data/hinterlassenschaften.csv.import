@@ -1,0 +1,15 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dnly6sw0m76kc"
+valid=false
+
+[deps]
+
+source_file="res://data/hinterlassenschaften.csv"
+
+[params]
+
+compress=true
+delimiter=0

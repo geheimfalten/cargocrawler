@@ -6,12 +6,12 @@ Stand: 23.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 
 | | Meilenstein | Fertig, wenn |
 |---|---|---|
-| 0 | Öffentliches Git | Repository mit Bildern, Anleitung und dieser Liste ist online |
+| 0 ✅ | Öffentliches Git | Repository mit Bildern, Anleitung und dieser Liste ist online |
 | 1 | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
-| 2 | Browserversion | Rundkurs, Schneiden und Bergen laufen im Browser |
+| 2 (Probe läuft) | Browserversion | Rundkurs, Schneiden und Bergen laufen im Browser |
 | | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
 | 3 | Orbit | Tag und Nacht wechseln alle vier Minuten und verändern das Spiel |
-| 4 | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
+| 4 (Unterschlupf steht) | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
 | 5 | Level, Stufe 3 und 4 | Bug, Brücke und das Ende der Geschichte sind spielbar |
 
 Abreißen und Schnittformen greifen in Physik und Schnitt ein, und die Browserversion verlangt Änderungen am Schneiden und an der Grafik. Deshalb liegen beide vor dem Featurelock.
@@ -67,9 +67,11 @@ Ein runder Ausschnitt in der Bildmitte zeigt, was hinter der Wand liegt: als gr�
 
 ## 2. Browserversion
 
-- **Grafik:** Godot kann im Browser nur den einfacheren Renderer. Licht, Spiegelungen und Leuchten müssen dafür angepasst werden.
-- **Schneiden:** Die Hintergrundrechnung braucht im Browser besondere Server-Einstellungen, die GitHub Pages nicht bietet. Der Schnitt muss deshalb in kleine Häppchen pro Bild zerlegt werden. Das hilft auch der Desktop-Version.
-- **Risiko:** Auf schwachen Rechnern wird es knapp. Zuerst entsteht nur eine Probe mit Hangar und Gang.
+Die Probe läuft mit dem ganzen Wrack.
+
+- **Grafik:** Im Browser gibt es nur Godots einfacheren Renderer. Sonnenschatten kosteten dort fast die ganze Bildrate, deshalb trifft die Sonne nur, was draußen ist. Gemessen: rund 42 Bilder pro Sekunde im Hangar auf einer Vega 10, in den ersten Sekunden weniger.
+- **Schneiden:** Rechnet auch im Browser im Hintergrund. Die nötigen Server-Einstellungen rüstet ein Service Worker nach. Ohne Threads rechnet der Schneider in kleinen Häppchen (`world/pace.gd`).
+- **Offen:** Bildrate auf schwachen Rechnern, Verhalten in Firefox und Safari, Ladezeit (rund 55 MB).
 
 ## 3. Orbit
 
@@ -88,7 +90,7 @@ So wird der Umlauf zur Uhr des Levels: Manche Wege gehen nur nachts, manche nur 
 ### Grundproblem
 Wenn alles schneidbar ist, hält keine Tür den Spieler auf. **Verboten wird nichts, aber jeder Schnitt hat Folgen.** Rätsel handeln deshalb davon, was passiert, wenn man es falsch macht:
 
-- Eine **zugerostete Tür** ist das erste Hindernis und zugleich das Tutorial: Scharniere finden, schneiden, Tür wegdrücken.
+- ✅ Eine **zugerostete Tür** ist das erste Hindernis und zugleich das Tutorial: Scharniere finden, schneiden, Tür wegdrücken.
 - **Druckzonen** kommen erst spät, im Forschungsschiff gegen Ende. Dort reißt Druck hinter der Wand den Marder und alles Lose mit.
 - Ein laufender Lüfter saugt an und schleudert zerschnittene Flügel durch den Schacht.
 - Ein durchtrenntes Stromkabel öffnet eine Tür und schließt eine andere.
@@ -122,7 +124,7 @@ Die Hintergrundgeschichte schreibt der Autor. Fest steht die Stimmung: Durch das
 
 **Angenommene Idee:** Die Überlebenden haben sich aus dem Wrack selbst ein kleines Schiff gebaut, genau wie du jetzt.
 
-### Der Unterschlupf
+### Der Unterschlupf ✅
 
 Eine verlassene Arbeiterbasis in einem Asteroiden nahe dem Wrack. Acht Kojen, eine Küche, eine Werkbank und das, was die Arbeiter zurückgelassen haben.
 
@@ -130,6 +132,6 @@ Eine verlassene Arbeiterbasis in einem Asteroiden nahe dem Wrack. Acht Kojen, ei
 - Die Einträge sind Spuren ohne Auflösung und stehen auf `entwurf`, damit die Hintergrundgeschichte sie noch ändern kann.
 - Die Gestaltung der Crewkabinen richtet sich nach einem Moodboard des Autors, das noch entsteht. Bis dahin sind die Kojen Platzhalter.
 
-### Freifliegende Schiffe
+### Freifliegende Schiffe ✅
 
 Drei Schiffe nach den Skizzen des Autors fliegen frei durch das Trümmerfeld und sind nirgends festgemacht: der **Frachter** mit Greifarm, der **Schlepper** (Industrial, Multi, Utility, Repair) und das **Kreuz** mit vier Auslegern.

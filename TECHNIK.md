@@ -31,6 +31,13 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Module** sitzen an orangen Halterungen. Sind alle durchtrennt, schwebt das Teil frei (`world/loot.gd`). Für das eigene Schiff zählt ein Modul nur, wenn mindestens drei Viertel davon heil sind.
 - **Sichtbarkeit:** Gezeichnet wird nur, was vom aktuellen Raum aus zu sehen sein kann (`world/sight.gd`).
 
+- **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
+- **Schiffe** sind Körper, die einer weiten Bahn folgen. Zerschneidet man sie, treiben sie nur noch.
+
+## Browser
+
+`bash tools/web.sh` exportiert nach `web/`, `bash tools/seite.sh` veröffentlicht das auf GitHub Pages. Dafür muss `web_release.zip` aus dem offiziellen Vorlagenpaket von Godot 4.4.1 in `.tmp/web/` liegen.
+
 ## Der Schnitt
 
 Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es gibt keine unteilbaren Teile.

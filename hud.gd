@@ -13,6 +13,9 @@ var done := {}
 var msg := ""
 var msg_t := 0.0
 var help := true
+var outside := false
+var found := {}               ## untersuchte Hinterlassenschaften
+var places: Array = []        ## [Name, Ort] fuer Wegmarken im freien All
 var fps := 0.0
 var _f: Font
 
@@ -65,10 +68,24 @@ func _draw() -> void:
 		var kg := ("%.0f kg" % l.kg) if l.kg >= 10.0 else ("%.2f kg" % l.kg).replace(".", ",")
 		_text(at, l.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
 		_text(at + Vector2(0, 22), "%s   %d Cr" % [kg, l.value], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
-		if not l.mounts.is_empty():
+		if l.note != "":
+			_text(at + Vector2(0, 46), l.note if p.held else l.owner_name, 17 if p.held else 14, Color(0.98, 0.9, 0.72), HORIZONTAL_ALIGNMENT_CENTER, 1000)
+			if p.held:
+				_text(at + Vector2(0, 68), "%s, Fundstück %d von 48" % [l.owner_name, found.size()], 13, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
+		elif not l.mounts.is_empty():
 			_text(at + Vector2(0, 44), "Noch %d Halterung%s: durchtrennen oder das Teil selbst zerlegen" % [l.mounts.size(), "" if l.mounts.size() == 1 else "en"], 15, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		elif p.held:
 			_text(at + Vector2(0, 44), "Linke Maustaste: loslassen    F: werfen", 14, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
+	# Wegmarken im freien All
+	var cam := get_viewport().get_camera_3d()
+	for q: Array in (places if outside else []):
+		var far: float = p.com.distance_to(q[1])
+		if far < float(q[2]) or cam == null or cam.is_position_behind(q[1]):
+			continue
+		var sp := cam.unproject_position(q[1])
+		if Rect2(Vector2.ZERO, size).grow(-30).has_point(sp):
+			draw_arc(sp, 7, 0, TAU, 20, Color(1, 0.86, 0.55, 0.8), 1.5, true)
+			_text(sp + Vector2(14, 5), "%s, %d m" % [q[0], roundi(far)], 13, Color(1, 0.9, 0.7, 0.85))
 	# Gliedmassen von oben gesehen
 	var o := Vector2(74, size.y - 92)
 	draw_set_transform(o, 0, Vector2.ONE)
@@ -106,7 +123,7 @@ func _draw() -> void:
 			draw_arc(r + Vector2(-6, y - 5), 5, 0, TAU, 20, Color(0.7, 0.75, 0.78), 1.5, true)
 		y += 21
 	if msg_t > 0.0:
-		_text(Vector2(c.x, 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
+		_text(Vector2(c.x, 236 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
 		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen, F: werfen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "Mausrad: Schnitttiefe", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))

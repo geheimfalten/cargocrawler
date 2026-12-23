@@ -17,6 +17,7 @@ func _initialize() -> void:
 	mode = OS.get_cmdline_user_args()[0]
 	m = load("res://main.tscn").instantiate()
 	m.bot = true
+	m.closed_door = mode == "tuer"
 	root.add_child(m)
 
 func look(at: Vector3) -> void:
@@ -134,6 +135,66 @@ func _physics_process(dt: float) -> bool:
 				print("  %s: %d neue Stuecke (%s kg), Marder %.2f m vom Standpunkt" % [q[0], m.level.cutter.stats.pieces - step, ", ".join(m.level.cutter.pieces.slice(-(m.level.cutter.stats.pieces - step)).map(func(x): return "%s %.1f" % [x.title, x.kg])) if m.level.cutter.stats.pieces > step else "", m.p.com.distance_to(q[1])])
 				i += 1
 				tl = 0.0
+		"tuer":
+			# Tutorial: Scharniere schneiden, dann durch die Oeffnung
+			if bat == null:
+				for l in Loot.all:
+					if l.id == "rosttuer": bat = l
+				if bat == null:
+					print("FEHLER: keine Rosttuer")
+					return true
+				m.p.teleport(Vector3(-0.3, 0, -5.9), Basis.IDENTITY)
+			if not bat.mounts.is_empty():
+				m.p.cutting = tl > 0.6
+				look(bat.mounts[0].global_position)
+			elif step == 0:
+				step = 1
+				m.p.cutting = false
+				print("  Scharniere durch nach %.1f s, Hinweise gezeigt: %s" % [t, m._told.keys()])
+				tl = 0.0
+			elif tl > 1.0:
+				go(Vector3(0, 0, -11))
+				if m.p.com.z < -10.0:
+					print("== tuer: DURCH nach %.1f s, Tuer jetzt bei %s, harte Stoesse %d" % [t, bat.global_position.snapped(Vector3.ONE * 0.1), m.p.stats.hard_hits])
+					return true
+			if t > 35.0:
+				print("== tuer: ZEIT UM bei %s, Tuer %s, Scharniere %d" % [m.p.com, bat.global_position, bat.mounts.size()])
+				return true
+		"basis":
+			var B := Hideout.AT
+			var way := [Vector3(-13, -2, 2), B + Vector3(26, 0, 0), B + Vector3(20, 0, 0), B + Vector3(12, 0, 0), B + Vector3(5.8, 0, 0), B + Vector3(2.8, 0.2, 0.6), B + Vector3(-2.6, 0.2, 0.4), B + Vector3(-6, 0, 0), B + Vector3(-12, 0, 0)]
+			if i == 0 and t < 0.1:
+				m.p.teleport(Vector3(-5, 0, 0), Basis.looking_at(Vector3(-1, 0, 0)))
+				for s in m.level.ships: s["start"] = s.l.global_position
+			m.p.sprint = i == 1 and m.p.com.distance_to(way[1]) > 12.0
+			if i < way.size():
+				go(way[i])
+				if m.p.com.distance_to(way[i]) < (1.0 if i > 1 else 1.6):
+					print("  Punkt %d nach %.1f s, Stoesse %d" % [i, t, m.p.stats.hard_hits])
+					i += 1
+					tl = 0.0
+			else:
+				for l in Loot.all:
+					if l.note != "" and m.p.held == null and l.global_position.distance_to(m.p.com) < 3.0: m.p.grab(l, l.size)
+				if tl > 0.6:
+					print("  in der Hand: %s, gefunden %d, Hinterlassenschaften im Spiel %d" % [m.p.held.title if m.p.held else "-", m.hud.found.size(), Loot.all.filter(func(x): return x.note != "").size()])
+					for s in m.level.ships: print("  %s: %.0f m geflogen, %.1f m/s" % [s.l.title, s.l.global_position.distance_to(s.start), s.l.linear_velocity.length()])
+					print("== basis: ANGEKOMMEN in %.0f s, harte Stoesse %d" % [t, m.p.stats.hard_hits])
+					return true
+			if tl > 30.0:
+				print("== basis: HAENGT vor Punkt %d bei %s" % [i, m.p.com - B])
+				return true
+		"schiffe":
+			if t < 0.03:
+				for s in m.level.ships: s["start"] = s.l.global_position; s["min"] = 99.0; s["weg"] = 0.0; s["vor"] = s.l.global_position
+			for s in m.level.ships:
+				s.weg += s.l.global_position.distance_to(s.vor)
+				s.vor = s.l.global_position
+				if t > 8.0: s.min = minf(s.min, s.l.linear_velocity.length())
+			if t > 170.0:
+				for s in m.level.ships: print("  %s: %.0f m Weg, langsamstes Tempo %.1f m/s, Runde %.0f %%" % [s.l.title, s.weg, s.min, (s.a - (0.0 if s.l.id == "flug_frachter" else (2.2 if s.l.id == "flug_schlepper" else 4.1))) / TAU * 100.0])
+				print("== schiffe fertig")
+				return true
 		"kabel":
 			var c0 := Cable.all.size()
 			if t < 0.1:

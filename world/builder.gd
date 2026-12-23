@@ -21,6 +21,8 @@ const STYLES := {
 	"lager": {"base": "77806f", "alt": "666f60", "accent": "d9b44a", "panel": 1.4, "rough": 0.65, "rib": 0.0},
 	"schacht": {"base": "565d62", "alt": "474d52", "accent": "d9b44a", "panel": 0.9, "rough": 0.5, "rib": 1.1},
 	"reaktor": {"base": "4c5a60", "alt": "3e4a50", "accent": "7fd3d0", "panel": 1.7, "rough": 0.45, "rib": 0.0},
+	"basis": {"base": "6f7d72", "alt": "566158", "accent": "d9b44a", "panel": 1.5, "rough": 0.75, "rib": 0.0},
+	"stollen": {"base": "4e4a45", "alt": "3d3a37", "accent": "b5652f", "panel": 1.1, "rough": 0.85, "rib": 0.0},
 	"tuer": {"base": "5a6064", "alt": "5a6064", "accent": "d9b44a", "panel": 3.0, "rough": 0.5, "rib": 0.0},
 	"huelle": {"base": "a3a39a", "alt": "8d8f89", "accent": "c8743a", "panel": 3.2, "rough": 0.6, "rib": 0.0},
 }

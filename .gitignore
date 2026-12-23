@@ -6,3 +6,4 @@ auftraege/*.log
 auftraege/*.out
 auftraege/*.check
 *.dng
+.claude/

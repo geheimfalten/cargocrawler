@@ -5,9 +5,9 @@ func _initialize() -> void:
 	var bad := 0
 	for id in OS.get_cmdline_user_args():
 		rng.seed = hash(id)
-		var s := Slicer.soup(load("res://assets/meshes/%s.res" % id))
+		var s: Dictionary = await Slicer.soup(load("res://assets/meshes/%s.res" % id))
 		var t0 := Time.get_ticks_msec()
-		var g0 := Slicer.lattice(s.v)
+		var g0: Dictionary = await Slicer.lattice(s.v)
 		var tl := Time.get_ticks_msec() - t0
 		var whole := Slicer.volume(s.v)
 		var line := ""
@@ -19,8 +19,8 @@ func _initialize() -> void:
 			var c: Vector3 = g.box.get_center() + n * rng.randf_range(-0.12, 0.12) * g.box.get_shortest_axis_size()
 			var w := Slicer.wedge(c - b.x * r - b.z * r, c + b.x * r - b.z * r, c + b.x * r + b.z * r, c - b.x * r + b.z * r)
 			t0 = Time.get_ticks_msec()
-			Slicer.sever(g, [w])
-			var parts := Slicer.cut_solid(s, g, [w], 0.0)
+			await Slicer.sever(g, [w])
+			var parts: Array = await Slicer.cut_solid(s, g, [w], 0.0)
 			var ms := Time.get_ticks_msec() - t0
 			var vol := 0.0
 			var wrong := 0
@@ -45,14 +45,14 @@ func _initialize() -> void:
 		var bb := MeshKit.basis_y(ax)
 		var g1 := g0.duplicate(true)
 		var h := Slicer.wedge(m - bb.x * L - bb.z * L, m + bb.x * L - bb.z * L, m + bb.x * L - bb.z * 0.0, m - bb.x * L)
-		Slicer.sever(g1, [h])
-		var half := Slicer.cut_solid(s, g1, [h], 0.0).size()
+		await Slicer.sever(g1, [h])
+		var half: int = (await Slicer.cut_solid(s, g1, [h], 0.0)).size()
 		var g2 := g0.duplicate(true)
 		var up := bb.z * L
 		var w1 := Slicer.wedge(m - bb.x * L, m + bb.x * L, m + bb.x * L + up + ax * L * 0.45, m - bb.x * L + up + ax * L * 0.45)
 		var w2 := Slicer.wedge(m - bb.x * L, m + bb.x * L, m + bb.x * L + up - ax * L * 0.45, m - bb.x * L + up - ax * L * 0.45)
-		Slicer.sever(g2, [w1, w2])
-		var vp := Slicer.cut_solid(s, g2, [w1, w2], 0.0)
+		await Slicer.sever(g2, [w1, w2])
+		var vp: Array = await Slicer.cut_solid(s, g2, [w1, w2], 0.0)
 		var vv := 0.0
 		for q in vp: vv += Slicer.volume(q.v)
 		line += " || halb %d, V-Schnitt %d Teile Vol %.1f%%" % [half, vp.size(), absf(vv / whole - 1.0) * 100.0]

@@ -16,6 +16,12 @@ const S := {
 	"seite": [Vector3(-3.2, -2.5, 1.2), Vector3(-1, 0, 0.1), Vector3(0, 0, -1), 0.75, Vector3(0.1, 0.45, 2.0)],
 	"schneiden": [Vector3(0, -0.2, -12), Vector3(0.45, 0.62, -1), Vector3.ZERO, 1.3, Vector3(-1.0, 0.3, 0.9)],
 	"tragen": [Vector3(0, -0.3, -20), Vector3(0, 0, 1), Vector3(0, 0, -1), 1.3, Vector3(0.85, 0.35, 1.7)],
+	"tuer": [Vector3(0.3, 0, -5.6), Vector3(0, -0.02, -1), Vector3.ZERO, 1.2],
+	"basis_aussen": [Vector3(-22, -9, 33), Vector3(-0.92, -0.25, -0.38), Vector3.ZERO, 1.2],
+	"basis_raum": [Vector3(-51.2, -16.8, 21.6), Vector3(-1, -0.12, 0.12), Vector3.ZERO, 1.6],
+	"basis_kueche": [Vector3(-54.6, -16.7, 22.6), Vector3(0.55, -0.12, -1), Vector3.ZERO, 1.2],
+	"basis_kojen": [Vector3(-59.6, -17, 22), Vector3(-1, -0.03, 0.0), Vector3.ZERO, 1.2],
+	"basis_werkbank": [Vector3(-53.2, -16.8, 21.9), Vector3(0.05, -0.12, 1), Vector3.ZERO, 1.2],
 	"schiff": [Vector3(-46, 14, -62), Vector3(0.78, -0.17, 0.62), Vector3.ZERO, 1.0],
 	"schiff2": [Vector3(-40, 12, 34), Vector3(0.74, -0.15, -0.66), Vector3.ZERO, 1.0],
 	"feld_aussen": [Vector3(-14, 2, 0), Vector3(-1, -0.12, -0.55), Vector3.ZERO, 0.8],
@@ -34,6 +40,7 @@ func _initialize() -> void:
 	t0 = Time.get_ticks_msec()
 	m = load("res://main.tscn").instantiate()
 	m.bot = true
+	m.closed_door = true
 	root.add_child(m)
 
 func _go() -> bool:

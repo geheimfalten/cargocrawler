@@ -19,6 +19,7 @@ func _initialize() -> void:
 	mode = OS.get_cmdline_user_args()[0]
 	m = load("res://main.tscn").instantiate()
 	m.bot = true
+	m.closed_door = true
 	root.add_child(m)
 
 func find(id: String) -> Loot:
@@ -36,7 +37,7 @@ func cases() -> Array:
 			for sh: String in ["kreis", "dreieck"]: out.push_back({"wall": q[0], "axis": q[1], "form": sh})
 	else:
 		for w: String in ["frachtcontainer", "koje", "spind", "rohrbuendel", "lampe_lang", "regal", "radiator", "bruecke"]: out.push_back({"was": w, "ang": 23.0})
-		for id: String in ["j_kaffeebecher", "j_ventil", "j_huellenplatte", "brocken_1", "truemmer_2"]: out.push_back({"loot": id, "ang": 61.0})
+		for id: String in ["flug_frachter", "rosttuer", "j_kaffeebecher", "j_ventil", "j_huellenplatte", "brocken_1", "truemmer_2"]: out.push_back({"loot": id, "ang": 61.0})
 		out.push_back({"asteroid": true, "ang": 10.0})
 	return out
 
@@ -149,7 +150,7 @@ func _physics_process(dt: float) -> bool:
 		return false
 	wait += 1
 	OS.delay_msec(4)
-	if wait > 700:
+	if wait > (3500 if m.level.cutter.threads == false else 700):
 		var c = m.level.cutter
 		for q in c.fixed + c.live.values():
 			if q.task >= 0 or q.fresh.size(): print("  offen: ", q.node, " fest ", q.fixed, " fresh ", q.fresh.size(), " wedges ", q.wedges.size(), " last ", q.last_tick, " tick ", c.tick, " task ", q.task, " size ", q.size)
