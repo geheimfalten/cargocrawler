@@ -1,0 +1,1041 @@
+{
+ "meta": {
+  "titel": "Hinterlassenschaften",
+  "ort": "Verlassene Arbeiterbasis im Friedhof",
+  "anzahl": 48,
+  "hinweis": "Spuren ohne Auflösung. Die Hintergrundgeschichte schreibt der Autor; Einträge mit status entwurf sind frei änderbar."
+ },
+ "personen": [
+  {
+   "id": "p01",
+   "name": "M. Brandt",
+   "beruf": "Schweißerin",
+   "koje": "Koje 1",
+   "farbe": "#b5652f"
+  },
+  {
+   "id": "p02",
+   "name": "T. Okoro",
+   "beruf": "Kranführer",
+   "koje": "Koje 2",
+   "farbe": "#3f8fbf"
+  },
+  {
+   "id": "p03",
+   "name": "J. Vesely",
+   "beruf": "Elektriker",
+   "koje": "Koje 3",
+   "farbe": "#d9b44a"
+  },
+  {
+   "id": "p04",
+   "name": "R. Lindqvist",
+   "beruf": "Köchin",
+   "koje": "Koje 4",
+   "farbe": "#c8443a"
+  },
+  {
+   "id": "p05",
+   "name": "A. Demir",
+   "beruf": "Sprengmeister",
+   "koje": "Koje 5",
+   "farbe": "#8b9367"
+  },
+  {
+   "id": "p06",
+   "name": "S. Falk",
+   "beruf": "Lehrling",
+   "koje": "Koje 6",
+   "farbe": "#7fd3d0"
+  },
+  {
+   "id": "p07",
+   "name": "I. Moreau",
+   "beruf": "Sanitäterin",
+   "koje": "Koje 7",
+   "farbe": "#d6d2c8"
+  },
+  {
+   "id": "p08",
+   "name": "unbekannt",
+   "beruf": "Name am Spind abgekratzt",
+   "koje": "Koje 8",
+   "farbe": "#6b7175"
+  }
+ ],
+ "fundorte": {
+  "koje": "in oder an der Koje der Person",
+  "spind": "im Spind",
+  "kueche": "Kochnische",
+  "werkbank": "Werkbank",
+  "tisch": "Gemeinschaftstisch",
+  "regal": "Regal",
+  "haken": "Hakenleiste",
+  "wand": "an der Wand",
+  "fenster": "Sims am Außenfenster",
+  "schleuse": "bei der Schleuse",
+  "versteck": "hinter einer losen Wandplatte"
+ },
+ "gegenstaende": [
+  {
+   "id": "h_becher_brandt",
+   "nr": 1,
+   "name": "Emaillebecher mit Delle",
+   "person": "p01",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.09,
+    0.1,
+    0.12
+   ],
+   "gewicht": 0.25,
+   "wert": 4,
+   "farbe": "#e3e0d6",
+   "akzent": "#2f5f8f",
+   "zustand": "abgeplatzt",
+   "modell": "Emaillebecher, blauer Rand, Henkel, schwarze Abplatzer, Delle, eingeritztes B",
+   "untersuchen": "Der Boden ist innen schwarz. Kaffee, elf Jahre alt oder älter.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_handschuh",
+   "nr": 2,
+   "name": "Einzelner Schweißerhandschuh",
+   "person": "p01",
+   "fundort": "werkbank",
+   "groesse_m": [
+    0.16,
+    0.3,
+    0.07
+   ],
+   "gewicht": 0.3,
+   "wert": 3,
+   "farbe": "#8a5a35",
+   "akzent": "#3a2a20",
+   "zustand": "verbrannt",
+   "modell": "dicker Lederstulpenhandschuh, Finger leicht gekrümmt, Brandflecken, grobe Naht",
+   "untersuchen": "Der linke. Der rechte liegt nirgends.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_schweissbrille",
+   "nr": 3,
+   "name": "Schweißbrille",
+   "person": "p01",
+   "fundort": "spind",
+   "groesse_m": [
+    0.18,
+    0.08,
+    0.1
+   ],
+   "gewicht": 0.2,
+   "wert": 9,
+   "farbe": "#2f3235",
+   "akzent": "#b5652f",
+   "zustand": "zerkratzt",
+   "modell": "runde dunkle Gläser in Schraubfassungen, Lederseitenteile, Gummiband",
+   "untersuchen": "Auf dem Band steht in Filzstift: NICHT LEIHEN.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_kalender",
+   "nr": 4,
+   "name": "Abreißkalender",
+   "person": "p01",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.2,
+    0.28,
+    0.03
+   ],
+   "gewicht": 0.3,
+   "wert": 2,
+   "farbe": "#e6dcc0",
+   "akzent": "#c8443a",
+   "zustand": "vergilbt",
+   "modell": "Blechrücken mit Papierblock, grosse rote Zahl 17, umgeknickte Ecke",
+   "untersuchen": "Seit dem Siebzehnten hat niemand mehr ein Blatt abgerissen.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_modellkran",
+   "nr": 5,
+   "name": "Kran aus Draht",
+   "person": "p02",
+   "fundort": "koje",
+   "groesse_m": [
+    0.22,
+    0.3,
+    0.12
+   ],
+   "gewicht": 0.15,
+   "wert": 11,
+   "farbe": "#a9a49a",
+   "akzent": "#c27a4a",
+   "zustand": "verbogen",
+   "modell": "gebastelter Portalkran aus Kupfer- und Stahldraht, Haken an Faden, Sockel aus Blech",
+   "untersuchen": "Der Haken lässt sich noch kurbeln.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_fernglas",
+   "nr": 6,
+   "name": "Fernglas mit Sprung",
+   "person": "p02",
+   "fundort": "fenster",
+   "groesse_m": [
+    0.17,
+    0.14,
+    0.07
+   ],
+   "gewicht": 0.7,
+   "wert": 14,
+   "farbe": "#3a3d40",
+   "akzent": "#d9b44a",
+   "zustand": "rissig",
+   "modell": "Doppelfernglas, Gummiarmierung, Trageriemen, eine Linse gesprungen",
+   "untersuchen": "Jemand hat Striche ins Gehäuse geritzt. Immer fünf und dann eine Lücke.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_kranschluessel",
+   "nr": 7,
+   "name": "Schlüsselbund mit Kranmarke",
+   "person": "p02",
+   "fundort": "haken",
+   "groesse_m": [
+    0.08,
+    0.14,
+    0.02
+   ],
+   "gewicht": 0.12,
+   "wert": 6,
+   "farbe": "#b8a06a",
+   "akzent": "#3f8fbf",
+   "zustand": "rostig",
+   "modell": "Ring mit fünf verschiedenen Schlüsseln und runder Blechmarke 02",
+   "untersuchen": "Einer davon passt noch.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_stiefel",
+   "nr": 8,
+   "name": "Arbeitsstiefel",
+   "person": "p02",
+   "fundort": "schleuse",
+   "groesse_m": [
+    0.2,
+    0.28,
+    0.3
+   ],
+   "gewicht": 1.6,
+   "wert": 7,
+   "farbe": "#3b2f27",
+   "akzent": "#8a8580",
+   "zustand": "abgelaufen",
+   "modell": "ein Paar schwere Stiefel, Stahlkappe blank, offene Schnürsenkel, Magnetsohle",
+   "untersuchen": "Ordentlich nebeneinander, die Spitzen zur Schleuse.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_radio",
+   "nr": 9,
+   "name": "Selbstgebautes Radio",
+   "person": "p03",
+   "fundort": "werkbank",
+   "groesse_m": [
+    0.26,
+    0.17,
+    0.12
+   ],
+   "gewicht": 0.9,
+   "wert": 32,
+   "farbe": "#7a5a3a",
+   "akzent": "#d9b44a",
+   "zustand": "offen",
+   "modell": "Holz- und Blechkasten, runder Lautsprecher, zwei Drehknöpfe, offene Rückwand mit Spulen und Kabeln, Drahtantenne",
+   "untersuchen": "Es rauscht. Manchmal setzt das Rauschen kurz aus.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_loetkolben",
+   "nr": 10,
+   "name": "Lötkolben auf Ständer",
+   "person": "p03",
+   "fundort": "werkbank",
+   "groesse_m": [
+    0.2,
+    0.12,
+    0.09
+   ],
+   "gewicht": 0.25,
+   "wert": 8,
+   "farbe": "#b0453a",
+   "akzent": "#8a9196",
+   "zustand": "verkohlt",
+   "modell": "Lötkolben in Spiralhalter, Sockel mit Schwamm, Kabel",
+   "untersuchen": "Die Spitze ist sauber. Er war noch nicht fertig.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_messgeraet",
+   "nr": 11,
+   "name": "Zeigermessgerät",
+   "person": "p03",
+   "fundort": "spind",
+   "groesse_m": [
+    0.13,
+    0.18,
+    0.07
+   ],
+   "gewicht": 0.6,
+   "wert": 19,
+   "farbe": "#2a2e30",
+   "akzent": "#d9b44a",
+   "zustand": "staubig",
+   "modell": "Bakelitkasten, grosse Skala mit Zeiger, Drehschalter, zwei Buchsen mit roter und schwarzer Messleitung",
+   "untersuchen": "Der Zeiger steht nicht auf null.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_sicherungsdose",
+   "nr": 12,
+   "name": "Dose mit Sicherungen",
+   "person": "p03",
+   "fundort": "regal",
+   "groesse_m": [
+    0.1,
+    0.05,
+    0.1
+   ],
+   "gewicht": 0.2,
+   "wert": 7,
+   "farbe": "#8b7f6a",
+   "akzent": "#b0453a",
+   "zustand": "rostig",
+   "modell": "flache runde Blechdose mit schräg liegendem Deckel, darin acht Glassicherungen",
+   "untersuchen": "Auf dem Deckel: BRAUCHEN WIR NOCH.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_kochmuetze",
+   "nr": 13,
+   "name": "Geflickte Kochmütze",
+   "person": "p04",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.24,
+    0.2,
+    0.24
+   ],
+   "gewicht": 0.08,
+   "wert": 3,
+   "farbe": "#ddd8ca",
+   "akzent": "#c8443a",
+   "zustand": "geflickt",
+   "modell": "weiche hohe Stoffmütze mit Falten, zwei aufgenähte rote Flicken",
+   "untersuchen": "In den Saum ist ein Name gestickt. Es ist nicht ihrer.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_gewuerzdose",
+   "nr": 14,
+   "name": "Gewürzdosen im Gestell",
+   "person": "p04",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.28,
+    0.12,
+    0.08
+   ],
+   "gewicht": 0.6,
+   "wert": 9,
+   "farbe": "#9aa0a3",
+   "akzent": "#4f8a4a",
+   "zustand": "verstaubt",
+   "modell": "Drahtgestell mit vier Blechdosen, handbeschriftete Etiketten, eine offen",
+   "untersuchen": "Drei sind leer. Die vierte riecht noch nach etwas Grünem.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_kochbuch",
+   "nr": 15,
+   "name": "Notizbuch mit Rezepten",
+   "person": "p04",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.15,
+    0.21,
+    0.035
+   ],
+   "gewicht": 0.35,
+   "wert": 12,
+   "farbe": "#7a3a34",
+   "akzent": "#e6dcc0",
+   "zustand": "fettig",
+   "modell": "dickes gebundenes Heft, Lesezeichen aus Kabelbinder, Fettflecken, gewellte Seiten",
+   "untersuchen": "Für acht Personen. Später ist die Acht durchgestrichen.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_kelle",
+   "nr": 16,
+   "name": "Lange Schöpfkelle",
+   "person": "p04",
+   "fundort": "kueche",
+   "groesse_m": [
+    0.1,
+    0.42,
+    0.09
+   ],
+   "gewicht": 0.3,
+   "wert": 4,
+   "farbe": "#a9b0b5",
+   "akzent": "#a9b0b5",
+   "zustand": "verbeult",
+   "modell": "Edelstahlkelle mit Haken am Griffende, verbeulte Schale",
+   "untersuchen": "Der Griff ist mit Isolierband verlängert.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_zuendkasten",
+   "nr": 17,
+   "name": "Leerer Zündkasten",
+   "person": "p05",
+   "fundort": "regal",
+   "groesse_m": [
+    0.24,
+    0.2,
+    0.16
+   ],
+   "gewicht": 2.1,
+   "wert": 26,
+   "farbe": "#b0453a",
+   "akzent": "#d9b44a",
+   "zustand": "gesichert",
+   "modell": "roter Blechkasten mit T-Griff, Klemmen, Warnstreifen, Vorhängeschloss",
+   "untersuchen": "Abgeschlossen und leer. Er war gründlich.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_gehoerschutz",
+   "nr": 18,
+   "name": "Gehörschutz mit Aufklebern",
+   "person": "p05",
+   "fundort": "haken",
+   "groesse_m": [
+    0.19,
+    0.21,
+    0.1
+   ],
+   "gewicht": 0.3,
+   "wert": 8,
+   "farbe": "#d9b44a",
+   "akzent": "#3a3d40",
+   "zustand": "rissig",
+   "modell": "Kapselgehörschutz, Metallbügel, drei verblasste Aufkleber",
+   "untersuchen": "Unter dem größten Aufkleber klebt noch einer.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_schachbrett",
+   "nr": 19,
+   "name": "Magnetschach",
+   "person": "p05",
+   "fundort": "tisch",
+   "groesse_m": [
+    0.26,
+    0.05,
+    0.26
+   ],
+   "gewicht": 0.8,
+   "wert": 21,
+   "farbe": "#5a4030",
+   "akzent": "#e6cfa6",
+   "zustand": "unvollständig",
+   "modell": "kleines Schachbrett im aufgeklappten Kasten, zehn einfache Figuren mitten im Spiel, eine Schraubenmutter als Turm",
+   "untersuchen": "Schwarz ist am Zug.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_steinprobe",
+   "nr": 20,
+   "name": "Beschriftete Steinprobe",
+   "person": "p05",
+   "fundort": "fenster",
+   "groesse_m": [
+    0.12,
+    0.09,
+    0.1
+   ],
+   "gewicht": 0.9,
+   "wert": 5,
+   "farbe": "#6e625c",
+   "akzent": "#7fd3d0",
+   "zustand": "bruchfrisch",
+   "modell": "kantiger Gesteinsbrocken mit türkiser Ader, aufgeklebtes Etikett, kleiner Blechständer",
+   "untersuchen": "Auf dem Etikett steht nur: von unten.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_walkman",
+   "nr": 21,
+   "name": "Kassettenspieler",
+   "person": "p06",
+   "fundort": "koje",
+   "groesse_m": [
+    0.1,
+    0.14,
+    0.035
+   ],
+   "gewicht": 0.3,
+   "wert": 24,
+   "farbe": "#7fd3d0",
+   "akzent": "#d0632f",
+   "zustand": "zerkratzt",
+   "modell": "tragbarer Kassettenspieler, Fenster mit Kassette, Tasten, kleine Bügelkopfhörer mit orangen Polstern",
+   "untersuchen": "Die Kassette steckt noch. Seite B.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_turnbeutel",
+   "nr": 22,
+   "name": "Turnbeutel",
+   "person": "p06",
+   "fundort": "haken",
+   "groesse_m": [
+    0.3,
+    0.4,
+    0.16
+   ],
+   "gewicht": 0.4,
+   "wert": 4,
+   "farbe": "#3f8fbf",
+   "akzent": "#d6d2c8",
+   "zustand": "ausgebleicht",
+   "modell": "gefüllter Stoffbeutel mit Kordelzug, aufgenähter Stern, weiche Falten",
+   "untersuchen": "Zu leicht, um voll zu sein. Zu schwer, um leer zu sein.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_comic",
+   "nr": 23,
+   "name": "Zerlesenes Comicheft",
+   "person": "p06",
+   "fundort": "koje",
+   "groesse_m": [
+    0.17,
+    0.25,
+    0.008
+   ],
+   "gewicht": 0.1,
+   "wert": 10,
+   "farbe": "#d0632f",
+   "akzent": "#3f8fbf",
+   "zustand": "zerfleddert",
+   "modell": "dünnes Heft, bunte Titelseite mit einfachem Raketenmotiv, lose Seite, Eselsohr",
+   "untersuchen": "Die letzte Seite fehlt. Jemand hat sie nachgezeichnet.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_taschenlampe",
+   "nr": 24,
+   "name": "Knicklampe",
+   "person": "p06",
+   "fundort": "spind",
+   "groesse_m": [
+    0.06,
+    0.19,
+    0.07
+   ],
+   "gewicht": 0.25,
+   "wert": 11,
+   "farbe": "#6b7a55",
+   "akzent": "#ffd890",
+   "zustand": "schwach",
+   "modell": "Winkeltaschenlampe aus Kunststoff, abgewinkelter Kopf, Gürtelclip, schwach leuchtende Linse",
+   "untersuchen": "Die Batterie hält seit elf Jahren. Oder jemand hat sie gewechselt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_lehrvertrag",
+   "nr": 25,
+   "name": "Gerahmter Ausbildungsvertrag",
+   "person": "p06",
+   "fundort": "wand",
+   "groesse_m": [
+    0.24,
+    0.32,
+    0.02
+   ],
+   "gewicht": 0.4,
+   "wert": 3,
+   "farbe": "#8a6a4a",
+   "akzent": "#e6dcc0",
+   "zustand": "vergilbt",
+   "modell": "Holzrahmen, vergilbtes Papier mit Zeilen und Stempel, Riss im Glas",
+   "untersuchen": "Die zweite Unterschrift fehlt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_sanitasche",
+   "nr": 26,
+   "name": "Sanitätstasche",
+   "person": "p07",
+   "fundort": "regal",
+   "groesse_m": [
+    0.34,
+    0.24,
+    0.16
+   ],
+   "gewicht": 1.4,
+   "wert": 28,
+   "farbe": "#d6d2c8",
+   "akzent": "#c8443a",
+   "zustand": "abgenutzt",
+   "modell": "Tasche mit rotem Kreuz, zwei Schnallen, Tragegurt, halb offen mit Verbandsrollen",
+   "untersuchen": "Alles sortiert. Nur das Schmerzmittel fehlt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_thermometer",
+   "nr": 27,
+   "name": "Fieberthermometer im Etui",
+   "person": "p07",
+   "fundort": "spind",
+   "groesse_m": [
+    0.16,
+    0.03,
+    0.05
+   ],
+   "gewicht": 0.05,
+   "wert": 6,
+   "farbe": "#9aa0a3",
+   "akzent": "#c8443a",
+   "zustand": "heil",
+   "modell": "Glasthermometer im offenen Metalletui, rote Säule",
+   "untersuchen": "Der letzte abgelesene Wert ist auf dem Etui notiert: 41.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_brieftasche",
+   "nr": 28,
+   "name": "Zugebundene Briefe",
+   "person": "p07",
+   "fundort": "koje",
+   "groesse_m": [
+    0.18,
+    0.06,
+    0.13
+   ],
+   "gewicht": 0.2,
+   "wert": 5,
+   "farbe": "#e6dcc0",
+   "akzent": "#3f6fa8",
+   "zustand": "verschnürt",
+   "modell": "Stapel Umschläge mit Schnur kreuzweise verschnürt, blaue Marke, umgeknickte Ecken",
+   "untersuchen": "Alle adressiert, keiner abgeschickt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_pflanze",
+   "nr": 29,
+   "name": "Vertrockneter Topf",
+   "person": "p07",
+   "fundort": "fenster",
+   "groesse_m": [
+    0.16,
+    0.28,
+    0.16
+   ],
+   "gewicht": 0.7,
+   "wert": 2,
+   "farbe": "#8a5a3f",
+   "akzent": "#6d665e",
+   "zustand": "tot",
+   "modell": "Blumentopf aus einer Konservendose, trockene Erde, dürre Zweige, ein einzelnes grünes Blatt",
+   "untersuchen": "Ein Blatt ist grün.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_schluessel_ohne",
+   "nr": 30,
+   "name": "Schlüssel ohne Anhänger",
+   "person": "p08",
+   "fundort": "versteck",
+   "groesse_m": [
+    0.04,
+    0.09,
+    0.01
+   ],
+   "gewicht": 0.03,
+   "wert": 15,
+   "farbe": "#b8913a",
+   "akzent": "#6b7175",
+   "zustand": "blank",
+   "modell": "langer Doppelbartschlüssel, blank poliert, Rest einer abgerissenen Schnur",
+   "untersuchen": "Der einzige Gegenstand hier ohne Staub.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_foto_gruppe",
+   "nr": 31,
+   "name": "Gruppenbild",
+   "person": "p08",
+   "fundort": "wand",
+   "groesse_m": [
+    0.26,
+    0.19,
+    0.015
+   ],
+   "gewicht": 0.2,
+   "wert": 9,
+   "farbe": "#3a3d40",
+   "akzent": "#c9b78a",
+   "zustand": "zerkratzt",
+   "modell": "dünner Metallrahmen, Foto mit neun einfachen Figuren vor einem runden Schott, ein Gesicht ausgekratzt",
+   "untersuchen": "Neun Leute. Es gibt acht Kojen.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_spieluhr",
+   "nr": 32,
+   "name": "Kleine Spieluhr",
+   "person": "p08",
+   "fundort": "versteck",
+   "groesse_m": [
+    0.09,
+    0.08,
+    0.09
+   ],
+   "gewicht": 0.25,
+   "wert": 36,
+   "farbe": "#b8a06a",
+   "akzent": "#7a3a34",
+   "zustand": "verstimmt",
+   "modell": "offene Messingspieluhr mit Walze, Kamm und Kurbel auf Holzbrett",
+   "untersuchen": "Sie spielt sechs Töne. Der siebte klemmt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_notizzettel",
+   "nr": 33,
+   "name": "Zettel unter Magnet",
+   "person": "p08",
+   "fundort": "wand",
+   "groesse_m": [
+    0.12,
+    0.15,
+    0.01
+   ],
+   "gewicht": 0.02,
+   "wert": 1,
+   "farbe": "#e6cfa6",
+   "akzent": "#c8443a",
+   "zustand": "vergilbt",
+   "modell": "kleines Metallplättchen mit Zettel, roter runder Magnet, Zeichnung aus fünf Kästchen",
+   "untersuchen": "Fünf Kästchen, vier abgehakt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_spind_namen",
+   "nr": 34,
+   "name": "Türschild, abgekratzt",
+   "person": "p08",
+   "fundort": "spind",
+   "groesse_m": [
+    0.2,
+    0.07,
+    0.01
+   ],
+   "gewicht": 0.1,
+   "wert": 2,
+   "farbe": "#8a9196",
+   "akzent": "#6b7175",
+   "zustand": "zerkratzt",
+   "modell": "Blechschild mit zwei Schrauben, tiefe Kratzer über dem Schriftzug",
+   "untersuchen": "Unter den Kratzern erkennt man den Anfang: AN.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_thermoskanne",
+   "nr": 35,
+   "name": "Thermoskanne",
+   "person": "p02",
+   "fundort": "tisch",
+   "groesse_m": [
+    0.1,
+    0.31,
+    0.1
+   ],
+   "gewicht": 0.8,
+   "wert": 10,
+   "farbe": "#4f6a4a",
+   "akzent": "#a9b0b5",
+   "zustand": "verbeult",
+   "modell": "grüne Hammerschlag-Kanne, Schraubbecher als Deckel, Henkel, Delle",
+   "untersuchen": "Etwas schwappt darin.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_helm_team",
+   "nr": 36,
+   "name": "Schutzhelm mit Strichliste",
+   "person": "p05",
+   "fundort": "haken",
+   "groesse_m": [
+    0.24,
+    0.17,
+    0.3
+   ],
+   "gewicht": 0.5,
+   "wert": 9,
+   "farbe": "#d9b44a",
+   "akzent": "#2f3235",
+   "zustand": "zerkratzt",
+   "modell": "Bauhelm mit Rippen, Kinnriemen, Strichliste an der Seite, Kratzer",
+   "untersuchen": "Neunzehn Striche. Der letzte ist länger.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_stechkarten",
+   "nr": 37,
+   "name": "Stechkarten im Halter",
+   "person": "p04",
+   "fundort": "schleuse",
+   "groesse_m": [
+    0.22,
+    0.32,
+    0.05
+   ],
+   "gewicht": 0.7,
+   "wert": 6,
+   "farbe": "#7e8487",
+   "akzent": "#e6dcc0",
+   "zustand": "verstaubt",
+   "modell": "Wandhalter aus Blech mit acht Kartenfächern, sieben Karten, eine Lücke",
+   "untersuchen": "Sieben ausgestempelt. Eine Karte fehlt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_stempeluhr",
+   "nr": 38,
+   "name": "Stempeluhr",
+   "person": "p04",
+   "fundort": "schleuse",
+   "groesse_m": [
+    0.28,
+    0.36,
+    0.2
+   ],
+   "gewicht": 5.5,
+   "wert": 44,
+   "farbe": "#5f666b",
+   "akzent": "#d9b44a",
+   "zustand": "stehengeblieben",
+   "modell": "industrielle Stempeluhr, rundes Zifferblatt, Schlitz, Hebel an der Seite, HBS Schild",
+   "untersuchen": "17:40. Sie ist nicht stehen geblieben, man hat sie angehalten.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_tischventilator",
+   "nr": 39,
+   "name": "Tischventilator",
+   "person": "p03",
+   "fundort": "tisch",
+   "groesse_m": [
+    0.26,
+    0.34,
+    0.18
+   ],
+   "gewicht": 1.7,
+   "wert": 17,
+   "farbe": "#7fa08f",
+   "akzent": "#a9b0b5",
+   "zustand": "klemmt",
+   "modell": "Ventilator mit Drahtkorb, vier Blätter, schwerer runder Fuss, Kippschalter",
+   "untersuchen": "Auf der höchsten Stufe. Der Strom ist weg, nicht der Schalter.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_seil",
+   "nr": 40,
+   "name": "Gewachstes Seil",
+   "person": "p02",
+   "fundort": "haken",
+   "groesse_m": [
+    0.3,
+    0.3,
+    0.1
+   ],
+   "gewicht": 1.1,
+   "wert": 8,
+   "farbe": "#b8a47a",
+   "akzent": "#b0453a",
+   "zustand": "steif",
+   "modell": "aufgeschossenes Seil in Ringen, Abbindung in der Mitte, roter Endknoten",
+   "untersuchen": "Sauber aufgeschossen, bis auf die letzte Bucht.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_feuerzeug",
+   "nr": 41,
+   "name": "Sturmfeuerzeug",
+   "person": "p01",
+   "fundort": "tisch",
+   "groesse_m": [
+    0.045,
+    0.07,
+    0.018
+   ],
+   "gewicht": 0.06,
+   "wert": 13,
+   "farbe": "#a2a6a8",
+   "akzent": "#b8913a",
+   "zustand": "graviert",
+   "modell": "aufgeklapptes Metallfeuerzeug, Dochtkamin, Rad, eingraviertes M",
+   "untersuchen": "Funktioniert beim dritten Mal.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_aschenbecher",
+   "nr": 42,
+   "name": "Aschenbecher aus Kolben",
+   "person": "p01",
+   "fundort": "tisch",
+   "groesse_m": [
+    0.13,
+    0.05,
+    0.13
+   ],
+   "gewicht": 0.8,
+   "wert": 5,
+   "farbe": "#8a9096",
+   "akzent": "#6d665e",
+   "zustand": "angelaufen",
+   "modell": "abgeschnittener Motorkolben als Schale, Ringnuten, drei Kerben im Rand",
+   "untersuchen": "Rauchen war hier verboten. Das Schild liegt darin.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_buch_technik",
+   "nr": 43,
+   "name": "Wartungshandbuch",
+   "person": "p03",
+   "fundort": "regal",
+   "groesse_m": [
+    0.2,
+    0.27,
+    0.05
+   ],
+   "gewicht": 1.0,
+   "wert": 12,
+   "farbe": "#2f5f8f",
+   "akzent": "#d9b44a",
+   "zustand": "wellig",
+   "modell": "dickes Ringbuch, Registerzungen, Aufdruck HBS SD-10, Eselsohren",
+   "untersuchen": "Ein Kapitel ist so oft gelesen, dass es herausfällt: Notstart.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_puppe",
+   "nr": 44,
+   "name": "Stoffmarder",
+   "person": "p06",
+   "fundort": "koje",
+   "groesse_m": [
+    0.14,
+    0.24,
+    0.1
+   ],
+   "gewicht": 0.12,
+   "wert": 18,
+   "farbe": "#7a4e31",
+   "akzent": "#e6cfa6",
+   "zustand": "geflickt",
+   "modell": "kleiner handgenähter Stoffmarder mit Knopfaugen, geflicktem Bauch, langem Schwanz",
+   "untersuchen": "Er sieht dir ähnlich.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_tuerkeil",
+   "nr": 45,
+   "name": "Holzkeil",
+   "person": "p08",
+   "fundort": "schleuse",
+   "groesse_m": [
+    0.06,
+    0.05,
+    0.18
+   ],
+   "gewicht": 0.15,
+   "wert": 1,
+   "farbe": "#8a6a4a",
+   "akzent": "#3a2a20",
+   "zustand": "gequetscht",
+   "modell": "abgenutzter Holzkeil mit Druckspuren, eingebranntes X",
+   "untersuchen": "Jemand wollte, dass eine Tür offen bleibt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_zahnputz",
+   "nr": 46,
+   "name": "Zahnputzbecher",
+   "person": "p07",
+   "fundort": "wand",
+   "groesse_m": [
+    0.09,
+    0.17,
+    0.09
+   ],
+   "gewicht": 0.1,
+   "wert": 2,
+   "farbe": "#bfe3e8",
+   "akzent": "#c8443a",
+   "zustand": "kalkig",
+   "modell": "Becher mit zwei Zahnbürsten, eingetrocknete Tube",
+   "untersuchen": "Zwei Bürsten. Eine davon war nie benutzt.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_lampion",
+   "nr": 47,
+   "name": "Lichterkette aus Glassicherungen",
+   "person": "p06",
+   "fundort": "wand",
+   "groesse_m": [
+    0.7,
+    0.12,
+    0.05
+   ],
+   "gewicht": 0.3,
+   "wert": 22,
+   "farbe": "#b8913a",
+   "akzent": "#ffb545",
+   "zustand": "halb defekt",
+   "modell": "durchhängendes Kabel mit sieben Glassicherungen als Lämpchen, vier leuchten warm",
+   "untersuchen": "Vier von sieben. Es reicht.",
+   "status": "entwurf"
+  },
+  {
+   "id": "h_marke",
+   "nr": 48,
+   "name": "Erkennungsmarke",
+   "person": "p08",
+   "fundort": "versteck",
+   "groesse_m": [
+    0.04,
+    0.07,
+    0.006
+   ],
+   "gewicht": 0.03,
+   "wert": 20,
+   "farbe": "#a2a6a8",
+   "akzent": "#6b7175",
+   "zustand": "blank",
+   "modell": "ovale Blechmarke an Kugelkette, Prägung mit Nummer 9",
+   "untersuchen": "Nummer neun.",
+   "status": "entwurf"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+.godot/
+.tmp/
+shots/
+web/
+auftraege/*.log
+auftraege/*.out
+auftraege/*.check
+*.dng

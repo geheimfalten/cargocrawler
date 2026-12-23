@@ -1,0 +1,736 @@
+class_name Cutter
+extends Node
+## Fuehrt den Plasmastrahl durch die Welt. Alles ist schneidbar: Module, Ramsch, Moebel, Rohre, Waende, Huelle, Asteroiden.
+## Pro Koerper wird die echte Strahlbahn gesammelt; ein Hintergrundauftrag prueft, ob etwas abgetrennt ist.
+
+class Solid:
+	var node: Node3D              ## Loot oder fest verbautes Teil
+	var mi: MeshInstance3D
+	var fixed := false
+	var box := AABB()             ## Welt, nur fuer feste Teile
+	var raw := []
+	var soup := {}
+	var g := {}
+	var wedges: Array = []
+	var fresh: Array = []         ## noch nicht verrechnet
+	var plane := {}               ## Ebene der laufenden Bahn
+	var draft := {}               ## vorlaeufiges Stueck der laufenden Bahn, waechst mit
+	var dirty := false
+	var a0 := Vector3.ZERO
+	var b0 := Vector3.ZERO
+	var c0 := []
+	var trail: Array = []         ## [a, b, naher Abschnitt]
+	var last_tick := -9
+	var task := -1
+	var parts: Array = []
+	var comp := PackedInt32Array()
+	var size := 0.1
+
+const MAX_PIECES := 110
+
+var level: Level
+var fixed: Array[Solid] = []
+var live := {}                    ## Instanz-Id -> Solid, solange daran geschnitten wird
+var jobs: Array[Solid] = []
+var wall_jobs: Array[Wall] = []
+var tick := 0
+var last_a := Vector3.ZERO
+var last_b := Vector3.ZERO
+var pieces: Array[Loot] = []
+var stats := {"cuts": 0, "pieces": 0, "holes": 0, "slowest": 0}
+var clock := 0.0
+var seam: Seam
+var _pairs: Array = []        ## frisch getrennte Haelften: erst nach kurzer Zeit wieder aneinander stossen lassen
+
+signal split(title: String, broken: bool)
+
+
+func setup() -> void:
+	seam = Seam.new()
+	level.add_child(seam)
+	for n in level.get_children():
+		if n is Loot or n is Cable or n is Seam or n is GPUParticles3D or n is Light3D or n is ReflectionProbe or n is Forces:
+			continue
+		if n is StaticBody3D and level.walls.any(func(w: Wall) -> bool: return w.body == n):
+			continue
+		var mi: MeshInstance3D = null
+		if n is MeshInstance3D:
+			mi = n
+		elif n is Node3D:
+			for c in n.get_children():
+				if c is MeshInstance3D:
+					mi = c
+		if mi == null or mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		if level.brackets.any(func(q: Dictionary) -> bool: return q.node == mi):
+			continue
+		_register(n, mi)
+
+
+func _register(n: Node3D, mi: MeshInstance3D) -> void:
+	var s := Solid.new()
+	s.node = n
+	s.mi = mi
+	s.fixed = true
+	s.box = mi.global_transform * mi.mesh.get_aabb()
+	s.size = mi.mesh.get_aabb().get_longest_axis_size()
+	fixed.push_back(s)
+
+
+## Ein Tick Strahl von a nach b. joined: der Strahl lief schon im letzten Tick (dann zaehlt die ueberstrichene Flaeche).
+func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void:
+	if joined and (last_a.distance_to(a) > 1.2 or last_b.distance_to(b) > 3.5):
+		joined = false
+	var sw := Slicer.wedge(last_a, last_b, b, a) if joined else {}
+	_cables(a, b, sw, dt)
+	_brackets(a, b, sw, dt)
+	for s in fixed:
+		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b):
+			_mark(s, a, b)
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5
+	for l in Loot.all:
+		if l == skip or l.global_position.distance_to(mid) > half + l.size * 1.3 + 0.15:
+			continue
+		var s: Solid = live.get(l.get_instance_id())
+		if s == null:
+			s = Solid.new()
+			s.node = l
+			s.mi = l.mesh_i
+			s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
+			live[l.get_instance_id()] = s
+		_mark(s, a, b)
+	for w in level.walls:
+		var h := w.hit(a, b)
+		if h == Vector2.INF:
+			continue
+		if w.last_tick == tick - 1 and joined:
+			w.draw(h)
+		else:
+			w.last = h
+			w.dir = w.frame.basis.inverse() * (b - a).normalized()
+		w.last_tick = tick
+	last_a = a
+	last_b = b
+
+
+## Teil des Strahls, der nahe am Koerper verlaeuft.
+static func _clip(box: AABB, a: Vector3, b: Vector3) -> Array:
+	var t0 := 0.0
+	var t1 := 1.0
+	var d := b - a
+	for k in 3:
+		if absf(d[k]) < 1e-9:
+			if a[k] < box.position[k] or a[k] > box.end[k]:
+				return []
+			continue
+		var u := (box.position[k] - a[k]) / d[k]
+		var v := (box.end[k] - a[k]) / d[k]
+		t0 = maxf(t0, minf(u, v))
+		t1 = minf(t1, maxf(u, v))
+	if t1 - t0 < 1e-4:
+		return []
+	return [a + d * t0, a + d * t1]
+
+
+func _mark(s: Solid, wa: Vector3, wb: Vector3) -> void:
+	if s.size * s.mi.global_basis.get_scale().x < 0.035:
+		return
+	var inv := s.mi.global_transform.affine_inverse()
+	var a := inv * wa
+	var b := inv * wb
+	var near := _clip(s.mi.mesh.get_aabb().grow(s.size * 0.06), a, b)
+	if near.is_empty():
+		_commit(s)
+		return
+	if s.last_tick != tick - 1 or s.c0.is_empty():
+		_commit(s)
+		s.a0 = a
+		s.b0 = b
+		s.c0 = near
+		s.trail = []
+		s.plane = {}
+		s.draft = {}
+		s.last_tick = tick
+		return
+	s.last_tick = tick
+	# Eine Bahn behaelt ihre Schnittebene, solange der Strahl nahe daran bleibt. Kurven werden zu mehreren Ebenen.
+	var tol := s.size * 0.01
+	if s.plane.is_empty() and s.trail.size():
+		var w := Slicer.sweep(s.a0, s.b0, a, b, s.c0, near, 0.0)
+		if w.size() and (((near[0] + near[1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5 > s.size * 0.1:
+			for q: Array in s.trail:
+				if _off(w, q[2]) > tol:
+					_commit(s)
+					break
+			if s.trail.size():
+				s.plane = {"n": w.n, "d": w.d}
+	elif s.plane.size() and _off(s.plane, near) > tol:
+		_commit(s)
+	s.trail.push_back([a, b, near])
+
+
+static func _off(w: Dictionary, near: Array) -> float:
+	return maxf(absf((w.n as Vector3).dot(near[0]) - w.d), absf((w.n as Vector3).dot(near[1]) - w.d))
+
+
+## Schliesst das laufende ebene Stueck ab und beginnt am letzten Strahl ein neues.
+func _commit(s: Solid) -> void:
+	if s.trail.is_empty():
+		return
+	var e: Array = s.trail[s.trail.size() - 1]
+	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.size * 0.012, s.plane)
+	var moved := (((e[2][0] + e[2][1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5
+	if w.is_empty() or moved < s.size * 0.004:
+		return
+	s.draft = {}
+	s.plane = {}
+	s.fresh.push_back(w)
+	s.a0 = e[0]
+	s.b0 = e[1]
+	s.c0 = e[2]
+	s.trail = []
+
+
+## Zwischenstand der laufenden Bahn, ohne sie zu beenden: gerade Schnitte bleiben so ein einziges Stueck.
+func _sketch(s: Solid) -> void:
+	if s.trail.is_empty() or s.plane.is_empty():
+		return
+	var e: Array = s.trail[s.trail.size() - 1]
+	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.size * 0.012, s.plane)
+	if w.size():
+		w["draft"] = true
+		s.draft = w
+		s.dirty = true
+
+
+## Angefangene Schnitte gelten auf den neuen Stuecken weiter (shift: neuer Mittelpunkt im alten Koerper).
+static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl: Vector3) -> void:
+	if not scl.is_equal_approx(Vector3.ONE * scl.x) or not p.has("g"):
+		return
+	to.soup = p
+	to.g = Slicer.moved(p.g, scl.x, shift)
+	p.erase("g")
+	var move := func(q: Vector3) -> Vector3: return q * scl - shift
+	for list: Array in [p.open, from.fresh]:
+		for w: Dictionary in list:
+			var q: Array = (w.q as Array).map(move)
+			var x := Slicer.wedge(q[0], q[1], q[2], q[3])
+			if x.size():
+				if w.has("draft"):
+					x["draft"] = true
+				(to.wedges if is_same(list, p.open) else to.fresh).push_back(x)
+	if from.c0.size():
+		to.a0 = move.call(from.a0)
+		to.b0 = move.call(from.b0)
+		to.c0 = from.c0.map(move)
+		for t: Array in from.trail:
+			to.trail.push_back([move.call(t[0]), move.call(t[1]), (t[2] as Array).map(move)])
+		to.last_tick = from.last_tick
+		if from.plane.size():
+			to.plane = {"n": from.plane.n, "d": from.plane.d * scl.x - (from.plane.n as Vector3).dot(shift)}
+	elif to.fresh.size():
+		to.last_tick = 0
+
+
+func _cables(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
+	for c: Cable in Cable.all.duplicate():
+		if c.pts[c.pts.size() / 2].distance_to(a) > 14.0:
+			continue
+		var done := false
+		if sw.size():
+			for i in c.pts.size() - 1:
+				if Slicer.crosses(sw, c.pts[i], c.pts[i + 1]):
+					c.cut(i, c.pts[i])
+					done = true
+					break
+		if not done:
+			c.burn(a, b, dt)
+
+
+func _brackets(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
+	for q: Dictionary in level.brackets.duplicate():
+		var n: Node3D = q.node
+		var at := n.global_position
+		if at.distance_to(a) > 5.0:
+			continue
+		var gone := false
+		if sw.size():
+			for d: Vector3 in [n.global_basis.x, n.global_basis.y, n.global_basis.z]:
+				gone = gone or Slicer.crosses(sw, at - d * 0.05, at + d * 0.05)
+		if Geometry3D.get_closest_point_to_segment(at, a, b).distance_to(at) < 0.12:
+			q.heat += dt
+			if randf() < 0.3:
+				Fx.sparks(at, a - b)
+			gone = gone or q.heat > 0.3
+		if gone:
+			Fx.sparks(at, a - b)
+			level.brackets.erase(q)
+			(q.loot as Loot).unmount(n)
+
+
+# --- Auftraege -------------------------------------------------------------------------------------
+
+func _physics_process(dt: float) -> void:
+	tick += 1
+	clock = Time.get_ticks_msec() / 1000.0
+	_collect()
+	while _pairs.size() and _pairs[0][0] <= tick:
+		var q: Array = _pairs.pop_front()
+		if is_instance_valid(q[1]) and is_instance_valid(q[2]):
+			q[1].remove_collision_exception_with(q[2])
+	var all: Array = fixed.duplicate()
+	all.append_array(live.values())
+	for s: Solid in all:
+		if s.last_tick < 0 or not is_instance_valid(s.node):
+			continue
+		if tick - s.last_tick > 1:
+			_commit(s)
+		elif tick % 9 == 0 and s.trail.size() > 3 and s.task < 0:
+			_sketch(s)
+		if (s.fresh.size() or s.dirty) and s.task < 0 and jobs.size() < 2:
+			_start(s)
+	for w in level.walls:
+		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
+			var raw := [w.mi.mesh.surface_get_arrays(0)]
+			w.out = {}
+			w.task = WorkerThreadPool.add_task(w.compute.bind(raw, w.queue.pop_front(), w.slant(), clock))
+			wall_jobs.push_back(w)
+	for k: int in live.keys():
+		var s: Solid = live[k]
+		if s.task < 0 and (not is_instance_valid(s.node) or tick - s.last_tick > 3600):
+			live.erase(k)
+
+
+## Beim Beenden erst alle Hintergrundauftraege abwarten.
+func _exit_tree() -> void:
+	for s in jobs:
+		WorkerThreadPool.wait_for_task_completion(s.task)
+	for w in wall_jobs:
+		WorkerThreadPool.wait_for_task_completion(w.task)
+	jobs.clear()
+	wall_jobs.clear()
+
+
+func busy() -> bool:
+	return jobs.size() > 0 or wall_jobs.size() > 0 or fixed.any(func(s: Solid) -> bool: return s.fresh.size() > 0) or live.values().any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or level.walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
+
+
+func _start(s: Solid) -> void:
+	if s.g.is_empty() and s.raw.is_empty():
+		for k in s.mi.mesh.get_surface_count():
+			s.raw.push_back(s.mi.mesh.surface_get_arrays(k))
+	var ws := s.fresh.duplicate()
+	s.fresh = []
+	var every := s.wedges.filter(func(w: Dictionary) -> bool: return not w.has("draft")) + ws
+	if s.draft.size():
+		ws.push_back(s.draft)
+		every.push_back(s.draft)
+	s.dirty = false
+	s.parts = []
+	jobs.push_back(s)
+	s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze))
+
+
+static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool) -> void:
+	var t0 := Time.get_ticks_msec()
+	if s.g.is_empty():
+		s.soup = Slicer.soup_of(s.raw)
+		s.raw = []
+		s.g = Slicer.lattice(s.soup.v)
+	var hits := 0
+	for w: Dictionary in ws: # was nichts kappt, muss spaeter auch nicht zerteilen
+		var n := Slicer.sever(s.g, [w])
+		hits += n
+		if n == 0 and not is_same(w, every[every.size() - 1]):
+			every.erase(w)
+	s.wedges = every
+	if hits == 0:
+		return
+	s.comp = Slicer.flood(s.g)
+	var most := 0
+	for k in s.comp:
+		most = maxi(most, k + 1)
+	if most < 2:
+		return
+	var t1 := Time.get_ticks_msec()
+	var parts := Slicer.cut_solid(s.soup, s.g, every, now, minf(0.006 / scl.x, s.size * 0.012))
+	var t2 := Time.get_ticks_msec()
+	var keep := []
+	for k in parts.size():
+		keep.push_back(not s.fixed and not pinned)
+		if _big(parts[k], (s.g.box as AABB).get_longest_axis_size(), true):
+			parts[k]["g"] = Slicer.inherit(s.g, s.comp, k, parts[k], every)
+	var t3 := Time.get_ticks_msec()
+	Slicer.finish(parts, scl, keep)
+	parts[0]["zeiten"] = "%d Dreiecke, %d Keile: Kappen %d, Teilen %d, Gitter %d, Abschluss %d ms" % [s.soup.v.size() / 3, every.size(), t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3]
+	parts[0]["ms"] = Time.get_ticks_msec() - t0
+	s.parts = parts
+
+
+func _collect() -> void:
+	for s: Solid in jobs.duplicate():
+		if not WorkerThreadPool.is_task_completed(s.task):
+			continue
+		WorkerThreadPool.wait_for_task_completion(s.task)
+		s.task = -1
+		jobs.erase(s)
+		if s.parts.size() > 1 and is_instance_valid(s.node) and not s.node.is_queued_for_deletion():
+			stats.cuts += 1
+			if s.parts[0].ms > stats.slowest:
+				stats.slowest = s.parts[0].ms
+				stats["detail"] = s.parts[0].zeiten
+			if s.fixed:
+				_split_fixed(s)
+			else:
+				_split_loot(s)
+	for w: Wall in wall_jobs.duplicate():
+		if WorkerThreadPool.is_task_completed(w.task):
+			WorkerThreadPool.wait_for_task_completion(w.task)
+			w.task = -1
+			wall_jobs.erase(w)
+			_open_wall(w)
+
+
+# --- Ergebnis: lose Koerper -------------------------------------------------------------------------
+
+static func _big(p: Dictionary, whole: float, early := false) -> bool:
+	if early:
+		return (p.v as PackedVector3Array).size() >= 12
+	return (p.v as PackedVector3Array).size() >= 12 and p.has("g") and (p.g.p as PackedVector3Array).size() > 6 and (p.box as AABB).get_longest_axis_size() > whole * 0.06
+
+
+func _split_loot(s: Solid) -> void:
+	var l := s.node as Loot
+	live.erase(l.get_instance_id())
+	seam.clear_on(l)
+	var whole: float = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
+	var total := 0.0
+	for p: Dictionary in s.parts:
+		total += p.vol
+	total = maxf(total, 1e-9)
+	var xf := l.global_transform
+	var com := xf.origin
+	var v := l.linear_velocity
+	var w := l.angular_velocity
+	if not l.freeze:
+		var st := PhysicsServer3D.body_get_direct_state(l.get_rid())
+		if st:
+			com = xf.origin + st.center_of_mass
+	# Halterungen bleiben an dem Stueck, an dem sie sitzen
+	var mounts := []
+	for p in s.parts:
+		mounts.push_back([])
+	for m in l.mounts:
+		var at := xf.affine_inverse() * m.global_position
+		var bi := 0
+		var bd := INF
+		for i in s.g.p.size():
+			var d := at.distance_squared_to(s.g.p[i])
+			if d < bd:
+				bd = d
+				bi = s.comp[i]
+		mounts[bi].push_back(m)
+	var main := 0
+	for k in s.parts.size():
+		if (mounts[k] as Array).size() * 1e6 + s.parts[k].vol > (mounts[main] as Array).size() * 1e6 + s.parts[main].vol:
+			main = k
+	var kg := l.kg
+	var value := l.value
+	var share := l.share
+	var frozen := l.freeze
+	var root: String = l.title.trim_suffix(" (Teil)")
+	var push: Vector3 = xf.basis * (s.wedges[s.wedges.size() - 1].n as Vector3)
+	var main_c: Vector3 = xf * (s.parts[main].center as Vector3 if not frozen else (s.parts[main].box as AABB).get_center())
+	var recoil := Vector3.ZERO
+	for k in s.parts.size():
+		var p: Dictionary = s.parts[k]
+		if k == main:
+			continue
+		var c: Vector3 = xf * (p.center as Vector3 if not frozen else (p.box as AABB).get_center())
+		if not _big(p, whole) or (p.vol < total * 0.003 and (mounts[k] as Array).is_empty()):
+			Fx.sparks(c, push)
+			continue
+		var f: float = p.vol / total
+		var free: bool = (mounts[k] as Array).is_empty()
+		if frozen and free:
+			Slicer.finish([p], Vector3.ONE, [true])
+		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k])
+		o.share = share * f
+		_carry_on(s, o, p, xf)
+		o.info = l.info
+		var away := push * signf(push.dot(c - main_c)) if absf(push.dot(c - main_c)) > 0.001 else push
+		var j := away * 0.12 * minf(o.mass, l.mass)
+		o.linear_velocity = v + w.cross(c - com) + j / o.mass
+		o.angular_velocity = w
+		recoil -= j
+		o.add_collision_exception_with(l)
+		_pairs.push_back([tick + 42, o, l])
+		if root.begins_with("Treibstofftank"):
+			o.vent = xf.basis.inverse() * away * minf(90.0, o.mass * 5.0)
+	var mp: Dictionary = s.parts[main]
+	var mf: float = mp.vol / total
+	l.reshape(mp)
+	l.kg = kg * mf
+	l.mass = maxf(l.kg, 0.25)
+	l.value = int(value * mf * (1.0 if mf > 0.9 else 0.8))
+	l.share = share * mf
+	if l.share < 0.75:
+		l.title = root + " (Teil)"
+	if frozen:
+		var ms: Array[Node3D] = []
+		ms.assign(mounts[main])
+		l.mounts = ms
+		if ms.is_empty():
+			l.loosen()
+	else:
+		l.global_transform = Transform3D(xf.basis, main_c)
+		l.linear_velocity = v + w.cross(main_c - com) + recoil / l.mass
+		l.reset_physics_interpolation()
+	_carry_on(s, l, mp, xf)
+	_system_fails(l, root)
+	split.emit(root, l.share < 0.75)
+
+
+func _carry_on(s: Solid, l: Loot, p: Dictionary, xf: Transform3D) -> void:
+	var n := Solid.new()
+	n.node = l
+	n.mi = l.mesh_i
+	n.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
+	live[l.get_instance_id()] = n
+	var now := l.global_transform if l.is_inside_tree() else l.transform
+	_inherit(s, n, p, xf.affine_inverse() * now.origin, Vector3.ONE)
+
+
+func _piece(id: String, title: String, kg: float, value: int, p: Dictionary, xf: Transform3D, mat: Material, mounts: Array, shapes: Array[Shape3D] = []) -> Loot:
+	var o := Loot.make(id, title, kg, value)
+	o.data = p
+	o.forms = shapes
+	o.look = mat
+	o.is_module = true
+	o.piece = true
+	o.transform = xf
+	o.mounts.assign(mounts)
+	for q: Dictionary in level.brackets:
+		if mounts.has(q.node):
+			q.loot = o
+	level.add_child(o)
+	pieces.push_back(o)
+	stats.pieces += 1
+	for k in range(pieces.size() - 1, -1, -1):
+		if not is_instance_valid(pieces[k]) or pieces[k].is_queued_for_deletion():
+			pieces.remove_at(k)
+	if pieces.size() > MAX_PIECES: # die kleinsten Splitter raeumen
+		var least: Loot = null
+		for x in pieces:
+			if x.mounts.is_empty() and (least == null or x.size < least.size) and x != o:
+				least = x
+		if least:
+			pieces.erase(least)
+			least.queue_free()
+	return o
+
+
+## Zerschnittene Systeme fallen aus.
+func _system_fails(l: Loot, root: String) -> void:
+	if l.field:
+		l.field.queue_free()
+		l.field = null
+	match l.id:
+		"reaktor":
+			if is_instance_valid(level.reactor_field):
+				level.reactor_field.queue_free()
+				level.reactor_light.light_energy = 0.4
+				level.reactor_light.set_meta("e", 0.8)
+				level.flicker.push_back(level.reactor_light)
+			for k in 4:
+				Fx.sparks(l.global_position + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5), Vector3.UP)
+		"tank":
+			if root.begins_with("Treibstofftank"):
+				for k in 3:
+					Fx.dust(l.global_position, Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5))
+		"batteriekern", "navcomputer":
+			Fx.sparks(l.global_position, Vector3.UP)
+
+
+# --- Ergebnis: fest verbaute Teile ---------------------------------------------------------------------
+
+## Beruehrt dieser Punkt Wand oder Huelle?
+func _anchored(p: Vector3) -> bool:
+	for w in level.walls:
+		var q := w.frame.affine_inverse() * p
+		if q.z > 0.13 or q.z < -0.3:
+			continue
+		var x := Vector2(q.x, q.y)
+		for r in w.rects:
+			if r.grow(0.05).has_point(x):
+				var gone := false
+				for h in w.holes:
+					gone = gone or Geometry2D.is_point_in_polygon(x, h)
+				if not gone:
+					return true
+	return false
+
+
+func _split_fixed(s: Solid) -> void:
+	var xf := s.mi.global_transform
+	var rot := Transform3D(xf.basis.orthonormalized(), xf.origin)
+	var held := PackedInt32Array()
+	held.resize(s.parts.size())
+	for i in range(0, s.g.p.size(), 2):
+		if held[s.comp[i]] < 3 and _anchored(xf * (s.g.p[i] as Vector3)):
+			held[s.comp[i]] += 1
+	var rock := String(s.node.get_meta("was", "")) == "" and s.node is StaticBody3D and s.size > 5.0
+	var main := 0
+	for k in s.parts.size():
+		if held[k] * 1e6 + s.parts[k].vol > held[main] * 1e6 + s.parts[main].vol:
+			main = k
+	if rock:
+		held[main] = 1
+	fixed.erase(s)
+	var mat := s.mi.material_override
+	var whole: float = s.size * xf.basis.get_scale().x
+	var room: String = level.sight.room_at(s.box.get_center(), 0.45)
+	var had_shape := s.node is StaticBody3D
+	for k in s.parts.size():
+		var p: Dictionary = s.parts[k]
+		if not _big(p, whole):
+			Fx.sparks(rot * (p.box as AABB).get_center(), Vector3.UP)
+			continue
+		if held[k]:
+			var n: Node3D = StaticBody3D.new() if had_shape else Node3D.new()
+			var m := MeshInstance3D.new()
+			m.mesh = Slicer.to_mesh(p)
+			m.material_override = mat
+			n.add_child(m)
+			if had_shape:
+				(n as StaticBody3D).collision_layer = Player.LAYER_WORLD
+				var c := CollisionShape3D.new()
+				if rock:
+					var tm := ConcavePolygonShape3D.new()
+					tm.set_faces(p.v)
+					c.shape = tm
+				else:
+					var h := ConvexPolygonShape3D.new()
+					h.points = p.hull
+					c.shape = h
+				n.add_child(c)
+			for key: String in ["was", "draussen"]:
+				if s.node.has_meta(key):
+					n.set_meta(key, s.node.get_meta(key))
+			n.transform = rot
+			level.add_child(n)
+			level.sight.add(n, "" if s.node.has_meta("draussen") else room)
+			_register(n, m)
+			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
+		else:
+			_free_part(s, p, rot, mat, Vector3.ZERO)
+	_dark(s.node)
+	s.node.queue_free()
+
+
+func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3) -> Loot:
+	Slicer.finish([p], Vector3.ONE, [true])
+	var was := String(s.node.get_meta("was", "Wrackteil"))
+	var heavy := 1400.0 if s.size > 5.0 and s.node is StaticBody3D and not s.node.has_meta("was") else 130.0
+	var o := _piece(was, _name(was), clampf(p.vol * heavy, 0.3, 4000.0), 1 + int(minf(p.vol * 40.0, 60.0)), p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
+	o.linear_velocity = v + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.08
+	o.angular_velocity = Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.15
+	return o
+
+
+static func _name(was: String) -> String:
+	var n := {"koje": "Koje", "spind": "Spind", "kombuese": "Kombüse", "tisch": "Tisch", "stuhl": "Stuhl", "konsole": "Konsole", "regal": "Regal", "werkbank": "Werkbank", "frachtcontainer": "Frachtcontainer", "lampe_lang": "Lampe",
+		"lueftung": "Lüftung", "rohrbuendel": "Rohr", "schaltkasten": "Schaltkasten", "griffstange": "Haltegriff", "bordcomputer": "Bordcomputer", "schubduese": "Triebwerk", "radiator": "Radiator", "bruecke": "Brücke", "sensorturm": "Sensorturm", "namensschild": "Schriftzug"}
+	return (n.get(was, "Wrackteil") as String) + " (Teil)"
+
+
+func _dark(n: Node3D) -> void:
+	if n.has_meta("licht"):
+		var o: OmniLight3D = n.get_meta("licht")
+		level.flicker.erase(o)
+		o.visible = false
+		Fx.sparks(o.global_position, Vector3.UP)
+
+
+# --- Ergebnis: Loch in der Wand ---------------------------------------------------------------------------
+
+func _open_wall(w: Wall) -> void:
+	var poly: PackedVector2Array = w.out.poly
+	var sl: Vector2 = w.out.sl
+	var p: Dictionary = w.out.parts[1]
+	if (p.v as PackedVector3Array).is_empty():
+		return
+	w.mi.mesh = Slicer.to_mesh(w.out.parts[0])
+	# das Loch umfasst auch den Schlitz drumherum
+	var grown := Geometry2D.offset_polygon(poly, Wall.KERF * 2.0)
+	w.holes.push_back(grown[0] if grown.size() else poly)
+	w.rebuild()
+	level.shade(w.cell)
+	stats.holes += 1
+	var forms: Array[Shape3D] = []
+	var c: Vector3 = p.center
+	for s: PackedVector2Array in Geometry2D.offset_polygon(poly, -0.012):
+		if Geometry2D.is_polygon_clockwise(s):
+			continue
+		for q: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(s):
+			var pts := PackedVector3Array()
+			for x in q:
+				for z: float in [0.0, -0.17]:
+					pts.push_back(w.frame * Vector3(x.x + sl.x * z, x.y + sl.y * z, z) - c)
+			var h := ConvexPolygonShape3D.new()
+			h.points = pts
+			forms.push_back(h)
+	var area := absf(Wall.area2(poly))
+	var o := _piece("wandplatte", "Hüllenplatte" if w.hull else "Wandplatte", area * (90.0 if w.hull else 42.0), 2 + int(area * 14.0), p, Transform3D(Basis.IDENTITY, c), w.mi.material_override, [], forms)
+	o.linear_velocity = w.frame.basis.z * w.side * 0.14
+	var inv := w.frame.affine_inverse()
+	var inside := func(at: Vector3) -> bool:
+		var q := inv * at
+		return q.z > -0.35 and q.z < 0.45 and Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly)
+	# was an diesem Wandstueck hing, kommt mit frei
+	for s: Solid in fixed.duplicate():
+		if s.task >= 0 or not is_instance_valid(s.node):
+			continue
+		var q := inv * s.box.get_center()
+		if not Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly) or absf(q.z) > 5.0:
+			continue
+		var lb := inv * s.box
+		if lb.position.z > 0.15 or lb.end.z < -0.3 or q.z < -0.35:
+			continue
+		fixed.erase(s)
+		var was := String(s.node.get_meta("was", ""))
+		var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
+		if was != "" and flat:
+			var bx := s.mi.mesh.get_aabb().size
+			var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
+			whole.is_module = true
+			whole.look = s.mi.material_override
+			whole.transform = s.mi.global_transform
+			whole.linear_velocity = o.linear_velocity
+			level.add_child(whole)
+		else:
+			var all := Slicer.soup(s.mi.mesh)
+			Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
+			_free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, o.linear_velocity)
+		_dark(s.node)
+		s.node.queue_free()
+	for q: Dictionary in level.brackets.duplicate():
+		if inside.call((q.node as Node3D).global_position):
+			level.brackets.erase(q)
+			(q.loot as Loot).unmount(q.node)
+	for k in Cable.all:
+		for i in k.pts.size():
+			if k.pinned[i] and inside.call(k.pts[i]):
+				k.pinned[i] = 0
+				k.calm = 0.0
+	# Durchblick
+	var here := w.frame * Vector3(poly[0].x, poly[0].y, 0)
+	if w.hull:
+		for cell in level.cells:
+			if cell.box.grow(2.6).has_point(c):
+				level.sight.opened("", cell.name)
+	else:
+		level.sight.opened(w.cell, level.sight.room_at(c - w.frame.basis.z * 0.45))
+	Fx.sparks(here, w.frame.basis.z)
+	split.emit(o.title, false)

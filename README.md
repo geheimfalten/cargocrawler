@@ -1,0 +1,47 @@
+# Cargocrawler
+
+Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch das Wrack der „Anselm Frey“, zerschneidest, was du brauchst, und baust daraus später dein eigenes Schiff.
+
+*A zero-g salvage game made with Godot 4.4.1. You play a ship's marten crawling through a derelict freighter. Everything can be cut, at any angle. The game text is in German.*
+
+![Der Marder trägt einen Batteriekern durch den Gang](docs/bilder/tragen.jpg)
+
+| | |
+|---|---|
+| ![Anflug auf das Wrack](docs/bilder/aussen.jpg) | ![Blick aus dem Hangar auf den Ringplaneten](docs/bilder/tor.jpg) |
+| ![Schräg zerschnittener Reaktor](docs/bilder/schnitt_reaktor.jpg) | ![Loch in der Gangwand](docs/bilder/schnitt_loch.jpg) |
+| ![Der Marder](docs/bilder/kopf.jpg) | ![Im Wartungsschacht](docs/bilder/schacht.jpg) |
+
+## Was schon geht
+
+- **Intelligenter Ragdoll:** Der Marder sucht selbst Halt, stößt sich ab, landet mit den Pfoten an der Wand und räumt Kisten aus dem Weg.
+- **Alles ist schneidbar:** Wände, Hülle, Möbel, Kabel, Reaktor. Jedes Stück behält Masse und Schwung.
+- **Schwerkraft als Bauteil:** Wird eine Schwerkraftplatte abgetrennt, verschwindet ihr Feld.
+- **Bergen:** Fünf Module warten im Wrack auf das eigene Schiff.
+
+## Starten
+
+1. [Godot 4.4.1](https://godotengine.org/download/archive/4.4.1-stable/) herunterladen.
+2. Dieses Repository klonen und `project.godot` in Godot öffnen.
+3. F5 drücken. Beim ersten Öffnen liest Godot die Bilder ein, das dauert einen Moment.
+
+## Steuerung
+
+| Taste | Wirkung |
+|---|---|
+| W A S D, Leertaste, Strg | bewegen, hoch, runter |
+| Maus, Q und E | umsehen, rollen |
+| Umschalt, X | Sprint, bremsen und festhalten |
+| Linke Maustaste, F | greifen, werfen |
+| Rechte Maustaste, Mausrad | Plasmaschneider ziehen, Schnitttiefe |
+| R, L | schlaff werden, Lampe |
+| F1, F11 | Hilfe, Vollbild |
+
+## Mehr
+
+- [TECHNIK.md](TECHNIK.md): Aufbau, Schnitt, Tests
+- [MEILENSTEINE.md](MEILENSTEINE.md): was als Nächstes kommt
+- [MODELL_VORGABEN.md](MODELL_VORGABEN.md): wie die Modelle entstehen
+- `data/`: Schrott aus dem Kessler-Gürtel und die Hinterlassenschaften der Arbeiter
+
+Idee und Gestaltung: geheimfalten. Programmiert mit Claude, modelliert mit Codex. Eine Lizenz ist noch nicht festgelegt, bis dahin sind alle Rechte vorbehalten.
