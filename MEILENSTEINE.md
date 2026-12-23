@@ -69,7 +69,7 @@ Ein runder Ausschnitt in der Bildmitte zeigt, was hinter der Wand liegt: als gr�
 
 Die Probe läuft mit dem ganzen Wrack.
 
-- **Grafik:** Im Browser gibt es nur Godots einfacheren Renderer. Sonnenschatten kosteten dort fast die ganze Bildrate, deshalb trifft die Sonne nur, was draußen ist. Gemessen: rund 42 Bilder pro Sekunde im Hangar auf einer Vega 10, in den ersten Sekunden weniger.
+- **Grafik:** Im Browser gibt es nur Godots einfacheren Renderer. Sonnenschatten kosteten dort fast die ganze Bildrate, deshalb trifft die Sonne nur, was draußen ist. Gemessen auf einer Vega 10 im Hangar: je nach Auslastung 19 bis 42 Bilder pro Sekunde, in den ersten Sekunden etwa 10 bis 14.
 - **Schneiden:** Rechnet auch im Browser im Hintergrund. Die nötigen Server-Einstellungen rüstet ein Service Worker nach. Ohne Threads rechnet der Schneider in kleinen Häppchen (`world/pace.gd`).
 - **Offen:** Bildrate auf schwachen Rechnern, Verhalten in Firefox und Safari, Ladezeit (rund 55 MB).
 
