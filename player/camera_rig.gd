@@ -13,6 +13,8 @@ var _roll_idle := 0.0
 var _fov := 70.0
 var shake := 0.0
 var _cast := SphereShape3D.new()
+var focus: Node3D = null        ## statt des Marders verfolgen (Klaue des Greifarms)
+var skip: Array[Node3D] = []    ## daran stoesst die Kamera dabei nicht
 
 
 func _ready() -> void:
@@ -22,6 +24,26 @@ func _ready() -> void:
 	fov = _fov
 	_cast.radius = 0.13
 	_pivot = p.chest.global_position
+
+
+## Blick auf die Klaue: weiter weg, im Laderaum rueckt die Kamera heran.
+func _follow(dt: float) -> void:
+	var at := focus.get_global_transform_interpolated().origin
+	_pivot = _pivot.lerp(at, 1.0 - exp(-7.0 * dt))
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _cast
+	q.collision_mask = Player.LAYER_WORLD
+	var ex: Array[RID] = []
+	for n in skip:
+		if is_instance_valid(n):
+			ex.push_back((n as CollisionObject3D).get_rid())
+	q.exclude = ex
+	q.transform = Transform3D(Basis.IDENTITY, _pivot)
+	q.motion = rot.z * 5.5
+	var room := maxf(0.8, 5.5 * get_world_3d().direct_space_state.cast_motion(q)[0])
+	_dist = lerpf(_dist, room, 1.0 - exp(-(20.0 if room < _dist else 3.0) * dt))
+	global_transform = Transform3D(rot, _pivot + rot.z * _dist)
+	fov = 70.0
 
 
 func turn(d: Vector2) -> void:
@@ -41,6 +63,9 @@ func _process(dt: float) -> void:
 			var want := (ref_up - f * ref_up.dot(f)).normalized()
 			var ang := rot.y.signed_angle_to(want, f)
 			rot = (Basis(f, ang * minf(1.0, dt * 1.1) * (1.0 - steep)) * rot).orthonormalized()
+	if is_instance_valid(focus):
+		_follow(dt)
+		return
 	p.view = rot
 	var c := p.chest.get_global_transform_interpolated()
 	var h := p.pelvis.get_global_transform_interpolated()

@@ -22,6 +22,11 @@ var task := -1
 var out := {}
 var ready := false
 var side := 1.0
+var xf := Transform3D.IDENTITY             ## Lage der Wand in der Welt (Schiffe bewegen sich)
+var inv := Transform3D.IDENTITY
+var ship: Object                            ## gehoert zu diesem Schiff
+var away := false                           ## Schiff in Fahrt: hier wird nicht geschnitten
+var relief: Array = []                      ## [Rechteck, Hoehe]: aufgesetzte Felder, Wellblech
 
 
 static func area2(p: PackedVector2Array) -> float:
@@ -31,9 +36,25 @@ static func area2(p: PackedVector2Array) -> float:
 	return s * 0.5
 
 
+## Weltlage merken, nach dem Bau und wenn ein Schiff gehalten hat.
+func place() -> void:
+	xf = (body.global_transform if body.is_inside_tree() else body.transform) * frame
+	inv = xf.affine_inverse()
+
+
+## Hoehe der sichtbaren Oberflaeche ueber der Wandebene.
+func height(p: Vector2) -> float:
+	var z := 0.0
+	for q: Array in relief:
+		if (q[0] as Rect2).has_point(p):
+			z = q[1]
+	return z
+
+
 ## Strahl a-b. Liefert den Durchstosspunkt auf der Wand oder INF.
 func hit(a: Vector3, b: Vector3) -> Vector2:
-	var inv := frame.affine_inverse()
+	if away:
+		return Vector2.INF
 	var p := inv * a
 	var q := inv * b
 	var hi := maxf(p.z, q.z)
@@ -165,9 +186,9 @@ func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace
 		var w := Slicer.wedge(at.call(a, 0.5), at.call(a, -0.45), at.call(b, -0.45), at.call(b, 0.5))
 		if w.size():
 			ws.push_back(w)
-	var inv := frame.affine_inverse()
+	var back := frame.affine_inverse()
 	var pick := func(p: Vector3, _near: Array) -> int:
-		var l := inv * p
+		var l := back * p
 		return 1 if Geometry2D.is_point_in_polygon(Vector2(l.x, l.y) - sl * l.z, poly) else 0
 	var parts: Array = await Slicer.divide(s, ws, 2, pick, now, 0.00005, {}, PackedInt32Array(), 0.009, 1, pace)
 	await Slicer.finish(parts, Vector3.ONE, [false, true], pace)

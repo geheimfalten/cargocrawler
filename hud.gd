@@ -21,7 +21,10 @@ var help := true
 var outside := false
 var found := {}               ## untersuchte Hinterlassenschaften
 var places: Array = []        ## [Name, Ort] fuer Wegmarken im freien All
+var ships: Array[Ship] = []
 var fps := 0.0
+var desk := {}                ## Pult im Blick
+var rig: ShipArm              ## Greifarm unter Kontrolle
 var _f: Font
 
 
@@ -56,6 +59,9 @@ func _draw() -> void:
 	var size := get_viewport_rect().size
 	var c := size * 0.5
 	var teal := Color(0.5, 0.95, 0.88)
+	if rig:
+		_rig_view(size, c, teal)
+		return
 	# Fadenkreuz
 	_cut_help(c, teal)
 	if p.cutting or tool.drawing:
@@ -78,13 +84,15 @@ func _draw() -> void:
 		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * u, 8)), Color(1, 0.66, 0.3).lerp(teal, u))
 		_text(c + Vector2(0, 74), "Zug %d von %d N" % [roundi(p.pull), roundi(need)], 15, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 400)
 		_text(c + Vector2(0, 94), "Wegziehen zum Abreißen. Mit den Hinterpfoten an der Wand geht mehr." if need > 190.0 else "Wegziehen zum Abreißen", 13, Color(0.75, 0.82, 0.84), HORIZONTAL_ALIGNMENT_CENTER, 700)
-	elif fix != "" and target == null:
+	elif fix != "" and target == null and desk.is_empty():
 		draw_arc(c, 13, 0, TAU, 32, Color(1, 0.6, 0.3), 1.8, true)
 		_text(c + Vector2(0, 74), fix, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
 		_text(c + Vector2(0, 96), "Sitzt fest, hält rund %d N" % (roundi(fix_need / 10.0) * 10), 14, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
+	if not desk.is_empty() and p.grip == null:
+		_desk_view(c, teal)
 	# Ziel oder getragenes Teil
 	var l: Loot = p.held as Loot if p.held else target
-	if l and is_instance_valid(l) and p.grip == null:
+	if l and is_instance_valid(l) and p.grip == null and desk.is_empty():
 		var at := c + Vector2(0, 74)
 		var kg := ("%.0f kg" % l.kg) if l.kg >= 10.0 else ("%.2f kg" % l.kg).replace(".", ",")
 		_text(at, l.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
@@ -99,7 +107,11 @@ func _draw() -> void:
 			_text(at + Vector2(0, 44), "Linke Maustaste: loslassen    F: werfen", 14, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
 	# Wegmarken im freien All
 	var cam := get_viewport().get_camera_3d()
-	for q: Array in (places if outside else []):
+	var marks := places.duplicate() if outside else []
+	if outside:
+		for s in ships:
+			marks.push_back([s.title + (", hält" if s.parked else ""), s.xf.origin, 22.0])
+	for q: Array in marks:
 		var far: float = p.com.distance_to(q[1])
 		if far < float(q[2]) or cam == null or cam.is_position_behind(q[1]):
 			continue
@@ -150,11 +162,37 @@ func _draw() -> void:
 	if msg_t > 0.0:
 		_text(Vector2(c.x, 236 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
 	_text(Vector2(size.x - 26, size.y - 18), "%d fps" % roundi(fps), 12, Color(0.6, 0.65, 0.68), HORIZONTAL_ALIGNMENT_RIGHT, 100)
+
+
+## Anzeige am Pult: was es kann und wie es um das Schiff steht.
+func _desk_view(c: Vector2, teal: Color) -> void:
+	var s: Ship = desk.ship
+	var row := func(k: int, t: String, z: int, col: Color) -> void: _text(c + Vector2(0, 74 + k * 22), t, z, col, HORIZONTAL_ALIGNMENT_CENTER, 800)
+	draw_arc(c, 13, 0, TAU, 32, teal, 1.8, true)
+	row.call(0, s.title, 19, Color.WHITE)
+	if desk.art == "arm":
+		row.call(1, "B: Greifarm steuern" if s.arm.whole() else "Der Greifarm ist durchtrennt", 15, teal if s.arm.whole() else Color(1, 0.6, 0.3))
+		return
+	var q := s.load_list()
+	row.call(1, "Störung, fliegt nicht mehr" if s.hurt else ("B: Autopilot weiterfliegen lassen" if s.stay else "B: Autopilot anhalten"), 15, Color(1, 0.6, 0.3) if s.hurt else teal)
+	if s.hold.size.x > 3.0:
+		row.call(2, "Laderaum: %d Stück, %d kg, %d Cr" % [q[0], roundi(q[1]), q[2]] if q[0] else "Laderaum: leer", 14, Color(0.8, 0.86, 0.88))
+
+
+func _rig_view(size: Vector2, c: Vector2, teal: Color) -> void:
+	draw_arc(c, 16, 0, TAU, 32, teal if rig.held else Color(1, 1, 1, 0.6), 2.0, true)
+	if rig.held:
+		_text(c + Vector2(0, 74), rig.held.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
+		_text(c + Vector2(0, 96), "%d kg   %d Cr" % [roundi(rig.held.kg), rig.held.value], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
+	_text(Vector2(c.x, size.y - 52), "Greifarm, %s" % rig.ship.title, 17, teal, HORIZONTAL_ALIGNMENT_CENTER, 900)
+	_text(Vector2(c.x, size.y - 28), "W A S D, Leertaste, Strg: Klaue bewegen    Linke Maustaste: greifen und loslassen    B: Pult verlassen", 14, Color(0.85, 0.89, 0.9), HORIZONTAL_ALIGNMENT_CENTER, 1100)
+	if msg_t > 0.0:
+		_text(Vector2(c.x, 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 
 
 ## Schnitthilfe: Vorschau der Form (durchgezogen: geht durch, gestrichelt: zu flach) und die noetige Tiefe.

@@ -24,7 +24,7 @@ func _initialize() -> void:
 
 func find(id: String) -> Loot:
 	for l in Loot.all:
-		if l.id == id and not l.piece: return l
+		if l.id == id and not l.piece and l.get_parent() == m.level: return l
 	return null
 
 func cases() -> Array:
@@ -39,10 +39,10 @@ func cases() -> Array:
 		for q: Array in [["trakt_c7", 0], ["trakt_c3", 1], ["b_kueche", 1], ["b_k4", 2]]:
 			for sh: String in ["kreis", "dreieck"]: out.push_back({"wall": q[0], "axis": q[1], "form": sh})
 		for w: String in ["k_bett", "k_hochbett", "g_kuechenzeile", "g_rundtisch", "g_funkgestell", "c_strebe", "dock_balg", "dock_tankrahmen", "c_erker"]: out.push_back({"was": w, "ang": 23.0})
-		for id: String in ["dock_kapsel", "flug_kreuz"]: out.push_back({"loot": id, "ang": 40.0})
+		for id: String in ["dock_kapsel"]: out.push_back({"loot": id, "ang": 40.0})
 	else:
 		for w: String in ["frachtcontainer", "koje", "spind", "rohrbuendel", "lampe_lang", "regal", "radiator", "bruecke"]: out.push_back({"was": w, "ang": 23.0})
-		for id: String in ["flug_frachter", "rosttuer", "j_kaffeebecher", "j_ventil", "j_huellenplatte", "brocken_1", "truemmer_2"]: out.push_back({"loot": id, "ang": 61.0})
+		for id: String in ["rosttuer", "j_kaffeebecher", "j_ventil", "j_huellenplatte", "brocken_1", "truemmer_2"]: out.push_back({"loot": id, "ang": 61.0})
 		out.push_back({"asteroid": true, "ang": 10.0})
 	return out
 

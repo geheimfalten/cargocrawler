@@ -7,6 +7,7 @@ var _at := 0
 var _on: Array = []       ## [Koerper, lokale Lage] fuer Spuren auf beweglichen Teilen
 var _last := Vector3.INF
 var _body: Object
+var level: Level
 
 
 func _ready() -> void:
@@ -33,6 +34,14 @@ func lift() -> void:
 
 
 func trace(p: Vector3, n: Vector3, body: Object) -> void:
+	if body is StaticBody3D: # aufgesetzte Felder und Wellblech stehen vor oder hinter der Wandebene
+		for w in level.walls:
+			if w.body == body:
+				var q := w.inv * p
+				if absf(q.z) < 0.03:
+					p += w.xf.basis.z * w.height(Vector2(q.x, q.y))
+					n = w.xf.basis.z
+					break
 	if _last != Vector3.INF and body == _body and _last.distance_to(p) < 0.6:
 		var d := p - _last
 		var l := d.length()

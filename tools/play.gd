@@ -74,7 +74,7 @@ func _physics_process(dt: float) -> bool:
 				return true
 			if bat == null:
 				for l in Loot.all:
-					if l.id == all_[i] and not l.mounts.is_empty(): bat = l
+					if l.id == all_[i] and not l.mounts.is_empty() and l.get_parent() == m.level: bat = l
 				step = bat.mounts.size()
 				tl = 0.0
 				wait = 0.0
@@ -217,7 +217,7 @@ func _physics_process(dt: float) -> bool:
 				print("  brennen: %d (hoechstens 3), Marder vom Rueckstoss %.2f m/s" % [Flare.all.size(), m.p.vel.length()])
 				m.p.teleport(Vector3(4.2, -0.6, -1.8), Basis.looking_at(Vector3.RIGHT))
 				for l in Loot.all:
-					if l.id == "tank" and not l.piece: bat = l
+					if l.id == "tank" and not l.piece and l.get_parent() == m.level: bat = l
 				step = 1
 			if step > 0 and step < 28:
 				m.level.cutter.beam(Vector3(4.4, 1.2 - step * 0.14, -1.7), Vector3(7.2, 1.2 - step * 0.14, -1.8), step > 1, null, dt)
@@ -256,12 +256,12 @@ func _physics_process(dt: float) -> bool:
 				return true
 		"basis":
 			var B := Hideout.AT
-			var way := [Vector3(-13, -2, 2), B + Vector3(26, 0, 0), B + Vector3(20, 0, 0), B + Vector3(12, 0, 0), B + Vector3(5.8, 0, 0), B + Vector3(2.8, 0.2, 0.6), B + Vector3(-2.6, 0.2, 0.4), B + Vector3(-6, 0, 0), B + Vector3(-6, 0, 8), B + Vector3(-6, 0, 19), B + Vector3(-6, 0, 24), B + Vector3(-6, 0, 28.7), B + Vector3(-8.0, 0.35, 28.7), B + Vector3(-6, 0, 28.8), B + Vector3(-6, -0.1, 30), B + Vector3(-3.6, 0, 30), B + Vector3(-3.4, 0.35, 31.1), B + Vector3(0.6, 0.35, 31.1)] if not OS.get_cmdline_user_args().has("kabine") else [B + Vector3(-6, 0, 16), B + Vector3(-6, 0, 21.7), B + Vector3(-3.9, 0, 21.7), B + Vector3(-6, 0, 21.7), B + Vector3(-6, 0, 24.2), B + Vector3(-8.0, 0, 24.2), B + Vector3(-6, 0, 24.4), B + Vector3(-6, 0, 30), B + Vector3(-6, 0, 32), B + Vector3(-6, 0, 35)]
+			var way := [Vector3(-13, -2, 2), B + Vector3(26, 0, 0), B + Vector3(20, 0, 0), B + Vector3(12, 0, 0), B + Vector3(5.8, 0, 0), B + Vector3(2.8, 0.2, 0.6), B + Vector3(-2.6, 0.2, 0.4), B + Vector3(-6, 0, 0), B + Vector3(-6, 0, 8), B + Vector3(-6, 0, 19), B + Vector3(-6, 0, 24), B + Vector3(-6, 0, 28.7), B + Vector3(-8.0, 0.35, 28.7), B + Vector3(-6, 0, 28.8), B + Vector3(-6, -0.1, 30), B + Vector3(-3.6, 0, 30), B + Vector3(-3.4, 0.35, 31.1), B + Vector3(0.6, 0.35, 31.1)] if not OS.get_cmdline_user_args().has("kabine") else [B + Vector3(-6, 0, 16), B + Vector3(-6, 0, 21.7), B + Vector3(-3.9, 0, 21.7), B + Vector3(-6, 0, 21.7), B + Vector3(-6, 0, 24.2), B + Vector3(-8.0, 0, 24.2), B + Vector3(-6, 0, 24.4), B + Vector3(-6, 0, 30), B + Vector3(-6, 0, 32), B + Vector3(-6, 0, 35)] if not OS.get_cmdline_user_args().has("oben") else [B + Vector3(-6, 0, 20), B + Vector3(-5.9, 0, 25.6), B + Vector3(-5.75, 1.6, 25.7), B + Vector3(-5.9, 3.2, 25.6), B + Vector3(-6, 3.2, 23.2), B + Vector3(-8.4, 3.3, 23.2), B + Vector3(-6, 3.2, 23.3), B + Vector3(-6, 3.2, 27.3), B + Vector3(-3.6, 3.3, 27.3), B + Vector3(-6, 3.2, 27.6), B + Vector3(-8.3, 3.4, 28.1), B + Vector3(-9.3, 3.6, 29.6), B + Vector3(-8.0, 3.4, 28.2), B + Vector3(-6, 3.2, 28.4), B + Vector3(-6, 3.2, 31.6), B + Vector3(-6.2, 3.8, 33.4), B + Vector3(-6.2, 3.6, 36)]
 			if i == 0 and t < 0.1:
-				if way.size() < 12: m.p.teleport(way[0] - Vector3(0, 0, 3), Basis.looking_at(Vector3(0, 0, 1)))
+				if way.size() < 12 or OS.get_cmdline_user_args().has("oben"): m.p.teleport(way[0] - Vector3(0, 0, 3), Basis.looking_at(Vector3(0, 0, 1)))
 				else: m.p.teleport(Vector3(-5, 0, 0), Basis.looking_at(Vector3(-1, 0, 0)))
-				for s in m.level.ships: s["start"] = s.l.global_position
-			m.p.sprint = way.size() > 12 and i == 1 and m.p.com.distance_to(way[1]) > 12.0
+				for s in m.level.ships: s.set_meta("start", s.xf.origin)
+			m.p.sprint = way.size() == 18 and i == 1 and m.p.com.distance_to(way[1]) > 12.0
 			if i < way.size():
 				go(way[i])
 				if m.p.com.distance_to(way[i]) < (0.8 if i > 1 else 1.6):
@@ -273,22 +273,11 @@ func _physics_process(dt: float) -> bool:
 					if l.note != "" and m.p.held == null and l.global_position.distance_to(m.p.com) < 3.0: m.p.grab(l, l.size)
 				if tl > 0.6:
 					print("  in der Hand: %s, gefunden %d, Hinterlassenschaften im Spiel %d" % [m.p.held.title if m.p.held else "-", m.hud.found.size(), Loot.all.filter(func(x): return x.note != "").size()])
-					for s in m.level.ships: print("  %s: %.0f m geflogen, %.1f m/s" % [s.l.title, s.l.global_position.distance_to(s.start), s.l.linear_velocity.length()])
+					for s in m.level.ships: print("  %s: %.0f m geflogen, %.1f m/s" % [s.title, s.xf.origin.distance_to(s.get_meta("start")), s.speed])
 					print("== basis: ANGEKOMMEN in %.0f s, harte Stoesse %d" % [t, m.p.stats.hard_hits])
 					return true
 			if tl > (30.0 if i < 2 else 9.0):
 				print("== basis: HAENGT vor Punkt %d bei %s" % [i, m.p.com - B])
-				return true
-		"schiffe":
-			if t < 0.03:
-				for s in m.level.ships: s["start"] = s.l.global_position; s["min"] = 99.0; s["weg"] = 0.0; s["vor"] = s.l.global_position
-			for s in m.level.ships:
-				s.weg += s.l.global_position.distance_to(s.vor)
-				s.vor = s.l.global_position
-				if t > 8.0: s.min = minf(s.min, s.l.linear_velocity.length())
-			if t > 170.0:
-				for s in m.level.ships: print("  %s: %.0f m Weg, langsamstes Tempo %.1f m/s, Runde %.0f %%" % [s.l.title, s.weg, s.min, (s.a - (0.0 if s.l.id == "flug_frachter" else (2.2 if s.l.id == "flug_schlepper" else 4.1))) / TAU * 100.0])
-				print("== schiffe fertig")
 				return true
 		"kabel":
 			var c0 := Cable.all.size()
@@ -308,7 +297,7 @@ func _physics_process(dt: float) -> bool:
 		"bergen":
 			if bat == null:
 				for l in Loot.all:
-					if l.id == "batteriekern" and l.position.y < 5: bat = l
+					if l.id == "batteriekern" and l.position.y < 5 and l.get_parent() == m.level: bat = l
 				m.p.teleport(Vector3(-0.4, -0.7, -25.6), Basis.IDENTITY)
 				m.cam.rot = Basis.looking_at(Vector3(-1, -0.45, 0))
 			match step:

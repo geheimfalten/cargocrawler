@@ -26,6 +26,7 @@ var forms: Array[Shape3D] = []
 var look: Material
 var vent := Vector3.ZERO     ## austretendes Gas (lokale Kraft)
 var _cs: Array[CollisionShape3D] = []
+var _exact: Shape3D          ## angeschnitten und noch befestigt: Kollision genau wie das Netz
 
 signal came_loose(l: Loot)
 
@@ -57,7 +58,7 @@ func _ready() -> void:
 		mesh_i.visibility_range_end = 40.0
 	add_child(mesh_i)
 	if piece and forms.is_empty():
-		forms.push_back(_hull(data.hull))
+		_take(data)
 	elif forms.is_empty():
 		forms = shapes_of(id)
 	_shape()
@@ -71,6 +72,7 @@ func _ready() -> void:
 		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		freeze = true
 		collision_layer = Player.LAYER_ITEM | Player.LAYER_WORLD
+		_shape()
 
 
 func _exit_tree() -> void:
@@ -88,6 +90,9 @@ func loosen() -> void:
 	if not freeze:
 		return
 	freeze = false
+	if _exact:
+		_exact = null
+		_shape()
 	collision_layer = Player.LAYER_ITEM
 	sleeping = false
 	angular_velocity = Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.25
@@ -121,11 +126,26 @@ static func _hull(pts: PackedVector3Array) -> ConvexPolygonShape3D:
 	return h
 
 
+## Formen eines Schnittstuecks: hohle und durchloecherte Teile aus vielen kleinen Bloecken.
+func _take(p: Dictionary) -> void:
+	forms = []
+	for q: PackedVector3Array in p.get("forms", []):
+		var h := ConvexPolygonShape3D.new()
+		h.points = q
+		forms.push_back(h)
+	if forms.is_empty():
+		forms.push_back(_hull(p.hull))
+	_exact = Slicer.exact(p.v) if freeze or not mounts.is_empty() else null
+
+
 func _shape() -> void:
 	for c in _cs:
 		c.queue_free()
 	_cs.clear()
-	for f in forms:
+	var use := forms
+	if freeze and _exact:
+		use = [_exact]
+	for f in use:
 		var c := CollisionShape3D.new()
 		c.shape = f
 		add_child(c)
@@ -136,6 +156,6 @@ func _shape() -> void:
 func reshape(p: Dictionary) -> void:
 	mesh_i.mesh = Slicer.to_mesh(p)
 	size = mesh_i.mesh.get_aabb().size.length() * 0.58
-	forms = [_hull(p.hull)]
+	_take(p)
 	_shape()
 	sleeping = false

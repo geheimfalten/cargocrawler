@@ -8,8 +8,10 @@ Stand: 24.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 |---|---|---|
 | 0 ✅ | Öffentliches Git | Repository mit Bildern, Anleitung und dieser Liste ist online |
 | 1 ✅ | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
+| 2 ✅ | Begehbare Schiffe | Alle drei Schiffe lassen sich betreten, beladen und zerschneiden, der Greifarm lässt sich steuern |
 | als Nächstes | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
-| 3 | Orbit | Tag und Nacht wechseln alle vier Minuten und verändern das Spiel |
+| Vorschlag für 3 | Bordcomputer und erste Reise | Ein beladener Frachter bringt den Marder zu einem zweiten Ort und zurück |
+| zurückgestellt | Orbit | siehe unten |
 | 4 (Unterschlupf und Crewtrakt stehen) | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
 | 5 | Level, Stufe 3 und 4 | Bug, Brücke und das Ende der Geschichte sind spielbar |
 
@@ -64,17 +66,29 @@ Taste V. Ein runder Ausschnitt in der Bildmitte zeigt, was hinter der Wand liegt
 - Sichtbar werden Leitungen, Tanks, Möbel und Loses. Angefangene Schnitte und Hohlräume fehlen noch.
 - Nahe am laufenden Reaktor überstrahlt das Bild. Wer ihn abschaltet, sieht dort mehr.
 
-## 3. Orbit
+## 2. Begehbare Schiffe ✅
 
-Ein Umlauf dauert vier Minuten: etwa zweieinhalb Minuten Sonne, anderthalb Minuten Schatten.
+Die drei Schiffe nach den Skizzen des Autors fliegen weiter frei durch das Trümmerfeld. Ihre Außenform ist geblieben, innen sind sie ausgehöhlt.
 
-- Der Planet bleibt vor dem Hangartor stehen, Sonne und Sterne wandern. Sonne und Planet müssen dafür aus dem Himmelsbild gelöst werden.
-- Sonnenlicht wandert durch Luken und durch **selbst geschnittene Löcher** über die Wände.
-- **Tag:** Solarpaneele liefern Strom, manche Türen und Lüfter laufen nur dann.
-- **Nacht:** Es ist dunkel, Lüfter stehen still, Fackeln und Scanner werden wichtig.
-- Beim Wechsel knackt der Rumpf, und lose Teile verschieben sich leicht.
+| Schiff | Innen | Hinein |
+|---|---|---|
+| Frachter K-47 | Kabine, Laderaum mit drei Feldern für je einen Container, Maschinenraum | Seitentor, Dachluke |
+| Schlepper MU-87 | Kabine mit zwei Fenstern, Laderaum | Hecktor |
+| Bergungskreuz KX-4 | kleine Kabine mit Notkoje | Serviceklappe auf dem Deck |
 
-So wird der Umlauf zur Uhr des Levels: Manche Wege gehen nur nachts, manche nur bei Tag.
+- Kommt der Marder näher als 24 m, hält der Autopilot an. Das Schiff steht dann fest im Raum, deshalb wackelt an Bord nichts.
+- Taste B am **Steuerpult** schaltet den Autopiloten und zeigt, was im Laderaum liegt. An der **Armsteuerung** von Frachter und Schlepper übernimmt sie den Greifarm.
+- Fracht reist mit. Wände, Rumpf, Möbel, Scheiben und Arm sind schneidbar. Ein beschädigtes Schiff fliegt nicht mehr weiter.
+
+## 3. Vorschlag: Bordcomputer und erste Reise
+
+- Am Steuerpult ein Ziel wählen, der Frachter bringt Marder und Ladung hin.
+- **Tempo ohne Wackeln:** Auf der Reise steht das Schiff in der Physik still, und die Umgebung zieht vorbei. Tempo zeigen Staub, nahe Brocken, wanderndes Licht und eine leicht bebende Kamera. Ladung verrutscht nur bei einem harten Manöver.
+- Der Funkraum im Crewtrakt ruft ein Schiff ans Dock. Damit bekommen auch die Computer dort eine Aufgabe.
+
+## Orbit (zurückgestellt)
+
+Tag und Nacht im Vier-Minuten-Takt würden jeden Raum doppelt bestimmen: Wege und Rätsel müssten in Sonne und Schatten funktionieren. Der Gewinn fürs Spiel ist unsicher. Lichtwechsel gibt es stattdessen dort, wo sie etwas bedeuten, zum Beispiel wenn ein durchtrenntes Kabel ein Deck verdunkelt.
 
 ## 4 und 5. Das größere Wrack
 
@@ -95,7 +109,7 @@ Die Räume passen in Rumpfteile, die von außen schon da sind.
 | Stufe | Ort | Was im Weg ist | Wege hinein | Was man gewinnt |
 |---|---|---|---|---|
 | 1 | heutiges Wrack | wenig | offen | Tank, Düse, Übersicht |
-| 2 | Heck: Maschinenraum und Frachtraum | Lüfterschacht läuft | nachts, Strom kappen oder mit einer Wandplatte blockieren | Strom für das Vorschiff |
+| 2 | Heck: Maschinenraum und Frachtraum | Lüfterschacht läuft | Strom kappen oder mit einer Wandplatte blockieren | Strom für das Vorschiff |
 | 3 | Bug: Krankenstation und Kühlraum | Asteroid steckt im Gang | außen herum oder durch Schacht und Zwischenwand | Navigationsdaten |
 | 4 | Turm: Brücke | Schleuse ohne Strom, Tür klemmt | Strom aus dem Heck holen oder durch die Zwischenwand schneiden | Bordcomputer, Logbuch |
 
@@ -104,7 +118,7 @@ Hin und zurück: Das Heck liefert Strom, erst damit öffnet die Schleuse zur Br�
 ### Beispiel: der Lüfterschacht
 1. Strömung zieht zum Lüfter, eine geworfene Fackel zeigt es.
 2. Der Scanner zeigt das Stromkabel hinter der Wand.
-3. Lösungen: Kabel kappen (dann geht auch das Licht aus), auf die Nacht warten oder eine schwere Wandplatte hineinwerfen.
+3. Lösungen: Kabel kappen (dann geht auch das Licht aus) oder eine schwere Wandplatte hineinwerfen.
 4. Danach sitzt dahinter eine verzogene Tür: abreißen, wenn beide Pfoten Halt finden, sonst Scharniere schneiden.
 
 ## Geschichte
@@ -131,7 +145,5 @@ Container, außen am Asteroiden festgeklammert, nach Grundriss und Moodboard des
 - Fenster und Kanzeln sind offen: Man kann auch von außen hineinschlüpfen.
 - Am Ende des Flurs hängt eine Versorgungskapsel an vier Halterungen am Dock. Sie lässt sich losschneiden.
 - Alles ist schneidbar, auch die Containerwände.
-
-### Freifliegende Schiffe ✅
-
-Drei Schiffe nach den Skizzen des Autors fliegen frei durch das Trümmerfeld und sind nirgends festgemacht: der **Frachter** mit Greifarm, der **Schlepper** (Industrial, Multi, Utility, Repair) und das **Kreuz** mit vier Auslegern (Modell vom Autor).
+- Die Kabinen sind vom Autor abgenommen (24.12.2026).
+- **Zweite Etage:** Eine Luke mit Leiter führt aus dem Flur nach oben zu Waschraum, Vorratslager, Aufenthaltsraum mit großem Fenster und Ausguck über dem Dock.

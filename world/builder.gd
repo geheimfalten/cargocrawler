@@ -26,6 +26,8 @@ const STYLES := {
 	"tuer": {"base": "5a6064", "alt": "5a6064", "accent": "d9b44a", "panel": 3.0, "rough": 0.5, "rib": 0.0},
 	"kabine": {"base": "b3ab95", "alt": "989179", "accent": "7a3b34", "panel": 1.3, "rough": 0.62, "rib": 0.0},
 	"trakt": {"base": "7d8772", "alt": "687260", "accent": "d9b44a", "panel": 1.4, "rough": 0.62, "rib": 0.0},
+	"schiff": {"base": "b0a88f", "alt": "7f8a76", "accent": "c8743a", "panel": 1.1, "rough": 0.62, "rib": 0.0},
+	"laderaum": {"base": "6c7566", "alt": "57604f", "accent": "d9a03a", "panel": 1.35, "rough": 0.7, "rib": 0.0},
 	"huelle": {"base": "a3a39a", "alt": "8d8f89", "accent": "c8743a", "panel": 3.2, "rough": 0.6, "rib": 0.0},
 	# Crewcontainer: Wellblech im Rahmen
 	"c_gruen": {"base": "5f6b52", "alt": "4c5743", "blech": true},
@@ -139,7 +141,7 @@ static func build(cell: Cell, fs: Array, facing: float, rng: RandomNumberGenerat
 			var lc := inv * c
 			wall.rects.push_back(Rect2(lc.x - w * 0.5, lc.y - h * 0.5, w, h))
 			k.push_x(Transform3D(Basis(right, up, n), c))
-			_wall(k, w, h, st, cell.style, a, rng)
+			_wall(k, w, h, st, cell.style, a, rng, wall, Vector2(lc.x, lc.y))
 			k.pop()
 		for g: Rect2 in by_side[key][0].gaps:
 			var p := Vector3.ZERO
@@ -160,13 +162,14 @@ static func build(cell: Cell, fs: Array, facing: float, rng: RandomNumberGenerat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(mi)
 		wall.mi = mi
+		wall.place()
 		walls.push_back(wall)
 	return body
 
 
-static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String, axis: int, rng: RandomNumberGenerator) -> void:
+static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String, axis: int, rng: RandomNumberGenerator, wall: Wall, mid: Vector2) -> void:
 	if st.has("blech"):
-		_sheet(k, w, h, st, rng)
+		_sheet(k, w, h, st, rng, wall, mid)
 		return
 	var hull := style == "huelle"
 	var deep := 0.17 if not hull else 0.12
@@ -196,12 +199,15 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			if not small:
 				if q < 0.26:      # aufgesetztes Feld
 					k.mat(alt.darkened(0.12), 0.35, 0.5).box(Vector3(pw * 0.72, ph * 0.66, 0.02), 0.008, Vector3(0, 0, 0.036))
+					wall.relief.push_back([_area(mid + Vector2(c.x, c.y), pw * 0.72, ph * 0.66), 0.016])
 				elif q < 0.34:    # Lueftungsschlitze
 					k.mat(Color("23282c"), 0.3, 0.6)
 					for s in 5:
 						k.box(Vector3(pw * 0.55, 0.022, 0.014), 0.004, Vector3(0, (s - 2) * minf(0.07, ph * 0.12), 0.033))
+						wall.relief.push_back([_area(mid + Vector2(c.x, c.y + (s - 2) * minf(0.07, ph * 0.12)), pw * 0.55, 0.022), 0.01])
 				elif q < 0.42:    # Farbstreifen
 					k.mat(acc, 0.05, 0.6).box(Vector3(pw - 0.05, 0.09 if not hull else 0.3, 0.008), 0.002, Vector3(0, ph * 0.22, 0.032))
+					wall.relief.push_back([_area(mid + Vector2(c.x, c.y + ph * 0.22), pw - 0.05, 0.09 if not hull else 0.3), 0.006])
 				elif q < 0.47 and axis != 1:
 					k.mat(acc.darkened(0.1), 0.0, 0.7).push(Vector3(-pw * 0.18, -ph * 0.26, 0.0306))
 					k.label(["AF-%d" % rng.randi_range(10, 99), "DECK %d" % rng.randi_range(1, 4), "HBS", "O2", "LOX"][rng.randi() % 5], 0.075 if not hull else 0.5)
@@ -214,8 +220,12 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			k.pop()
 
 
+static func _area(c: Vector2, w: float, h: float) -> Rect2:
+	return Rect2(c.x - w * 0.5, c.y - h * 0.5, w, h)
+
+
 ## Containerwand: Rahmen aus Traegern, dazwischen Wellblech mit Beulen und Flicken.
-static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNumberGenerator) -> void:
+static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNumberGenerator, wall: Wall, mid: Vector2) -> void:
 	var base := Color(st.base as String)
 	var alt := Color(st.alt as String)
 	k.mat(alt.darkened(0.25), 0.35, 0.7)
@@ -230,6 +240,7 @@ static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNu
 	var ih := h - rim * 2.0
 	if iw < 0.12 or ih < 0.12:
 		return
+	wall.relief.push_back([_area(mid, iw, ih), -0.12])
 	var n := maxi(1, roundi(iw / 0.27))
 	for i in n:
 		var c := base.lerp(alt, rng.randf() * 0.5).darkened(rng.randf() * 0.1)
@@ -237,6 +248,7 @@ static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNu
 		k.mat(c, 0.35, 0.6)
 		k.push(Vector3(x, 0, -0.085), Vector3(0, rng.randf_range(-3.0, 3.0) if rng.randf() < 0.2 else 0.0, 0))
 		k.box(Vector3(iw / n * 0.62, ih, 0.07), 0.022)
+		wall.relief.push_back([_area(mid + Vector2(x, 0), iw / n * 0.62, ih), -0.05])
 		k.pop()
 	if iw > 1.2 and ih > 1.2 and rng.randf() < 0.5: # aufgeschweisster Flicken
 		k.mat(Color("7a5038"), 0.6, 0.7)

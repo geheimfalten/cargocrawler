@@ -7,8 +7,11 @@ var cam: CameraRig
 var view: PlayerView
 var tool: CutTool
 var turn_axis := 0.0
+var reach := Vector3.ZERO       ## Steuerung der Klaue
 var scanner: Scanner
 var fix: Cutter.Solid = null    ## fest verbautes Teil im Blick, das sich abreissen laesst
+var rig: ShipArm = null         ## Greifarm, der gerade gesteuert wird
+var desk := {}                  ## Pult im Blick: {node, art, ship}
 var _over := 0.0
 var cut_down := false       ## Schneidtaste (oder Testbot)
 var hud: Hud
@@ -36,6 +39,7 @@ func _ready() -> void:
 	p = Player.new()
 	p.position = Vector3(-1.5, 0.2, 1.0)
 	add_child(p)
+	level.player = p
 	p.teleport(Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
 	cam = CameraRig.new()
 	cam.p = p
@@ -52,8 +56,6 @@ func _ready() -> void:
 	add_child(scanner)
 	tool.scanner = scanner
 	cam.make_current()
-	if RenderingServer.get_current_rendering_method() != "forward_plus":
-		_light_diet()
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	hud = Hud.new()
@@ -61,6 +63,7 @@ func _ready() -> void:
 	hud.tool = tool
 	hud.scanner = scanner
 	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0], ["Anselm Frey", Vector3(-9, 0, 0), 30.0]]
+	hud.ships = level.ships
 	ui.add_child(hud)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
@@ -77,86 +80,15 @@ func _ready() -> void:
 		if f > 1.2:
 			Fx.dust(w, n))
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
-	if not bot and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if OS.has_feature("web"):
-		if str(JavaScriptBridge.eval("location.search")).contains("probe"):
-			_probe()
-		hud.say("Ins Bild klicken, um die Maus zu fangen. Bring brauchbare Teile ins orange Bergenetz.", 12.0)
-		return
 	hud.say("Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
-
-
-## Browser: Schatten kosten dort fast die ganze Bildrate. Die Sonne trifft deshalb nur, was wirklich draussen ist
-## (Ebene 2), und durchs Hangartor scheint ein eigener Strahler.
-func _light_diet() -> void:
-	view.lamp.shadow_enabled = false
-	var sun := level.sight.sun
-	sun.shadow_enabled = false
-	sun.light_cull_mask = 2
-	level.sight.by_layer = true
-	level.sight.sort_layers()
-	var beam := SpotLight3D.new()
-	beam.look_at_from_position(Vector3(-7.4, 1.6, 2.6) + Level.SUN * 3.0, Vector3(-3.0, -2.6, -0.6), Vector3.UP)
-	beam.light_color = sun.light_color
-	beam.light_energy = 9.0
-	beam.spot_range = 15.0
-	beam.spot_angle = 34.0
-	beam.spot_attenuation = 0.4
-	level.add_child(beam)
-
-
-## Selbsttest im Browser (Adresse mit ?probe): fliegen, Rosttuer zerschneiden, Werte in die Konsole schreiben.
-func _probe() -> void:
-	bot = true
-	await get_tree().create_timer(2.0).timeout
-	var t := Time.get_ticks_msec()
-	var f := Engine.get_frames_drawn()
-	var from := p.com
-	p.move = Vector3(0, 0, -1)
-	await get_tree().create_timer(2.5).timeout
-	p.move = Vector3.ZERO
-	print("PROBE Threads %s, %.0f Bilder pro Sekunde, geflogen %.1f m" % [level.cutter.threads, (Engine.get_frames_drawn() - f) * 1000.0 / (Time.get_ticks_msec() - t), from.distance_to(p.com)])
-	print("PROBE Grafik %s, Physik %.1f ms, %d Zeichenaufrufe" % [JavaScriptBridge.eval("(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'?'})()"), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
-	if str(JavaScriptBridge.eval("location.search")).contains("bremse"):
-		for q: Array in [["alles an", func() -> void: pass], ["ohne Sonnenschatten", func() -> void: level.sight.sun.shadow_enabled = false], ["ohne Leuchten", func() -> void: env.glow_enabled = false], ["halbe Aufloesung", func() -> void: get_viewport().scaling_3d_scale = 0.35],
-				["ohne Lampen", func() -> void:
-					for o in level.get_children():
-						if o is OmniLight3D: o.visible = false], ["ohne Spiegelsonden", func() -> void:
-					for o in level.get_children():
-						if o is ReflectionProbe: o.visible = false], ["ohne Kabel", func() -> void:
-					for c: Cable in Cable.all.duplicate(): c.queue_free()
-					Cable.all.clear()], ["Welt unsichtbar", func() -> void: level.visible = false], ["ohne Physik", func() -> void: get_tree().paused = true]]:
-			(q[1] as Callable).call()
-			await get_tree().create_timer(0.4).timeout
-			var t0 := Time.get_ticks_msec()
-			var f0 := Engine.get_frames_drawn()
-			await get_tree().create_timer(1.6).timeout
-			print("PROBE %s: %.0f fps, Physik %.1f ms, Zeichnen %d" % [q[0], (Engine.get_frames_drawn() - f0) * 1000.0 / (Time.get_ticks_msec() - t0), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
-		print("PROBE Schnitt entfaellt")
-		return
-	var n: int = level.cutter.stats.pieces
-	t = Time.get_ticks_msec()
-	for k in 31: # schraeg durch die ganze Tuer
-		var x := lerpf(-1.1, 1.1, k / 30.0)
-		level.cutter.beam(Vector3(x, 1.3, -7.0), Vector3(x * 0.8, -1.4, -9.0), k > 0, null, 1.0 / 60.0)
-		await get_tree().physics_frame
-	var cut := false
-	while not cut and Time.get_ticks_msec() - t < 25000:
-		await get_tree().process_frame
-		cut = level.cutter.stats.pieces > n
-	f = Engine.get_frames_drawn()
-	var t2 := Time.get_ticks_msec()
-	await get_tree().create_timer(4.0).timeout
-	print("PROBE danach %.0f Bilder pro Sekunde im Hangar" % ((Engine.get_frames_drawn() - f) * 1000.0 / (Time.get_ticks_msec() - t2)))
-	print("PROBE Schnitt %s nach %d ms, %d Stuecke, laengste Rechnung %d ms" % ["gelungen" if cut else "FEHLT", t2 - t, level.cutter.stats.pieces, level.cutter.stats.slowest])
-	bot = false
 
 
 func _keys() -> void:
 	var m := {"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "hoch": KEY_SPACE, "runter": KEY_CTRL, "roll_l": KEY_Q, "roll_r": KEY_E,
 		"sprint": KEY_SHIFT, "bremse": KEY_X, "werfen": KEY_F, "schlaff": KEY_R, "lampe": KEY_L, "hilfe": KEY_F1,
-		"form1": KEY_1, "form2": KEY_2, "form3": KEY_3, "form4": KEY_4, "fackel": KEY_G, "scanner": KEY_V}
+		"form1": KEY_1, "form2": KEY_2, "form3": KEY_3, "form4": KEY_4, "fackel": KEY_G, "scanner": KEY_V, "bedienen": KEY_B}
 	for a: String in m:
 		if InputMap.has_action(a):
 			continue
@@ -190,12 +122,8 @@ func _environment() -> void:
 	we.environment = env
 	add_child(we)
 	get_viewport().scaling_3d_scale = 0.77
-	if RenderingServer.get_current_rendering_method() == "forward_plus":
-		get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
-	else: # Browser: einfacherer Renderer, dafuer heller abgestimmt
-		env.tonemap_exposure = 1.7
-		env.ambient_light_energy = 0.4
-		get_viewport().scaling_3d_scale = 0.7
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	get_viewport().use_occlusion_culling = not OS.get_cmdline_user_args().has("ohneblende")
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -207,7 +135,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			if tool.drawing:
+			if rig:
+				rig.grip()
+			elif tool.drawing:
 				tool.cancel()
 			else:
 				use()
@@ -216,7 +146,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			p.beam_depth = maxf(0.1, p.beam_depth - 0.1)
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if (e as InputEventKey).keycode == KEY_ESCAPE:
+		if e.is_action("bedienen"):
+			operate()
+		elif rig:
+			pass
+		elif (e as InputEventKey).keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		elif (e as InputEventKey).keycode == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -235,6 +169,62 @@ func _unhandled_input(e: InputEvent) -> void:
 			for k in 4:
 				if e.is_action("form%d" % (k + 1)):
 					tool.pick(k)
+
+
+## Pult bedienen: Autopilot schalten oder den Greifarm uebernehmen.
+func operate() -> void:
+	if rig:
+		_leave_rig()
+		return
+	if desk.is_empty():
+		hud.say("Kein Pult in Reichweite", 2.0)
+		return
+	var s: Ship = desk.ship
+	if s.hurt:
+		hud.say("Störung: Das Schiff ist beschädigt, der Autopilot bleibt aus." if desk.art == "steuer" else "Störung: Der Arm bekommt keinen Strom mehr.")
+		if desk.art == "steuer" or not s.arm.whole():
+			return
+	if desk.art == "steuer":
+		s.stay = not s.stay
+		s.told = true
+		hud.say("Autopilot hält die Position" if s.stay else "Autopilot frei: Das Schiff fliegt weiter, sobald du weg bist", 4.0)
+		return
+	rig = s.arm
+	rig.active = true
+	cam.focus = rig.claw
+	cam.skip = rig.parts
+	hud.rig = rig
+
+
+func _leave_rig() -> void:
+	rig.active = false
+	rig = null
+	hud.rig = null
+	cam.focus = null
+
+
+## Pult im Blick, hoechstens zwei Meter entfernt.
+func _find_desk(o: Vector3, d: Vector3) -> void:
+	desk = {}
+	hud.desk = {}
+	if p.held or rig:
+		return
+	var bd := 2.1
+	for s in level.ships:
+		if not s.parked:
+			continue
+		for q in s.stations:
+			if not is_instance_valid(q.node) or q.node.is_queued_for_deletion():
+				continue
+			var n: Node3D = q.node
+			var far := n.global_position.distance_to(p.chest.global_position)
+			var x := n.global_transform.affine_inverse()
+			var b := (n.get_child(n.get_child_count() - 1) as MeshInstance3D).mesh.get_aabb().grow(0.12)
+			var near := (n.global_position - o).normalized().dot(d) > 0.86 # grob hinsehen genuegt
+			if far < bd and (near or b.intersects_segment(x * o, x * (o + d * 4.5))):
+				bd = far
+				desk = {"node": n, "art": q.art, "ship": s}
+	hud.desk = desk
 
 
 func use() -> void:
@@ -266,7 +256,8 @@ func flare(dir: Vector3) -> void:
 ## Festigkeit der Befestigungen in N. Frei schwebend schafft der Marder rund 190, mit beiden Hinterpfoten rund 780.
 const GRIP := {"batteriekern": 700.0, "navcomputer": 350.0, "tank": 2000.0, "schubduese": 1600.0, "cockpit": 3000.0, "reaktor": 4000.0, "schwerkraftplatte": 900.0, "rosttuer": 1500.0, "dock_kapsel": 6000.0,
 	"lampe_lang": 150.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
-	"g_feuerloescher": 120.0, "g_kartenwand": 130.0, "g_deckenleuchte": 150.0, "g_drehhocker": 450.0, "g_leitstuhl": 600.0, "g_wassertank": 650.0, "c_schild": 220.0, "c_lamellen": 380.0, "c_strahler": 260.0, "c_kabelkasten": 700.0, "c_antennenreihe": 560.0, "dock_schaltpult": 680.0, "rohrbuendel": 500.0}
+	"g_feuerloescher": 120.0, "g_kartenwand": 130.0, "g_deckenleuchte": 150.0, "g_drehhocker": 450.0, "g_leitstuhl": 600.0, "g_wassertank": 650.0, "c_schild": 220.0, "c_lamellen": 380.0, "c_strahler": 260.0, "c_kabelkasten": 700.0, "c_antennenreihe": 560.0, "dock_schaltpult": 680.0, "rohrbuendel": 500.0,
+	"s_ueberkopf": 420.0, "s_schalttafel": 380.0, "s_bordlampe": 110.0, "s_staunetz": 260.0, "s_pilotensitz": 700.0, "s_seitenpult": 650.0, "l_zurrschiene": 300.0, "m_werkzeugwand": 280.0, "frachtcontainer": 1800.0}
 
 
 func strength(n: Node3D) -> float:
@@ -362,6 +353,21 @@ func _physics_process(dt: float) -> void:
 		cut_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		p.cutting = cut_down and tool.mode == CutTool.FREE
 		turn_axis = Input.get_axis("roll_r", "roll_l")
+		if rig: # die Tasten bewegen jetzt die Klaue, der Marder haelt sich am Pult fest
+			reach = p.move
+			p.move = Vector3.ZERO
+			p.sprint = false
+			p.brake = true
+			cut_down = false
+			p.cutting = false
+	if rig:
+		if not rig.whole() or p.tension < 0.4:
+			_leave_rig()
+		else:
+			rig.steer(cam.global_basis * reach, dt)
+			if rig.note != "":
+				hud.say(rig.note, 2.0)
+				rig.note = ""
 	cam.roll = 0.0 if tool.drawing else turn_axis
 	_aim()
 	tool.step(dt, cut_down, turn_axis, cam.global_position, cam.global_basis)
@@ -373,7 +379,7 @@ func _physics_process(dt: float) -> void:
 	elif p.cutting and p.tension > 0.4:
 		if p.beam_on:
 			level.cutter.beam(p.beam_from, p.beam_to, _was_cutting and not _snapped and not _was_snapped, p.held, dt)
-			if p.beam_hit:
+			if p.beam_hit and is_instance_valid(p.beam_body):
 				level.cutter.seam.trace(p.beam_to - (p.beam_to - p.beam_from).normalized() * p.beam_depth, p.beam_n, p.beam_body)
 			else:
 				level.cutter.seam.lift()
@@ -393,10 +399,12 @@ func _physics_process(dt: float) -> void:
 	if _t % 15 == 0:
 		_net()
 	hud.outside = level.sight.where == ""
-	if level.sight.by_layer and _t % 10 == 0:
-		Sight.layer(view, level.sight.room_at(p.com, 0.2) == "")
 	# Im Schiff richtet sich die Kamera am Schiff aus, draussen nicht
-	cam.ref_up = Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) or Hideout.TRACT.grow(3.0).has_point(p.com - Hideout.AT) else Vector3.ZERO
+	var up := Vector3.ZERO
+	for s in level.ships: # an Bord zaehlt das Oben des Schiffs
+		if s.parked and (s.aboard(p.com) or rig == s.arm and rig != null):
+			up = s.global_basis.y
+	cam.ref_up = up if up != Vector3.ZERO else Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) or Hideout.TRACT.grow(3.0).has_point(p.com - Hideout.AT) else Vector3.ZERO
 
 
 func _aim() -> void:
@@ -431,6 +439,8 @@ func _aim() -> void:
 	if not h.is_empty() and h.collider is Loot and (h.position as Vector3).distance_to(p.chest.global_position) < 2.3:
 		best = h.collider
 	hud.target = best
+	if _t % 6 == 0:
+		_find_desk(o, d)
 	if _t % 3 == 0:
 		_find_fix(o, d)
 		hud.fix = "" if fix == null else Cutter._name(fix.node.get_meta("was")).trim_suffix(" (Teil)")

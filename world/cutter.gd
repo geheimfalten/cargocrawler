@@ -26,12 +26,17 @@ class Solid:
 	var parts: Array = []
 	var comp := PackedInt32Array()
 	var size := 0.1
+	var grain := 0.1              ## Massstab fuer Toleranzen der Schnittbahn
 	var hold := 1.0
+	var ship: Ship                ## Teil eines Schiffs
+	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
 
 const MAX_PIECES := 110
 
 var level: Level
 var fixed: Array[Solid] = []
+var hot: Array[Solid] = []        ## angeschnittene feste Teile, nur die brauchen Rechenzeit
+var hot_walls: Array[Wall] = []
 var live := {}                    ## Instanz-Id -> Solid, solange daran geschnitten wird
 var jobs: Array[Solid] = []
 var wall_jobs: Array[Wall] = []
@@ -50,6 +55,7 @@ signal split(title: String, broken: bool)
 
 func setup() -> void:
 	seam = Seam.new()
+	seam.level = level
 	level.add_child(seam)
 	for n in level.get_children():
 		if n is Loot or n is Cable or n is Seam or n is GPUParticles3D or n is Light3D or n is ReflectionProbe or n is Forces:
@@ -70,14 +76,16 @@ func setup() -> void:
 		_register(n, mi)
 
 
-func _register(n: Node3D, mi: MeshInstance3D) -> void:
+func _register(n: Node3D, mi: MeshInstance3D) -> Solid:
 	var s := Solid.new()
 	s.node = n
 	s.mi = mi
 	s.fixed = true
 	s.box = mi.global_transform * mi.mesh.get_aabb()
 	s.size = mi.mesh.get_aabb().get_longest_axis_size()
+	s.fine = clampf(s.box.get_longest_axis_size() / 0.14, 24.0, 64.0 if n.has_meta("was") else 40.0)
 	fixed.push_back(s)
+	return s
 
 
 ## Ein Tick Strahl von a nach b. joined: der Strahl lief schon im letzten Tick (dann zaehlt die ueberstrichene Flaeche).
@@ -90,6 +98,8 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 	for s in fixed:
 		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b):
 			_mark(s, a, b)
+			if s.last_tick >= 0 and not hot.has(s):
+				hot.push_back(s)
 	var mid := (a + b) * 0.5
 	var half := a.distance_to(b) * 0.5
 	for l in Loot.all:
@@ -101,6 +111,7 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 			s.node = l
 			s.mi = l.mesh_i
 			s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
+			s.fine = clampf(s.size / 0.14, 24.0, 48.0)
 			live[l.get_instance_id()] = s
 		_mark(s, a, b)
 	for w in level.walls:
@@ -111,8 +122,10 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 			w.draw(h)
 		else:
 			w.last = h
-			w.dir = w.frame.basis.inverse() * (b - a).normalized()
+			w.dir = w.inv.basis * (b - a).normalized()
 		w.last_tick = tick
+		if not hot_walls.has(w):
+			hot_walls.push_back(w)
 	last_a = a
 	last_b = b
 
@@ -139,6 +152,7 @@ static func _clip(box: AABB, a: Vector3, b: Vector3) -> Array:
 func _mark(s: Solid, wa: Vector3, wb: Vector3) -> void:
 	if s.size * s.mi.global_basis.get_scale().x < 0.035:
 		return
+	s.grain = minf(s.size, 2.2 / s.mi.global_basis.get_scale().x) # auch an riesigen Teilen zaehlt ein kleiner Schnitt
 	var inv := s.mi.global_transform.affine_inverse()
 	var a := inv * wa
 	var b := inv * wb
@@ -158,10 +172,10 @@ func _mark(s: Solid, wa: Vector3, wb: Vector3) -> void:
 		return
 	s.last_tick = tick
 	# Eine Bahn behaelt ihre Schnittebene, solange der Strahl nahe daran bleibt. Kurven werden zu mehreren Ebenen.
-	var tol := s.size * 0.01
+	var tol := s.grain * 0.01
 	if s.plane.is_empty() and s.trail.size():
 		var w := Slicer.sweep(s.a0, s.b0, a, b, s.c0, near, 0.0)
-		if w.size() and (((near[0] + near[1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5 > s.size * 0.1:
+		if w.size() and (((near[0] + near[1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5 > s.grain * 0.1:
 			for q: Array in s.trail:
 				if _off(w, q[2]) > tol:
 					_commit(s)
@@ -182,9 +196,9 @@ func _commit(s: Solid) -> void:
 	if s.trail.is_empty():
 		return
 	var e: Array = s.trail[s.trail.size() - 1]
-	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.size * 0.012, s.plane)
+	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.grain * 0.012, s.plane)
 	var moved := (((e[2][0] + e[2][1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5
-	if w.is_empty() or moved < s.size * 0.004:
+	if w.is_empty() or moved < s.grain * 0.004:
 		return
 	s.draft = {}
 	s.plane = {}
@@ -200,7 +214,7 @@ func _sketch(s: Solid) -> void:
 	if s.trail.is_empty() or s.plane.is_empty():
 		return
 	var e: Array = s.trail[s.trail.size() - 1]
-	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.size * 0.012, s.plane)
+	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.grain * 0.012, s.plane)
 	if w.size():
 		w["draft"] = true
 		s.draft = w
@@ -282,7 +296,10 @@ func _physics_process(dt: float) -> void:
 		var q: Array = _pairs.pop_front()
 		if is_instance_valid(q[1]) and is_instance_valid(q[2]):
 			q[1].remove_collision_exception_with(q[2])
-	var all: Array = fixed.duplicate()
+	for k in range(hot.size() - 1, -1, -1):
+		if not is_instance_valid(hot[k].node) or hot[k].node.is_queued_for_deletion():
+			hot.remove_at(k)
+	var all: Array = hot.duplicate()
 	all.append_array(live.values())
 	for s: Solid in all:
 		if s.last_tick < 0 or not is_instance_valid(s.node):
@@ -293,7 +310,7 @@ func _physics_process(dt: float) -> void:
 			_sketch(s)
 		if (s.fresh.size() or s.dirty) and s.task < 0 and jobs.size() < 2:
 			_start(s)
-	for w in level.walls:
+	for w in hot_walls:
 		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
 			var raw := [w.mi.mesh.surface_get_arrays(0)]
 			w.out = {}
@@ -324,7 +341,7 @@ func _exit_tree() -> void:
 
 
 func busy() -> bool:
-	return jobs.size() > 0 or wall_jobs.size() > 0 or fixed.any(func(s: Solid) -> bool: return s.fresh.size() > 0) or live.values().any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or level.walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
+	return jobs.size() > 0 or wall_jobs.size() > 0 or hot.any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or live.values().any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or hot_walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
 
 
 func _start(s: Solid) -> void:
@@ -358,7 +375,7 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	if s.g.is_empty():
 		s.soup = await Slicer.soup_of(s.raw, pace)
 		s.raw = []
-		s.g = await Slicer.lattice(s.soup.v, pace)
+		s.g = await Slicer.lattice(s.soup.v, pace, s.fine)
 	var hits := 0
 	for w: Dictionary in ws: # was nichts kappt, muss spaeter auch nicht zerteilen
 		var n: int = await Slicer.sever(s.g, [w], pace)
@@ -585,7 +602,9 @@ func _system_fails(l: Loot, root: String) -> void:
 ## Beruehrt dieser Punkt Wand oder Huelle?
 func _anchored(p: Vector3) -> bool:
 	for w in level.walls:
-		var q := w.frame.affine_inverse() * p
+		if w.away:
+			continue
+		var q := w.inv * p
 		if q.z > 0.13 or q.z < -0.3:
 			continue
 		var x := Vector2(q.x, q.y)
@@ -604,15 +623,23 @@ func _split_fixed(s: Solid) -> void:
 	var rot := Transform3D(xf.basis.orthonormalized(), xf.origin)
 	var held := PackedInt32Array()
 	held.resize(s.parts.size())
+	var shell := s.node.has_meta("schale")
+	var count := PackedInt32Array()
+	count.resize(s.parts.size())
 	for i in range(0, s.g.p.size(), 2):
-		if held[s.comp[i]] < 3 and _anchored(xf * (s.g.p[i] as Vector3)):
+		count[s.comp[i]] += 1
+	for i in range(0, s.g.p.size(), 2):
+		# Schiffsrumpf: grosse Stuecke halten am Gerippe, ausgeschnittene fallen heraus
+		if held[s.comp[i]] < 3 and (count[s.comp[i]] * 16 > s.g.p.size() and s.ship.core(xf * (s.g.p[i] as Vector3)) if shell else _anchored(xf * (s.g.p[i] as Vector3))):
 			held[s.comp[i]] += 1
-	var rock := String(s.node.get_meta("was", "")) == "" and s.node is StaticBody3D and s.size > 5.0
+	if s.ship:
+		s.ship.hurt = true
+	var rock := String(s.node.get_meta("was", "")) == "" and s.node is StaticBody3D and s.size > 5.0 and not s.node.has_meta("mitte")
 	var main := 0
 	for k in s.parts.size():
 		if held[k] * 1e6 + s.parts[k].vol > held[main] * 1e6 + s.parts[main].vol:
 			main = k
-	if rock:
+	if rock or shell:
 		held[main] = 1
 	fixed.erase(s)
 	var mat := s.mi.material_override
@@ -637,19 +664,18 @@ func _split_fixed(s: Solid) -> void:
 					var tm := ConcavePolygonShape3D.new()
 					tm.set_faces(p.v)
 					c.shape = tm
-				else:
-					var h := ConvexPolygonShape3D.new()
-					h.points = p.hull
-					c.shape = h
+				else: # genau wie das Netz: durch ein Loch kommt man auch hindurch
+					c.shape = Slicer.exact(p.v)
 				n.add_child(c)
-			for key: String in ["was", "draussen"]:
+			for key: String in ["was", "draussen", "schale"]:
 				if s.node.has_meta(key):
 					n.set_meta(key, s.node.get_meta(key))
 			n.transform = rot
 			level.add_child(n)
 			level.sight.add(n, "" if s.node.has_meta("draussen") else room)
-			_register(n, m)
+			_register(n, m).ship = s.ship
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
+			hot.push_back(fixed[fixed.size() - 1])
 		else:
 			_free_part(s, p, rot, mat, Vector3.ZERO)
 	_dark(s.node)
@@ -671,8 +697,13 @@ static func _name(was: String) -> String:
 		"lueftung": "Lüftung", "rohrbuendel": "Rohr", "schaltkasten": "Schaltkasten", "griffstange": "Haltegriff", "bordcomputer": "Bordcomputer", "schubduese": "Triebwerk", "radiator": "Radiator", "bruecke": "Brücke", "sensorturm": "Sensorturm", "namensschild": "Schriftzug",
 		"grubenlampe": "Grubenlampe", "warnlampe": "Warnlampe", "hakenleiste": "Hakenleiste", "k_plakat": "Plakat", "k_gelenklampe": "Gelenklampe", "k_vorhangfenster": "Vorhang", "k_schrank": "Schrank", "k_bett": "Bett", "k_hochbett": "Hochbett", "k_schreibtisch": "Schreibtisch", "k_nachttisch": "Nachttisch",
 		"k_kabinentuer": "Kabinentür", "k_wandlamellen": "Wandverkleidung", "g_feuerloescher": "Feuerlöscher", "g_kartenwand": "Kartenwand", "g_funkgestell": "Funkgestell", "g_kuehlschrank": "Kühlschrank", "g_wassertank": "Wassertank", "g_drehhocker": "Hocker", "g_rundtisch": "Tisch", "g_kuechenzeile": "Küchenzeile",
-		"g_leitplatz": "Leitplatz", "g_leitstuhl": "Bedienersitz", "g_theke": "Theke", "g_deckenleuchte": "Leuchte", "c_schild": "Schild", "c_lamellen": "Lüftungsgitter", "c_strahler": "Strahler", "c_kabelkasten": "Aggregat", "c_antennenreihe": "Antennenreihe", "c_strebe": "Stützstrebe",
+		"g_leitplatz": "Leitplatz", "g_leitstuhl": "Bedienersitz", "g_theke": "Theke", "g_deckenleuchte": "Leuchte", "c_schild": "Schild", "c_lamellen": "Lüftungsgitter", "c_strahler": "Strahler", "c_kabelkasten": "Aggregat", "c_antennenreihe": "Antennenreihe", "c_strebe": "Stützstrebe", "arm_sockel": "Drehkranz", "arm_ober": "Oberarm", "arm_unter": "Unterarm", "arm_hand": "Klauenhand", "arm_finger": "Greiffinger", "arm_ablage": "Armablage", "s_pilotensitz": "Pilotensitz", "s_steuerpult": "Steuerpult", "s_ueberkopf": "Schaltertafel", "s_seitenpult": "Seitenpult", "s_armsteuerung": "Armsteuerung", "s_staunetz": "Staunetz", "s_notkoje": "Notkoje", "s_bordlampe": "Bordlampe", "s_schalttafel": "Sicherungskasten", "s_schottrahmen": "Schottrahmen",
+		"l_spant": "Spant", "l_klemme": "Containerklemme", "l_zurrschiene": "Zurrschiene", "l_winde": "Seilwinde", "l_lukenrahmen": "Lukenrahmen", "l_lukenklappe": "Lukenklappe", "m_rohrwand": "Rohrwand", "m_pumpe": "Treibstoffpumpe", "m_werkzeugwand": "Werkzeugwand", "kantenpanzer": "Kantenpanzer", "triebwerksring": "Triebwerksring", "j_antenne": "Antenne", "hangartor_segment": "Hangartor",
 		"dock_schaltpult": "Schaltpult", "dock_kranhaken": "Kranhaken", "dock_giesspfanne": "Gießpfanne", "dock_greifer": "Erzgreifer", "dock_haltearm": "Haltearm", "dock_tankrahmen": "Tankrahmen"}
+	if was.begins_with("x_"):
+		return "Rumpfteil (Teil)"
+	if was.begins_with("s_scheibe"):
+		return "Scheibe (Teil)"
 	return (n.get(was, "Wrackteil") as String) + " (Teil)"
 
 
@@ -699,6 +730,7 @@ func _open_wall(w: Wall) -> void:
 	w.rebuild()
 	level.shade(w.cell)
 	stats.holes += 1
+	var base := w.body.global_transform
 	var forms: Array[Shape3D] = []
 	var c: Vector3 = p.center
 	for s: PackedVector2Array in Geometry2D.offset_polygon(poly, -0.012):
@@ -713,15 +745,15 @@ func _open_wall(w: Wall) -> void:
 			h.points = pts
 			forms.push_back(h)
 	var area := absf(Wall.area2(poly))
-	var o := _piece("wandplatte", "Hüllenplatte" if w.hull else "Wandplatte", area * (90.0 if w.hull else 42.0), 2 + int(area * 14.0), p, Transform3D(Basis.IDENTITY, c), w.mi.material_override, [], forms)
-	o.linear_velocity = w.frame.basis.z * w.side * 0.14
-	var inv := w.frame.affine_inverse()
+	var o := _piece("wandplatte", "Hüllenplatte" if w.hull else "Wandplatte", area * (90.0 if w.hull else 42.0), 2 + int(area * 14.0), p, Transform3D(base.basis, base * c), w.mi.material_override, [], forms)
+	o.linear_velocity = w.xf.basis.z * w.side * 0.14
+	var inv := w.inv
 	var inside := func(at: Vector3) -> bool:
 		var q := inv * at
 		return q.z > -0.35 and q.z < 0.45 and Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly)
 	# was an diesem Wandstueck hing, kommt mit frei
 	for s: Solid in fixed.duplicate():
-		if s.task >= 0 or not is_instance_valid(s.node):
+		if s.task >= 0 or not is_instance_valid(s.node) or s.node.has_meta("schale"):
 			continue
 		var q := inv * s.box.get_center()
 		if not Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly) or absf(q.z) > 5.0:
@@ -740,14 +772,20 @@ func _open_wall(w: Wall) -> void:
 				k.pinned[i] = 0
 				k.calm = 0.0
 	# Durchblick
-	var here := w.frame * Vector3(poly[0].x, poly[0].y, 0)
-	if w.hull:
+	var here := w.xf * Vector3(poly[0].x, poly[0].y, 0)
+	var gap := PackedVector3Array()
+	var r2 := Wall._box(poly)
+	for q: Vector2 in [r2.position, Vector2(r2.end.x, r2.position.y), r2.end, Vector2(r2.position.x, r2.end.y)]:
+		gap.push_back(w.xf * Vector3(q.x, q.y, 0))
+	if w.ship:
+		w.ship.hurt = true
+	elif w.hull:
 		for cell in level.cells:
 			if cell.box.grow(2.6).has_point(c):
-				level.sight.opened("", cell.name)
+				level.sight.opened("", cell.name, gap)
 	else:
-		level.sight.opened(w.cell, level.sight.room_at(c - w.frame.basis.z * 0.45))
-	Fx.sparks(here, w.frame.basis.z)
+		level.sight.opened(w.cell, level.sight.room_at(c - w.xf.basis.z * 0.45), gap)
+	Fx.sparks(here, w.xf.basis.z)
 	split.emit(o.title, false)
 
 
@@ -755,6 +793,8 @@ func _open_wall(w: Wall) -> void:
 func loosen(s: Solid, v: Vector3) -> Loot:
 	var out: Loot = null
 	fixed.erase(s)
+	if s.ship:
+		s.ship.hurt = true
 	var was := String(s.node.get_meta("was", ""))
 	var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
 	if was != "" and flat:

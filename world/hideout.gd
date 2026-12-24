@@ -5,7 +5,7 @@ extends RefCounted
 
 const AT := Vector3(-54, -17, 22)
 const BOX := AABB(Vector3(-17, -3, -5), Vector3(36, 6, 24))
-const TRACT := AABB(Vector3(-11.2, -1.8, 17), Vector3(9.8, 3.6, 22.4))
+const TRACT := AABB(Vector3(-11.2, -1.8, 17), Vector3(9.8, 7.0, 22.4))   ## beide Etagen
 const ROCK := "asteroid_2"
 const ROCK_SCALE := 3.4
 ## Kabinen: Name, z von/bis, Tuer z von/bis, Fenstermitte z, Fensterbreite, Huellenebene x, Bettenart
@@ -27,7 +27,13 @@ func cells(lv: Level) -> void:
 			["b_k5", Vector3(-10.1, -1.2, 18.4), Vector3(-7.3, 1.2, 21), "kabine", z], ["b_t_k5", Vector3(-7.3, -1.1, 18.7), Vector3(-6.9, 0.9, 19.7), "tuer", z], ["b_f_k5", Vector3(-10.57, -0.15, 18.5), Vector3(-10.1, 0.85, 19.7), "tuer", Vector3.LEFT],
 			["b_funk", Vector3(-10.1, -1.2, 21.4), Vector3(-7.3, 1.2, 27), "trakt", z], ["b_t_funk", Vector3(-7.3, -1.1, 23.6), Vector3(-6.9, 0.9, 24.8), "tuer", z], ["b_f_funk", Vector3(-10.65, -0.15, 23.45), Vector3(-10.1, 0.85, 24.95), "tuer", Vector3.LEFT],
 			["b_kueche", Vector3(-10.7, -1.2, 27.4), Vector3(-7.3, 1.2, 32.8), "kabine", z], ["b_t_kueche", Vector3(-7.3, -1.1, 28), Vector3(-6.9, 0.9, 29.4), "tuer", z],
-			["b_f_kueche1", Vector3(-11.17, -0.15, 28.35), Vector3(-10.7, 0.85, 29.85), "tuer", Vector3.LEFT], ["b_f_kueche2", Vector3(-9.85, -0.5, 32.8), Vector3(-8.15, 0.9, 33.25), "tuer", Vector3.BACK]]:
+			["b_f_kueche1", Vector3(-11.17, -0.15, 28.35), Vector3(-10.7, 0.85, 29.85), "tuer", Vector3.LEFT], ["b_f_kueche2", Vector3(-9.85, -0.5, 32.8), Vector3(-8.15, 0.9, 33.25), "tuer", Vector3.BACK],
+			# Obergeschoss: Steigluke aus dem Flur, Waschraum, Vorratslager, Aufenthaltsraum, Ausguck ueber dem Dock
+			["b_o_luke", Vector3(-6.15, 1.1, 25.2), Vector3(-5.2, 2.1, 26.6), "tuer", z], ["b_o_flur", Vector3(-6.9, 2.1, 21.6), Vector3(-5.1, 4.3, 30.6), "trakt", z],
+			["b_o_wasch", Vector3(-10.1, 2.1, 21.4), Vector3(-7.3, 4.5, 25), "kabine", z], ["b_t_o_wasch", Vector3(-7.3, 2.2, 22.6), Vector3(-6.9, 4.2, 23.7), "tuer", z], ["b_f_o_wasch", Vector3(-10.6, 3.2, 22.6), Vector3(-10.1, 4.0, 23.6), "tuer", Vector3.LEFT],
+			["b_o_lager", Vector3(-4.7, 2.1, 23.8), Vector3(-2.1, 4.5, 28.4), "trakt", z], ["b_t_o_lager", Vector3(-5.1, 2.2, 26.8), Vector3(-4.7, 4.2, 27.9), "tuer", z], ["b_f_o_lager", Vector3(-2.1, 3.1, 25.5), Vector3(-1.52, 4.0, 26.7), "tuer", Vector3.RIGHT],
+			["b_o_wohn", Vector3(-10.4, 2.1, 25.4), Vector3(-7.3, 4.5, 31.6), "kabine", z], ["b_t_o_wohn", Vector3(-7.3, 2.2, 27.4), Vector3(-6.9, 4.2, 28.8), "tuer", z], ["b_f_o_wohn", Vector3(-10.97, 2.7, 28.6), Vector3(-10.4, 4.0, 31.0), "tuer", Vector3.LEFT],
+			["b_t_o_aus", Vector3(-6.7, 2.2, 30.6), Vector3(-5.3, 4.2, 31.2), "tuer", z], ["b_o_ausguck", Vector3(-7.4, 2.1, 31.2), Vector3(-4.6, 4.5, 34), "kabine", z], ["b_f_o_aus", Vector3(-7.1, 2.5, 34), Vector3(-4.9, 4.2, 34.55), "tuer", Vector3.BACK]]:
 		lv._cell(q[0], AT + q[1], AT + q[2], q[3], q[4])
 	for q: Array in CABINS:
 		lv._cell(q[0], AT + Vector3(-4.7, -1.2, q[1]), AT + Vector3(-2.1, 1.2, q[2]), "kabine")
@@ -41,7 +47,8 @@ func hull(lv: Level) -> void:
 	for q: Array in [["hals", Vector3(-7.4, -1.5, 14.5), Vector3(-4.6, 1.5, 17.6), "c_rost"], ["flurhuelle", Vector3(-7.2, -1.55, 17.6), Vector3(-5, 1.55, 33.4), "c_grau"],
 			["c1", Vector3(-5, -1.62, 17.78), Vector3(-1.68, 1.62, 20.8), "c_gruen"], ["c2", Vector3(-5, -1.62, 20.8), Vector3(-1.56, 1.7, 23.6), "c_creme"],
 			["c3", Vector3(-5, -1.66, 23.6), Vector3(-1.68, 1.62, 26.4), "c_rot"], ["c4", Vector3(-5, -1.62, 26.4), Vector3(-1.6, 1.68, 29.2), "c_gruen"], ["c5", Vector3(-5, -1.7, 29.2), Vector3(-1.5, 1.64, 33.22), "c_grau"],
-			["c6", Vector3(-10.52, -1.62, 17.98), Vector3(-7.2, 1.66, 21.2), "c_rot"], ["c7", Vector3(-10.6, -1.66, 21.2), Vector3(-7.2, 1.62, 27.2), "c_gruen"], ["c8", Vector3(-11.12, -1.62, 27.2), Vector3(-7.2, 1.7, 33.2), "c_creme"]]:
+			["c6", Vector3(-10.52, -1.62, 17.98), Vector3(-7.2, 1.66, 21.2), "c_rot"], ["c7", Vector3(-10.6, -1.66, 21.2), Vector3(-7.2, 1.62, 27.2), "c_gruen"], ["c8", Vector3(-11.12, -1.62, 27.2), Vector3(-7.2, 1.7, 33.2), "c_creme"],
+			["o1", Vector3(-5, 1.5, 23.4), Vector3(-1.56, 4.92, 28.8), "c_grau"], ["o2", Vector3(-7.2, 1.45, 21.2), Vector3(-5, 4.72, 31), "c_rost"], ["o3", Vector3(-10.56, 1.5, 21), Vector3(-7.2, 4.9, 25.2), "c_creme"], ["o4", Vector3(-10.92, 1.52, 25.2), Vector3(-7.2, 4.96, 32), "c_gruen"], ["o5", Vector3(-7.8, 1.4, 31), Vector3(-4.2, 4.9, 34.5), "c_rot"]]:
 		out.push_back(Builder.Cell.new("trakt_" + q[0], AT + q[1], AT + q[2], q[3]))
 	for c in out:
 		var h := Builder.build(c, Builder.faces(out, c, lv.cells), 1.0, lv.rng, lv.walls)
@@ -57,6 +64,7 @@ func fill(lv: Level) -> void:
 		(n.get_child(n.get_child_count() - 1) as MeshInstance3D).material_override = Look.variant(0.2, 0.35, 0.0)
 	_workshop(lv)
 	_tract(lv)
+	_upstairs(lv)
 	_outside(lv)
 	_belongings(lv)
 
@@ -185,6 +193,44 @@ func _tract(lv: Level) -> void:
 		lv._run(AT + q[0], AT + q[1], q[2], Vector3.DOWN, 1.1, 0.02)
 
 
+## Zweite Etage: hier wurde gewaschen, gelagert, gefaulenzt und nach Schiffen Ausschau gehalten.
+func _upstairs(lv: Level) -> void:
+	_put(lv, "o_leiter", Vector3(-5.68, 1.3, 26.48))
+	for z: float in [22.4, 28.6]:
+		_put(lv, "g_deckenleuchte", Vector3(-6, 4.23, z), 90, false)
+		_glow(lv, Vector3(-6, 4.05, z), SOFT, 1.3, 4.8, z == 22.4)
+	_put(lv, "hakenleiste", Vector3(-6.83, 3.7, 25.0), -90, false)
+	lv._run(AT + Vector3(-6.55, 4.2, 22.0), AT + Vector3(-6.55, 4.2, 30.2), 5, Vector3.DOWN, 1.12, 0.022)
+	# Waschraum
+	_put(lv, "o_waschplatz", Vector3(-9.1, 3.05, 24.74))
+	_put(lv, "o_waschmaschine", Vector3(-7.72, 2.58, 24.62))
+	_put(lv, "o_dusche", Vector3(-9.6, 3.18, 21.9), 180)
+	_put(lv, "o_toilette", Vector3(-8.35, 2.6, 21.8), 180)
+	_put(lv, "g_deckenleuchte", Vector3(-8.7, 4.43, 23.2), 90, false)
+	_glow(lv, Vector3(-8.7, 4.2, 23.2), Color(0.8, 0.95, 0.9), 1.6, 4.8)
+	# Vorratslager
+	_put(lv, "o_vorratsregal", Vector3(-3.4, 3.1, 28.13))
+	_put(lv, "o_vorratsregal", Vector3(-3.4, 3.1, 24.07), 180)
+	_put(lv, "g_wassertank", Vector3(-2.4, 2.76, 25.0), 90)
+	_put(lv, "g_deckenleuchte", Vector3(-3.4, 4.43, 26.1), 90, false)
+	_glow(lv, Vector3(-3.4, 4.2, 26.1), SOFT, 1.5, 5.0, true)
+	_loose(lv, "k_eimer", "Eimer", 0.8, Vector3(-3.9, 2.6, 25.4))
+	# Aufenthaltsraum mit grossem Fenster
+	_put(lv, "o_sofa", Vector3(-7.78, 2.53, 30.35), 90)
+	_put(lv, "o_kistentisch", Vector3(-9.0, 2.31, 30.35), 90)
+	_put(lv, "o_kicker", Vector3(-9.05, 2.56, 26.6))
+	_put(lv, "k_plakat", Vector3(-8.6, 3.6, 25.43), 180, false)
+	_put(lv, "g_kartenwand", Vector3(-7.34, 3.55, 26.45), 90, false)
+	for z: float in [26.8, 30.2]:
+		_put(lv, "g_deckenleuchte", Vector3(-8.8, 4.43, z), 90, false)
+		_glow(lv, Vector3(-8.8, 4.2, z), WARM, 1.5, 5.0)
+	# Ausguck ueber dem Dock
+	_put(lv, "o_fernrohr", Vector3(-5.6, 2.8, 33.1), 180)
+	_put(lv, "g_leitstuhl", Vector3(-6.7, 2.73, 32.3), 170)
+	_put(lv, "dock_schaltpult", Vector3(-7.13, 2.65, 33.3), -90)
+	_glow(lv, Vector3(-6, 4.1, 32.2), Color(0.7, 0.85, 1.0), 1.0, 4.5)
+
+
 ## Ein Teil zwischen zwei Punkten, aus Stuecken von hoechstens 4 m.
 func _strut(lv: Level, a: Vector3, b: Vector3) -> void:
 	var n := maxi(1, roundi(a.distance_to(b) / 4.2))
@@ -208,7 +254,7 @@ func _outside(lv: Level) -> void:
 	for q: Array in [[Vector3(-3.4, -1.65, 23), Vector3(-3.4, -4.91, 16.42)], [Vector3(-8.6, -1.65, 19.2), Vector3(-8.6, -5.4, 11.43)], [Vector3(-8.6, -1.65, 24), Vector3(-8.6, -9.63, 12.98)], [Vector3(-3.4, 1.65, 19), Vector3(-3.4, 3.52, 16.07)], [Vector3(-9, 1.65, 21), Vector3(-9, 4.99, 15.79)]]:
 		_strut(lv, q[0], q[1])
 		_on_rock(lv, "c_felsanker", q[1], q[0] - q[1], 0.35)
-	for q: Array in [["c_dachkasten_a", Vector3(-3.4, 1.97, 19.3), 0], ["c_dachkasten_b", Vector3(-3.3, 1.97, 22.2), 90], ["c_dachkasten_a", Vector3(-3.4, 2.03, 27.8), 90], ["c_antennenreihe", Vector3(-8.9, 2.47, 24.0), 90], ["c_dachkasten_b", Vector3(-9.2, 1.97, 30.6), 0]]:
+	for q: Array in [["c_dachkasten_a", Vector3(-3.4, 1.97, 19.3), 0], ["c_dachkasten_b", Vector3(-3.3, 1.97, 22.2), 90], ["c_dachkasten_a", Vector3(-3.3, 5.25, 26.6), 90], ["c_antennenreihe", Vector3(-8.9, 5.72, 23.2), 90], ["c_dachkasten_b", Vector3(-9.2, 5.24, 29.4), 0]]:
 		_put(lv, q[0], q[1], q[2])
 	for q: Array in [["c_lamellen", Vector3(-3.35, -0.4, 17.72), 0.0], ["c_lamellen", Vector3(-10.68, 0.5, 21.95), 90.0], ["c_lamellen", Vector3(-10.68, -0.6, 26.5), 90.0], ["c_lamellen", Vector3(-1.62, -1.0, 24.2), -90.0], ["c_schild", Vector3(-1.52, 1.3, 27.4), -90.0]]:
 		_put(lv, q[0], q[1], q[2], false)
@@ -217,7 +263,7 @@ func _outside(lv: Level) -> void:
 		var w := _put(lv, "c_fenster", Vector3(float(q[7]) + 0.03, 0.35, q[5]), -90, false)
 		if w and q[8] == 2:
 			w.scale = Vector3(0.82, 1, 1)
-	for q: Array in [[Vector3(-1.47, 0.35, 31.1), -90.0, 1.0], [Vector3(-10.55, 0.35, 19.1), 90.0, 0.82], [Vector3(-10.63, 0.35, 24.2), 90.0, 1.0], [Vector3(-11.15, 0.35, 29.1), 90.0, 1.0]]:
+	for q: Array in [[Vector3(-1.47, 0.35, 31.1), -90.0, 1.0], [Vector3(-10.55, 0.35, 19.1), 90.0, 0.82], [Vector3(-10.63, 0.35, 24.2), 90.0, 1.0], [Vector3(-11.15, 0.35, 29.1), 90.0, 1.0], [Vector3(-10.59, 3.6, 23.1), 90.0, 0.7], [Vector3(-1.53, 3.55, 26.1), -90.0, 0.82]]:
 		var w := _put(lv, "c_fenster", q[0], q[1], false)
 		if w:
 			w.scale = Vector3(q[2], 1, 1)
@@ -225,10 +271,10 @@ func _outside(lv: Level) -> void:
 		_put(lv, "c_erker", Vector3(x, 0.2, 33.66), 180)
 	for q: Vector3 in [Vector3(-1.62, 1.55, 17.9), Vector3(-1.5, 1.5, 33.1), Vector3(-11.05, 1.55, 33.1), Vector3(-1.5, -1.55, 33.1), Vector3(-11.05, -1.5, 33.1), Vector3(-10.5, 1.5, 18.1)]:
 		_put(lv, "c_eckbeschlag", q, 0, false)
-	for q: Array in [[Vector3(-1.2, 2.0, 29.6), -90.0], [Vector3(-6, 2.0, 33.3), 180.0]]:
+	for q: Array in [[Vector3(-1.2, 2.0, 29.6), -90.0], [Vector3(-6, 1.18, 34.75), 180.0], [Vector3(-7.5, 5.1, 34.3), 180.0]]:
 		_put(lv, "c_strahler", q[0], q[1], false)
 	lv._lamp(AT + Vector3(0.6, 2.2, 28), Vector3.ZERO, Color(1.0, 0.78, 0.5), 2.6, 9.0, false, false)
-	lv._lamp(AT + Vector3(-6, 2.4, 35.4), Vector3.ZERO, Color(1.0, 0.78, 0.5), 2.2, 7.0, false, false)
+	lv._lamp(AT + Vector3(-3.9, 2.2, 36.2), Vector3.ZERO, Color(1.0, 0.78, 0.5), 2.4, 8.0, false, false)
 	# Aggregat auf dem Fels, drei Leitungen zum Trakt
 	_on_rock(lv, "c_kabelkasten", Vector3(-13.6, 2.4, 13.3), Vector3(-0.45, 0, 0.9), 0.1)
 	for k in 3:

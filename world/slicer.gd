@@ -854,6 +854,7 @@ static func finish(parts: Array, scl: Vector3, recenter: Array, pace: Pace = nul
 		if pace and pace.due():
 			await pace.rest()
 		o.hull = hull_points(v) if v.size() else PackedVector3Array()
+		o.forms = await blocks(v, box, o.hull, pace) if v.size() else []
 
 
 ## Ein fertiges Stueck auf seine Mitte schieben, ohne Volumen und Huelle neu zu rechnen.
@@ -862,6 +863,7 @@ static func recentre(o: Dictionary) -> void:
 	var t := Transform3D(Basis.IDENTITY, -c)
 	o.v = t * (o.v as PackedVector3Array)
 	o.hull = t * (o.hull as PackedVector3Array)
+	o.forms = (o.forms as Array).map(func(q: PackedVector3Array) -> PackedVector3Array: return t * q)
 	o.center = c
 
 
@@ -895,3 +897,138 @@ static func hull_points(v: PackedVector3Array) -> PackedVector3Array:
 				best[k] = d
 				pts[k] = v[i]
 	return pts
+
+
+## Genaue Form fuer Festes: das Netz selbst.
+static func exact(v: PackedVector3Array) -> ConcavePolygonShape3D:
+	var s := ConcavePolygonShape3D.new()
+	s.backface_collision = true
+	s.set_faces(v)
+	return s
+
+
+## Hohle, durchloecherte oder winklige Teile bekommen statt einer geschlossenen Huelle viele kleine:
+## die Oberflaeche wird auf ein grobes Raster verteilt, jede belegte Zelle ergibt einen Block.
+static func blocks(v: PackedVector3Array, box: AABB, hull: PackedVector3Array, pace: Pace = null) -> Array:
+	var long := box.get_longest_axis_size()
+	var room := box.size.x * box.size.y * box.size.z
+	if long < 0.6 or room < 1e-6 or v.size() > 120000:
+		return []
+	var thick := box.get_shortest_axis_size() / long
+	var c := long / (8.0 if thick < 0.12 else (6.0 if thick < 0.3 else 4.0))
+	var n := Vector3i(clampi(ceili(box.size.x / c - 0.3), 1, 8), clampi(ceili(box.size.y / c - 0.3), 1, 8), clampi(ceili(box.size.z / c - 0.3), 1, 8))
+	var d := box.size / Vector3(n)
+	var pts := {}
+	var nor := {}
+	for t in range(0, v.size(), 3):
+		if pace and t % 96 == 0 and pace.due():
+			await pace.rest()
+		var a := (v[t] - box.position) / d
+		var b := (v[t + 1] - box.position) / d
+		var e := (v[t + 2] - box.position) / d
+		var lo := a.min(b).min(e)
+		var hi := a.max(b).max(e)
+		var i0 := Vector3i(clampi(floori(lo.x + 1e-4), 0, n.x - 1), clampi(floori(lo.y + 1e-4), 0, n.y - 1), clampi(floori(lo.z + 1e-4), 0, n.z - 1))
+		var i1 := Vector3i(clampi(floori(hi.x - 1e-4), i0.x, n.x - 1), clampi(floori(hi.y - 1e-4), i0.y, n.y - 1), clampi(floori(hi.z - 1e-4), i0.z, n.z - 1))
+		var m := (v[t + 2] - v[t]).cross(v[t + 1] - v[t])
+		for x in range(i0.x, i1.x + 1):
+			for y in range(i0.y, i1.y + 1):
+				for z in range(i0.z, i1.z + 1):
+					var key := x + 16 * (y + 16 * z)
+					var poly := PackedVector3Array([a, b, e])
+					if i0 != i1:
+						poly = _inside(poly, Vector3(x, y, z))
+						if poly.size() < 3:
+							continue
+					if not pts.has(key):
+						pts[key] = PackedVector3Array()
+						nor[key] = Vector3.ZERO
+					pts[key].append_array(poly) # ohne Typ: eine Umwandlung waere eine Kopie
+					nor[key] += m
+	if not _hollow(pts, n, d, box, hull):
+		return []
+	var out := []
+	for key: int in pts:
+		var q: PackedVector3Array = pts[key]
+		for i in q.size():
+			q[i] = box.position + q[i] * d
+		if q.size() > 40:
+			q = hull_points(q)
+		# hauchduenne Flicken brauchen etwas Fleisch nach innen
+		var up: Vector3 = (nor[key] as Vector3).normalized()
+		var thin := INF
+		var far := -INF
+		for p in q:
+			thin = minf(thin, p.dot(up))
+			far = maxf(far, p.dot(up))
+		if up != Vector3.ZERO and far - thin < 0.02:
+			for i in q.size():
+				q.push_back(q[i] - up * 0.025)
+		var b := AABB(q[0], Vector3.ZERO)
+		for p in q:
+			b = b.expand(p)
+		var wide := 0.0 # Splitterdreiecke tragen nichts und ergeben keinen Koerper
+		for i in range(1, q.size() - 1):
+			wide = maxf(wide, (q[i] - q[0]).cross(q[i + 1] - q[0]).length())
+		if wide > 0.0015:
+			out.push_back(q)
+	return out if out.size() > 1 else []
+
+
+## Gibt es innerhalb der Huelle leere Zellen, in die man von aussen kommt? Sonst genuegt die Huelle.
+static func _hollow(pts: Dictionary, n: Vector3i, d: Vector3, box: AABB, hull: PackedVector3Array) -> bool:
+	var dirs := []
+	for i in 26:
+		var y := 1.0 - 2.0 * (i + 0.5) / 26.0
+		var q := Vector3(cos(i * 2.39996) * sqrt(1.0 - y * y), y, sin(i * 2.39996) * sqrt(1.0 - y * y))
+		var most := -INF
+		for p in hull:
+			most = maxf(most, q.dot(p))
+		dirs.push_back([q, most])
+	var todo: Array[Vector3i] = []
+	var seen := {}
+	for x in n.x:
+		for y in n.y:
+			for z in n.z:
+				if (x == 0 or y == 0 or z == 0 or x == n.x - 1 or y == n.y - 1 or z == n.z - 1) and not pts.has(x + 16 * (y + 16 * z)):
+					todo.push_back(Vector3i(x, y, z))
+	while todo.size():
+		var c: Vector3i = todo.pop_back()
+		var key := c.x + 16 * (c.y + 16 * c.z)
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var at := box.position + (Vector3(c) + Vector3.ONE * 0.5) * d
+		var deep := true
+		for q: Array in dirs:
+			if (q[0] as Vector3).dot(at) > (q[1] as float) - (q[0] as Vector3).abs().dot(d) * 0.3:
+				deep = false
+				break
+		if deep:
+			return true
+		for s: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+			var e := c + s
+			if e.x >= 0 and e.y >= 0 and e.z >= 0 and e.x < n.x and e.y < n.y and e.z < n.z and not pts.has(e.x + 16 * (e.y + 16 * e.z)):
+				todo.push_back(e)
+	return false
+
+
+## Vieleck auf den Einheitswuerfel bei o beschneiden.
+static func _inside(p: PackedVector3Array, o: Vector3) -> PackedVector3Array:
+	for ax in 3:
+		for s: float in [1.0, -1.0]:
+			var lim := o[ax] if s > 0.0 else -(o[ax] + 1.0)
+			var out := PackedVector3Array()
+			for i in p.size():
+				var a := p[i]
+				var b := p[(i + 1) % p.size()]
+				var da := a[ax] * s - lim
+				var db := b[ax] * s - lim
+				if da >= 0.0:
+					out.push_back(a)
+				if (da > 0.0 and db < 0.0) or (da < 0.0 and db > 0.0):
+					out.push_back(a.lerp(b, da / (da - db)))
+			p = out
+			if p.size() < 3:
+				return p
+	return p

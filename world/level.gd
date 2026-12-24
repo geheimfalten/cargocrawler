@@ -21,7 +21,8 @@ var cutter: Cutter
 var walls: Array[Wall] = []
 var open_doors := false       ## Testlaeufe ohne Rosttuer
 var base: Hideout
-var ships: Array[Dictionary] = []
+var ships: Array[Ship] = []
+var player: Player
 var reactor_field: Forces
 var reactor_light: OmniLight3D
 var _sun: DirectionalLight3D
@@ -71,6 +72,8 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	for s in ships:
+		s.enlist()
 	build_ms = Time.get_ticks_msec() - t0
 
 
@@ -125,13 +128,13 @@ func _hull() -> void:
 	_outer = true
 	# Triebwerke am Heck
 	for q: Vector3 in [Vector3(1.8, 0.2, 28.6), Vector3(9.5, 0.2, 28.6), Vector3(17.2, 0.2, 28.6), Vector3(9.5, 7.6, 28.6)]:
-		_static("schubduese", q, Vector3.ZERO, 4.2, false)
-		_put("triebwerksring", Vector3(q.x, q.y, 27), Vector3.BACK, Vector3.UP, false)
+		_static("schubduese", q, Vector3.ZERO, 4.2)
+		_put("triebwerksring", Vector3(q.x, q.y, 27), Vector3.BACK)
 	_dress()
 	for k in 9:
 		_static("frachtcontainer", Vector3(-1.5 + (k % 3) * 2.6, 6.2, 0.5 + (k / 3) * 2.9), Vector3(0, 90 if k % 2 else 0, 0), 1.0, true)
-	_static("j_antenne", Vector3(13, 25.4, -24), Vector3.ZERO, 14.0, false)
-	_static("j_antenne", Vector3(10, 24.4, -19), Vector3(0, 40, 0), 9.0, false)
+	_static("j_antenne", Vector3(13, 25.4, -24), Vector3.ZERO, 14.0)
+	_static("j_antenne", Vector3(10, 24.4, -19), Vector3(0, 40, 0), 9.0)
 	_outer = false
 
 
@@ -159,10 +162,25 @@ func _edge(from: Vector3, to: Vector3, n1: Vector3, n2: Vector3) -> void:
 		var m := MeshInstance3D.new()
 		m.mesh = load("res://assets/meshes/kantenpanzer.res")
 		m.material_override = Look.variant(0.16, 0.6, 0.7)
-		m.transform = Transform3D(Basis.looking_at(n1, n2) * Basis.from_scale(Vector3(len_ / n / 6.0, 1, 1)), from.lerp(to, (k + 0.5) / n) - (n1 + n2) * 0.22)
+		m.scale = Vector3(len_ / n / 6.0, 1, 1)
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.set_meta("draussen", true)
-		add_child(m)
+		var b := _solid(m, Transform3D(Basis.looking_at(n1, n2), from.lerp(to, (k + 0.5) / n) - (n1 + n2) * 0.22))
+		b.set_meta("was", "kantenpanzer")
+		b.set_meta("draussen", true)
+
+
+## Netz mit genauer Kollision in die Welt setzen.
+func _solid(m: MeshInstance3D, xf := Transform3D.IDENTITY) -> StaticBody3D:
+	var b := StaticBody3D.new()
+	b.collision_layer = Player.LAYER_WORLD
+	b.collision_mask = 0
+	var c := CollisionShape3D.new()
+	c.shape = Slicer.exact(m.transform * m.mesh.get_faces())
+	b.add_child(c)
+	b.add_child(m)
+	b.transform = xf
+	add_child(b)
+	return b
 
 
 ## Anbauten, die aus den Huellenquadern ein Schiff machen.
@@ -218,7 +236,7 @@ func _static(id: String, at: Vector3, rot := Vector3.ZERO, scl := 1.0, solid := 
 		var b := StaticBody3D.new()
 		b.collision_layer = Player.LAYER_WORLD
 		b.collision_mask = 0
-		for f in Loot.shapes_of(id):
+		for f in _shapes(id, scl):
 			var c := CollisionShape3D.new()
 			c.shape = f
 			b.add_child(c)
@@ -237,6 +255,23 @@ func _static(id: String, at: Vector3, rot := Vector3.ZERO, scl := 1.0, solid := 
 		n.set_meta("draussen", true)
 	add_child(n)
 	return n
+
+
+## Grosses und Skaliertes bekommt die genaue Form des Netzes, sonst waeren Triebwerke und Kragen zugemauert.
+var _forms := {}
+
+
+func _shapes(id: String, scl := 1.0) -> Array[Shape3D]:
+	var m: Mesh = load("res://assets/meshes/%s.res" % id)
+	if scl == 1.0 and (m.get_aabb().get_longest_axis_size() < 2.5 or ResourceLoader.exists("res://assets/meshes/%s_form_0.res" % id)):
+		return Loot.shapes_of(id)
+	var key := "%s %.2f" % [id, scl]
+	if not _forms.has(key):
+		var f := m.get_faces()
+		if scl != 1.0:
+			f = Transform3D(Basis.from_scale(Vector3.ONE * scl), Vector3.ZERO) * f
+		_forms[key] = Slicer.exact(f)
+	return [_forms[key]]
 
 
 func _frames() -> void:
@@ -307,7 +342,7 @@ func _furnish() -> void:
 			["konsole", Vector3(-5.5, 8.55, -27), Vector3(0, -90, 0)], ["schaltkasten", Vector3(-5.88, 11, -23.4), Vector3(0, -90, 0)], ["schaltkasten", Vector3(-5.88, 11, -30.6), Vector3(0, -90, 0)], ["lueftung", Vector3(5.93, 13.6, -24), Vector3(0, 90, 0)]]:
 		_static(q[0], q[1], q[2])
 	for z: float in [-3.0, 1.0, 5.0]:
-		_static("hangartor_segment", Vector3(-7.9, 3.55, z), Vector3(90, 90, 0), 1.0, false)
+		_static("hangartor_segment", Vector3(-7.9, 3.55, z), Vector3(90, 90, 0))
 	# Trennwaende im Crewdeck
 	var wall := Builder.Cell.new("wand", Vector3.ZERO, Vector3.ONE, "crew")
 	for q: Array in [[Vector3(20.6, 0, -31.2), Vector3(0.16, 3.2, 3.6)], [Vector3(20.0, 0, -22.4), Vector3(0.16, 3.2, 2.8)]]:
@@ -438,7 +473,10 @@ func _fields() -> void:
 
 # --- Module mit Halterungen --------------------------------------------------------------------
 
-func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: Vector3, corners: Array, info := "", field: Forces = null, bracket := "halterung", box := Vector3.ZERO) -> Loot:
+func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: Vector3, corners: Array, info := "", field: Forces = null, bracket := "halterung", box := Vector3.ZERO, parent: Node3D = null) -> Loot:
+	if parent == null:
+		parent = self
+
 	if not has_mesh(id):
 		if field:
 			field.queue_free()
@@ -458,11 +496,11 @@ func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: 
 		m.material_override = Look.variant(2.0)
 		var b := Basis.from_euler(rot * PI / 180.0)
 		m.transform = Transform3D(b * Basis(Vector3.UP, atan2(c.x, c.z)), at + b * c)
-		add_child(m)
+		parent.add_child(m)
 		l.mounts.push_back(m)
 		brackets.push_back({"node": m, "loot": l, "heat": 0.0})
 	l.came_loose.connect(func(x: Loot) -> void: module_loose.emit(x))
-	add_child(l)
+	parent.add_child(l)
 	return l
 
 
@@ -476,7 +514,8 @@ func _rust_door() -> void:
 
 # --- Freifliegende Schiffe -----------------------------------------------------------------------
 
-const LANES := [["flug_frachter", "Freier Frachter", 5200.0, Vector3(10, 26, -8), Vector3(62, 9, 78), 4.2, 0.0], ["flug_schlepper", "Schlepper MU-87", 7400.0, Vector3(4, -46, 4), Vector3(74, 5, 60), 3.0, 2.2], ["flug_kreuz", "Bergungskreuz", 2600.0, Vector3(-6, 8, -12), Vector3(58, -20, 96), 5.0, 4.1]]
+## Bauplan, Name, Bahnmitte, Bahnradien, Tempo, Startwinkel
+const LANES := [["frachter", "Freier Frachter K-47", Vector3(10, 26, -8), Vector3(62, 9, 78), 4.2, 2.75], ["schlepper", "Schlepper MU-87", Vector3(4, -46, 4), Vector3(74, 5, 60), 3.0, 2.2], ["kreuz", "Bergungskreuz KX-4", Vector3(-6, 8, -12), Vector3(58, -20, 96), 5.0, 4.1]]
 
 
 ## Liegt ein Brocken mit Radius r auf einer Flugbahn?
@@ -484,51 +523,17 @@ func _on_lane(at: Vector3, r: float) -> bool:
 	for q: Array in LANES:
 		for k in 72:
 			var a := TAU * k / 72.0
-			if at.distance_to(q[3] + Vector3(cos(a), sin(a * 2.0), sin(a)) * (q[4] as Vector3)) < r + 7.0:
+			if at.distance_to(q[2] + Vector3(cos(a), sin(a * 2.0), sin(a)) * (q[3] as Vector3)) < r + 12.0:
 				return true
 	return false
 
 
 func _ships() -> void:
 	for q: Array in LANES:
-		if not has_mesh(q[0]):
-			continue
-		var l := Loot.make(q[0], q[1], q[2], 0, "Fliegt frei durch den Friedhof.")
-		l.is_module = true
-		var a: float = q[6]
-		l.position = q[3] + Vector3(cos(a), sin(a * 2.0), sin(a)) * (q[4] as Vector3)
-		l.look = Look.variant(0.4)
-		add_child(l)
-		var lamp := SpotLight3D.new()
-		lamp.position = Vector3(0, 0, -3.6)
-		lamp.spot_range = 45.0
-		lamp.spot_angle = 24.0
-		lamp.light_energy = 5.0
-		lamp.light_color = Color(1.0, 0.93, 0.8)
-		l.add_child(lamp)
-		ships.push_back({"l": l, "c": q[3], "r": q[4], "v": q[5], "a": a, "lamp": lamp})
-
-
-## Die Schiffe folgen einer weiten Bahn um das Wrack. Zerschnittene Schiffe treiben nur noch.
-func _steer_ships() -> void:
-	for s: Dictionary in ships:
-		if not is_instance_valid(s.l) or (s.l as Loot).share < 0.85:
-			if is_instance_valid(s.lamp):
-				s.lamp.visible = false
-			continue
-		var l: Loot = s.l
-		var r: Vector3 = s.r
-		var at := func(a: float) -> Vector3: return s.c + Vector3(cos(a) * r.x, sin(a * 2.0) * r.y, sin(a) * r.z)
-		if l.global_position.distance_to(at.call(s.a)) < 14.0:
-			s.a += 0.004
-		var to: Vector3 = (at.call(s.a) as Vector3) - l.global_position
-		l.sleeping = false
-		l.apply_central_force((to.normalized() * (s.v as float) - l.linear_velocity).limit_length(1.2) * l.mass)
-		var want := Basis.looking_at(l.linear_velocity.normalized() if l.linear_velocity.length() > 0.5 else -l.global_basis.z, Vector3.UP)
-		var q := (want * l.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
-		if q.w < 0.0:
-			q = -q
-		l.angular_velocity = l.angular_velocity.lerp(Vector3(q.x, q.y, q.z) * 0.9, 0.04)
+		var s := Ship.make(self, q[0], q)
+		add_child(s)
+		s.build()
+		ships.push_back(s)
 
 
 func _modules() -> void:
@@ -559,8 +564,7 @@ func _modules() -> void:
 	var mr := MeshInstance3D.new()
 	mr.mesh = k.commit()
 	mr.material_override = Look.variant(0.8)
-	mr.set_meta("mitte", Vector3(0, 12, -27))
-	add_child(mr)
+	_solid(mr).set_meta("mitte", Vector3(0, 12, -27))
 	k = MeshKit.new()
 	# Bergenetz: Rahmen aus Rohren
 	k.mat(Color("d0632f"), 0.2, 0.5)
@@ -577,8 +581,7 @@ func _modules() -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = k.commit()
 	m.material_override = Look.variant(0.8)
-	m.set_meta("mitte", NET.get_center())
-	add_child(m)
+	_solid(m).set_meta("mitte", NET.get_center())
 
 
 # --- Ramsch -----------------------------------------------------------------------------------------
@@ -680,7 +683,7 @@ func _lights() -> void:
 	reactor_light = _lamp(Vector3(0, 12.9, -27), Vector3.ZERO, teal, 5.0, 12.0, false, false)
 	_lamp(Vector3(-4.6, 8.7, -30), Vector3(180, 0, 0), amber, 1.5, 6.5, true, false)
 	_lamp(Vector3(4.6, 8.7, -23), Vector3(180, 0, 0), amber, 1.2, 6.0, false, false)
-	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_flur", "b_kueche", "b_funk", "b_eck"]:
+	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_flur", "b_kueche", "b_funk", "b_eck", "b_o_flur", "b_o_wasch", "b_o_wohn", "b_o_ausguck"]:
 		var b: AABB = rooms[n]
 		var p := ReflectionProbe.new()
 		p.position = b.get_center() + Vector3(0.3, 0.2, 0.3)
@@ -787,7 +790,6 @@ func _space() -> void:
 func _physics_process(dt: float) -> void:
 	_tick += 1
 	Forces.clock += dt
-	_steer_ships()
 	for l in Loot.all:
 		if l.freeze:
 			continue
@@ -810,17 +812,19 @@ func _shadow_walls() -> void:
 	_shade_mat = StandardMaterial3D.new()
 	_shade_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for w in walls:
-		if not _shades.has(w.cell):
+		if w.ship == null and not _shades.has(w.cell):
 			var m := MeshInstance3D.new()
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			m.material_override = _shade_mat
-			m.set_meta("draussen", true)
+			m.set_meta("sonne", true)
 			add_child(m)
 			_shades[w.cell] = m
 			shade(w.cell)
 
 
 func shade(cell: String) -> void:
+	if not _shades.has(cell):
+		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for w in walls:
@@ -830,6 +834,30 @@ func shade(cell: String) -> void:
 			for i: int in [0, 1, 2, 0, 2, 3]:
 				st.add_vertex(w.frame * Vector3(z[i].x, z[i].y, -0.1))
 	(_shades[cell] as MeshInstance3D).mesh = st.commit()
+	_block(cell)
+
+
+## Dieselben Flaechen verdecken alles, was dahinter liegt: es wird gar nicht erst gezeichnet.
+var _blinds := {}
+
+
+func _block(cell: String) -> void:
+	if not _blinds.has(cell):
+		var n := OccluderInstance3D.new()
+		n.occluder = ArrayOccluder3D.new()
+		add_child(n)
+		_blinds[cell] = n
+	var v := PackedVector3Array()
+	var ix := PackedInt32Array()
+	for w in walls:
+		if w.cell != cell:
+			continue
+		for z: Array in w.area():
+			var o := v.size()
+			for i in 4:
+				v.push_back(w.frame * Vector3(z[i].x, z[i].y, -0.1))
+			ix.append_array(PackedInt32Array([o, o + 1, o + 2, o, o + 2, o + 3]))
+	(_blinds[cell].occluder as ArrayOccluder3D).set_arrays(v, ix)
 
 
 func _process(_dt: float) -> void:

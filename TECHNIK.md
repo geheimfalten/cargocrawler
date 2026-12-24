@@ -29,11 +29,12 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Kabelbäume** sind simulierte Punktketten mit Schellen. Der Schneider trennt sie in zwei Hälften, die baumeln (`world/cable.gd`).
 - **Schwerkraft und Sog** hängen an echten Bauteilen. Wird das Bauteil abgetrennt oder zerschnitten, ist sein Feld weg (`world/forces.gd`).
 - **Module** sitzen an orangen Halterungen. Sind alle durchtrennt, schwebt das Teil frei (`world/loot.gd`). Für das eigene Schiff zählt ein Modul nur, wenn mindestens drei Viertel davon heil sind.
-- **Sichtbarkeit:** Gezeichnet wird nur, was vom aktuellen Raum aus zu sehen sein kann (`world/sight.gd`).
+- **Sichtbarkeit** (`world/sight.gd`): Räume werden gezeichnet, wenn sie nah genug verbunden sind. Für draußen verfolgt das Spiel die Sichtlinie der Kamera durch Türen, Fenster und Schnittlöcher. Wände verdecken zusätzlich, was dahinter liegt.
 
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
 - **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
-- **Schiffe** sind Körper, die einer weiten Bahn folgen. Zerschneidet man sie, treiben sie nur noch.
+- **Schiffe** (`world/ship.gd`): `world/ship_plans.gd` legt Räume und Rumpfteile fest, `tools/bake_schiffe.gd` höhlt damit die Außenmodelle aus, `world/ship_fit.gd` richtet sie ein. In der Ferne fährt nur ein leichtes Fernbild. In der Nähe übernimmt das echte Schiff, hält an und steht dann wie das Wrack fest.
+- **Greifarm** (`world/ship_arm.gd`): Gesteuert wird die Klauenmitte, die Gelenkwinkel ergeben sich daraus.
 
 ## Der Schnitt
 
@@ -44,6 +45,8 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
 - **Systeme** fallen beim Zerschneiden aus: Der Reaktor verliert Licht und Sog, der Tank bläst Gas ab, Lampen gehen aus.
 - **Schnittformen und Schnitthilfe** (`player/cut_tool.gd`): Die Form liegt auf einer Ebene am getroffenen Teil. Der Strahl geht beim Abfahren von einem festen Punkt aus, damit sich Rechteck und Kreis sauber schließen.
+- **Löcher zählen:** Ein durchlöchertes Teil bekommt viele kleine Kollisionsformen statt einer geschlossenen Hülle. Solange es noch hängt, gilt genau das Netz.
+- **Große Teile** haben ein feineres Gitter und feste Toleranzen, damit auch ein kleiner Kreis herausfällt.
 - **Grenzen:** Die Rechnung läuft im Hintergrund und braucht je nach Teil etwa 0,1 bis 2 Sekunden. Höchstens 110 lose Stücke, danach verschwinden die kleinsten. Der ferne Asteroidengürtel ist Kulisse.
 
 ## Werkzeuge
@@ -69,6 +72,8 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
+- `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
+- `tools/funde.gd`: Fehler aus Playtests als Prüfung, damit sie nicht wiederkommen.
 - `tools/cutshots.gd` und `tools/shots.gd`: Bilder und Bildraten an festen Orten.
 
 ## Nächste Ausbaustufen
