@@ -12,6 +12,7 @@ var sun: DirectionalLight3D
 var where := "?"
 var out := true        ## draussen ist zu sehen
 var lit := true        ## Sonne kann in einen sichtbaren Raum fallen
+var offen := false     ## Schiff ohne geschlossene Huelle: das Gerippe ist auch von draussen zu sehen
 var _dist := {}
 var _near := false
 var _eye := Vector3.INF
@@ -29,10 +30,12 @@ func setup(l: Level) -> void:
 	gates[""] = []
 	for a in l.cells:
 		for b in l.cells:
+			if (a.frei or b.frei) and not (a.name.begins_with("wl_") or b.name.begins_with("wl_")):
+				continue
 			if a != b and a.box.grow(0.02).intersects(b.box):
 				links[a.name].push_back(b.name)
 				gates[a.name].push_back([b.name, _gap(a.box.grow(0.02).intersection(b.box))])
-		if a.open_face != Vector3.ZERO:
+		if a.open_face != Vector3.ZERO and not a.name.begins_with("wl_"):
 			var ax := a.open_face.abs().max_axis_index()
 			var f := a.box
 			f.position[ax] = a.box.end[ax] if a.open_face[ax] > 0.0 else a.box.position[ax]
@@ -49,6 +52,8 @@ func setup(l: Level) -> void:
 		var r := ""
 		if n.has_meta("sonne"):
 			r = "#sonne"
+		elif n.has_meta("raum"):
+			r = n.get_meta("raum")
 		elif n is StaticBody3D and level.rooms.has(String(n.name)):
 			r = n.name
 		elif not n.has_meta("draussen"):
@@ -179,11 +184,21 @@ func _look(eye: Vector3, r: String) -> void:
 	_follow(r, r, [], 0)
 
 
+## Ist ein Zwischenraum in Sicht? Von draussen genuegt ein offenes Huellenfeld.
+func _zw() -> bool:
+	for k: String in _reach:
+		if k.begins_with("zw"):
+			return true
+	return _reach.has("") and links[""].any(func(k: String) -> bool: return k.begins_with("zw"))
+
+
 func room_seen(r: String, from: String) -> bool:
 	if r == "":
 		return out
 	if r == "#sonne":
 		return lit
+	if r == "zw" or r == "#haut": # Zwischenraum und Huelle: nur mit Sichtlinie
+		return (out and (r == "#haut" or offen)) or _zw()
 	if from == "" and _near and r.begins_with("b_"):
 		return true
 	return _dist[from].get(r, 99) <= HOPS or _reach.has(r)

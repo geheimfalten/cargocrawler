@@ -232,6 +232,8 @@ func _release() -> void:
 		cancel()
 		_spent = false
 		return
+	if need > p.beam_depth + 0.01 and need < DEEP:
+		note = ("Geht nicht durch: %.1f m nötig, Mausrad stellt die Tiefe" % (ceilf(need * 10.0) / 10.0)).replace(".", ",")
 	if mode == SWORD: # schnell, aber ungenau
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)

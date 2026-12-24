@@ -589,7 +589,7 @@ func _system_fails(l: Loot, root: String) -> void:
 				level.flicker.push_back(level.reactor_light)
 			for k in 4:
 				Fx.sparks(l.global_position + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5), Vector3.UP)
-		"tank":
+		"tank", "f_tank":
 			if root.begins_with("Treibstofftank"):
 				for k in 3:
 					Fx.dust(l.global_position, Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5))
@@ -628,7 +628,10 @@ func _split_fixed(s: Solid) -> void:
 	count.resize(s.parts.size())
 	for i in range(0, s.g.p.size(), 2):
 		count[s.comp[i]] += 1
-	for i in range(0, s.g.p.size(), 2):
+	var trag := level.trag if level.trag and level.trag.kennt(s.node) else null
+	if trag:
+		held = trag.halt(s, s.parts.size())
+	for i in range(0, 0 if trag else s.g.p.size(), 2):
 		# Schiffsrumpf: grosse Stuecke halten am Gerippe, ausgeschnittene fallen heraus
 		if held[s.comp[i]] < 3 and (count[s.comp[i]] * 16 > s.g.p.size() and s.ship.core(xf * (s.g.p[i] as Vector3)) if shell else _anchored(xf * (s.g.p[i] as Vector3))):
 			held[s.comp[i]] += 1
@@ -642,6 +645,7 @@ func _split_fixed(s: Solid) -> void:
 	if rock or shell:
 		held[main] = 1
 	fixed.erase(s)
+	var neu := {}
 	var mat := s.mi.material_override
 	var whole: float = s.size * xf.basis.get_scale().x
 	var room: String = level.sight.room_at(s.box.get_center(), 0.45)
@@ -667,19 +671,23 @@ func _split_fixed(s: Solid) -> void:
 				else: # genau wie das Netz: durch ein Loch kommt man auch hindurch
 					c.shape = Slicer.exact(p.v)
 				n.add_child(c)
-			for key: String in ["was", "draussen", "schale"]:
+			for key: String in ["was", "draussen", "schale", "raum"]:
 				if s.node.has_meta(key):
 					n.set_meta(key, s.node.get_meta(key))
 			n.transform = rot
 			level.add_child(n)
-			level.sight.add(n, "" if s.node.has_meta("draussen") else room)
+			level.sight.add(n, s.node.get_meta("raum", "" if s.node.has_meta("draussen") else room))
+			neu[k] = n
 			_register(n, m).ship = s.ship
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
 			hot.push_back(fixed[fixed.size() - 1])
 		else:
 			_free_part(s, p, rot, mat, Vector3.ZERO)
 	_dark(s.node)
+	_durchblick(s)
 	s.node.queue_free()
+	if trag:
+		trag.umhaengen(s.node, neu)
 
 
 func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3) -> Loot:
@@ -693,7 +701,9 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 
 
 static func _name(was: String) -> String:
-	var n := {"koje": "Koje", "spind": "Spind", "kombuese": "Kombüse", "tisch": "Tisch", "stuhl": "Stuhl", "konsole": "Konsole", "regal": "Regal", "werkbank": "Werkbank", "frachtcontainer": "Frachtcontainer", "lampe_lang": "Lampe",
+	var n := {"spant": "Spant", "decktraeger": "Decksträger", "laengstraeger": "Längsträger", "huellenfeld": "Hüllenfeld", "kappe": "Hüllenfeld", "buchtdeck": "Deckplatte", "raumhalter": "Halterung", "leitung_strom": "Stromleitung", "leitung_sprit": "Treibstoffleitung", "leitung_wasser": "Wasserleitung", "leitung_daten": "Datenleitung",
+		"f_triebwerk": "Triebwerk", "f_reaktor": "Reaktor", "f_reaktorpult": "Reaktorpult", "f_verteiler": "Stromverteiler", "f_ladepult": "Ladepult", "f_luftpult": "Luftpult", "f_netzpult": "Netzpult", "f_bruecke_pult": "Brückenpult", "f_akkubank": "Akkubank", "f_rechner": "Rechnerschrank", "f_pumpe": "Treibstoffpumpe", "f_ventil": "Ventil", "f_deckenlampe": "Lampe", "f_notlampe": "Notleuchte", "f_schott": "Schott", "f_wartungsluke": "Wartungsluke", "f_luftaufbereiter": "Luftaufbereiter", "f_wasseraufbereiter": "Wasseraufbereiter", "f_pflanzregal": "Pflanzregal", "f_waermetauscher": "Wärmetauscher", "f_kartentisch": "Kartentisch", "f_kommandosessel": "Kommandosessel", "f_torfluegel": "Torflügel", "f_torrahmen": "Torrahmen", "f_kuehlflaeche": "Kühlfläche", "f_mast": "Mast", "f_aufbau": "Dachaufbau", "f_bugpanzer": "Bugpanzer", "f_schubgeruest": "Schubgerüst", "f_anzeige": "Anzeige", "f_steckplatz": "Steckplatz", "f_handlauf": "Handlauf",
+		"koje": "Koje", "spind": "Spind", "kombuese": "Kombüse", "tisch": "Tisch", "stuhl": "Stuhl", "konsole": "Konsole", "regal": "Regal", "werkbank": "Werkbank", "frachtcontainer": "Frachtcontainer", "lampe_lang": "Lampe",
 		"lueftung": "Lüftung", "rohrbuendel": "Rohr", "schaltkasten": "Schaltkasten", "griffstange": "Haltegriff", "bordcomputer": "Bordcomputer", "schubduese": "Triebwerk", "radiator": "Radiator", "bruecke": "Brücke", "sensorturm": "Sensorturm", "namensschild": "Schriftzug",
 		"grubenlampe": "Grubenlampe", "warnlampe": "Warnlampe", "hakenleiste": "Hakenleiste", "k_plakat": "Plakat", "k_gelenklampe": "Gelenklampe", "k_vorhangfenster": "Vorhang", "k_schrank": "Schrank", "k_bett": "Bett", "k_hochbett": "Hochbett", "k_schreibtisch": "Schreibtisch", "k_nachttisch": "Nachttisch",
 		"k_kabinentuer": "Kabinentür", "k_wandlamellen": "Wandverkleidung", "g_feuerloescher": "Feuerlöscher", "g_kartenwand": "Kartenwand", "g_funkgestell": "Funkgestell", "g_kuehlschrank": "Kühlschrank", "g_wassertank": "Wassertank", "g_drehhocker": "Hocker", "g_rundtisch": "Tisch", "g_kuechenzeile": "Küchenzeile",
@@ -707,10 +717,21 @@ static func _name(was: String) -> String:
 	return (n.get(was, "Wrackteil") as String) + " (Teil)"
 
 
+## Ein Huellenfeld ist offen: ab jetzt sieht man in den Zwischenraum.
+func _durchblick(s: Solid) -> void:
+	if s.node.get_meta("was", "") != "huellenfeld" and s.node.get_meta("was", "") != "kappe":
+		return
+	for c in level.cells:
+		if c.frei and c.box.grow(1.6).has_point(s.box.get_center()):
+			level.sight.opened("", c.name, Sight._gap(s.box))
+
+
 func _dark(n: Node3D) -> void:
 	if n.has_meta("licht"):
 		var o: OmniLight3D = n.get_meta("licht")
 		level.flicker.erase(o)
+		o.light_energy = 0.0 # nicht nur unsichtbar: die Sichtpruefung schaltet Lichter wieder ein
+		o.set_meta("e", 0.0)
 		o.visible = false
 		Fx.sparks(o.global_position, Vector3.UP)
 
@@ -779,6 +800,8 @@ func _open_wall(w: Wall) -> void:
 		gap.push_back(w.xf * Vector3(q.x, q.y, 0))
 	if w.ship:
 		w.ship.hurt = true
+	elif w.raum != "":
+		level.sight.opened(w.raum, level.sight.room_at(c - w.xf.basis.z * 0.45), gap)
 	elif w.hull:
 		for cell in level.cells:
 			if cell.box.grow(2.6).has_point(c):
@@ -797,7 +820,7 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		s.ship.hurt = true
 	var was := String(s.node.get_meta("was", ""))
 	var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
-	if was != "" and flat:
+	if was != "" and flat and level.has_mesh(was):
 		var bx := s.mi.mesh.get_aabb().size
 		var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
 		whole.is_module = true
@@ -811,5 +834,8 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		await Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
 		out = _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, v)
 	_dark(s.node)
+	_durchblick(s)
 	s.node.queue_free()
+	if level.trag:
+		level.trag.weg(s.node)
 	return out

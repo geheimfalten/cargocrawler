@@ -23,6 +23,7 @@ var open_doors := false       ## Testlaeufe ohne Rosttuer
 var base: Hideout
 var ships: Array[Ship] = []
 var player: Player
+var trag: Tragwerk            ## nur Schiffe mit Gerippe
 var reactor_field: Forces
 var reactor_light: OmniLight3D
 var _sun: DirectionalLight3D

@@ -7,6 +7,7 @@ const KERF := 0.007
 
 var cell := ""
 var hull := false
+var raum := ""                              ## bei Aussenwaenden: der Raum davor ("" = draussen)
 var frame := Transform3D.IDENTITY     ## x rechts, y hoch, z in den Raum
 var body: StaticBody3D
 var mi: MeshInstance3D

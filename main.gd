@@ -1,6 +1,9 @@
 extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
+static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
+const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor"]
+
 var level: Level
 var p: Player
 var cam: CameraRig
@@ -33,14 +36,21 @@ func _ready() -> void:
 	_keys()
 	_environment()
 	add_child(Fx.new())
-	level = Level.new()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("ort="):
+			ort = a.trim_prefix("ort=")
+	if ort == "wrack":
+		level = Level.new()
+	else:
+		level = Werft.new()
+		(level as Werft).schiff = ort
 	level.open_doors = bot and not closed_door
 	add_child(level)
 	p = Player.new()
 	p.position = Vector3(-1.5, 0.2, 1.0)
 	add_child(p)
 	level.player = p
-	p.teleport(Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
+	p.teleport((level as Werft).start if level is Werft else Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
 	cam = CameraRig.new()
 	cam.p = p
 	add_child(cam)
@@ -64,6 +74,10 @@ func _ready() -> void:
 	hud.scanner = scanner
 	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0], ["Anselm Frey", Vector3(-9, 0, 0), 30.0]]
 	hud.ships = level.ships
+	if level is Werft:
+		hud.places = [[level.plan.d.titel, Vector3.ZERO, 40.0]]
+		hud.netz = level.netz
+		level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
@@ -82,7 +96,7 @@ func _ready() -> void:
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
+	hud.say("%s. F2: nächstes Schiff." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
 
 
 func _keys() -> void:
@@ -155,6 +169,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventKey).keycode == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		elif (e as InputEventKey).keycode == KEY_F2:
+			ort = ORTE[(ORTE.find(ort) + 1) % ORTE.size()]
+			get_tree().reload_current_scene()
 		elif e.is_action("werfen"):
 			p.throw_held(-cam.global_basis.z)
 		elif e.is_action("fackel"):
@@ -176,8 +193,30 @@ func operate() -> void:
 	if rig:
 		_leave_rig()
 		return
+	var w := level as Werft
+	if w and p.held is Loot: # Flickzeug in der Hand?
+		var q := w.netz.bruchstelle(p.held.global_position, (p.held as Loot).id)
+		if q.size():
+			var l: Loot = p.held
+			p.drop()
+			l.id = "verbraucht" # erst nach dem Loslassen wegraeumen
+			l.visible = false
+			l.collision_layer = 0
+			l.create_tween().tween_callback(l.queue_free).set_delay(3.0)
+			w.netz.flicken(q)
+			Fx.sparks(q[2])
+			return
 	if desk.is_empty():
 		hud.say("Kein Pult in Reichweite", 2.0)
+		return
+	if desk.has("geraet"):
+		var g: Netz.Geraet = desk.geraet
+		if g.pult != "arm":
+			hud.say(w.netz.bedienen(g), 4.0)
+		elif not g.laeuft or not (w.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:
+			hud.say("Der Kran bekommt keinen Strom")
+		else:
+			_take_rig(w.kran.arm)
 		return
 	var s: Ship = desk.ship
 	if s.hurt:
@@ -189,7 +228,11 @@ func operate() -> void:
 		s.told = true
 		hud.say("Autopilot hält die Position" if s.stay else "Autopilot frei: Das Schiff fliegt weiter, sobald du weg bist", 4.0)
 		return
-	rig = s.arm
+	_take_rig(s.arm)
+
+
+func _take_rig(arm: ShipArm) -> void:
+	rig = arm
 	rig.active = true
 	cam.focus = rig.claw
 	cam.skip = rig.parts
@@ -210,21 +253,37 @@ func _find_desk(o: Vector3, d: Vector3) -> void:
 	if p.held or rig:
 		return
 	var bd := 2.1
+	if level is Werft:
+		for q: Dictionary in level.pulte:
+			if Netz.heil(q.node):
+				var far := _desk_near(q.node, o, d, bd)
+				if far < bd:
+					bd = far
+					desk = q
+		hud.desk = desk
+		return
 	for s in level.ships:
 		if not s.parked:
 			continue
 		for q in s.stations:
 			if not is_instance_valid(q.node) or q.node.is_queued_for_deletion():
 				continue
-			var n: Node3D = q.node
-			var far := n.global_position.distance_to(p.chest.global_position)
-			var x := n.global_transform.affine_inverse()
-			var b := (n.get_child(n.get_child_count() - 1) as MeshInstance3D).mesh.get_aabb().grow(0.12)
-			var near := (n.global_position - o).normalized().dot(d) > 0.86 # grob hinsehen genuegt
-			if far < bd and (near or b.intersects_segment(x * o, x * (o + d * 4.5))):
+			var far := _desk_near(q.node, o, d, bd)
+			if far < bd:
 				bd = far
-				desk = {"node": n, "art": q.art, "ship": s}
+				desk = {"node": q.node, "art": q.art, "ship": s}
 	hud.desk = desk
+
+
+## Abstand zum Pult, wenn der Blick grob darauf liegt, sonst unendlich.
+func _desk_near(n: Node3D, o: Vector3, d: Vector3, bd: float) -> float:
+	var x := n.global_transform.affine_inverse()
+	var b := (n.get_child(n.get_child_count() - 1) as MeshInstance3D).mesh.get_aabb().grow(0.12)
+	var c := x * p.chest.global_position
+	var far := maxf(n.global_position.distance_to(p.chest.global_position) - b.size.length() * 0.25, c.distance_to(c.clamp(b.position, b.end)))
+	if far < bd and ((n.global_position - o).normalized().dot(d) > 0.86 or b.intersects_segment(x * o, x * (o + d * 4.5))):
+		return far
+	return INF
 
 
 func use() -> void:

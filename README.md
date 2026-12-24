@@ -16,6 +16,8 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | ![Der Frachter K-47](docs/bilder/frachter.jpg) | ![Kabine im Schlepper](docs/bilder/schlepper_kabine.jpg) |
 | ![Laderaum im Frachter](docs/bilder/frachter_lade.jpg) | ![Das Bergungskreuz mit offener Klappe](docs/bilder/kreuz.jpg) |
 
+![Bruchzeichnung des Frachters nach Bauart Anselm](docs/bilder/bruchzeichnung.jpg)
+
 ## Was schon geht
 
 - **Intelligenter Ragdoll:** Der Marder sucht selbst Halt, stößt sich ab, landet mit den Pfoten an der Wand und räumt Kisten aus dem Weg.
@@ -26,6 +28,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 - **Scanner und Fackeln:** sehen, was hinter der Wand liegt, und Strömungen sichtbar machen.
 - **Unterschlupf:** In einem Asteroiden wartet eine verlassene Werkstatt, außen daran ein Wohntrakt aus Containern mit dem, was die Leute zurückgelassen haben.
 - **Begehbare Schiffe:** Frachter, Schlepper und Bergungskreuz fliegen frei durchs Trümmerfeld und halten an, wenn du kommst. Drinnen warten Kabine, Laderaum und ein steuerbarer Greifarm.
+- **Schiffe mit Gerippe:** Sieben Schiffe mit Spanten, Raumkästen und echten Leitungen. Wer das falsche Rohr trifft, sitzt im Dunkeln oder im Feuer. Mehr in [REGELN.md](REGELN.md).
 - **Bergen:** Fünf Module warten im Wrack auf das eigene Schiff.
 
 ## Starten
@@ -45,12 +48,13 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | Rechte Maustaste, Mausrad | Plasmaschneider, Schnitttiefe |
 | 1, 2, 3, 4 | Schnittform: Frei, Schwert, Rechteck, Kreis |
 | V, G | Scanner (aus, eng, weit), Fackel werfen |
-| B | Pult im Schiff bedienen: Autopilot, Greifarm |
+| B | Pult bedienen, Leitung flicken |
 | R, L | schlaff werden, Lampe |
-| F1, F11 | Hilfe, Vollbild |
+| F1, F2, F11 | Hilfe, Schiff wechseln, Vollbild |
 
 ## Mehr
 
+- [REGELN.md](REGELN.md): wie Schiffe tragen, versorgt und bedient werden
 - [TECHNIK.md](TECHNIK.md): Aufbau, Schnitt, Tests
 - [MEILENSTEINE.md](MEILENSTEINE.md): was als Nächstes kommt
 - [MODELL_VORGABEN.md](MODELL_VORGABEN.md): wie die Modelle entstehen

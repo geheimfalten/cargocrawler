@@ -8,6 +8,7 @@ class Cell:
 	var box := AABB()
 	var style := ""
 	var open_face := Vector3.ZERO  ## diese Seite bleibt offen (ins All)
+	var frei := false              ## Zwischenraum: kein eigener Kasten, nur fuer die Sichtbarkeit
 	func _init(n: String, a: Vector3, b: Vector3, s: String, o := Vector3.ZERO) -> void:
 		name = n
 		box = AABB(a, b - a)
@@ -28,6 +29,7 @@ const STYLES := {
 	"trakt": {"base": "7d8772", "alt": "687260", "accent": "d9b44a", "panel": 1.4, "rough": 0.62, "rib": 0.0},
 	"schiff": {"base": "b0a88f", "alt": "7f8a76", "accent": "c8743a", "panel": 1.1, "rough": 0.62, "rib": 0.0},
 	"laderaum": {"base": "6c7566", "alt": "57604f", "accent": "d9a03a", "panel": 1.35, "rough": 0.7, "rib": 0.0},
+	"kasten": {"base": "8f9b9d", "alt": "7a878b", "accent": "c8743a", "panel": 1.9, "rough": 0.6, "rib": 0.0},
 	"huelle": {"base": "a3a39a", "alt": "8d8f89", "accent": "c8743a", "panel": 3.2, "rough": 0.6, "rib": 0.0},
 	# Crewcontainer: Wellblech im Rahmen
 	"c_gruen": {"base": "5f6b52", "alt": "4c5743", "blech": true},

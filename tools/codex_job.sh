@@ -9,7 +9,7 @@ import sys,re
 n=sys.argv[1]; t=open(f'auftraege/{n}.out',encoding='utf-8',errors='replace').read()
 b=re.findall(r'```(?:gdscript|gd)?\s*\n(.*?)\n```',t,re.S)
 if not b: print('KEIN CODEBLOCK:',t[-400:]); sys.exit()
-c=max(b,key=len); open(f'models/{n}.gd','w',encoding='utf-8',newline='\n').write(c+'\n'); print(n,len(c.splitlines()),'Zeilen gespeichert')
+c=''.join(chr(ord(x)-0xFF10+48) if 0xFF10<=ord(x)<=0xFF19 else x for x in max(b,key=len)); open(f'models/{n}.gd','w',encoding='utf-8',newline='\n').write(c+'\n'); print(n,len(c.splitlines()),'Zeilen gespeichert')
 PY
 timeout 60 "$GODOT" --headless --path . -s tools/check.gd -- models/$n.gd > auftraege/$n.check 2>&1
 grep -E 'FEHLER|ERROR|FERTIG' auftraege/$n.check | head -12

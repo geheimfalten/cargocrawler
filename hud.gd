@@ -25,6 +25,7 @@ var ships: Array[Ship] = []
 var fps := 0.0
 var desk := {}                ## Pult im Blick
 var rig: ShipArm              ## Greifarm unter Kontrolle
+var netz: Netz                ## Versorgungsnetz, nur auf Schiffen mit Gerippe
 var _f: Font
 
 
@@ -111,6 +112,12 @@ func _draw() -> void:
 	if outside:
 		for s in ships:
 			marks.push_back([s.title + (", hält" if s.parked else ""), s.xf.origin, 22.0])
+	if netz and netz.zeigen:
+		for s in netz.straenge:
+			for k in s.bruch:
+				marks.push_back(["Bruch: " + Bauplan.MEDIEN[s.medium][0], (s.wege[k][0] + s.wege[k][1]) * 0.5, 0.6])
+	if netz and p.held and Netz.FLICKT.has(p.held.id) and netz.bruchstelle(p.held.global_position, p.held.id).size():
+		_text(c + Vector2(0, 142), "B: Leitung flicken", 16, teal, HORIZONTAL_ALIGNMENT_CENTER, 700)
 	for q: Array in marks:
 		var far: float = p.com.distance_to(q[1])
 		if far < float(q[2]) or cam == null or cam.is_position_behind(q[1]):
@@ -162,7 +169,7 @@ func _draw() -> void:
 	if msg_t > 0.0:
 		_text(Vector2(c.x, 236 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe", "F1: Hilfe, F2: Ort wechseln, F11: Vollbild, Esc: Maus"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
@@ -171,9 +178,21 @@ func _draw() -> void:
 
 ## Anzeige am Pult: was es kann und wie es um das Schiff steht.
 func _desk_view(c: Vector2, teal: Color) -> void:
-	var s: Ship = desk.ship
 	var row := func(k: int, t: String, z: int, col: Color) -> void: _text(c + Vector2(0, 74 + k * 22), t, z, col, HORIZONTAL_ALIGNMENT_CENTER, 800)
 	draw_arc(c, 13, 0, TAU, 32, teal, 1.8, true)
+	if desk.has("geraet"):
+		var g: Netz.Geraet = desk.geraet
+		row.call(0, g.titel, 19, Color.WHITE)
+		if not g.laeuft and g.pult != "ventil":
+			row.call(1, "Tot: " + g.grund, 15, Color(1, 0.6, 0.3))
+			return
+		row.call(1, {"arm": "B: Kran steuern", "netz": "B: Störstellen anzeigen", "ventil": "B: Ventil drehen"}.get(g.pult, "B: ein oder aus"), 15, teal)
+		var k := 2
+		for q: Array in netz.zeilen(g):
+			row.call(k, q[0], 14, Color(0.8, 0.86, 0.88) if q[1] else Color(1, 0.6, 0.3))
+			k += 1
+		return
+	var s: Ship = desk.ship
 	row.call(0, s.title, 19, Color.WHITE)
 	if desk.art == "arm":
 		row.call(1, "B: Greifarm steuern" if s.arm.whole() else "Der Greifarm ist durchtrennt", 15, teal if s.arm.whole() else Color(1, 0.6, 0.3))

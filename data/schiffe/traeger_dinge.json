@@ -1,0 +1,492 @@
+[
+ {
+  "id": "reaktor",
+  "r": "maschine",
+  "p": [
+   0.6,
+   0,
+   6
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_waermetauscher",
+  "r": "maschine",
+  "p": [
+   -2.3,
+   -1.8,
+   2.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "m_rohrwand",
+  "r": "maschine",
+  "p": [
+   -0.1,
+   -2,
+   2.01
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_pumpe",
+  "r": "maschine",
+  "p": [
+   1.7,
+   -2.25,
+   2.3
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_reaktorpult",
+  "r": "maschine",
+  "p": [
+   -3.4,
+   -2.2,
+   4.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_anzeige",
+  "r": "maschine",
+  "p": [
+   -3.74,
+   -0.99,
+   4.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "werkbank",
+  "r": "maschine",
+  "p": [
+   -3.45,
+   -2.4,
+   6.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "m_werkzeugwand",
+  "r": "maschine",
+  "p": [
+   -3.7,
+   -1.3,
+   6.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_verteiler",
+  "r": "maschine",
+  "p": [
+   -3.65,
+   -1.4,
+   8.1
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_feuerloescher",
+  "r": "maschine",
+  "p": [
+   -3.675,
+   -1.5,
+   8.92
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_akkubank",
+  "r": "maschine",
+  "p": [
+   3.445,
+   -1.95,
+   5.1
+  ],
+  "w": 90
+ },
+ {
+  "id": "f_wasseraufbereiter",
+  "r": "maschine",
+  "p": [
+   3.35,
+   -1.8,
+   8
+  ],
+  "w": 90
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "maschine",
+  "p": [
+   -1.6,
+   2.82,
+   4
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "maschine",
+  "p": [
+   -1.6,
+   2.82,
+   8
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "maschine",
+  "p": [
+   1.6,
+   2.82,
+   6
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "gang",
+  "p": [
+   -0.8,
+   0.2,
+   13
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "gang",
+  "p": [
+   0,
+   0.87,
+   17.7
+  ],
+  "w": 90
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "gang",
+  "p": [
+   0,
+   0.87,
+   30.7
+  ],
+  "w": 90
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "gang",
+  "p": [
+   0,
+   0.87,
+   43.7
+  ],
+  "w": 90
+ },
+ {
+  "id": "griffstange",
+  "r": "gang",
+  "p": [
+   -0.87,
+   0.35,
+   46
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_kuechenzeile",
+  "r": "messe",
+  "p": [
+   -2.3,
+   -0.05,
+   51.525
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_kuehlschrank",
+  "r": "messe",
+  "p": [
+   -3.45,
+   -0.25,
+   52.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_rundtisch",
+  "r": "messe",
+  "p": [
+   -1.95,
+   -0.7,
+   53.55
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_drehhocker",
+  "r": "messe",
+  "p": [
+   -2.46,
+   -0.825,
+   54.65
+  ],
+  "w": 180
+ },
+ {
+  "id": "g_drehhocker",
+  "r": "messe",
+  "p": [
+   -1.44,
+   -0.825,
+   54.65
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_verteiler",
+  "r": "messe",
+  "p": [
+   1.55,
+   0.4,
+   51.35
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_feuerloescher",
+  "r": "messe",
+  "p": [
+   2.34,
+   0.3,
+   51.325
+  ],
+  "w": 0
+ },
+ {
+  "id": "k_plakat",
+  "r": "messe",
+  "p": [
+   -1.95,
+   0.52,
+   55.385
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "messe",
+  "p": [
+   -1.95,
+   1.82,
+   54.34
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_bruecke_pult",
+  "r": "bruecke",
+  "p": [
+   0,
+   -0.575,
+   61
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "bruecke",
+  "p": [
+   -0.79,
+   -0.45,
+   59.94
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "bruecke",
+  "p": [
+   0.79,
+   -0.45,
+   59.94
+  ],
+  "w": 0
+ },
+ {
+  "id": "ct_ladeplan",
+  "r": "bruecke",
+  "p": [
+   -2,
+   0.4,
+   56.46
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_leitplatz",
+  "r": "bruecke",
+  "p": [
+   -3.15,
+   -0.1,
+   58.18
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_leitstuhl",
+  "r": "bruecke",
+  "p": [
+   -2.13,
+   -0.475,
+   58.18
+  ],
+  "w": 90
+ },
+ {
+  "id": "g_funkgestell",
+  "r": "bruecke",
+  "p": [
+   -3.225,
+   -0.225,
+   59.85
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_verteiler",
+  "r": "bruecke",
+  "p": [
+   1.55,
+   0.4,
+   56.55
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_rechner",
+  "r": "bruecke",
+  "p": [
+   2.78,
+   0.05,
+   56.8
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "bruecke",
+  "p": [
+   -1.7,
+   1.72,
+   58.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "bruecke",
+  "p": [
+   0.3,
+   1.72,
+   60
+  ],
+  "w": 0
+ },
+ {
+  "id": "kistenregal",
+  "r": "lager",
+  "p": [
+   -3.145,
+   -2.8,
+   52.65
+  ],
+  "w": -90
+ },
+ {
+  "id": "o_vorratsregal",
+  "r": "lager",
+  "p": [
+   -3.15,
+   -2.7,
+   54.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "o_vorratsregal",
+  "r": "lager",
+  "p": [
+   -3.15,
+   -2.7,
+   56.9
+  ],
+  "w": -90
+ },
+ {
+  "id": "kistenregal",
+  "r": "lager",
+  "p": [
+   -1.35,
+   -2.8,
+   51.455
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_wassertank",
+  "r": "lager",
+  "p": [
+   0.35,
+   -3.05,
+   51.5
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "lager",
+  "p": [
+   1.55,
+   -2.4,
+   51.35
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_staunetz",
+  "r": "lager",
+  "p": [
+   -1.4,
+   -2.4,
+   58.47
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "lager",
+  "p": [
+   -0.6,
+   -1.78,
+   53
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "lager",
+  "p": [
+   -0.6,
+   -1.78,
+   56.8
+  ],
+  "w": 0
+ }
+]

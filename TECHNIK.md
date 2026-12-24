@@ -34,6 +34,7 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
 - **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
 - **Schiffe** (`world/ship.gd`): `world/ship_plans.gd` legt Räume und Rumpfteile fest, `tools/bake_schiffe.gd` höhlt damit die Außenmodelle aus, `world/ship_fit.gd` richtet sie ein. In der Ferne fährt nur ein leichtes Fernbild. In der Nähe übernimmt das echte Schiff, hält an und steht dann wie das Wrack fest.
+- **Schiffe mit Gerippe** (`world/werft.gd`): Ein Bauplan aus `data/schiffe` wird zu Spanten, Hüllenfeldern, Raumkästen, Leitungen und Einrichtung. Der Raum dazwischen heißt `zw` und zählt für die Sichtbarkeit als eigener Raum. `world/bauplan.gd` rechnet die Formen, `world/tragwerk.gd` weiß, was woran hängt, `world/netz.gd` verteilt Strom, Treibstoff, Wasser und Daten. Die Spielregeln dazu stehen in [REGELN.md](REGELN.md).
 - **Greifarm** (`world/ship_arm.gd`): Gesteuert wird die Klauenmitte, die Gelenkwinkel ergeben sich daraus.
 
 ## Der Schnitt
@@ -63,9 +64,19 @@ Nach einer Änderung neu backen (in Git Bash, im Projektordner):
     . tools/env.sh
     "$GODOT" --headless --path . -s tools/bake.gd -- items_a
 
-Offene Teile wie das Cockpit brauchen danach `tools/bake_open.gd`, damit man hineinkommt.
+Offene und stark gewölbte Teile (Cockpit, `truemmer_1` bis `5`, `schubduese`, `reaktor`) brauchen danach `tools/bake_open.gd`. Nach `werft_technik` folgt `tools/bake_werft.gd`.
 
 Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/NAME.txt`, speichert seine Antwort als Modelldatei und prüft sie.
+
+### Ein neues Schiff
+
+1. Bauplan schreiben, am einfachsten als Funktion in `tools/plan_risse.py` (der Frachter steht in `tools/plan_bauart_a.py`).
+2. `bash tools/codex_job.sh NAME` holt neue Modelle von Codex, `bash tools/codex_plan.sh einrichtung_NAME data/schiffe/NAME_dinge.json` die Einrichtung. Danach backen und `tools/masse.gd` aufrufen.
+3. `python tools/plan_pruefen.py NAME` meldet Möbel, die sich überschneiden, hinausragen oder Türen zustellen.
+4. `tools/werftprobe.gd -- ort=NAME allgemein` prüft, ob alle Räume erreichbar und versorgt sind.
+5. `tools/zeichnung.gd -- blatt2` und danach `python tools/zeichnung.py blatt2` zeichnen das Blatt neu.
+
+`python tools/plan_risse.py` überschreibt die Baupläne, die Einrichtung bleibt.
 
 ## Tests
 
@@ -73,6 +84,8 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
+- `tools/werftprobe.gd`: Schiffe mit Gerippe (`rundgang`, `strom`, `sprit`, `flicken`, `pulte`, `struktur`, `allgemein`), `tools/werftbild.gd` macht dort Bilder.
+- `tools/formprobe.gd`: Liegt die Kollisionsform am sichtbaren Netz? Sonst schneidet der Strahl in die Luft davor.
 - `tools/funde.gd`: Fehler aus Playtests als Prüfung, damit sie nicht wiederkommen.
 - `tools/cutshots.gd` und `tools/shots.gd`: Bilder und Bildraten an festen Orten.
 

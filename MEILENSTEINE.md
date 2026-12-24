@@ -9,6 +9,7 @@ Stand: 24.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 | 0 ✅ | Öffentliches Git | Repository mit Bildern, Anleitung und dieser Liste ist online |
 | 1 ✅ | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
 | 2 ✅ | Begehbare Schiffe | Alle drei Schiffe lassen sich betreten, beladen und zerschneiden, der Greifarm lässt sich steuern |
+| 2b ✅ | Schiffe mit Gerippe | Frachter nach Bauart Anselm und sechs weitere Schiffe sind begehbar, eingerichtet und nach festen Regeln schneidbar |
 | als Nächstes | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
 | Vorschlag für 3 | Bordcomputer und erste Reise | Ein beladener Frachter bringt den Marder zu einem zweiten Ort und zurück |
 | zurückgestellt | Orbit | siehe unten |
@@ -79,6 +80,21 @@ Die drei Schiffe nach den Skizzen des Autors fliegen weiter frei durch das Trüm
 - Kommt der Marder näher als 24 m, hält der Autopilot an. Das Schiff steht dann fest im Raum, deshalb wackelt an Bord nichts.
 - Taste B am **Steuerpult** schaltet den Autopiloten und zeigt, was im Laderaum liegt. An der **Armsteuerung** von Frachter und Schlepper übernimmt sie den Greifarm.
 - Fracht reist mit. Wände, Rumpf, Möbel, Scheiben und Arm sind schneidbar. Ein beschädigtes Schiff fliegt nicht mehr weiter.
+
+## 2b. Schiffe mit Gerippe ✅
+
+Anlass war die Frage des Autors nach den leeren Zwischenräumen. Jetzt gibt es einen Baukasten mit festen Regeln, siehe [REGELN.md](REGELN.md).
+
+- **Frachter nach Bauart Anselm**, 68 m: gleich viel Raum wie im alten Wrack, aber nur gut ein Viertel des Rumpfs.
+- **Größere Schiffe:** Containerträger, Tanker, Bergungsschiff.
+- **Forschungsschiffe:** Vermessungsboot, Geologieschiff, Laborschiff.
+- Der Zwischenraum ist begehbar und führt Leitungen, über Wartungsluken kommt man hinein.
+- Codex hat 89 Modelle gebaut und alle sieben Schiffe eingerichtet.
+
+Offen:
+- Das alte Wrack ist noch nicht auf diese Bauweise umgestellt.
+- Ganze Räume lassen sich noch nicht am Stück heraustrennen.
+- Die neuen Schiffe stehen einzeln, erreichbar mit F2. Fliegen können sie noch nicht.
 
 ## 3. Vorschlag: Bordcomputer und erste Reise
 
