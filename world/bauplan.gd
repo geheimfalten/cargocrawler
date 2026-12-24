@@ -18,8 +18,12 @@ var kanten := PackedFloat32Array()   ## Teilung der Huellenfelder
 
 
 static func lade(id: String) -> Bauplan:
+	return aus(JSON.parse_string(FileAccess.get_file_as_string("res://data/schiffe/%s.json" % id)))
+
+
+static func aus(plan_: Dictionary) -> Bauplan:
 	var b := Bauplan.new()
-	b.d = JSON.parse_string(FileAccess.get_file_as_string("res://data/schiffe/%s.json" % id))
+	b.d = plan_
 	b.mitte = float(b.d.get("mitte", 32.0))
 	b.steg = float(b.d.get("steg", 0.5))
 	b.spanten = PackedFloat32Array(b.d.spanten)

@@ -74,7 +74,7 @@ func _physics_process(dt: float) -> bool:
 				return true
 			if bat == null:
 				for l in Loot.all:
-					if l.id == all_[i] and not l.mounts.is_empty() and l.get_parent() == m.level: bat = l
+					if l.id == all_[i] and not l.mounts.is_empty() and l.get_parent() == m.level and not (l.position.z > -13.0 and l.position.z < -9.0): bat = l # nicht den Kern in der Akkubank
 				step = bat.mounts.size()
 				tl = 0.0
 				wait = 0.0
@@ -171,7 +171,7 @@ func _physics_process(dt: float) -> bool:
 				tl = 0.0
 		"reissen":
 			# greifen, wegziehen: wie viel Kraft kommt zusammen, und was gibt nach?
-			var jobs := [["Lampe, frei schwebend", "lampe_lang", Vector3(0, 3.42, -4), Vector3(0, 2.0, -4)], ["Schaltkasten im Gang", "schaltkasten", Vector3(1.08, 0.1, -12.4), Vector3(0.1, 0, -12.4)],
+			var jobs := [["Lampe, frei schwebend", "lampe_lang", Vector3(0, 3.42, -4), Vector3(0, 2.0, -4)], ["Verteiler im Gang", "f_verteiler", Vector3(1.05, 0.05, -12.4), Vector3(0.0, 0.05, -12.6)],
 				["Batterie am Boden", "batteriekern", Vector3(-1.86, -1.4, -25.4), Vector3(-0.8, -1.1, -25.6)], ["Tank, heil", "tank", Vector3(5.9, -0.6, -1.8), Vector3(4.4, -0.6, -1.8)], ["Navcomputer", "navcomputer", Vector3(24.95, 0.55, -25.2), Vector3(24.0, 0.5, -25.2)], ["Gelenklampe Kabine", "k_gelenklampe", Hideout.AT + Vector3(-2.35, 0.35, 18.44), Hideout.AT + Vector3(-3.4, 0.35, 19.3)]]
 			if i >= jobs.size():
 				print("== reissen fertig")
@@ -286,7 +286,8 @@ func _physics_process(dt: float) -> bool:
 				m.cam.rot = Basis.looking_at(Vector3(0.5, 0.75, -1).normalized())
 			if t > 0.8 and t < 4.5:
 				m.p.cutting = true
-				m.cam.rot = Basis.looking_at(Vector3(0.45, 0.62 + 0.45 * sin(t * 2.2), -1).normalized())
+				var z := Vector3(0.75, 1.0, -13.4) # quer ueber das Kabel ziehen
+				m.cam.rot = Basis.looking_at((z + Vector3(0, 0.35 * sin(t * 2.2), 0) - m.cam.global_position).normalized())
 			if absf(t - 0.6) < 0.009: step = c0
 			if t > 6.0:
 				var mx := 0.0
@@ -297,7 +298,7 @@ func _physics_process(dt: float) -> bool:
 		"bergen":
 			if bat == null:
 				for l in Loot.all:
-					if l.id == "batteriekern" and l.position.y < 5 and l.get_parent() == m.level: bat = l
+					if l.id == "batteriekern" and l.position.y < 5 and l.position.z < -20.0 and l.get_parent() == m.level: bat = l
 				m.p.teleport(Vector3(-0.4, -0.7, -25.6), Basis.IDENTITY)
 				m.cam.rot = Basis.looking_at(Vector3(-1, -0.45, 0))
 			match step:

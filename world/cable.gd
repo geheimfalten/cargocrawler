@@ -45,7 +45,11 @@ static func strung(clamps: PackedVector3Array, slack := 1.12, out := Vector3.DOW
 			c._add(clamps[k].lerp(clamps[k + 1], u) + out * bulge + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.02 * float(i > 0), i == 0)
 			c.rest.push_back(d * slack / n)
 	c._add(clamps[clamps.size() - 1], true)
-	c.wall = Plane(out, clamps[0] - out * 0.03)
+	var hoch := clamps[0]
+	for q in clamps: # die Wand liegt hinter der aeussersten Schelle, auch wenn das Kabel tiefer beginnt
+		if q.dot(out) < hoch.dot(out):
+			hoch = q
+	c.wall = Plane(out, hoch - out * 0.03)
 	c.has_wall = true
 	return c
 

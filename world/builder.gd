@@ -9,11 +9,15 @@ class Cell:
 	var style := ""
 	var open_face := Vector3.ZERO  ## diese Seite bleibt offen (ins All)
 	var frei := false              ## Zwischenraum: kein eigener Kasten, nur fuer die Sichtbarkeit
+	var rumpf: Rumpf               ## Zwischenraum mit abgeschraegten Kanten
 	func _init(n: String, a: Vector3, b: Vector3, s: String, o := Vector3.ZERO) -> void:
 		name = n
 		box = AABB(a, b - a)
 		style = s
 		open_face = o
+	## Liegt der Punkt im Raum?
+	func hat(p: Vector3) -> bool:
+		return box.has_point(p) and (rumpf == null or rumpf.drin(p))
 
 const STYLES := {
 	"hangar": {"base": "7d8587", "alt": "6b7376", "accent": "d0632f", "panel": 1.75, "rough": 0.6, "rib": 0.0},

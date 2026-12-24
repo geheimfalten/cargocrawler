@@ -1,37 +1,25 @@
 class_name Level
-extends Node3D
-## Wrack der "Anselm Frey": Hangar, Gaenge, Lager, Crewdeck, Reaktorraum, zwei Wartungsschaechte, Huelle, Truemmerfeld.
+extends Baukasten
+## Wrack der "Anselm Frey": Hangar, Gaenge, Lager, Crewdeck, Reaktorraum und zwei Wartungsschaechte in sechs Sektionen
+## mit eigenem Gerippe, dazu der aufgerissene Bug und das Truemmerfeld. Der Bauplan steht in data/schiffe/wrack.json (tools/plan_wrack.py).
 
 const SUN := Vector3(-0.80, 0.36, 0.42)
 const NET := AABB(Vector3(2.6, -3.2, 3.6), Vector3(3.8, 3.4, 3.8))   ## Bergenetz im Hangar
 
-var cells: Array[Builder.Cell] = []
-var rooms := {}
-var brackets: Array[Dictionary] = []   ## {node, loot, heat, a, b}
-var flicker: Array[OmniLight3D] = []
-var rng := RandomNumberGenerator.new()
 var _items: Array = []
 var _spin: Array = []
 var _tick := 0
 var _frame := 0
-var ship_box := AABB(Vector3(-9, -6, -36), Vector3(37, 25, 46))
+var ship_box := AABB(Vector3(-9.6, -5.4, -48), Vector3(36.8, 24.6, 74))
 var build_ms := 0
-var sight: Sight
-var cutter: Cutter
-var walls: Array[Wall] = []
 var open_doors := false       ## Testlaeufe ohne Rosttuer
 var base: Hideout
 var ships: Array[Ship] = []
 var player: Player
-var trag: Tragwerk            ## nur Schiffe mit Gerippe
 var reactor_field: Forces
 var reactor_light: OmniLight3D
 var _sun: DirectionalLight3D
 var _outer := false
-
-signal cable_cut(where: Vector3)
-signal module_loose(l: Loot)
-
 
 func _cell(n: String, a: Vector3, b: Vector3, style: String, open := Vector3.ZERO) -> void:
 	var c := Builder.Cell.new(n, a, b, style, open)
@@ -44,12 +32,24 @@ func _ready() -> void:
 	rng.seed = 73
 	seed(73)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	plan = Bauplan.lade("wrack")
+	trag = Tragwerk.new()
+	trag.level = self
+	netz = Netz.new()
+	netz.level = self
+	add_child(netz)
+	_sektionen()
 	_cells()
 	base = Hideout.new()
 	base.cells(self)
-	var none: Array[Builder.Cell] = []
+	var innen: Array[Builder.Cell] = []
 	for c in cells:
-		add_child(Builder.build(c, Builder.faces(cells, c, none), -1.0, rng, walls, _ribs(c.name)))
+		if not c.frei:
+			innen.push_back(c)
+	var none: Array[Builder.Cell] = []
+	for c in innen:
+		add_child(Builder.build(c, Builder.faces(innen, c, none), -1.0, rng, walls, _ribs(c.name)))
+	_kaesten_wrack(innen)
 	_hull()
 	base.hull(self)
 	_frames()
@@ -57,6 +57,8 @@ func _ready() -> void:
 	_cables()
 	_fields()
 	_modules()
+	_plan_module()
+	_leitungen()
 	_junk()
 	_lights()
 	_space()
@@ -65,14 +67,26 @@ func _ready() -> void:
 	_ships()
 	_wire_lamps()
 	_shadow_walls()
+	_zusammenfassen()
 	sight = Sight.new()
 	add_child(sight)
 	sight.setup(self)
 	sight.sun = _sun
+	_durchblicke()
+	for r: String in sight.things: # Moebel werfen nur dort Schatten, wo die Sonne hinkommt
+		if rooms.has(r) and not r in ["hangar", "tor", "reaktor", "leck"] and not r.begins_with("b_") and not r.begins_with("zw"):
+			for n: Node in sight.things[r]:
+				if n.get_meta("was", "") == "wr_lukendeckel": # haelt die Sonne draussen
+					continue
+				for m in n.get_children() + [n]:
+					if m is MeshInstance3D:
+						m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cutter = Cutter.new()
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	_netz()
+	_folgen()
 	for s in ships:
 		s.enlist()
 	build_ms = Time.get_ticks_msec() - t0
@@ -111,38 +125,257 @@ func _cells() -> void:
 	_cell("luke4", Vector3(-2.475, 10.475, -21), Vector3(-1.525, 11.425, -20.7), "tuer")
 	# Riss in der Reaktordecke: zweiter Ausgang ins All
 	_cell("leck", Vector3(1.6, 17, -31.5), Vector3(4.2, 19.4, -29.3), "tuer", Vector3.UP)
+	# Wartungsluken in den Zwischenraum, danach die Zwischenraeume selbst
+	for q: Array in plan.d.luken:
+		_cell(q[0], Vector3(q[1], q[2], q[3]), Vector3(q[4], q[5], q[6]), "tuer", {"oben": Vector3.UP, "unten": Vector3.DOWN, "backbord": Vector3.LEFT, "steuerbord": Vector3.RIGHT, "bug": Vector3.FORWARD, "heck": Vector3.BACK}[q[7]])
+	for q: Array in plan.d.durchstiege:
+		_cell(q[0], Vector3(q[1], q[2], q[3]), Vector3(q[4], q[5], q[6]), "zw")
+		cells[-1].frei = true
+	for r in rumpfe:
+		if r.zw == "":
+			continue
+		var f: Array = r.plan.d.form
+		var b := AABB(r.ort(r.plan.p(0, 0, f[0][0])), Vector3.ZERO)
+		for q: Array in f:
+			for x: float in [-1.0, 1.0]:
+				for y: float in [-1.0, 1.0]:
+					b = b.expand(r.ort(r.plan.p(x * float(q[1]), float(q[4]) + y * float(q[2]), q[0])))
+		_cell(r.zw, b.position, b.end, "zw")
+		cells[-1].frei = true
+		cells[-1].rumpf = r
+
+
+# --- Sektionen -------------------------------------------------------------------------------------------
+
+func _sektionen() -> void:
+	for d: Dictionary in plan.d.sektionen:
+		var r := Rumpf.new()
+		r.level = self
+		r.name = d.name
+		r.zw = d.zw
+		r.plan = Bauplan.aus(d)
+		r.lage = Transform3D(Basis.from_euler(Vector3(d.lage[3], d.lage[4], d.lage[5]) * PI / 180.0), Vector3(d.lage[0], d.lage[1], d.lage[2]))
+		rumpfe.push_back(r)
+
+
+var _deckel := {}             ## Luke -> Deckel, der sie noch verschliesst
+
+
+## Wartungsluken mit ihrer Mitte, fuer die Pruefung.
+func luken_orte() -> Array:
+	return plan.d.luken.map(func(q: Array) -> Array: return [q[0], (Vector3(q[1], q[2], q[3]) + Vector3(q[4], q[5], q[6])) * 0.5])
+
+
+func _naher_zwischenraum(at: Vector3) -> String:
+	for r in rumpfe:
+		if r.drin(at):
+			return r.zw
+	return "" if rumpfe.is_empty() else rumpfe[0].zw
+
+
+func _sektion(n: String) -> Rumpf:
+	for r in rumpfe:
+		if r.name == n:
+			return r
+	return null
+
+
+## Aussenwaende der Raeume. Sie stehen im Zwischenraum ihrer Sektion oder, bei den Schaechten, frei im All.
+func _kaesten_wrack(innen: Array[Builder.Cell]) -> void:
+	var aussen: Array[Builder.Cell] = []
+	for q: Array in plan.d.kaesten:
+		aussen.push_back(Builder.Cell.new("kasten_%d" % aussen.size(), Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]), "kasten"))
+	for k in aussen.size():
+		var n0 := walls.size()
+		var h := Builder.build(aussen[k], Builder.faces(aussen, aussen[k], innen), 1.0, rng, walls)
+		var r := _sektion(plan.d.kaesten[k][6])
+		if r:
+			h.set_meta("raum", r.zw)
+			for i in range(n0, walls.size()):
+				walls[i].raum = r.zw
+		else:
+			h.set_meta("draussen", true)
+		add_child(h)
 
 
 func _hull() -> void:
-	var solid: Array[Builder.Cell] = [
-		Builder.Cell.new("huelle_u", Vector3(-9, -5.2, -36), Vector3(28, 5.4, 10), "huelle"),
-		Builder.Cell.new("huelle_o", Vector3(-8.4, 5.4, -36), Vector3(24, 19, -2.6), "huelle"),
-		Builder.Cell.new("bug", Vector3(-4, -3.6, -46), Vector3(20, 11, -36), "huelle"),
-		Builder.Cell.new("nase", Vector3(1, -1.6, -53), Vector3(15, 7, -46), "huelle"),
-		Builder.Cell.new("heck", Vector3(-3, -3.4, 10), Vector3(22, 9, 27), "huelle"),
-		Builder.Cell.new("turm", Vector3(8, 19, -30), Vector3(18, 23, -16), "huelle"),
-	]
-	for c in solid:
-		var h := Builder.build(c, Builder.faces(solid, c, cells), 1.0, rng, walls)
-		h.set_meta("draussen", true)
-		add_child(h)
+	for r in rumpfe:
+		r.bauen()
+	for q: Array in plan.d.kupplungen: # Ringe zwischen den Sektionen
+		var n := stueck("wr_kupplung", Transform3D([Basis.IDENTITY, Basis(Vector3.UP, PI * 0.5), Basis(Vector3.RIGHT, PI * 0.5)][int(q[3])], Vector3(q[0], q[1], q[2])))
+		n.set_meta("raum", "")
+		(n.get_child(n.get_child_count() - 1) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for a in 4:
+			trag.tie(n, null, n.transform * (Vector3(cos(TAU * a / 4), sin(TAU * a / 4), 0) * 1.6))
+	var bug := _sektion("bug") # der Bug hat keinen Raum, er haengt an seiner Kupplung
+	for t in 4:
+		trag.tie(bug.spanten[bug.plan.spanten[0]][t], null, bug.ort(bug.plan.p(1.5 if t < 2 else -1.5, 1.5 if t % 3 == 0 else -1.5, bug.plan.spanten[0])))
+	for q: Array in plan.d.technik:
+		var xf := Transform3D(Basis.from_euler(Vector3(q[4], q[5], q[6]) * PI / 180.0), Vector3(q[1], q[2], q[3]))
+		var n := stueck(q[0], xf, Vector3.ONE, q[7])
+		if q.size() > 9 and q[9] != "":
+			dinge["technik|" + String(q[9])] = n
+		var r := _sektion(q[8])
+		if r == null:
+			continue
+		if q[7] == "":
+			n.set_meta("raum", "")
+		if q[0] == "f_triebwerk" or q[0] == "f_schubgeruest" or r.zw == "": # haengt am Gerippe, nicht an einem Raum
+			var b := (n.get_child(n.get_child_count() - 1) as MeshInstance3D).mesh.get_aabb()
+			for e in 8:
+				var at := xf * b.get_endpoint(e)
+				trag.tie(n, r.naechster(r.lage.affine_inverse() * at), at)
+		else:
+			trag.tie(n, null, xf.origin)
+	for q: Array in plan.d.luken: # Deckel im Rahmen der Wartungsluken
+		if q.size() < 9 or not has_mesh("wr_lukendeckel"):
+			continue
+		var b := AABB(Vector3(q[1], q[2], q[3]), Vector3(q[4] - q[1], q[5] - q[2], q[6] - q[3]))
+		var ax := b.get_shortest_axis_index()
+		var mitte := b.get_center()
+		mitte[ax] += 0.06 if q[7] in ["unten", "backbord", "bug"] else -0.06 # der Quader reicht aussen etwas weiter
+		var xf := Transform3D([Basis(Vector3.UP, PI * 0.5), Basis(Vector3.RIGHT, PI * 0.5), Basis.IDENTITY][ax], mitte)
+		if q[7] in ["heck", "steuerbord", "unten"]: # die Aussenseite zeigt in den Raum
+			pass
+		else:
+			xf.basis = xf.basis * Basis(Vector3.UP, PI)
+		_deckel[q[0]] = stueck("wr_lukendeckel", xf, Vector3.ONE, q[8])
+	for q: Array in plan.d.durchfuehrungen: # wo eine Leitung durch eine Wand geht
+		if has_mesh("wr_durchfuehrung"):
+			var at := Vector3(q[0], q[1], q[2])
+			stueck("wr_durchfuehrung", Transform3D([Basis(Vector3.UP, PI * 0.5), Basis(Vector3.RIGHT, PI * 0.5), Basis.IDENTITY][int(q[3])], at), Vector3.ONE, _naher_zwischenraum(at)).get_child(-1).visibility_range_end = 12.0
+	for q: Array in plan.d.fachwerk:
+		_fachwerk(AABB(Vector3(q[0], q[1], q[2]), Vector3(q[3] - q[0], q[4] - q[1], q[5] - q[2])), q[6])
+	_abriss(bug)
 	_outer = true
-	# Triebwerke am Heck
-	for q: Vector3 in [Vector3(1.8, 0.2, 28.6), Vector3(9.5, 0.2, 28.6), Vector3(17.2, 0.2, 28.6), Vector3(9.5, 7.6, 28.6)]:
-		_static("schubduese", q, Vector3.ZERO, 4.2)
-		_put("triebwerksring", Vector3(q.x, q.y, 27), Vector3.BACK)
 	_dress()
+	var dach := _sektion("hangar")
 	for k in 9:
-		_static("frachtcontainer", Vector3(-1.5 + (k % 3) * 2.6, 6.2, 0.5 + (k / 3) * 2.9), Vector3(0, 90 if k % 2 else 0, 0), 1.0, true)
-	_static("j_antenne", Vector3(13, 25.4, -24), Vector3.ZERO, 14.0)
-	_static("j_antenne", Vector3(10, 24.4, -19), Vector3(0, 40, 0), 9.0)
+		dach.an_huelle(_static("frachtcontainer", Vector3(-1.5 + (k % 3) * 2.6, 6.02, 0.5 + (k / 3) * 2.9), Vector3(0, 90 if k % 2 else 0, 0), 1.0, true))
+	_static("j_antenne", Vector3(3.6, 21.2, -23.4), Vector3.ZERO, 14.0)
+	_static("j_antenne", Vector3(-3.4, 20.4, -31), Vector3(0, 40, 0), 9.0)
 	_outer = false
+	for q: Array in plan.d.treibgut:
+		var l := Loot.make(q[0], q[1], q[2], int(q[3]), "Abgerissen, treibt neben dem Wrack.")
+		l.is_module = true
+		l.position = Vector3(q[4][0], q[4][1], -float(q[4][2]))
+		l.rotation_degrees = Vector3(q[5][0], q[5][1], q[5][2])
+		l.angular_velocity = Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.02
+		add_child(l)
+
+
+## Offener Gittertraeger um einen Schacht, der frei zwischen zwei Sektionen laeuft.
+func _fachwerk(b: AABB, ax: int) -> void:
+	var u := (ax + 1) % 3
+	var v := (ax + 2) % 3
+	var n := maxi(1, roundi(b.size[ax] / 2.3))
+	var rahmen: Array[Node3D] = []
+	var ecke := func(t: float, x: float, y: float, d: float) -> Vector3:
+		var p := b.get_center()
+		p[ax] = b.position[ax] + b.size[ax] * t
+		p[u] += x * (b.size[u] * 0.5 + d)
+		p[v] += y * (b.size[v] * 0.5 + d)
+		return p
+	var stahl := Look.variant(0.3, 0.7, 0.9)
+	for k in n: # Schellen um den Schacht
+		var t := (k + 0.5) / n
+		var c: Vector3 = ecke.call(t, 0.0, 0.0, 0.0)
+		var kit := MeshKit.new()
+		for e: Array in [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]:
+			kit.add_kit(Bauplan.traeger(ecke.call(t, e[0], e[1], 0.08), ecke.call(t, e[2], e[3], 0.08), 0.18, 0.14, c, Bauplan.STAHL))
+		var r := teil(kit, c, "laengstraeger", "", null, stahl)
+		for e in 4:
+			trag.tie(r, null, ecke.call(t, [0, 1, 0, -1][e], [-1, 0, 1, 0][e], 0.05))
+		rahmen.push_back(r)
+	for x: float in [-1.0, 1.0]:
+		for y: float in [-1.0, 1.0]:
+			var a: Vector3 = ecke.call(0.0, x, y, 0.2)
+			var z: Vector3 = ecke.call(1.0, x, y, 0.2)
+			var g := teil(Bauplan.traeger(a, z, 0.12, 0.12, (a + z) * 0.5), (a + z) * 0.5, "laengstraeger", "", null, stahl)
+			for k in n:
+				trag.tie(g, rahmen[k], ecke.call((k + 0.5) / n, x, y, 0.2))
+	for k in n - 1: # Streben, abwechselnd
+		for s: float in [-1.0, 1.0]:
+			var w := 1.0 if k % 2 == 0 else -1.0
+			var a: Vector3 = ecke.call((k + 0.5) / n, s, w, 0.2)
+			var z: Vector3 = ecke.call((k + 1.5) / n, s, -w, 0.2)
+			var g := teil(Bauplan.traeger(a, z, 0.07, 0.07, (a + z) * 0.5), (a + z) * 0.5, "laengstraeger", "", null, stahl)
+			trag.tie(g, rahmen[k], a)
+			trag.tie(g, rahmen[k + 1], z)
+
+
+## Am Bug sind die Laengstraeger abgerissen und Blechfetzen haengen am Gerippe.
+func _abriss(r: Rumpf) -> void:
+	var enden := {}
+	for q: Array in r.balken: # letztes Stueck jeder Kante
+		var key := "%.1f %.1f" % [signf(q[3]) * (1.0 if absf(q[3]) > absf(q[4]) else 0.5), signf(q[4])]
+		if not enden.has(key) or enden[key][2] < q[2]:
+			enden[key] = q
+	var k := 0
+	for q: Array in enden.values():
+		var a := r.plan.p(q[3], q[4], q[2])
+		var id := "wr_traegerende_a" if k % 2 == 0 else "wr_traegerende_b"
+		var l := 2.2 if k % 2 == 0 else 1.6
+		var n := stueck(id, r.lage * Transform3D(Basis(Vector3.BACK, k * 1.3), a + Vector3(0, 0, -l * 0.5 - 0.05)))
+		n.set_meta("raum", "")
+		trag.tie(n, q[0], r.ort(a))
+		k += 1
+	for q: Array in [["wr_blechfetzen_a", 3, 37.9, 0.4, 0.0], ["wr_blechfetzen_b", 5, 41.2, -0.8, 1.6], ["wr_blechfetzen_c", 2, 34.5, 0.0, 0.0], ["wr_blechfetzen_b", 7, 34.5, 0.5, 0.0], ["wr_blechfetzen_a", 1, 34.5, -1.2, 0.0], ["wr_blechfetzen_c", 6, 37.9, 0.0, 0.0]]:
+		# die gerade Kante sitzt am Spant, die Zungen wehen nach vorn
+		var ring := r.plan.ring(q[2], 0.06)
+		var e0 := ring[q[1]]
+		var e1 := ring[(q[1] + 1) % 8]
+		var x := (e1 - e0).normalized()
+		var m := (e0 + e1) * 0.5 + x * float(q[3])
+		var aus := Vector3(x.y, -x.x, 0)
+		if aus.dot(Vector3(m.x, m.y, 0)) < 0.0:
+			aus = -aus
+		var hoch := Vector3.BACK # +Y des Modells zeigt zum Heck
+		var h: float = {"a": 1.6, "b": 2.2, "c": 1.2}[String(q[0]).right(1)]
+		var n := stueck(q[0], r.lage * Transform3D(Basis(hoch.cross(-aus), hoch, -aus), r.plan.p(m.x, m.y, float(q[2]) + h * 0.5) ))
+		n.set_meta("raum", "")
+		var am := r.plan.p(m.x, m.y, q[2])
+		trag.tie(n, r.naechster(am), r.ort(am))
+	var rest := stueck("wr_spantbruch", r.lage * Transform3D(Basis(Vector3.BACK, -PI * 0.5) * Basis(Vector3.UP, PI * 0.5), r.plan.p(4.95, 1.4, 44.6)))
+	rest.set_meta("raum", "")
+	trag.tie(rest, r.viertel_bei(44.6, r.plan.p(4.9, -0.4, 44.6)), r.ort(r.plan.p(4.95, 0.5, 44.6)))
+
+
+func _zusammenfassen() -> void:
+	var gerippe := {}
+	for n in get_children():
+		if n is StaticBody3D and n.get_meta("was", "") in ["spant", "laengstraeger"]:
+			var r: String = n.get_meta("raum")
+			if r == "": # Bug und Schaechte getrennt, damit nicht alles auf einmal im Bild ist
+				r = " bug" if n.position.z < -30.0 and n.position.y < 5.0 else (" schacht1" if n.position.x > 7.0 else " schacht2")
+			if not gerippe.has(r):
+				gerippe[r] = []
+			gerippe[r].push_back(n)
+	for r: String in gerippe:
+		buendeln(gerippe[r], "" if r.begins_with(" ") else r, r.begins_with(" "))
+	for r in rumpfe:
+		buendeln(r.felder, r.haut, true)
+		r.blende()
+
+
+## Fehlende Felder und Durchstiege: hier sieht man in den Zwischenraum hinein und von dort hinaus.
+func _durchblicke() -> void:
+	for r in rumpfe:
+		if r.zw != "":
+			for q: PackedVector3Array in r.luecken:
+				sight.opened("", r.zw, q)
+	sight.deckel = _deckel
+	for q: Array in plan.d.durchstiege:
+		var b := AABB(Vector3(q[1], q[2], q[3]), Vector3(q[4] - q[1], q[5] - q[2], q[6] - q[3]))
+		var g := Sight._gap(b)
+		sight.opened(q[0], q[7], g)
+		sight.opened(q[0], q[8], g)
 
 
 ## Setzt ein Anbauteil mit der Rueckseite (+Z) auf eine Huellenflaeche.
-func _put(id: String, at: Vector3, out: Vector3, up := Vector3.UP, solid := true) -> void:
+func _put(id: String, at: Vector3, out: Vector3, up := Vector3.UP, solid := true) -> Node3D:
 	if not has_mesh(id):
-		return
+		return null
 	var d := (load("res://assets/meshes/%s.res" % id) as Mesh).get_aabb().size.z
 	var n := _static(id, Vector3.ZERO, Vector3.ZERO, 1.0, solid)
 	n.transform = Transform3D(Basis.looking_at(out, up), at + out * (d * 0.5 - 0.01))
@@ -151,23 +384,7 @@ func _put(id: String, at: Vector3, out: Vector3, up := Vector3.UP, solid := true
 		m = m.duplicate()
 		m.set_shader_parameter("tint", Color(0.3, 0.16, 0.1))
 	(n.get_child(n.get_child_count() - 1) as MeshInstance3D).material_override = m
-
-
-## Kantenpanzer entlang einer Huellenkante. n1 und n2 sind die Richtungen der beiden Flaechen.
-func _edge(from: Vector3, to: Vector3, n1: Vector3, n2: Vector3) -> void:
-	if not has_mesh("kantenpanzer"):
-		return
-	var len_ := from.distance_to(to)
-	var n := maxi(1, roundi(len_ / 6.0))
-	for k in n:
-		var m := MeshInstance3D.new()
-		m.mesh = load("res://assets/meshes/kantenpanzer.res")
-		m.material_override = Look.variant(0.16, 0.6, 0.7)
-		m.scale = Vector3(len_ / n / 6.0, 1, 1)
-		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var b := _solid(m, Transform3D(Basis.looking_at(n1, n2), from.lerp(to, (k + 0.5) / n) - (n1 + n2) * 0.22))
-		b.set_meta("was", "kantenpanzer")
-		b.set_meta("draussen", true)
+	return n
 
 
 ## Netz mit genauer Kollision in die Welt setzen.
@@ -184,49 +401,33 @@ func _solid(m: MeshInstance3D, xf := Transform3D.IDENTITY) -> StaticBody3D:
 	return b
 
 
-## Anbauten, die aus den Huellenquadern ein Schiff machen.
+## Anbauten auf der Aussenhaut: [Modell, Sektion, Seite, Ort auf der Achse, quer dazu, Ausrichtung]
 func _dress() -> void:
-	var l := Vector3.LEFT
-	var r := Vector3.RIGHT
-	var u := Vector3.UP
-	var f := Vector3.FORWARD
-	_put("bugplatte", Vector3(8, 2.7, -53), f)
-	_put("bruecke", Vector3(8, 15, -36), f)
-	_put("sensorturm", Vector3(11, 23, -26), u, f)
-	_put("sensorturm", Vector3(-5, 19, -8), u, f)
-	_put("namensschild", Vector3(-9, 4.1, 0.6), l)
-	_put("namensschild", Vector3(28, 2.8, -6), r)
-	_put("namensschild", Vector3(-8.4, 16.6, -16), l)
-	for z: float in [-31.0, -24.5, -11.0]:
-		_put("radiator", Vector3(-8.4, 11, z), l)
-	for z: float in [-31.0, -24.0, -17.0, -10.0]:
-		_put("radiator", Vector3(24, 12, z), r)
-	_put("rohrfeld", Vector3(-9, -3.4, -13), l)
-	_put("rohrfeld", Vector3(-9, 2.6, -25), l)
-	_put("rohrfeld", Vector3(-3, 3.2, 18), l)
-	_put("rohrfeld", Vector3(-4, 6, -41), l)
-	_put("rohrfeld", Vector3(4, 5.4, 6), u, f)
-	_put("rohrfeld", Vector3(3, 12, -2.6), Vector3.BACK)
-	_put("lukenfeld", Vector3(-9, 0, -20), l)
-	_put("lukenfeld", Vector3(-9, 0, -31.5), l)
-	_put("lukenfeld", Vector3(28, 0, -20), r)
-	_put("lukenfeld", Vector3(28, 0, -28), r)
-	_put("lukenfeld", Vector3(16, 13, -2.6), Vector3.BACK)
-	_put("lukenfeld", Vector3(12, 5.4, -1), u, f)
-	_put("dockingkragen", Vector3(-4, 1.5, -41), l)
-	_put("dockingkragen", Vector3(28, 0, -12), r)
-	_put("dockingkragen", Vector3(22, 3, 18), r)
-	var b := Vector3.BACK
-	var dn := Vector3.DOWN
-	for q: Array in [[Vector3(-8.4, 19, -36), Vector3(-8.4, 19, -2.6), l, u], [Vector3(24, 19, -36), Vector3(24, 19, -2.6), r, u], [Vector3(-8.4, 19, -2.6), Vector3(24, 19, -2.6), b, u], [Vector3(-8.4, 19, -36), Vector3(24, 19, -36), f, u],
-			[Vector3(-8.4, 5.6, -2.6), Vector3(-8.4, 19, -2.6), l, b], [Vector3(24, 5.6, -2.6), Vector3(24, 19, -2.6), r, b], [Vector3(-8.4, 5.6, -36), Vector3(-8.4, 19, -36), l, f],
-			[Vector3(-9, -5.2, -36), Vector3(-9, -5.2, 10), l, dn], [Vector3(28, -5.2, -36), Vector3(28, -5.2, 10), r, dn], [Vector3(-9, -5.2, 10), Vector3(-9, 5.4, 10), l, b], [Vector3(-9, -5.2, -36), Vector3(-9, 5.4, -36), l, f], [Vector3(28, 5.4, -36), Vector3(28, 5.4, 10), r, u],
-			[Vector3(-3, 9, 10), Vector3(-3, 9, 27), l, u], [Vector3(22, 9, 10), Vector3(22, 9, 27), r, u], [Vector3(-3, -3.4, 10), Vector3(-3, -3.4, 27), l, dn], [Vector3(-4, 11, -46), Vector3(-4, 11, -36), l, u], [Vector3(-4, -3.6, -46), Vector3(-4, 11, -46), l, f], [Vector3(-4, -3.6, -46), Vector3(-4, -3.6, -36), l, dn], [Vector3(1, 7, -53), Vector3(1, 7, -46), l, u]]:
-		_edge(q[0], q[1], q[2], q[3])
-
-
-func has_mesh(id: String) -> bool:
-	return ResourceLoader.exists("res://assets/meshes/%s.res" % id)
+	for q: Array in plan.d.anbau:
+		var r := _sektion(q[1])
+		var at := Vector3.ZERO
+		var aus := Vector3.FORWARD
+		var hoch := Vector3.UP
+		if q[2] is String: # auf der Endkappe
+			at = r.plan.p(q[4][0], q[4][1], r.plan.kanten[-1])
+		else:
+			var i: int = q[2]
+			var ring := r.plan.ring(q[3], 0.0)
+			var t := (ring[(i + 1) % 8] - ring[i]).normalized()
+			var m := (ring[i] + ring[(i + 1) % 8]) * 0.5
+			aus = Vector3(t.y, -t.x, 0)
+			if aus.dot(Vector3(m.x, m.y, 0)) < 0.0:
+				aus = -aus
+			hoch = Vector3(t.x, t.y, 0)
+			if (r.lage.basis * hoch).dot(Vector3(0.1, 1, -0.05)) < 0.0:
+				hoch = -hoch
+			m += Vector2(hoch.x, hoch.y) * float(q[4])
+			at = r.plan.p(m.x, m.y, q[3])
+			if q[5] is String:
+				hoch = Vector3.FORWARD
+		var n := _put(q[0], r.lage * at, r.lage.basis * aus, r.lage.basis * hoch)
+		if n:
+			r.an_huelle(n)
 
 
 func _static(id: String, at: Vector3, rot := Vector3.ZERO, scl := 1.0, solid := true) -> Node3D:
@@ -321,18 +522,23 @@ func _ribs(room: String) -> Array:
 	return out
 
 
+const VERTEILER := [["f_verteiler", "hangar", Vector3(2.4, 0.4, -7.85), 180.0], ["f_verteiler", "gang_a", Vector3(1.05, 0.05, -12.4), 90.0], ["f_verteiler", "lager", Vector3(-5.9, 0.4, -13.65), 0.0], ["f_verteiler", "knoten", Vector3(1.5, 0.2, -24.95), 0.0],
+	["f_verteiler", "gang_b", Vector3(9.4, 0.05, -25.95), 0.0], ["f_verteiler", "crew", Vector3(15.55, 0.4, -24.7), -90.0], ["f_verteiler", "reaktor", Vector3(-5.85, 11, -23.4), -90.0]]
+const PULTE := [["f_reaktorpult", "reaktor", Vector3(-5.58, 8.72, -27), -90.0], ["f_netzpult", "knoten", Vector3(0, -0.98, -28.78), 180.0], ["f_luftpult", "lager", Vector3(-2.35, -0.78, -20.18), 180.0]]
+
+
 func _furnish() -> void:
 	# Hangar
 	for q: Array in [["werkbank", Vector3(-2.6, -3.0, 7.6), Vector3(0, 0, 0)], ["regal", Vector3(0.2, -2.5, 7.7), Vector3.ZERO], ["spind", Vector3(1.6, -2.55, 7.7), Vector3.ZERO], ["bordcomputer", Vector3(-4.4, -2.9, 7.7), Vector3.ZERO],
 			["frachtcontainer", Vector3(5.6, -2.9, -6.4), Vector3(0, 90, 0)], ["frachtcontainer", Vector3(4.2, -2.9, -6.6), Vector3(0, 82, 0)], ["frachtcontainer", Vector3(5.2, -1.7, -6.5), Vector3(0, 97, 0)],
-			["schaltkasten", Vector3(2.4, 0.4, -7.85), Vector3(0, 180, 0)], ["lueftung", Vector3(-3.4, 1.4, -7.93), Vector3(0, 180, 0)], ["lueftung", Vector3(6.93, 1.2, -2.5), Vector3(0, 90, 0)],
+			["lueftung", Vector3(-3.4, 1.4, -7.93), Vector3(0, 180, 0)], ["lueftung", Vector3(6.93, 1.2, -2.5), Vector3(0, 90, 0)],
 			["griffstange", Vector3(1.4, 0.0, -7.9), Vector3(0, 180, 90)], ["griffstange", Vector3(-1.4, 0.0, -7.9), Vector3(0, 180, 90)],
 			# Gang A und Knoten
-			["schaltkasten", Vector3(1.08, 0.1, -12.4), Vector3(0, 90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -11), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -13), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -21), Vector3(0, -90, 0)],
-			["griffstange", Vector3(1.12, -0.5, -18), Vector3(0, 90, 0)], ["griffstange", Vector3(1.12, -0.5, -20.4), Vector3(0, 90, 0)], ["konsole", Vector3(0, -1.45, -28.8), Vector3(0, 180, 0)],
+			["rohrbuendel", Vector3(-1.08, 0.85, -11), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -13), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -21), Vector3(0, -90, 0)],
+			["griffstange", Vector3(1.12, -0.5, -18), Vector3(0, 90, 0)], ["griffstange", Vector3(1.12, -0.5, -20.4), Vector3(0, 90, 0)],
 			["griffstange", Vector3(-2.1, 0, -27), Vector3(0, -90, 90)], ["griffstange", Vector3(-1.4, 1.93, -27), Vector3(90, 90, 0)],
 			# Gang B
-			["rohrbuendel", Vector3(5, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(7, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(12, 0.85, -28.08), Vector3(0, 180, 0)], ["schaltkasten", Vector3(9.4, 0, -25.92), Vector3(0, 0, 0)],
+			["rohrbuendel", Vector3(5, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(7, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(12, 0.85, -28.08), Vector3(0, 180, 0)],
 			# Lager
 			["regal", Vector3(-7.3, -0.5, -15), Vector3(0, -90, 0)], ["regal", Vector3(-7.3, -0.5, -17), Vector3(0, -90, 0)], ["regal", Vector3(-7.3, -0.5, -19), Vector3(0, -90, 0)], ["frachtcontainer", Vector3(-4.2, -0.9, -19.8), Vector3.ZERO], ["frachtcontainer", Vector3(-4.0, -0.9, -14.2), Vector3(0, 3, 0)],
 			# Crewdeck
@@ -340,10 +546,12 @@ func _furnish() -> void:
 			["spind", Vector3(15.7, -0.65, -30.6), Vector3(0, -90, 0)], ["spind", Vector3(15.7, -0.65, -29.9), Vector3(0, -90, 0)], ["kombuese", Vector3(23.2, -0.6, -21.35), Vector3.ZERO], ["kombuese", Vector3(21.3, -0.6, -21.35), Vector3.ZERO],
 			["tisch", Vector3(21.6, -1.2, -24.4), Vector3.ZERO], ["stuhl", Vector3(21.2, -1.12, -25.4), Vector3(0, 180, 0)], ["stuhl", Vector3(22.2, -1.12, -23.5), Vector3.ZERO], ["konsole", Vector3(24.9, -1.05, -27.4), Vector3(0, 90, 0)], ["lueftung", Vector3(25.33, 0.6, -29.6), Vector3(0, 90, 0)],
 			# Reaktorraum
-			["konsole", Vector3(-5.5, 8.55, -27), Vector3(0, -90, 0)], ["schaltkasten", Vector3(-5.88, 11, -23.4), Vector3(0, -90, 0)], ["schaltkasten", Vector3(-5.88, 11, -30.6), Vector3(0, -90, 0)], ["lueftung", Vector3(5.93, 13.6, -24), Vector3(0, 90, 0)]]:
+			["schaltkasten", Vector3(-5.88, 11, -30.6), Vector3(0, -90, 0)], ["lueftung", Vector3(5.93, 13.6, -24), Vector3(0, 90, 0)]]:
 		_static(q[0], q[1], q[2])
-	for z: float in [-3.0, 1.0, 5.0]:
-		_static("hangartor_segment", Vector3(-7.9, 3.55, z), Vector3(90, 90, 0))
+	# Verteiler und Pulte haengen am Bordnetz
+	for q: Array in VERTEILER + PULTE:
+		var n := stueck(q[0], Transform3D(Basis(Vector3.UP, deg_to_rad(q[3])), q[2]), Vector3.ONE, q[1], "", true, Look.variant(0.9).duplicate())
+		dinge["%s|%s" % [q[0], q[1]]] = n
 	# Trennwaende im Crewdeck
 	var wall := Builder.Cell.new("wand", Vector3.ZERO, Vector3.ONE, "crew")
 	for q: Array in [[Vector3(20.6, 0, -31.2), Vector3(0.16, 3.2, 3.6)], [Vector3(20.0, 0, -22.4), Vector3(0.16, 3.2, 2.8)]]:
@@ -371,56 +579,110 @@ func _furnish() -> void:
 
 # --- Kabelbaeume -----------------------------------------------------------------------------
 
-func _run(from: Vector3, to: Vector3, n: int, out: Vector3, slack := 1.13, r := 0.028) -> void:
+func _run(from: Vector3, to: Vector3, n: int, out: Vector3, slack := 1.13, r := 0.028) -> Cable:
 	var p := PackedVector3Array()
 	for k in n + 1:
 		p.push_back(from.lerp(to, float(k) / n))
-	_run_pts(p, out, slack, r)
+	return _run_pts(p, out, slack, r)
 
 
-func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) -> void:
+func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) -> Cable:
 	var c := Cable.strung(p, slack, out, r)
 	c.was_cut.connect(func(w: Vector3) -> void: cable_cut.emit(w))
 	add_child(c)
 	if not has_mesh("kabelschelle"):
-		return
+		return c
 	for k in p.size():
 		var along := (p[mini(k + 1, p.size() - 1)] - p[maxi(k - 1, 0)]).normalized()
 		var x := (along - out * along.dot(out)).normalized()
+		if x == Vector3.ZERO: # Kabel laeuft hier in Richtung des Durchhangs
+			x = out.cross(Vector3.RIGHT if absf(out.x) < 0.9 else Vector3.UP).normalized()
 		var m := MeshInstance3D.new()
 		m.mesh = load("res://assets/meshes/kabelschelle.res")
 		m.material_override = Look.variant(2.0)
 		m.transform = Transform3D(Basis(x, out, x.cross(out)), p[k])
 		m.visibility_range_end = 22.0
 		add_child(m)
+	return c
+
+
+## Kabel vom Verteiler zu den Lampen: [Verteiler, Eckpunkte, Durchhang, Dicke]. Jede Lampe haengt am naechsten Kabel ihres
+## Verteilers. Schellen sitzen etwa 6 cm vor der Wand. Fuenfter Wert: haengt am Ende dieses anderen Kabels.
+const BAEUME := [
+	["hangar", [Vector3(2.4, 1.02, -7.78), Vector3(2.4, 3.36, -7.78), Vector3(1.6, 3.36, -7), Vector3(1.6, 3.36, 6.5)], 1.14, 0.036], ["hangar", [Vector3(2.2, 1.02, -7.78), Vector3(2.2, 3.3, -7.8), Vector3(-3.0, 3.36, -7.6), Vector3(-3.0, 3.36, 6.5)], 1.12, 0.036],
+	["hangar", [Vector3(2.65, 1.02, -7.78), Vector3(2.65, 3.36, -7.78), Vector3(3.55, 3.42, -5.45), Vector3(3.55, 11.4, -5.45)], 1.03, 0.02],
+	["gang_a", [Vector3(1.02, 0.68, -12.55), Vector3(0.75, 1.08, -12.6), Vector3(0.75, 1.08, -24.0)], 1.13, 0.028], ["gang_a", [Vector3(1.02, 0.68, -12.25), Vector3(0.75, 1.08, -12.2), Vector3(0.75, 1.08, -8.9)], 1.12, 0.028],
+	["lager", [Vector3(-5.9, 1.02, -13.7), Vector3(-5.9, 1.38, -14.0), Vector3(-4.75, 1.38, -14.2), Vector3(-4.75, 1.38, -19.6)], 1.13, 0.024],
+	["knoten", [Vector3(1.5, 0.82, -25.0), Vector3(1.5, 1.88, -25.0), Vector3(1.4, 1.93, -26.0), Vector3(-1.6, 1.93, -26.2)], 1.12, 0.024], ["knoten", [Vector3(1.65, 0.82, -25.0), Vector3(1.65, 1.9, -25.05), Vector3(0.74, 1.93, -26.3), Vector3(0.74, 2.5, -26.3), Vector3(1.08, 2.8, -26.1), Vector3(1.08, 7.3, -26.1)], 1.06, 0.026],
+	["gang_b", [Vector3(9.25, 0.68, -25.98), Vector3(9.0, 1.08, -26.6), Vector3(3.2, 1.08, -26.6)], 1.15, 0.028], ["gang_b", [Vector3(9.55, 0.68, -25.98), Vector3(9.8, 1.08, -26.6), Vector3(14.6, 1.08, -26.6)], 1.12, 0.026],
+	["crew", [Vector3(15.6, 1.02, -24.55), Vector3(15.6, 1.48, -24.3), Vector3(24.8, 1.48, -24.3), Vector3(24.8, 1.48, -30.4), Vector3(22.7, 1.5, -30.4)], 1.09, 0.028], ["crew", [Vector3(15.6, 1.02, -24.85), Vector3(15.6, 1.48, -25.0), Vector3(18.4, 1.48, -25.0), Vector3(18.4, 1.48, -32)], 1.1, 0.024],
+	["crew", [Vector3(22.7, 1.5, -30.4), Vector3(22.42, 1.95, -30.58), Vector3(22.42, 5.88, -30.58), Vector3(15.6, 5.88, -30.58), Vector3(15.88, 6.4, -30.58), Vector3(15.88, 11.88, -30.58), Vector3(6.8, 11.88, -30.58)], 1.03, 0.018, 10],
+	["reaktor", [Vector3(-5.8, 10.38, -23.55), Vector3(-5.86, 9.9, -24.0), Vector3(-5.86, 9.9, -30.2), Vector3(-5.6, 8.2, -30.2)], 1.12, 0.034], ["reaktor", [Vector3(-5.8, 10.38, -23.25), Vector3(-5.86, 8.2, -21.6), Vector3(4.4, 8.14, -21.4)], 1.08, 0.03],
+	["hangar", [Vector3(3.55, 11.4, -5.45), Vector3(3.55, 11.4, -13.4), Vector3(-2.45, 11.4, -13.4), Vector3(-2.45, 11.4, -20.4)], 1.03, 0.02, 2]]
 
 
 func _cables() -> void:
-	# Schellen sitzen etwa 6 cm vor der Wand, der Durchhang zeigt in den Raum
-	_run(Vector3(0.75, 1.08, -8.9), Vector3(0.75, 1.08, -16.0), 5, Vector3.DOWN)
-	_run(Vector3(0.75, 1.08, -16.4), Vector3(0.75, 1.08, -24.0), 5, Vector3.DOWN, 1.2)
-	_run(Vector3(-0.35, 1.08, -9.4), Vector3(-0.35, 1.08, -15.6), 4, Vector3.DOWN, 1.1, 0.02)
-	_run(Vector3(3.2, 1.08, -26.6), Vector3(9, 1.08, -26.6), 4, Vector3.DOWN, 1.18)
-	_run(Vector3(9.2, 1.08, -27.3), Vector3(14.6, 1.08, -27.3), 4, Vector3.DOWN, 1.1, 0.022)
-	_run(Vector3(-6.3, 3.36, -7.4), Vector3(-6.3, 3.36, 0.4), 4, Vector3.DOWN, 1.16, 0.036)
-	_run(Vector3(-2, 3.36, -7), Vector3(-2, 3.36, 6.5), 5, Vector3.DOWN, 1.14, 0.036)
-	_run(Vector3(1.6, 3.36, -7), Vector3(1.6, 3.36, 6.5), 5, Vector3.DOWN, 1.2, 0.03)
-	_run(Vector3(16, 1.48, -23), Vector3(24.8, 1.48, -23), 5, Vector3.DOWN, 1.15)
-	_run(Vector3(18.4, 1.48, -32), Vector3(18.4, 1.48, -24.4), 4, Vector3.DOWN, 1.12, 0.022)
-	_run(Vector3(1.08, 2.8, -26.4), Vector3(1.08, 7.3, -26.4), 3, Vector3.LEFT, 1.15)
-	_run(Vector3(-7.0, 1.38, -14), Vector3(-2.2, 1.38, -14), 3, Vector3.DOWN, 1.2, 0.024)
-	_run(Vector3(15.35, 6.3, -30.56), Vector3(15.35, 11, -30.56), 4, Vector3.FORWARD, 1.06, 0.018)
-	# Reaktor: schwere Straenge von der Decke zum Kern
+	for q: Array in BAEUME:
+		var p := PackedVector3Array()
+		for k in (q[1] as Array).size() - 1: # alle 2,2 m eine Schelle
+			var a: Vector3 = q[1][k]
+			var b: Vector3 = q[1][k + 1]
+			var n := maxi(1, roundi(a.distance_to(b) / 2.2))
+			for i in n:
+				p.push_back(a.lerp(b, float(i) / n))
+		p.push_back(q[1][-1])
+		var c := _run_pts(p, Vector3.DOWN, q[2], q[3])
+		if q.size() < 5 and has_mesh("wr_stecker"): # Stecker am Verteiler
+			var s := _static("wr_stecker", (q[1][0] as Vector3) + (q[1][1] - q[1][0]).normalized() * 0.1, Vector3.ZERO, 1.0, false)
+			s.basis = Basis.looking_at((q[1][1] - q[1][0]).normalized(), Vector3.RIGHT if absf((q[1][1] - q[1][0]).normalized().x) < 0.9 else Vector3.UP)
+		var baum := {"verteiler": q[0], "weg": p, "lampen": [], "folgt": []}
+		if q.size() > 4: # beginnt nicht am Verteiler, sondern am Ende eines anderen Kabels
+			_baeume[q[4]].folgt.push_back(baum)
+		c.was_cut.connect(_baum_ab.bind(baum))
+		_baeume.push_back(baum)
+	# Reaktor: schwere Straenge von der Decke zum Kern. Sind alle ab, kommt kein Strom mehr heraus.
 	for k in 4:
 		var a := TAU * (k + 0.5) / 4.0
 		var d := Vector3(cos(a), 0, sin(a))
 		var p := PackedVector3Array([Vector3(0, 16.86, -27) + d * 3.8, Vector3(0, 16.86, -27) + d * 2.2, Vector3(0, 14.3, -27) + d * 0.75])
 		var c := Cable.strung(p, 1.16, Vector3.DOWN, 0.042)
 		c.has_wall = false
-		c.was_cut.connect(func(w: Vector3) -> void: cable_cut.emit(w))
+		c.was_cut.connect(func(w: Vector3) -> void:
+			cable_cut.emit(w)
+			_straenge.erase(k)
+			if _straenge.is_empty() and netz.geraete.has("reaktor"):
+				(netz.geraete.reaktor as Netz.Geraet).sperre = "Stromkabel ab"
+				netz.rechnen())
 		add_child(c)
-	_run(Vector3(-5.86, 9.4, -22), Vector3(-5.86, 9.4, -32), 5, Vector3.RIGHT, 1.14, 0.034)
-	_run(Vector3(5.86, 15, -22), Vector3(5.86, 15, -30), 4, Vector3.LEFT, 1.2, 0.034)
+
+
+var _baeume: Array = []           ## {verteiler, weg, lampen: [[Lampe, Strecke]]}
+var _straenge := [0, 1, 2, 3]     ## Kabel am Reaktor, die noch ganz sind
+
+
+## Wie weit entlang des Wegs liegt der naechste Punkt? [Abstand, Strecke]
+static func _strecke(weg: PackedVector3Array, at: Vector3) -> Vector2:
+	var best := Vector2(INF, 0.0)
+	var l := 0.0
+	for k in weg.size() - 1:
+		var q := Geometry3D.get_closest_point_to_segment(at, weg[k], weg[k + 1])
+		if q.distance_to(at) < best.x:
+			best = Vector2(q.distance_to(at), l + weg[k].distance_to(q))
+		l += weg[k].distance_to(weg[k + 1])
+	return best
+
+
+func _baum_ab(where: Vector3, baum: Dictionary) -> void:
+	var s := _strecke(baum.weg, where).y
+	for q: Array in baum.lampen:
+		if q[1] > s:
+			q[0][2] = true
+	for b: Dictionary in baum.folgt:
+		for q: Array in b.lampen:
+			q[0][2] = true
+	var g: Netz.Geraet = netz.geraete.get("v_" + String(baum.verteiler))
+	if g:
+		_licht_folgt(g.laeuft, g)
 
 
 # --- Kraftfelder ------------------------------------------------------------------------------
@@ -491,6 +753,8 @@ func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: 
 		var bs := BoxShape3D.new()
 		bs.size = box
 		l.forms = [bs]
+		var g := (load("res://assets/meshes/%s.res" % id) as Mesh).get_aabb().size
+		l.luft = minf(box.x / g.x, box.y / g.y)
 	for c: Vector3 in corners:
 		var m := MeshInstance3D.new()
 		m.mesh = load("res://assets/meshes/%s.res" % bracket) if has_mesh(bracket) else BoxMesh.new()
@@ -503,6 +767,62 @@ func module(id: String, title: String, kg: float, value: int, at: Vector3, rot: 
 	l.came_loose.connect(func(x: Loot) -> void: module_loose.emit(x))
 	parent.add_child(l)
 	return l
+
+
+## Module aus dem Bauplan: Tanks und anderes, das an eigenen Halterungen haengt.
+func _plan_module() -> void:
+	for q: Dictionary in plan.d.module:
+		var rot := Vector3(q.rot[0], q.rot[1], q.rot[2])
+		var ecken := []
+		for e: Array in q.ecken:
+			ecken.push_back(Vector3(e[0], e[1], e[2]))
+		var l := module(q.id, q.titel, q.kg, int(q.wert), plan.v(q.p), rot, ecken, q.info, null, q.halter)
+		if l:
+			dinge["modul|" + String(q.name)] = l
+
+
+## Was im Wrack passiert, wenn Strom oder Wasser fehlen.
+func _folgen() -> void:
+	for baum: Dictionary in _baeume: # jede Lampe an das naechste Kabel ihres Verteilers
+		var g: Netz.Geraet = netz.geraete["v_" + String(baum.verteiler)]
+		for r: String in g.licht:
+			for q: Array in _lampen.get(r, []):
+				var at: Vector3 = (q[0] as Node3D).position
+				var hier := _strecke(baum.weg, at)
+				if _baeume.all(func(b: Dictionary) -> bool: return b.verteiler != baum.verteiler or _strecke(b.weg, at).x >= hier.x):
+					baum.lampen.push_back([q, hier.y])
+	var re: Netz.Geraet = netz.geraete.reaktor
+	var kern := re.node as Loot
+	var stoff := Look.variant(0.9).duplicate() as ShaderMaterial
+	if kern:
+		kern.mesh_i.material_override = stoff
+	re.folgt = _reaktor_folgt.bind(stoff)
+	for k in [1, 2, 3]:
+		var g: Netz.Geraet = netz.geraete["schwere_%d" % k]
+		if g.node and (g.node as Loot).field:
+			g.folgt = _schwere_folgt.bind(g, (g.node as Loot).field.strength)
+	netz._alt = "" # alle Zustaende einmal melden, ohne Text
+	netz.rechnen()
+
+
+func _reaktor_folgt(an: bool, stoff: ShaderMaterial) -> void:
+	stoff.set_shader_parameter("glow_boost", 1.0 if an else 0.0)
+	if is_instance_valid(reactor_field):
+		_feld_an(reactor_field, 1.5 if an else 0.0)
+	if Netz.heil(netz.geraete.reaktor.node) or not an:
+		reactor_light.light_energy = 5.0 if an else 0.25
+
+
+func _schwere_folgt(an: bool, g: Netz.Geraet, stark: float) -> void:
+	if is_instance_valid(g.node) and (g.node as Loot).field:
+		_feld_an((g.node as Loot).field, stark if an else 0.0)
+
+
+func _feld_an(f: Forces, stark: float) -> void:
+	f.strength = stark
+	for c in f.get_children():
+		if c is GPUParticles3D:
+			c.emitting = stark > 0.0
 
 
 ## Erstes Hindernis und Tutorial: zugerostete Tuer mit drei Scharnieren.
@@ -540,16 +860,16 @@ func _ships() -> void:
 func _modules() -> void:
 	# Schwerkraftplatten: solange sie haengen, ziehen sie. Abtrennen schaltet das Feld aus.
 	var q := [Vector3(0.82, 0, 0.6), Vector3(-0.82, 0, 0.6), Vector3(0.82, 0, -0.6), Vector3(-0.82, 0, -0.6)]
-	module("schwerkraftplatte", "Schwerkraftplatte (defekt)", 26, 340, Vector3(8.4, 0, -28.1), Vector3(90, 0, 0), q, "Zieht zur Seite. Abtrennen schaltet sie ab.", _field(Forces.Kind.GRAVITY, Vector3(8.4, 0, -27), Vector3(90, 0, 0), Vector3(2.2, 1.2, 1.2), 3.4))
-	module("schwerkraftplatte", "Schwerkraftplatte (verpolt)", 26, 340, Vector3(17.8, 1.52, -26.6), Vector3(180, 0, 0), q, "Zieht zur Decke.", _field(Forces.Kind.GRAVITY, Vector3(17.8, 0, -26.6), Vector3(180, 0, 0), Vector3(1.9, 1.6, 2.2), 2.6))
-	module("schwerkraftplatte", "Schwerkraftplatte", 26, 340, Vector3(22.8, -1.52, -28), Vector3.ZERO, q, "Laeuft noch mit halber Kraft.", _field(Forces.Kind.GRAVITY, Vector3(22.8, 0, -28), Vector3.ZERO, Vector3(2.4, 1.6, 2.2), 2.6))
+	dinge["modul|schwere_1"] = module("schwerkraftplatte", "Schwerkraftplatte (defekt)", 26, 340, Vector3(8.4, 0, -28.1), Vector3(90, 0, 0), q, "Zieht zur Seite. Ohne Strom hört sie auf.", _field(Forces.Kind.GRAVITY, Vector3(8.4, 0, -27), Vector3(90, 0, 0), Vector3(2.2, 1.2, 1.2), 3.4))
+	dinge["modul|schwere_2"] = module("schwerkraftplatte", "Schwerkraftplatte (verpolt)", 26, 340, Vector3(17.8, 1.52, -26.6), Vector3(180, 0, 0), q, "Zieht zur Decke.", _field(Forces.Kind.GRAVITY, Vector3(17.8, 0, -26.6), Vector3(180, 0, 0), Vector3(1.9, 1.6, 2.2), 2.6))
+	dinge["modul|schwere_3"] = module("schwerkraftplatte", "Schwerkraftplatte", 26, 340, Vector3(22.8, -1.52, -28), Vector3.ZERO, q, "Laeuft noch mit halber Kraft.", _field(Forces.Kind.GRAVITY, Vector3(22.8, 0, -28), Vector3.ZERO, Vector3(2.4, 1.6, 2.2), 2.6))
 	module("batteriekern", "Asterion Batteriekern B-1", 14, 90, Vector3(-5.6, 9.0, -31.6), Vector3(0, 40, 0), [Vector3(0.3, -0.22, 0.12), Vector3(-0.3, -0.22, 0.12)], "Energie fuer dein eigenes Schiff.")
 	module("batteriekern", "Asterion Batteriekern B-1", 14, 90, Vector3(-1.86, -1.4, -25.4), Vector3(0, 90, 0), [Vector3(0.3, -0.22, 0.12), Vector3(-0.3, -0.22, 0.12)], "Energie fuer dein eigenes Schiff.")
 	module("navcomputer", "Vektra Navigationscomputer NC-1", 9, 380, Vector3(24.95, 0.55, -25.2), Vector3(0, 90, 0), [Vector3(0.26, 0, 0.16), Vector3(-0.26, 0, 0.16)], "Ohne ihn fliegst du blind.")
 	module("tank", "Treibstofftank", 38, 260, Vector3(5.9, -0.6, -1.8), Vector3(0, 0, 0), [Vector3(0.05, 0.52, 0.6), Vector3(0.05, 0.52, -0.6), Vector3(0.05, -0.52, 0.6), Vector3(0.05, -0.52, -0.6)], "Halb voll. Vorsicht mit dem Strahl.")
 	module("schubduese", "HBS Schubdüse SD-10", 30, 480, Vector3(-3.8, -2.7, -6.9), Vector3(0, 0, 0), [Vector3(0.36, 0.34, -0.25), Vector3(-0.36, 0.34, -0.25)], "Das wichtigste Teil fuer den Heimweg.")
 	module("cockpit", "Cockpitkanzel", 55, 620, Vector3(-3.6, 1.2, 3.4), Vector3(0, 90, 0), [Vector3(1.0, 0.7, 0.6), Vector3(-1.0, 0.7, 0.6), Vector3(1.0, 0.7, -0.6), Vector3(-1.0, 0.7, -0.6)], "Hier sitzt spaeter der Bordcomputer.")
-	module("reaktor", "Asterion Kompaktreaktor KR-0", 60, 650, Vector3(0, 13, -27), Vector3.ZERO, [Vector3(0.8, 1.15, 0), Vector3(-0.8, 1.15, 0), Vector3(0, 1.15, 0.8), Vector3(0, 1.15, -0.8)], "Noch warm. Der Sog kommt von hier.")
+	dinge["modul|reaktor"] = module("reaktor", "Asterion Kompaktreaktor KR-0", 60, 650, Vector3(0, 13, -27), Vector3.ZERO, [Vector3(0.8, 1.15, 0), Vector3(-0.8, 1.15, 0), Vector3(0, 1.15, 0.8), Vector3(0, 1.15, -0.8)], "Noch warm. Der Sog kommt von hier, und das ganze Wrack hängt an seinem Strom.")
 	# Aufhaengung des Reaktors
 	var k := MeshKit.new()
 	k.mat(Color("5a6064"), 0.6, 0.45)
@@ -609,6 +929,17 @@ func _junk() -> void:
 			while NET.grow(0.6).has_point(at):
 				at = b.position + b.size * Vector3(rng.randf(), rng.randf(), rng.randf())
 			drop_item(d, at)
+	_flickzeug(Vector3(-5.6, 0, -17))
+
+
+## Flickzeug liegt im Lager.
+func _flickzeug(at: Vector3) -> void:
+	for q: Array in [["r_drahtspule", "Drahtspule", 1.2, "Flickt Strom- und Datenleitungen: an die Bruchstelle halten, Taste B."], ["schlauchkupplung", "Schlauchkupplung", 1.6, "Flickt Treibstoff- und Wasserleitungen: an die Bruchstelle halten, Taste B."]]:
+		if has_mesh(q[0]):
+			for k in 3:
+				var l := Loot.make(q[0], q[1], q[2], 12, q[3])
+				l.position = at + Vector3(k * 0.5, 0.3, 0.6 if q[0] == "r_drahtspule" else -0.4)
+				add_child(l)
 
 
 func drop_item(d: Dictionary, at: Vector3) -> Loot:
@@ -643,7 +974,23 @@ func _lamp(at: Vector3, rot: Vector3, c: Color, e: float, r: float, broken := fa
 		flicker.push_back(o)
 	if body:
 		body.set_meta("licht", o)
+	_ans_netz(o, body)
 	return o
+
+
+## Lampen an Bord des Wracks haengen am Verteiler ihres Raums.
+func _ans_netz(o: OmniLight3D, body: Node3D) -> void:
+	for c in cells:
+		if c.frei or c.style == "tuer" or c.name.begins_with("b_") or not c.box.grow(0.05).has_point(o.position):
+			continue
+		var m: ShaderMaterial = null
+		if body:
+			m = Look.variant(0.9).duplicate()
+			(body.get_child(body.get_child_count() - 1) as MeshInstance3D).material_override = m
+		if not _lampen.has(c.name):
+			_lampen[c.name] = []
+		_lampen[c.name].push_back([o, m, false])
+		return
 
 
 ## Einzeln gesetzte Leuchten kennen ihr Licht: wer sie abreisst oder zerschneidet, macht es aus.
@@ -677,13 +1024,22 @@ func _lights() -> void:
 	_lamp(Vector3(22.6, 1.54, -24.6), Vector3.ZERO, warm, 1.9, 7.0)
 	_lamp(Vector3(23, 1.54, -30), Vector3(0, 90, 0), warm, 1.3, 6.0, true)
 	_lamp(Vector3(0, 5, -28.14), Vector3(-90, 0, 0), teal, 1.2, 5.0)
-	for q: Vector3 in [Vector3(22, 5.5, -31), Vector3(17, 5.5, -31), Vector3(15.45, 9, -31), Vector3(10, 11.5, -31), Vector3(4, 7, -5), Vector3(4, 11, -9), Vector3(0, 11, -13), Vector3(-2, 11, -17)]:
-		_static("warnlampe", q + Vector3(0, 0.42, 0) if q.y != 9.0 and q.y != 7.0 else q + Vector3(0.45, 0, 0), Vector3(180, 0, 0) if q.y != 9.0 and q.y != 7.0 else Vector3(0, 0, 90), 1.0, false)
-		_lamp(q, Vector3.ZERO, amber, 0.8, 3.6, false, false)
-	# Reaktor: tuerkises Glimmen aus dem Kern, warmes Randlicht
+	for q: Array in [[Vector3(22, 5.5, -31)], [Vector3(17, 5.5, -31)], [Vector3(15.45, 9, -31)], [Vector3(10, 11.5, -31)], [Vector3(4, 7, -5)], [Vector3(4, 11, -9)], [Vector3(0, 11, -13)], [Vector3(-2, 11, -17)],
+			[Vector3(-4.6, 8.46, -30), 1.5, 6.5, true], [Vector3(4.4, 8.46, -22.6), 1.2, 6.0]]:
+		var at: Vector3 = q[0]
+		var oben := at.y != 9.0 and at.y != 7.0
+		var unten := q.size() > 1 # im Reaktorraum stehen sie auf dem Boden
+		var n := _static("warnlampe", at + (Vector3(0, -0.38, 0) if unten else (Vector3(0, 0.42, 0) if oben else Vector3(0.45, 0, 0))), Vector3.ZERO if unten else (Vector3(180, 0, 0) if oben else Vector3(0, 0, 90)), 1.0, false)
+		var o := _lamp(at + Vector3(0, 0.45, 0), Vector3.ZERO, amber, q[1] if unten else 0.8, q[2] if unten else 3.6, q.size() > 3, false)
+		n.set_meta("licht", o)
+		for e: Array in _lampen.values():
+			for x: Array in e:
+				if x[0] == o:
+					x[1] = Look.variant(0.9).duplicate()
+					(n.get_child(n.get_child_count() - 1) as MeshInstance3D).material_override = x[1]
+	# Reaktor: tuerkises Glimmen aus dem Kern
 	reactor_light = _lamp(Vector3(0, 12.9, -27), Vector3.ZERO, teal, 5.0, 12.0, false, false)
-	_lamp(Vector3(-4.6, 8.7, -30), Vector3(180, 0, 0), amber, 1.5, 6.5, true, false)
-	_lamp(Vector3(4.6, 8.7, -23), Vector3(180, 0, 0), amber, 1.2, 6.0, false, false)
+	_lampen.reaktor = (_lampen.reaktor as Array).filter(func(x: Array) -> bool: return x[0] != reactor_light)
 	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_flur", "b_kueche", "b_funk", "b_eck", "b_o_flur", "b_o_wasch", "b_o_wohn", "b_o_ausguck"]:
 		var b: AABB = rooms[n]
 		var p := ReflectionProbe.new()
@@ -866,5 +1222,5 @@ func _process(_dt: float) -> void:
 	sight.update(get_viewport().get_camera_3d().global_position)
 	sight.update_loot(_frame)
 	for o in flicker:
-		if randf() < 0.05:
+		if randf() < 0.05 and o.get_meta("an", true):
 			o.light_energy = float(o.get_meta("e")) * (randf_range(0.15, 0.5) if randf() < 0.3 else randf_range(0.85, 1.05))

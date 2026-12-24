@@ -260,7 +260,7 @@ func pulte() -> void:
 func struktur() -> void:
 	# Loch in einem Huellenfeld: das Stueck faellt heraus, der Rest haengt weiter
 	var feld: Node3D = null
-	for q in w._felder:
+	for q in w.rumpf.felder:
 		if absf(q.position.x - 8.0) < 0.3 and absf(q.position.z - w.plan.p(0, 0, 26).z) < 1.0 and q.position.y > 0: feld = q
 	var c := feld.global_position
 	var n0: int = w.cutter.stats.pieces
@@ -280,7 +280,7 @@ func struktur() -> void:
 	say(w.trag.bande.size() == b0 + 1, "Halterung in zwei Haelften, beide haengen noch (%d zu %d)" % [b0, w.trag.bande.size()])
 	# Huellenfeld ganz losschneiden: alle vier Bolzen
 	var dach: Node3D = null
-	for q in w._felder:
+	for q in w.rumpf.felder:
 		if is_instance_valid(q) and q.position.y > 5.9 and absf(q.position.z - w.plan.p(0, 0, 58).z) < 0.5 and q.position.x > 0: dach = q
 	c = dach.position
 	n0 = w.cutter.stats.pieces
@@ -291,7 +291,7 @@ func struktur() -> void:
 	# Laengstraeger zwischen zwei Spanten: Mittelstueck faellt, Reste haengen
 	n0 = w.cutter.stats.pieces
 	var e: Array = []
-	for q in w._balken:
+	for q in w.rumpf.balken:
 		if q[4] > 0.0 and float(q[2]) - float(q[1]) > 7.0 and q[1] > 20.0: e = q
 	var bn: Node3D = e[0]
 	var ms: float = (float(e[1]) + float(e[2])) * 0.5 + 2.0
@@ -301,7 +301,7 @@ func struktur() -> void:
 	say(w.cutter.stats.pieces > n0, "Stueck aus einem Laengstraeger faellt heraus (%d)" % (w.cutter.stats.pieces - n0))
 	# Ganzer Spant ab: was nur an ihm hing, loest sich
 	var vorher: int = w.trag.bande.size()
-	for v in w.spanten[62.0]:
+	for v in w.rumpf.spanten[62.0]:
 		if is_instance_valid(v): 
 			for s in w.cutter.fixed.duplicate():
 				if s.node == v: await w.cutter.loosen(s, Vector3.ZERO)
@@ -351,7 +351,7 @@ func allgemein() -> void:
 	say(w._schub.size() == p.steuert.size(), "%d von %d Triebwerken brennen" % [w._schub.size(), p.steuert.size()])
 	n.bedienen(p)
 	var feld: Node3D = null
-	for x: Node3D in w._felder:
+	for x: Node3D in w.rumpf.felder:
 		if x.get_meta("was") == "huellenfeld" and absf(x.position.y) < 1.5 and x.position.x > 1.0 and (x.get_child(1) as MeshInstance3D).mesh.get_aabb().size.z > 1.8:
 			if feld == null or x.position.x > feld.position.x: feld = x
 	var n0: int = w.cutter.stats.pieces

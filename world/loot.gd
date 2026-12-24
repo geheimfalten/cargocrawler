@@ -4,6 +4,8 @@ extends RigidBody3D
 
 static var all: Array[Loot] = []
 
+var raum := ""                ## Raum, in dem es zuletzt war (fuer die Sichtbarkeit)
+var raum_ort := Vector3.INF
 var id := ""
 var title := ""
 var info := ""
@@ -24,6 +26,7 @@ var piece := false           ## abgeschnittenes Stueck
 var data := {}               ## Netz eines Stuecks, siehe Slicer
 var forms: Array[Shape3D] = []
 var look: Material
+var luft := 1.0              ## Kollision etwas kleiner als das Netz: sitzt genau in einer Oeffnung und darf nicht klemmen
 var vent := Vector3.ZERO     ## austretendes Gas (lokale Kraft)
 var _cs: Array[CollisionShape3D] = []
 var _exact: Shape3D          ## angeschnitten und noch befestigt: Kollision genau wie das Netz
@@ -131,11 +134,18 @@ func _take(p: Dictionary) -> void:
 	forms = []
 	for q: PackedVector3Array in p.get("forms", []):
 		var h := ConvexPolygonShape3D.new()
-		h.points = q
+		h.points = _enger(q, p)
 		forms.push_back(h)
 	if forms.is_empty():
-		forms.push_back(_hull(p.hull))
+		forms.push_back(_hull(_enger(p.hull, p)))
 	_exact = Slicer.exact(p.v) if freeze or not mounts.is_empty() else null
+
+
+func _enger(q: PackedVector3Array, p: Dictionary) -> PackedVector3Array:
+	if luft == 1.0:
+		return q
+	var c := (p.box as AABB).get_center()
+	return Transform3D(Basis.from_scale(Vector3.ONE * luft), c * (1.0 - luft)) * q
 
 
 func _shape() -> void:

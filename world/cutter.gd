@@ -58,7 +58,7 @@ func setup() -> void:
 	seam.level = level
 	level.add_child(seam)
 	for n in level.get_children():
-		if n is Loot or n is Cable or n is Seam or n is GPUParticles3D or n is Light3D or n is ReflectionProbe or n is Forces:
+		if n.has_meta("buendel") or n is Loot or n is Cable or n is Seam or n is GPUParticles3D or n is Light3D or n is ReflectionProbe or n is Forces:
 			continue
 		if n is StaticBody3D and level.walls.any(func(w: Wall) -> bool: return w.body == n):
 			continue
@@ -267,6 +267,9 @@ func _cables(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
 
 func _brackets(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
 	for q: Dictionary in level.brackets.duplicate():
+		if not is_instance_valid(q.node):
+			level.brackets.erase(q)
+			continue
 		var n: Node3D = q.node
 		var at := n.global_position
 		if at.distance_to(a) > 5.0:
@@ -498,7 +501,7 @@ func _split_loot(s: Solid) -> void:
 		var free: bool = (mounts[k] as Array).is_empty()
 		if frozen and free:
 			Slicer.recentre(p)
-		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k])
+		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k], [], l.luft)
 		o.share = share * f
 		_carry_on(s, o, p, xf)
 		o.info = l.info
@@ -546,8 +549,9 @@ func _carry_on(s: Solid, l: Loot, p: Dictionary, xf: Transform3D) -> void:
 	_inherit(s, n, p, xf.affine_inverse() * now.origin, Vector3.ONE)
 
 
-func _piece(id: String, title: String, kg: float, value: int, p: Dictionary, xf: Transform3D, mat: Material, mounts: Array, shapes: Array[Shape3D] = []) -> Loot:
+func _piece(id: String, title: String, kg: float, value: int, p: Dictionary, xf: Transform3D, mat: Material, mounts: Array, shapes: Array[Shape3D] = [], luft := 1.0) -> Loot:
 	var o := Loot.make(id, title, kg, value)
+	o.luft = luft
 	o.data = p
 	o.forms = shapes
 	o.look = mat
@@ -719,11 +723,15 @@ static func _name(was: String) -> String:
 
 ## Ein Huellenfeld ist offen: ab jetzt sieht man in den Zwischenraum.
 func _durchblick(s: Solid) -> void:
+	level.aus_buendel(s.node)
 	if s.node.get_meta("was", "") != "huellenfeld" and s.node.get_meta("was", "") != "kappe":
 		return
+	var da := []
 	for c in level.cells:
 		if c.frei and c.box.grow(1.6).has_point(s.box.get_center()):
-			level.sight.opened("", c.name, Sight._gap(s.box))
+			da.push_back(c.name)
+	for n: String in da:
+		level.sight.opened("", n, Sight._gap(s.box))
 
 
 func _dark(n: Node3D) -> void:

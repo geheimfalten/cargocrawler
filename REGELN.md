@@ -1,6 +1,6 @@
-# Regeln der Schiffe mit Gerippe
+# Regeln für Wrack und Schiffe
 
-Diese Regeln gelten für den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff. Das alte Wrack der „Anselm Frey“ ist noch nicht umgebaut.
+Diese Regeln gelten für das Wrack der „Anselm Frey“, den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff.
 
 ![Frachter nach Bauart Anselm](docs/bilder/bruchzeichnung.jpg)
 
@@ -13,6 +13,14 @@ Diese Regeln gelten für den Frachter nach Bauart Anselm und die sechs weiteren 
 5. **Was keinen Weg mehr zu einem Raumkasten hat, löst sich.** Ein Schnitt nimmt nur die Verbindungen mit, die am abgetrennten Stück sitzen. Fällt ein Spant, fallen auch die Felder, die nur an ihm hingen.
 
 Räume selbst lösen sich noch nicht, auch wenn alle Halterungen durch sind.
+
+### Das Wrack
+
+Das Wrack besteht aus sechs Sektionen mit eigenem Gerippe: Hangar, Technik, Knoten, Crewdeck, Reaktorturm und Heck. Dazu kommt der aufgerissene Bug mit der Fracht.
+
+- **Kupplungsringe** und Gänge verbinden die Sektionen. Die beiden Wartungsschächte laufen dazwischen frei durchs All, gehalten von einem Fachwerk.
+- **Heck und Bug** haben keinen Raum. Im Heck hält der Kugeltank das Gerippe, im Bug die Kupplung.
+- **Hineinkommen:** Acht Wartungsluken führen in die Zwischenräume. Sechs haben einen Deckel, den du abreißen oder herausschneiden kannst. Von außen geht es durch fehlende und aufgerissene Hüllenfelder.
 
 ## Versorgen
 
@@ -27,7 +35,15 @@ Räume selbst lösen sich noch nicht, auch wenn alle Halterungen durch sind.
 - **Lampen** hängen in Reihe an einem Kabel, das am Verteiler beginnt. Ein Schnitt macht alles dahinter dunkel. Ist der Verteiler zerstört, ist der ganze Raum dunkel.
 - **Reaktor und Wasser** brauchen einander. Ist beides aus, startet das Schiff nur mit einem Batteriekern in der Akkubank.
 
-Wasserkühlung, Ventil, Pumpe und Navigationscomputer gibt es bisher nur im Frachter. Die übrigen Schiffe haben ein einfacheres Netz.
+Wasserkühlung, Ventil und Pumpe gibt es nur im Frachter und im Wrack, den Navigationscomputer als Teil des Antriebs nur im Frachter. Die übrigen Schiffe haben ein einfacheres Netz.
+
+### Im Wrack
+
+- Der **Reaktor** versorgt alles. Schaltest du ihn am Reaktorpult ab oder baust ihn aus, hört auch der Sog im Reaktorraum auf.
+- Danach übernimmt die **Akkubank** neben Gang A. In ihr steckt ein einziger Batteriekern. Nimmst du ihn mit, ist das Wrack dunkel.
+- Die **Schwerkraftplatten** brauchen Strom. Wer eine loswerden will, schneidet die Platte ab oder kappt ihren Abzweig.
+- Jedes Gerät hat seinen **eigenen Abzweig** vom Hauptstrang. Der Hauptstrang läuft vom Turm über Gang A und das Hangardach bis ins Heck.
+- Unter dem Hangarboden liegt die **Bunkerleitung**. Sie steht noch unter Druck.
 
 ## Bedienen und verbinden (Taste B)
 
@@ -36,13 +52,13 @@ Wasserkühlung, Ventil, Pumpe und Navigationscomputer gibt es bisher nur im Frac
 | Reaktorpult | Reaktor ein und aus |
 | Ladepult | Ladetor |
 | Kransteuerung | Greifarm im Laderaum |
-| Luftpult | Wasser- und Luftaufbereiter |
-| Netzpult | zeigt Bruchstellen als Wegmarken |
+| Luftpult (im Wrack im Lager) | Wasser- und Luftaufbereiter |
+| Netzpult (im Wrack im Knoten) | zeigt Bruchstellen als Wegmarken |
 | Brückenpult, Steuerpult | Triebwerke |
 | Ventil am Rohr | sperrt den Treibstoff, stoppt damit ein Leck |
 
 - **Module stecken:** Batteriekern oder Navigationscomputer vor dem leeren Fach loslassen, er rastet ein. Ohne Navigationscomputer zünden die Triebwerke nicht.
-- **Flicken:** Drahtspule (Strom, Daten) oder Schlauchkupplung (Treibstoff, Wasser) an die Bruchstelle halten und B drücken. Je drei Stück liegen in der Werkstatt des Frachters.
+- **Flicken:** Drahtspule (Strom, Daten) oder Schlauchkupplung (Treibstoff, Wasser) an die Bruchstelle halten und B drücken. Je drei Stück liegen in der Werkstatt des Frachters und im Lager des Wracks.
 
 ## Neue Schiffe bauen
 

@@ -34,6 +34,8 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
 - **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
 - **Schiffe** (`world/ship.gd`): `world/ship_plans.gd` legt Räume und Rumpfteile fest, `tools/bake_schiffe.gd` höhlt damit die Außenmodelle aus, `world/ship_fit.gd` richtet sie ein. In der Ferne fährt nur ein leichtes Fernbild. In der Nähe übernimmt das echte Schiff, hält an und steht dann wie das Wrack fest.
+- **Wrack:** `tools/plan_wrack.py` schreibt den Bauplan nach `data/schiffe/wrack.json` und meldet Überschneidungen, Leitungen ohne Gerät und alles, was ins Gerippe ragt. Jede Sektion ist ein eigener `Rumpf` (`world/rumpf.gd`) mit einer Lage im Raum, deshalb kann der Reaktorturm senkrecht und das Crewdeck quer stehen. Die Zwischenräume heißen `zw_...`, einer je Sektion.
+- **Gemeinsames** (`world/baukasten.gd`): Teile, Leitungen, Geräte und Lampen für Wrack und Schiffe. Im Wrack zeichnet je Sektion ein gemeinsames Netz alle Felder und eines alle Träger (`buendeln`). Wird ein Teil geschnitten, fällt es aus dem Bündel.
 - **Schiffe mit Gerippe** (`world/werft.gd`): Ein Bauplan aus `data/schiffe` wird zu Spanten, Hüllenfeldern, Raumkästen, Leitungen und Einrichtung. Der Raum dazwischen heißt `zw` und zählt für die Sichtbarkeit als eigener Raum. `world/bauplan.gd` rechnet die Formen, `world/tragwerk.gd` weiß, was woran hängt, `world/netz.gd` verteilt Strom, Treibstoff, Wasser und Daten. Die Spielregeln dazu stehen in [REGELN.md](REGELN.md).
 - **Greifarm** (`world/ship_arm.gd`): Gesteuert wird die Klauenmitte, die Gelenkwinkel ergeben sich daraus.
 
@@ -84,6 +86,7 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
+- `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.
 - `tools/werftprobe.gd`: Schiffe mit Gerippe (`rundgang`, `strom`, `sprit`, `flicken`, `pulte`, `struktur`, `allgemein`), `tools/werftbild.gd` macht dort Bilder.
 - `tools/formprobe.gd`: Liegt die Kollisionsform am sichtbaren Netz? Sonst schneidet der Strahl in die Luft davor.
 - `tools/funde.gd`: Fehler aus Playtests als Prüfung, damit sie nicht wiederkommen.

@@ -76,8 +76,8 @@ func _ready() -> void:
 	hud.ships = level.ships
 	if level is Werft:
 		hud.places = [[level.plan.d.titel, Vector3.ZERO, 40.0]]
-		hud.netz = level.netz
-		level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
+	hud.netz = level.netz
+	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
@@ -193,9 +193,8 @@ func operate() -> void:
 	if rig:
 		_leave_rig()
 		return
-	var w := level as Werft
-	if w and p.held is Loot: # Flickzeug in der Hand?
-		var q := w.netz.bruchstelle(p.held.global_position, (p.held as Loot).id)
+	if p.held is Loot: # Flickzeug in der Hand?
+		var q := level.netz.bruchstelle(p.held.global_position, (p.held as Loot).id)
 		if q.size():
 			var l: Loot = p.held
 			p.drop()
@@ -203,7 +202,7 @@ func operate() -> void:
 			l.visible = false
 			l.collision_layer = 0
 			l.create_tween().tween_callback(l.queue_free).set_delay(3.0)
-			w.netz.flicken(q)
+			level.netz.flicken(q)
 			Fx.sparks(q[2])
 			return
 	if desk.is_empty():
@@ -212,11 +211,11 @@ func operate() -> void:
 	if desk.has("geraet"):
 		var g: Netz.Geraet = desk.geraet
 		if g.pult != "arm":
-			hud.say(w.netz.bedienen(g), 4.0)
-		elif not g.laeuft or not (w.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:
+			hud.say(level.netz.bedienen(g), 4.0)
+		elif not g.laeuft or not (level.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:
 			hud.say("Der Kran bekommt keinen Strom")
 		else:
-			_take_rig(w.kran.arm)
+			_take_rig((level as Werft).kran.arm)
 		return
 	var s: Ship = desk.ship
 	if s.hurt:
@@ -253,15 +252,12 @@ func _find_desk(o: Vector3, d: Vector3) -> void:
 	if p.held or rig:
 		return
 	var bd := 2.1
-	if level is Werft:
-		for q: Dictionary in level.pulte:
-			if Netz.heil(q.node):
-				var far := _desk_near(q.node, o, d, bd)
-				if far < bd:
-					bd = far
-					desk = q
-		hud.desk = desk
-		return
+	for q: Dictionary in level.pulte:
+		if Netz.heil(q.node):
+			var far := _desk_near(q.node, o, d, bd)
+			if far < bd:
+				bd = far
+				desk = q
 	for s in level.ships:
 		if not s.parked:
 			continue
@@ -314,9 +310,9 @@ func flare(dir: Vector3) -> void:
 
 ## Festigkeit der Befestigungen in N. Frei schwebend schafft der Marder rund 190, mit beiden Hinterpfoten rund 780.
 const GRIP := {"batteriekern": 700.0, "navcomputer": 350.0, "tank": 2000.0, "schubduese": 1600.0, "cockpit": 3000.0, "reaktor": 4000.0, "schwerkraftplatte": 900.0, "rosttuer": 1500.0, "dock_kapsel": 6000.0,
-	"lampe_lang": 150.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
+	"lampe_lang": 150.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "f_verteiler": 420.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
 	"g_feuerloescher": 120.0, "g_kartenwand": 130.0, "g_deckenleuchte": 150.0, "g_drehhocker": 450.0, "g_leitstuhl": 600.0, "g_wassertank": 650.0, "c_schild": 220.0, "c_lamellen": 380.0, "c_strahler": 260.0, "c_kabelkasten": 700.0, "c_antennenreihe": 560.0, "dock_schaltpult": 680.0, "rohrbuendel": 500.0,
-	"s_ueberkopf": 420.0, "s_schalttafel": 380.0, "s_bordlampe": 110.0, "s_staunetz": 260.0, "s_pilotensitz": 700.0, "s_seitenpult": 650.0, "l_zurrschiene": 300.0, "m_werkzeugwand": 280.0, "frachtcontainer": 1800.0}
+	"s_ueberkopf": 420.0, "s_schalttafel": 380.0, "s_bordlampe": 110.0, "s_staunetz": 260.0, "s_pilotensitz": 700.0, "s_seitenpult": 650.0, "l_zurrschiene": 300.0, "m_werkzeugwand": 280.0, "frachtcontainer": 1800.0, "wr_lukendeckel": 240.0, "wr_blechfetzen_a": 500.0, "wr_blechfetzen_b": 500.0, "wr_blechfetzen_c": 500.0, "wr_kabeltrommel": 420.0}
 
 
 func strength(n: Node3D) -> float:
@@ -388,7 +384,10 @@ func _find_fix(o: Vector3, d: Vector3) -> void:
 		return
 	var end := p.aim_point + d * 0.15
 	var bd := 1.7
+	var hier := p.chest.global_position
 	for s in level.cutter.fixed:
+		if s.box.position.distance_squared_to(hier) > 30.0: # Abreissbares ist hoechstens drei Meter gross
+			continue
 		if not is_instance_valid(s.node) or not GRIP.has(s.node.get_meta("was", "")) or not s.box.grow(0.03).intersects_segment(o, end):
 			continue
 		var far := s.box.get_center().distance_to(p.chest.global_position) - s.box.get_shortest_axis_size() * 0.5

@@ -17,6 +17,7 @@ class Strang:
 	var teile: Array[Node3D] = []
 	var wege: Array = []          ## [von, bis] je Teil
 	var bruch: Array[int] = []
+	var raeume: Array = []        ## in welchem Zwischenraum jedes Teil liegt
 
 class Geraet:
 	var name := ""
@@ -33,6 +34,7 @@ class Geraet:
 	var an := true
 	var laeuft := false
 	var grund := ""               ## warum es nicht laeuft
+	var sperre := ""              ## faellt aus diesem Grund aus, egal was angeschlossen ist
 	var geduld := 0.0             ## so lange laeuft es ohne Zulauf weiter
 	var frist := 0.0
 	var faecher: Array = []       ## Steckfach
@@ -160,6 +162,9 @@ func _stand(g: Geraet) -> void:
 	if g.koerper and not heil(g.node):
 		ok = false
 		g.grund = "zerstört"
+	elif g.sperre != "":
+		ok = false
+		g.grund = g.sperre
 	elif not g.an:
 		ok = false
 		g.grund = "ausgeschaltet"
@@ -231,7 +236,7 @@ func bruchstelle(at: Vector3, id: String, weit := 1.6) -> Array:
 func flicken(q: Array) -> void:
 	var s: Strang = q[0]
 	var k: int = q[1]
-	s.teile[k] = (level as Werft).leitung(s.wege[k][0], s.wege[k][1], s.r * 0.8, s.medium, true)
+	s.teile[k] = level.leitung(s.wege[k][0], s.wege[k][1], s.r * 0.8, s.medium, true, s.raeume[k])
 	s.bruch.erase(k)
 	gemeldet.emit("%s geflickt" % {"strom": "Stromleitung", "daten": "Datenleitung", "sprit": "Treibstoffleitung", "wasser": "Wasserleitung"}[s.medium])
 	rechnen()

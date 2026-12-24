@@ -1,6 +1,6 @@
 # Cargocrawler: Meilensteine
 
-Stand: 24.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei.
+Stand: 25.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei.
 
 ## Reihenfolge
 
@@ -10,6 +10,7 @@ Stand: 24.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 | 1 ✅ | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
 | 2 ✅ | Begehbare Schiffe | Alle drei Schiffe lassen sich betreten, beladen und zerschneiden, der Greifarm lässt sich steuern |
 | 2b ✅ | Schiffe mit Gerippe | Frachter nach Bauart Anselm und sechs weitere Schiffe sind begehbar, eingerichtet und nach festen Regeln schneidbar |
+| 2c ✅ | Wrack mit Gerippe | Die „Anselm Frey“ folgt denselben Regeln, ohne leere Zwischenräume |
 | als Nächstes | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
 | Vorschlag für 3 | Bordcomputer und erste Reise | Ein beladener Frachter bringt den Marder zu einem zweiten Ort und zurück |
 | zurückgestellt | Orbit | siehe unten |
@@ -92,9 +93,21 @@ Anlass war die Frage des Autors nach den leeren Zwischenräumen. Jetzt gibt es e
 - Codex hat 89 Modelle gebaut und alle sieben Schiffe eingerichtet.
 
 Offen:
-- Das alte Wrack ist noch nicht auf diese Bauweise umgestellt.
 - Ganze Räume lassen sich noch nicht am Stück heraustrennen.
 - Die neuen Schiffe stehen einzeln, erreichbar mit F2. Fliegen können sie noch nicht.
+
+## 2c. Wrack mit Gerippe ✅
+
+Der Autor hat den Umbau am 24.12.2026 freigegeben. Räume, Wege und Bergungsgut sind geblieben, neu ist alles dazwischen.
+
+- **Sechs Sektionen** und der aufgerissene Bug. Die Räume füllen jetzt 30 % des geschlossenen Rumpfs, vorher waren es 9 %.
+- **Ein Bordnetz:** Reaktor, Akkubank, Wasser, Treibstoff und Daten. Jeder Schnitt hat genau die Folge, die man an der Leitung ablesen kann.
+- **Zwischenräume** sind begehbar und voller Technik. 19 Modelle dafür hat Codex gebaut.
+- Die Rosttür klemmt nach einem Schnitt nicht mehr in ihrer Öffnung.
+
+Offen:
+- Draußen läuft das Wrack etwas langsamer als vorher.
+- Noch niemand hat es von Hand durchgespielt.
 
 ## 3. Vorschlag: Bordcomputer und erste Reise
 
@@ -120,7 +133,7 @@ Wenn alles schneidbar ist, hält keine Tür den Spieler auf. **Verboten wird nic
 Jedes Hindernis hat mindestens zwei Lösungen.
 
 ### Stufen
-Die Räume passen in Rumpfteile, die von außen schon da sind.
+Seit dem Umbau besteht das Wrack aus Sektionen. Neue Räume kommen als eigene Sektion dazu, am Bug, am Heck oder am Turm.
 
 | Stufe | Ort | Was im Weg ist | Wege hinein | Was man gewinnt |
 |---|---|---|---|---|

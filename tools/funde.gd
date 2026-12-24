@@ -26,14 +26,14 @@ func _initialize() -> void:
 	for z: float in [18.5, 22.0, 26.0, 30.0, 32.0]:
 		lv.sight.update(Hideout.AT + Vector3(-6, 0, z))
 		say(lv.sight.out and cap.visible, "Kapsel sichtbar vom Flur bei z=%.0f, %d Raeume in Sicht" % [z, lv.sight._reach.size()])
-	for q: Array in [["b_raum", Hideout.AT + Vector3(0, 0, 2.8), false], ["gang_a", Vector3(0, 0, -14), false], ["hangar", Vector3(0, 0, 2), true], ["reaktor", Vector3(2.9, 12, -30.4), true], ["crew", Vector3(20, 0, -26), false]]:
+	for q: Array in [["b_raum", Hideout.AT + Vector3(0, 0, 2.8), false], ["gang_a", Vector3(0, 0, -20), false], ["hangar", Vector3(0, 0, 2), true], ["reaktor", Vector3(2.9, 12, -30.4), true], ["crew", Vector3(20, 0, -26), false]]:
 		for k in 30: lv.sight.update((q[1] as Vector3) + Vector3(0.13 * (k % 2), 0, 0))
 		say(lv.sight.out == q[2], "%s: draussen %s" % [q[0], "sichtbar" if lv.sight.out else "verdeckt"])
-	# 2. Triebwerke, Kantenpanzer und Antennen sind fest
-	for q: Array in [["Triebwerk am Heck, Glocke", Vector3(1.8 + 1.7, 6, 29.6), Vector3(1.8 + 1.7, 0.2, 29.6)], ["Triebwerksring", Vector3(1.8, 9, 28.4), Vector3(1.8, 2, 28.4)], ["Kantenpanzer", Vector3(-3.9, 9.9, 18), Vector3(-2.4, 8.4, 18)], ["Antenne", Vector3(13, 26, -20), Vector3(13, 25.4, -26)]]:
+	# 2. Triebwerke, Kupplungsringe und Antennen sind fest
+	for q: Array in [["Triebwerk am Heck, Glocke", Vector3(-3.4, 6, 30.2), Vector3(-3.4, 2.6, 30.2)], ["Kupplung zum Heck", Vector3(-1.65, 5, 9.85), Vector3(-1.65, 1.0, 9.85)], ["Wartungsdeckel", Vector3(-5.9, 2.1, 7), Vector3(-5.9, 2.1, 9)], ["Antenne", Vector3(2.89, 23.05, -20), Vector3(2.89, 23.05, -26)]]:
 		var h := ray(q[1], q[2])
 		say(not h.is_empty(), "%s: %s" % [q[0], "fest bei %s" % h.position.snapped(Vector3.ONE * 0.1) if not h.is_empty() else "kein Widerstand"])
-	var inside := ray(Vector3(1.8, 0.2, 32), Vector3(1.8, 0.2, 29.4))
+	var inside := ray(Vector3(-3.4, 2.6, 32), Vector3(-3.4, 2.6, 30.4))
 	say(inside.is_empty(), "in die Triebwerksglocke kann man hineinschweben")
 	# 3. Schnittspur liegt auf dem aufgesetzten Feld, nicht dahinter
 	var n := 0
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	say(door._cs.size() > 4, "lose Tuer besteht aus %d Formen" % door._cs.size())
 	say(ray(o + Vector3(0, 0, 1), o - Vector3(0, 0, 1)).is_empty(), "auch durch die lose Tuer kommt man durch das Loch")
 	# 5. Kleine Schnitte muessen auch an grossen Teilen etwas loesen
-	for id: String in ["radiator", "lukenfeld", "rohrfeld", "triebwerksring", "hangartor_segment"]:
+	for id: String in ["radiator", "lukenfeld", "rohrfeld", "wr_kupplung", "ct_container_rot"]:
 		var s: Cutter.Solid = null
 		for q in lv.cutter.fixed:
 			if q.node.get_meta("was", "") == id: s = q
@@ -86,7 +86,7 @@ func _initialize() -> void:
 		var u := (ax + 1) % 3
 		var v := (ax + 2) % 3
 		var c := b.get_center()
-		if id == "triebwerksring": c[u] += b.size[u] * 0.44
+		if id == "wr_kupplung": c[u] += b.size[u] * 0.46
 		var n0: int = lv.cutter.stats.pieces + lv.cutter.fixed.size()
 		for k in 42:
 			var a := TAU * k / 39.0

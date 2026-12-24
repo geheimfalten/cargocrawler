@@ -13,6 +13,7 @@ var where := "?"
 var out := true        ## draussen ist zu sehen
 var lit := true        ## Sonne kann in einen sichtbaren Raum fallen
 var offen := false     ## Schiff ohne geschlossene Huelle: das Gerippe ist auch von draussen zu sehen
+var deckel := {}       ## Luke -> Deckel: solange er heil ist, sieht man nicht hindurch
 var _dist := {}
 var _near := false
 var _eye := Vector3.INF
@@ -121,14 +122,15 @@ func _bfs(from: String) -> Dictionary:
 
 
 func room_at(p: Vector3, grow := 0.0) -> String:
+	var nah := ""
 	for c in level.cells:
-		if c.box.has_point(p):
-			return c.name
-	if grow > 0.0:
-		for c in level.cells:
-			if c.box.grow(grow).has_point(p):
+		var b := c.box
+		if b.has_point(p):
+			if c.rumpf == null or c.rumpf.drin(p):
 				return c.name
-	return ""
+		elif grow > 0.0 and nah == "" and c.rumpf == null and b.grow(grow).has_point(p):
+			nah = c.name
+	return nah
 
 
 ## Sichtkegel durch die Oeffnungen verfolgen. cone: Ebenen durch das Auge.
@@ -139,6 +141,8 @@ func _follow(r: String, from: String, cone: Array[Plane], depth: int) -> void:
 		return
 	for g: Array in gates[r]:
 		if g[0] == from and depth > 0:
+			continue
+		if deckel.has(g[0]) and Netz.heil(deckel[g[0]]):
 			continue
 		var p: PackedVector3Array = g[1]
 		var mid := (p[0] + p[2]) * 0.5
@@ -192,11 +196,32 @@ func _zw() -> bool:
 	return _reach.has("") and links[""].any(func(k: String) -> bool: return k.begins_with("zw"))
 
 
+## Von draussen: liegt eine Oeffnung dieses Zwischenraums dem Auge zugewandt und nah genug?
+func _hinein(r: String) -> bool:
+	var mitte: Vector3 = (level.rooms[r] as AABB).get_center()
+	for g: Array in gates[""]:
+		if not String(g[0]).begins_with(r):
+			continue
+		var p: PackedVector3Array = g[1]
+		var m := (p[0] + p[2]) * 0.5
+		var n := (p[1] - p[0]).cross(p[3] - p[0]).normalized()
+		if n.dot(m - mitte) < 0.0:
+			n = -n
+		if n.dot(_eye - m) > -0.3 and _eye.distance_to(m) < 28.0:
+			return true
+	return false
+
+
 func room_seen(r: String, from: String) -> bool:
 	if r == "":
 		return out
 	if r == "#sonne":
 		return lit
+	if r.begins_with("zw_"): # Zwischenraum einer Sektion: auch er braucht eine Sichtlinie
+		for k: String in _reach:
+			if k.begins_with(r):
+				return true
+		return out and from == "" and _hinein(r)
 	if r == "zw" or r == "#haut": # Zwischenraum und Huelle: nur mit Sichtlinie
 		return (out and (r == "#haut" or offen)) or _zw()
 	if from == "" and _near and r.begins_with("b_"):
@@ -239,7 +264,11 @@ func update(eye: Vector3) -> void:
 
 
 func _loot(l: Loot) -> void:
-	l.visible = room_seen(room_at(l.global_position, 0.3), where)
+	var at := l.global_position
+	if at.distance_squared_to(l.raum_ort) > 0.0025: # erst nachsehen, wenn es sich bewegt hat
+		l.raum_ort = at
+		l.raum = room_at(at, 0.3)
+	l.visible = room_seen(l.raum, where)
 
 
 ## Loses wandert zwischen Raeumen, deshalb laufend pruefen (ein Teil pro Bild).

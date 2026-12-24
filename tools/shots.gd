@@ -21,6 +21,19 @@ const S := {
 	"basis_raum": [Vector3(-51.2, -16.8, 21.6), Vector3(-1, -0.12, 0.12), Vector3.ZERO, 1.6],
 	"scanner": [Vector3(0.3, 0, -14.5), Vector3(-1, -0.05, -0.55), Vector3.ZERO, 1.2],
 	"scanner_weit": [Vector3(0.1, 0, -15.2), Vector3(-1, -0.1, -0.1), Vector3.ZERO, 1.2],
+	"wrack_bug": [Vector3(-24, 12, -66), Vector3(0.62, -0.22, 0.75), Vector3.ZERO, 1.6],
+	"wrack_heck": [Vector3(27, 13, 52), Vector3(-0.55, -0.24, -0.82), Vector3.ZERO, 1.6],
+	"wrack_oben": [Vector3(30, 40, 6), Vector3(-0.55, -0.78, -0.55), Vector3.ZERO, 1.6],
+	"wrack_schacht": [Vector3(10, 15, 3), Vector3(-0.55, -0.28, -0.8), Vector3.ZERO, 1.6],
+	"wrack_bucht": [Vector3(9, 3.5, -50), Vector3(-0.75, -0.25, 0.65), Vector3.ZERO, 1.6],
+	"zw_technik": [Vector3(-2.2, 0.3, -12.3), Vector3(-0.8, -0.05, 0.5), Vector3.ZERO, 1.6],
+	"zw_gang": [Vector3(2.4, 0.4, -15.0), Vector3(0.25, 0.1, 1), Vector3.ZERO, 1.6],
+	"zw_hangar": [Vector3(8.0, 2.8, 6.6), Vector3(-0.1, -0.35, -1), Vector3.ZERO, 1.6],
+	"zw_dach": [Vector3(-3.0, 4.2, 7.0), Vector3(0.35, 0.02, -1), Vector3.ZERO, 1.6],
+	"zw_heck": [Vector3(-4.6, 0.2, 20.6), Vector3(0.75, -0.1, -0.35), Vector3.ZERO, 1.6],
+	"zw_heck2": [Vector3(5.5, 0.1, 11.2), Vector3(-0.8, 0.1, 0.6), Vector3.ZERO, 1.6],
+	"zw_turm": [Vector3(-6.9, 9.0, -21.0), Vector3(0.9, 0.2, 0.35), Vector3.ZERO, 1.6],
+	"zw_crew": [Vector3(14.2, 0.6, -21.6), Vector3(0.6, -0.2, 0.9), Vector3.ZERO, 1.6],
 	"form": [Vector3(0.3, -0.2, -20.4), Vector3(-1, 0.12, -0.35), Vector3.ZERO, 1.2],
 	"fackel": [Vector3(0, 0, -11), Vector3(0, 0.03, -1), Vector3.ZERO, 1.6],
 	"trakt_aussen": [Vector3(-42.00, -12.00, 62.00), Vector3(-17.000, -5.000, -16.000), Vector3.ZERO, 1.2],
@@ -116,6 +129,8 @@ func _go() -> bool:
 	m.p.move = s[2]
 	m.hud.help = false
 	m.hud.visible = not plain
+	if plain and "katalog" in m and m.katalog:
+		m.katalog.visible = false
 	m.hud.msg_t = 0
 	t = 0
 	n = 0
@@ -131,7 +146,7 @@ func _go() -> bool:
 	if names[i] == "spur": # Strich quer ueber ein aufgesetztes Feld der Huelle
 		var best := Vector3.INF
 		for w in m.level.walls:
-			if w.cell == "huelle_u" and w.xf.basis.z.x < -0.9:
+			if w.cell.begins_with("kasten") and w.xf.basis.z.x < -0.9:
 				for q: Array in w.relief:
 					var c: Vector3 = w.xf * Vector3((q[0] as Rect2).get_center().x, (q[0] as Rect2).get_center().y, 0)
 					if q[1] == 0.016 and absf(c.y) < 2.0 and c.distance_to(Vector3(-9, 0, -12)) < best.distance_to(Vector3(-9, 0, -12)): best = c
@@ -142,7 +157,7 @@ func _go() -> bool:
 		m.cam._pivot = best + Vector3(-3.4, 0.4, 0.8)
 	if names[i] == "tragen":
 		for l in Loot.all:
-			if l.id == "batteriekern" and l.position.y < 5 and l.get_parent() == m.level:
+			if l.id == "batteriekern" and l.position.y < 5 and l.position.z < -20.0 and l.get_parent() == m.level:
 				for q in l.mounts.duplicate(): l.unmount(q)
 				l.global_position = s[0] + b * Vector3(0, -0.3, -0.9)
 				m.p.grab(l, l.size)

@@ -9,6 +9,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | | |
 |---|---|
 | ![Anflug auf das Wrack](docs/bilder/aussen.jpg) | ![Blick aus dem Hangar auf den Ringplaneten](docs/bilder/tor.jpg) |
+| ![Reaktorturm mit Wartungsschacht im Fachwerk](docs/bilder/wrack_turm.jpg) | ![Technik im Zwischenraum](docs/bilder/zwischenraum.jpg) |
 | ![Schräg zerschnittener Reaktor](docs/bilder/schnitt_reaktor.jpg) | ![Loch in der Gangwand](docs/bilder/schnitt_loch.jpg) |
 | ![Der Marder](docs/bilder/kopf.jpg) | ![Im Wartungsschacht](docs/bilder/schacht.jpg) |
 | ![Der Crewtrakt am Asteroiden](docs/bilder/trakt_sonne.jpg) | ![Kabine](docs/bilder/trakt_kabine.jpg) |
@@ -28,7 +29,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 - **Scanner und Fackeln:** sehen, was hinter der Wand liegt, und Strömungen sichtbar machen.
 - **Unterschlupf:** In einem Asteroiden wartet eine verlassene Werkstatt, außen daran ein Wohntrakt aus Containern mit dem, was die Leute zurückgelassen haben.
 - **Begehbare Schiffe:** Frachter, Schlepper und Bergungskreuz fliegen frei durchs Trümmerfeld und halten an, wenn du kommst. Drinnen warten Kabine, Laderaum und ein steuerbarer Greifarm.
-- **Schiffe mit Gerippe:** Sieben Schiffe mit Spanten, Raumkästen und echten Leitungen. Wer das falsche Rohr trifft, sitzt im Dunkeln oder im Feuer. Mehr in [REGELN.md](REGELN.md).
+- **Wrack und Schiffe mit Gerippe:** Die „Anselm Frey“ und sieben weitere Schiffe haben Spanten, Raumkästen und echte Leitungen. Wer das falsche Rohr trifft, sitzt im Dunkeln oder im Feuer. Mehr in [REGELN.md](REGELN.md).
 - **Bergen:** Fünf Module warten im Wrack auf das eigene Schiff.
 
 ## Starten
