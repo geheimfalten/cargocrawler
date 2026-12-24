@@ -11,16 +11,18 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | ![Anflug auf das Wrack](docs/bilder/aussen.jpg) | ![Blick aus dem Hangar auf den Ringplaneten](docs/bilder/tor.jpg) |
 | ![Schräg zerschnittener Reaktor](docs/bilder/schnitt_reaktor.jpg) | ![Loch in der Gangwand](docs/bilder/schnitt_loch.jpg) |
 | ![Der Marder](docs/bilder/kopf.jpg) | ![Im Wartungsschacht](docs/bilder/schacht.jpg) |
-| ![Der Unterschlupf](docs/bilder/basis_raum.jpg) | ![Kojengang](docs/bilder/basis_kojen.jpg) |
-
-**[Im Browser spielen](https://geheimfalten.github.io/cargocrawler/)** (Probe, rund 55 MB, am besten in Chrome oder Edge mit Maus und Tastatur)
+| ![Der Crewtrakt am Asteroiden](docs/bilder/trakt_sonne.jpg) | ![Kabine](docs/bilder/trakt_kabine.jpg) |
+| ![Küche](docs/bilder/trakt_kueche.jpg) | ![Scanner Beam Emittance](docs/bilder/scanner.jpg) |
 
 ## Was schon geht
 
 - **Intelligenter Ragdoll:** Der Marder sucht selbst Halt, stößt sich ab, landet mit den Pfoten an der Wand und räumt Kisten aus dem Weg.
 - **Alles ist schneidbar:** Wände, Hülle, Möbel, Kabel, Reaktor. Jedes Stück behält Masse und Schwung.
 - **Schwerkraft als Bauteil:** Wird eine Schwerkraftplatte abgetrennt, verschwindet ihr Feld.
-- **Unterschlupf:** In einem Asteroiden wartet eine verlassene Arbeiterbasis mit dem, was die Leute zurückgelassen haben.
+- **Schnittformen:** Frei, Schwert, Rechteck und Kreis, mit Vorschau, ob der Schnitt durchgeht.
+- **Abreißen:** Mit den Pfoten an der Wand abstützen und ziehen, bis die Befestigung nachgibt.
+- **Scanner und Fackeln:** sehen, was hinter der Wand liegt, und Strömungen sichtbar machen.
+- **Unterschlupf:** In einem Asteroiden wartet eine verlassene Werkstatt, außen daran ein Wohntrakt aus Containern mit dem, was die Leute zurückgelassen haben.
 - **Bergen:** Fünf Module warten im Wrack auf das eigene Schiff.
 
 ## Starten
@@ -36,8 +38,10 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | W A S D, Leertaste, Strg | bewegen, hoch, runter |
 | Maus, Q und E | umsehen, rollen |
 | Umschalt, X | Sprint, bremsen und festhalten |
-| Linke Maustaste, F | greifen, werfen |
-| Rechte Maustaste, Mausrad | Plasmaschneider ziehen, Schnitttiefe |
+| Linke Maustaste, F | greifen oder an Festem zerren, werfen |
+| Rechte Maustaste, Mausrad | Plasmaschneider, Schnitttiefe |
+| 1, 2, 3, 4 | Schnittform: Frei, Schwert, Rechteck, Kreis |
+| V, G | Scanner (aus, eng, weit), Fackel werfen |
 | R, L | schlaff werden, Lampe |
 | F1, F11 | Hilfe, Vollbild |
 

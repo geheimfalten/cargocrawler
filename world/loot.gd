@@ -14,9 +14,11 @@ var kg := 1.0
 var size := 0.2
 var is_module := false
 var mounts: Array[Node3D] = []
+var mounts0 := 0             ## urspruengliche Zahl der Halterungen
 var field: Forces            ## Kraftfeld, das verschwindet, wenn das Bauteil abgetrennt wird
 var glow_light: OmniLight3D
 var mesh_i: MeshInstance3D
+var hold := 1.0              ## so viel haelt an der letzten Schnittebene noch zusammen
 var share := 1.0             ## Anteil am urspruenglichen Bauteil (1 = heil)
 var piece := false           ## abgeschnittenes Stueck
 var data := {}               ## Netz eines Stuecks, siehe Slicer
@@ -64,6 +66,7 @@ func _ready() -> void:
 	pm.bounce = 0.35
 	pm.friction = 0.4
 	physics_material_override = pm
+	mounts0 = mounts.size()
 	if not mounts.is_empty():
 		freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		freeze = true

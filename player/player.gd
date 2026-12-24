@@ -89,6 +89,9 @@ var jet_a := Vector3.ZERO
 var field := Vector3.ZERO
 var held: RigidBody3D
 var held_size := 0.2
+var grip: Node3D               ## festsitzendes Teil, an dem gezerrt wird
+var grip_at := Vector3.ZERO    ## Griffpunkt darauf (lokal)
+var pull := 0.0                ## Zugkraft in N, geglaettet
 var beam_from := Vector3.ZERO
 var beam_to := Vector3.ZERO
 var beam_hit := false
@@ -217,6 +220,7 @@ func _physics_process(dt: float) -> void:
 	_jets(dt)
 	_orient(dt)
 	_carry(dt)
+	_tug()
 	_beam()
 	_tail(dt)
 	_vel_last = (chest.linear_velocity * M_CHEST + pelvis.linear_velocity * M_PELVIS) / M
@@ -589,7 +593,7 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	var trav := goal.normalized() if goal.length() > 0.2 else Vector3.ZERO
 	var done := len_ > l.reach * 1.0
 	if has_wish():
-		done = done or (len_ > l.reach * 0.88 and r.dot(trav) > 0.0) or l.t > 0.9
+		done = done or (len_ > l.reach * 0.88 and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
 	elif len_ < 0.12:
 		done = true
 	if done:
@@ -711,7 +715,9 @@ func _orient(dt: float) -> void:
 	var cam_u := view.y
 	var f := -chest.global_basis.z
 	var want_f := f
-	if cutting or (held and not has_wish()):
+	if grip:
+		want_f = (grip.global_transform * grip_at - chest.global_position).normalized()
+	elif cutting or (held and not has_wish()):
 		want_f = (aim_point - chest.global_position).normalized() if cutting else cam_f
 	elif has_wish():
 		var d := goal.normalized() if goal.length() > 0.3 else wish.normalized()
@@ -825,7 +831,7 @@ func _carry(_dt: float) -> void:
 		held = null
 	if held == null:
 		for l in limbs:
-			if l.state == WORK and not cutting:
+			if l.state == WORK and not cutting and grip == null:
 				l.state = FREE
 		return
 	var two := hands_needed() == 2
@@ -857,12 +863,54 @@ func _carry(_dt: float) -> void:
 		l.foot_v = vel
 
 
+# --- Zerren und Abreissen ------------------------------------------------------------------------------
+
+func take_hold(n: Node3D, at: Vector3) -> void:
+	drop()
+	grip = n
+	grip_at = n.global_transform.affine_inverse() * at
+	pull = 0.0
+
+
+func let_go() -> void:
+	grip = null
+	pull = 0.0
+	for l in limbs:
+		if l.front and l.state == WORK:
+			l.state = FREE
+
+
+## Beide Haende am Teil. Die Arme sind eine Feder: was Beine und Duese gegen sie aufbringen, zieht an der Befestigung.
+func _tug() -> void:
+	if grip == null:
+		return
+	if not is_instance_valid(grip) or tension < 0.3:
+		let_go()
+		return
+	var at := grip.global_transform * grip_at
+	var err := at - chest.global_transform * Vector3(0, -0.12, -0.6)
+	if err.length() > 2.2:
+		let_go()
+		return
+	var f := (err * 2600.0 - vel * 420.0).limit_length(1100.0)
+	_push_all(f / M)
+	var along := maxf(0.0, f.dot((at - chest.global_position).normalized())) if has_wish() else 0.0
+	pull = lerpf(pull, along, 0.12)
+	for l in limbs:
+		if l.front:
+			l.state = WORK
+			var s := l.shoulder()
+			l.foot = l.foot.lerp(s + (at + chest.global_basis.x * l.side * 0.09 - s).limit_length(l.reach), 0.4)
+			l.normal = chest.global_basis.y
+			l.foot_v = vel
+
+
 # --- Plasmaschneider --------------------------------------------------------------------------------
 
 func _beam() -> void:
 	var l := limbs[1]
 	if not cutting or tension < 0.4:
-		if l.state == WORK and held == null:
+		if l.state == WORK and held == null and grip == null:
 			l.state = FREE
 		beam_hit = false
 		beam_on = false

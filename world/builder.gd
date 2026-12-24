@@ -24,7 +24,15 @@ const STYLES := {
 	"basis": {"base": "6f7d72", "alt": "566158", "accent": "d9b44a", "panel": 1.5, "rough": 0.75, "rib": 0.0},
 	"stollen": {"base": "4e4a45", "alt": "3d3a37", "accent": "b5652f", "panel": 1.1, "rough": 0.85, "rib": 0.0},
 	"tuer": {"base": "5a6064", "alt": "5a6064", "accent": "d9b44a", "panel": 3.0, "rough": 0.5, "rib": 0.0},
+	"kabine": {"base": "b3ab95", "alt": "989179", "accent": "7a3b34", "panel": 1.3, "rough": 0.62, "rib": 0.0},
+	"trakt": {"base": "7d8772", "alt": "687260", "accent": "d9b44a", "panel": 1.4, "rough": 0.62, "rib": 0.0},
 	"huelle": {"base": "a3a39a", "alt": "8d8f89", "accent": "c8743a", "panel": 3.2, "rough": 0.6, "rib": 0.0},
+	# Crewcontainer: Wellblech im Rahmen
+	"c_gruen": {"base": "5f6b52", "alt": "4c5743", "blech": true},
+	"c_creme": {"base": "bdb196", "alt": "a3967b", "blech": true},
+	"c_rot": {"base": "74352f", "alt": "5e2b28", "blech": true},
+	"c_grau": {"base": "888b86", "alt": "72766f", "blech": true},
+	"c_rost": {"base": "7a5038", "alt": "614132", "blech": true},
 }
 
 
@@ -105,7 +113,7 @@ static func build(cell: Cell, fs: Array, facing: float, rng: RandomNumberGenerat
 		o[a] = by_side[key][0].plane
 		var wall := Wall.new()
 		wall.cell = cell.name
-		wall.hull = cell.style == "huelle"
+		wall.hull = facing > 0.0
 		wall.frame = Transform3D(Basis(right, up, n), o)
 		wall.body = body
 		var inv := wall.frame.affine_inverse()
@@ -157,6 +165,9 @@ static func build(cell: Cell, fs: Array, facing: float, rng: RandomNumberGenerat
 
 
 static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String, axis: int, rng: RandomNumberGenerator) -> void:
+	if st.has("blech"):
+		_sheet(k, w, h, st, rng)
+		return
 	var hull := style == "huelle"
 	var deep := 0.17 if not hull else 0.12
 	# dunkler Grund hinter den Platten
@@ -201,6 +212,37 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 						for sy: float in [-1.0, 1.0]:
 							k.push(Vector3(sx * (pw * 0.5 - 0.055), sy * (ph * 0.5 - 0.055), 0.034), Vector3(90, 0, 0)).cyl(0.016 if not hull else 0.04, 0.01, 6, 0.0).pop()
 			k.pop()
+
+
+## Containerwand: Rahmen aus Traegern, dazwischen Wellblech mit Beulen und Flicken.
+static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNumberGenerator) -> void:
+	var base := Color(st.base as String)
+	var alt := Color(st.alt as String)
+	k.mat(alt.darkened(0.25), 0.35, 0.7)
+	k.box(Vector3(w, h, 0.02), 0.0, Vector3(0, 0, -0.13))
+	var rim := minf(0.13, minf(w, h) * 0.3)
+	k.mat(alt, 0.45, 0.55)
+	for s: float in [-1.0, 1.0]:
+		k.box(Vector3(rim, h - 0.004, 0.14), 0.014, Vector3(s * (w - rim) * 0.5, 0, -0.07))
+		if w > rim * 2.5:
+			k.box(Vector3(w - rim * 2.0, rim, 0.12), 0.012, Vector3(0, s * (h - rim) * 0.5, -0.07))
+	var iw := w - rim * 2.0
+	var ih := h - rim * 2.0
+	if iw < 0.12 or ih < 0.12:
+		return
+	var n := maxi(1, roundi(iw / 0.27))
+	for i in n:
+		var c := base.lerp(alt, rng.randf() * 0.5).darkened(rng.randf() * 0.1)
+		var x := (i + 0.5) * iw / n - iw * 0.5
+		k.mat(c, 0.35, 0.6)
+		k.push(Vector3(x, 0, -0.085), Vector3(0, rng.randf_range(-3.0, 3.0) if rng.randf() < 0.2 else 0.0, 0))
+		k.box(Vector3(iw / n * 0.62, ih, 0.07), 0.022)
+		k.pop()
+	if iw > 1.2 and ih > 1.2 and rng.randf() < 0.5: # aufgeschweisster Flicken
+		k.mat(Color("7a5038"), 0.6, 0.7)
+		k.push(Vector3(rng.randf_range(-0.3, 0.3) * iw, rng.randf_range(-0.3, 0.3) * ih, -0.036), Vector3(0, 0, rng.randf_range(-9, 9)))
+		k.box(Vector3(0.5, 0.38, 0.022), 0.006)
+		k.pop()
 
 
 ## Fehlende Platte: Rahmen, dahinter Rohre und Kabel

@@ -32,11 +32,8 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Sichtbarkeit:** Gezeichnet wird nur, was vom aktuellen Raum aus zu sehen sein kann (`world/sight.gd`).
 
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
+- **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
 - **Schiffe** sind Körper, die einer weiten Bahn folgen. Zerschneidet man sie, treiben sie nur noch.
-
-## Browser
-
-`bash tools/web.sh` exportiert nach `web/`, `bash tools/seite.sh` veröffentlicht das auf GitHub Pages. Dafür muss `web_release.zip` aus dem offiziellen Vorlagenpaket von Godot 4.4.1 in `.tmp/web/` liegen.
 
 ## Der Schnitt
 
@@ -46,7 +43,14 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Körper** (`world/slicer.gd`): Ein feines Zellgitter merkt sich, was noch zusammenhängt. Was keine Verbindung mehr hat, wird ein eigenes Teil mit anteiliger Masse, Impuls und geschlossener, glühender Schnittfläche. Angefangene Schnitte bleiben erhalten.
 - **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
 - **Systeme** fallen beim Zerschneiden aus: Der Reaktor verliert Licht und Sog, der Tank bläst Gas ab, Lampen gehen aus.
+- **Schnittformen und Schnitthilfe** (`player/cut_tool.gd`): Die Form liegt auf einer Ebene am getroffenen Teil. Der Strahl geht beim Abfahren von einem festen Punkt aus, damit sich Rechteck und Kreis sauber schließen.
 - **Grenzen:** Die Rechnung läuft im Hintergrund und braucht je nach Teil etwa 0,1 bis 2 Sekunden. Höchstens 110 lose Stücke, danach verschwinden die kleinsten. Der ferne Asteroidengürtel ist Kulisse.
+
+## Werkzeuge
+
+- **Abreißen:** `_tug()` in `player/player.gd` misst, wie stark Beine und Düse gegen die Arme ziehen. `_rip()` in `main.gd` vergleicht das mit der Festigkeit aus `GRIP`.
+- **Fackeln:** `world/flare.gd`, hängen an gewöhnlichen losen Teilen und treiben deshalb mit jeder Strömung.
+- **Scanner:** `world/scanner.gd` streut Punkte auf jedes Netz (einmal berechnet) und zeichnet sie durch alles hindurch.
 
 ## Modelle
 
@@ -63,7 +67,7 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 ## Tests
 
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
-- `tools/play.gd`: Ein Bot fliegt den Rundkurs, zerschneidet Kabel und birgt eine Batterie.
+- `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/cutshots.gd` und `tools/shots.gd`: Bilder und Bildraten an festen Orten.
 

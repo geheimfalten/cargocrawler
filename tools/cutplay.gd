@@ -35,6 +35,11 @@ func cases() -> Array:
 	elif mode == "waende":
 		for q: Array in [["hangar", 1], ["gang_a", 0], ["crew", 1], ["reaktor", 2], ["huelle_u", 0], ["s1b", 1], ["gang_b", 2]]:
 			for sh: String in ["kreis", "dreieck"]: out.push_back({"wall": q[0], "axis": q[1], "form": sh})
+	elif mode == "trakt":
+		for q: Array in [["trakt_c7", 0], ["trakt_c3", 1], ["b_kueche", 1], ["b_k4", 2]]:
+			for sh: String in ["kreis", "dreieck"]: out.push_back({"wall": q[0], "axis": q[1], "form": sh})
+		for w: String in ["k_bett", "k_hochbett", "g_kuechenzeile", "g_rundtisch", "g_funkgestell", "c_strebe", "dock_balg", "dock_tankrahmen", "c_erker"]: out.push_back({"was": w, "ang": 23.0})
+		for id: String in ["dock_kapsel", "flug_kreuz"]: out.push_back({"loot": id, "ang": 40.0})
 	else:
 		for w: String in ["frachtcontainer", "koje", "spind", "rohrbuendel", "lampe_lang", "regal", "radiator", "bruecke"]: out.push_back({"was": w, "ang": 23.0})
 		for id: String in ["flug_frachter", "rosttuer", "j_kaffeebecher", "j_ventil", "j_huellenplatte", "brocken_1", "truemmer_2"]: out.push_back({"loot": id, "ang": 61.0})
@@ -56,6 +61,11 @@ func plane_cut(box: AABB, xf: Transform3D, ang: float) -> Array:
 		var o := c + b.z * lerpf(-r, r, float(j) / k)
 		out.push_back([o - dir * r, o + dir * r])
 	return out
+
+func _most(w: Wall) -> float:
+	var a := 0.0
+	for r in w.rects: a = maxf(a, r.get_area())
+	return a
 
 func start() -> bool:
 	i += 1
@@ -94,7 +104,7 @@ func start() -> bool:
 		n0 = {"ids": Loot.all.map(func(x: Loot) -> int: return x.get_instance_id()), "fixed": m.level.cutter.fixed.size()}
 	else:
 		for w in m.level.walls:
-			if w.cell == c.wall and absf(w.frame.basis.z[c.axis]) > 0.9 and w.holes.size() < 2: job.w = w
+			if w.cell == c.wall and absf(w.frame.basis.z[c.axis]) > 0.9 and w.holes.size() < 2 and (mode != "trakt" or not job.has("w") or _most(w) >= _most(job.w)): job.w = w
 		var w: Wall = job.w
 		var r: Rect2 = w.rects[0]
 		for q in w.rects:
@@ -165,7 +175,7 @@ func _physics_process(dt: float) -> bool:
 	if job.has("w"):
 		var q := PhysicsRayQueryParameters3D.create(job.probe[0], job.probe[1], 1)
 		var h := root.get_world_3d().direct_space_state.intersect_ray(q)
-		ok = job.w.holes.size() == job.holes + 1 and fresh.size() > 0 and h.is_empty()
+		ok = job.w.holes.size() == job.holes + 1 and fresh.size() > 0 and (h.is_empty() or (mode == "trakt" and h.collider != job.w.body)) # hinter der Aussenhaut steht die Innenwand
 		text = "Loch %s, Durchgang %s, Platte %s kg, %d Teile frei" % [job.w.holes.size() > job.holes, "frei" if h.is_empty() else "VERSPERRT", str(snappedf(fresh[0].kg, 0.1)) if fresh.size() else "-", fresh.size()]
 	elif job.has("l"):
 		var kg := 0.0

@@ -9,6 +9,8 @@ var things := {}       ## Raum -> Knoten ("" = draussen)
 var sun: DirectionalLight3D
 var where := "?"
 var _dist := {}
+var panes: Array[String] = []   ## Fensterzellen: Blick nach draussen, ohne dass Raeume dahinter mitgezeichnet werden
+var _near := false
 var by_layer := false     ## Browser: Sonne nur auf Ebene 2
 
 
@@ -24,6 +26,9 @@ func setup(l: Level) -> void:
 	join("", "leck")
 	if links.has("b_stollen"):
 		join("", "b_stollen")
+	for c in l.cells:
+		if c.name.begins_with("b_f_"):
+			panes.push_back(c.name)
 	_measure()
 	for n in l.get_children():
 		if n is Loot or n is ReflectionProbe or n is Forces or n is DirectionalLight3D or not n is Node3D:
@@ -91,24 +96,28 @@ func room_at(p: Vector3, grow := 0.0) -> String:
 
 
 func outside_seen(r: String) -> bool:
-	return r == "" or _dist[r].get("", 99) <= 3
+	return r == "" or _dist[r].get("", 99) <= 3 or panes.any(func(q: String) -> bool: return _dist[r].get(q, 99) <= 1)
 
 
 func room_seen(r: String, from: String) -> bool:
 	if r == "":
 		return outside_seen(from)
+	if from == "" and _near and r.begins_with("b_"):
+		return true
 	return _dist[from].get(r, 99) <= HOPS
 
 
 func update(eye: Vector3) -> void:
 	var r := room_at(eye, 0.2)
-	if r != where:
+	var n := r == "" and Hideout.TRACT.grow(35.0).has_point(eye - Hideout.AT)
+	if r != where or n != _near:
+		_near = n
 		where = r
 		for k: String in things:
 			var on := room_seen(k, r)
-			for n in things[k]: # ohne Typ: zerschnittene Kabel koennen schon geloescht sein
-				if is_instance_valid(n):
-					n.visible = on
+			for x in things[k]: # ohne Typ: zerschnittene Kabel koennen schon geloescht sein
+				if is_instance_valid(x):
+					x.visible = on
 		if sun:
 			sun.visible = outside_seen(r)
 

@@ -26,6 +26,7 @@ class Solid:
 	var parts: Array = []
 	var comp := PackedInt32Array()
 	var size := 0.1
+	var hold := 1.0
 
 const MAX_PIECES := 110
 
@@ -372,6 +373,7 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	for k in s.comp:
 		most = maxi(most, k + 1)
 	if most < 2:
+		s.hold = Slicer.hold(s.g, every[every.size() - 1])
 		return
 	var t1 := Time.get_ticks_msec()
 	var parts: Array = await Slicer.cut_solid(s.soup, s.g, every, now, minf(0.006 / scl.x, s.size * 0.012), pace)
@@ -396,6 +398,8 @@ func _collect() -> void:
 			WorkerThreadPool.wait_for_task_completion(s.task)
 		s.task = -1
 		jobs.erase(s)
+		if s.parts.is_empty() and is_instance_valid(s.node) and s.node is Loot:
+			(s.node as Loot).hold = s.hold
 		if s.parts.size() > 1 and is_instance_valid(s.node) and not s.node.is_queued_for_deletion():
 			stats.cuts += 1
 			if s.parts[0].ms > stats.slowest:
@@ -476,7 +480,7 @@ func _split_loot(s: Solid) -> void:
 		var f: float = p.vol / total
 		var free: bool = (mounts[k] as Array).is_empty()
 		if frozen and free:
-			await Slicer.finish([p], Vector3.ONE, [true])
+			Slicer.recentre(p)
 		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k])
 		o.share = share * f
 		_carry_on(s, o, p, xf)
@@ -493,6 +497,7 @@ func _split_loot(s: Solid) -> void:
 	var mp: Dictionary = s.parts[main]
 	var mf: float = mp.vol / total
 	l.reshape(mp)
+	l.hold = 1.0
 	l.kg = kg * mf
 	l.mass = maxf(l.kg, 0.25)
 	l.value = int(value * mf * (1.0 if mf > 0.9 else 0.8))
@@ -646,13 +651,13 @@ func _split_fixed(s: Solid) -> void:
 			_register(n, m)
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
 		else:
-			await _free_part(s, p, rot, mat, Vector3.ZERO)
+			_free_part(s, p, rot, mat, Vector3.ZERO)
 	_dark(s.node)
 	s.node.queue_free()
 
 
 func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3) -> Loot:
-	await Slicer.finish([p], Vector3.ONE, [true])
+	Slicer.recentre(p)
 	var was := String(s.node.get_meta("was", "Wrackteil"))
 	var heavy := 1400.0 if s.size > 5.0 and s.node is StaticBody3D and not s.node.has_meta("was") else 130.0
 	var o := _piece(was, _name(was), clampf(p.vol * heavy, 0.3, 4000.0), 1 + int(minf(p.vol * 40.0, 60.0)), p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
@@ -663,7 +668,11 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 
 static func _name(was: String) -> String:
 	var n := {"koje": "Koje", "spind": "Spind", "kombuese": "Kombüse", "tisch": "Tisch", "stuhl": "Stuhl", "konsole": "Konsole", "regal": "Regal", "werkbank": "Werkbank", "frachtcontainer": "Frachtcontainer", "lampe_lang": "Lampe",
-		"lueftung": "Lüftung", "rohrbuendel": "Rohr", "schaltkasten": "Schaltkasten", "griffstange": "Haltegriff", "bordcomputer": "Bordcomputer", "schubduese": "Triebwerk", "radiator": "Radiator", "bruecke": "Brücke", "sensorturm": "Sensorturm", "namensschild": "Schriftzug"}
+		"lueftung": "Lüftung", "rohrbuendel": "Rohr", "schaltkasten": "Schaltkasten", "griffstange": "Haltegriff", "bordcomputer": "Bordcomputer", "schubduese": "Triebwerk", "radiator": "Radiator", "bruecke": "Brücke", "sensorturm": "Sensorturm", "namensschild": "Schriftzug",
+		"grubenlampe": "Grubenlampe", "warnlampe": "Warnlampe", "hakenleiste": "Hakenleiste", "k_plakat": "Plakat", "k_gelenklampe": "Gelenklampe", "k_vorhangfenster": "Vorhang", "k_schrank": "Schrank", "k_bett": "Bett", "k_hochbett": "Hochbett", "k_schreibtisch": "Schreibtisch", "k_nachttisch": "Nachttisch",
+		"k_kabinentuer": "Kabinentür", "k_wandlamellen": "Wandverkleidung", "g_feuerloescher": "Feuerlöscher", "g_kartenwand": "Kartenwand", "g_funkgestell": "Funkgestell", "g_kuehlschrank": "Kühlschrank", "g_wassertank": "Wassertank", "g_drehhocker": "Hocker", "g_rundtisch": "Tisch", "g_kuechenzeile": "Küchenzeile",
+		"g_leitplatz": "Leitplatz", "g_leitstuhl": "Bedienersitz", "g_theke": "Theke", "g_deckenleuchte": "Leuchte", "c_schild": "Schild", "c_lamellen": "Lüftungsgitter", "c_strahler": "Strahler", "c_kabelkasten": "Aggregat", "c_antennenreihe": "Antennenreihe", "c_strebe": "Stützstrebe",
+		"dock_schaltpult": "Schaltpult", "dock_kranhaken": "Kranhaken", "dock_giesspfanne": "Gießpfanne", "dock_greifer": "Erzgreifer", "dock_haltearm": "Haltearm", "dock_tankrahmen": "Tankrahmen"}
 	return (n.get(was, "Wrackteil") as String) + " (Teil)"
 
 
@@ -720,23 +729,7 @@ func _open_wall(w: Wall) -> void:
 		var lb := inv * s.box
 		if lb.position.z > 0.15 or lb.end.z < -0.3 or q.z < -0.35:
 			continue
-		fixed.erase(s)
-		var was := String(s.node.get_meta("was", ""))
-		var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
-		if was != "" and flat:
-			var bx := s.mi.mesh.get_aabb().size
-			var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
-			whole.is_module = true
-			whole.look = s.mi.material_override
-			whole.transform = s.mi.global_transform
-			whole.linear_velocity = o.linear_velocity
-			level.add_child(whole)
-		else:
-			var all: Dictionary = await Slicer.soup(s.mi.mesh)
-			await Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
-			await _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, o.linear_velocity)
-		_dark(s.node)
-		s.node.queue_free()
+		await loosen(s, o.linear_velocity)
 	for q: Dictionary in level.brackets.duplicate():
 		if inside.call((q.node as Node3D).global_position):
 			level.brackets.erase(q)
@@ -756,3 +749,27 @@ func _open_wall(w: Wall) -> void:
 		level.sight.opened(w.cell, level.sight.room_at(c - w.frame.basis.z * 0.45))
 	Fx.sparks(here, w.frame.basis.z)
 	split.emit(o.title, false)
+
+
+## Ein fest verbautes Teil ganz aus seiner Befestigung loesen.
+func loosen(s: Solid, v: Vector3) -> Loot:
+	var out: Loot = null
+	fixed.erase(s)
+	var was := String(s.node.get_meta("was", ""))
+	var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
+	if was != "" and flat:
+		var bx := s.mi.mesh.get_aabb().size
+		var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
+		whole.is_module = true
+		whole.look = s.mi.material_override
+		whole.transform = s.mi.global_transform
+		whole.linear_velocity = v
+		level.add_child(whole)
+		out = whole
+	else:
+		var all: Dictionary = await Slicer.soup(s.mi.mesh)
+		await Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
+		out = _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, v)
+	_dark(s.node)
+	s.node.queue_free()
+	return out

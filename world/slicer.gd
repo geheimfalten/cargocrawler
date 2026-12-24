@@ -244,6 +244,24 @@ static func sever(g: Dictionary, ws: Array, pace: Pace = null) -> int:
 	return n
 
 
+## Anteil der Verbindungen quer zur Ebene des Keils, die noch halten.
+static func hold(g: Dictionary, w: Dictionary) -> float:
+	var ea: PackedInt32Array = g.ea
+	var eb: PackedInt32Array = g.eb
+	var n: Vector3 = w.n
+	var side := PackedByteArray()
+	side.resize(g.p.size())
+	for i in side.size():
+		side[i] = 1 if n.dot(g.p[i]) > w.d else 0
+	var whole := 0
+	var gone := 0
+	for k in ea.size():
+		if side[ea[k]] != side[eb[k]]:
+			whole += 1
+			gone += g.off[k]
+	return 1.0 - float(gone) / maxi(whole, 1)
+
+
 static func flood(g: Dictionary) -> PackedInt32Array:
 	var n: int = (g.p as PackedVector3Array).size()
 	var par := PackedInt32Array(range(n))
@@ -836,6 +854,15 @@ static func finish(parts: Array, scl: Vector3, recenter: Array, pace: Pace = nul
 		if pace and pace.due():
 			await pace.rest()
 		o.hull = hull_points(v) if v.size() else PackedVector3Array()
+
+
+## Ein fertiges Stueck auf seine Mitte schieben, ohne Volumen und Huelle neu zu rechnen.
+static func recentre(o: Dictionary) -> void:
+	var c := (o.box as AABB).get_center()
+	var t := Transform3D(Basis.IDENTITY, -c)
+	o.v = t * (o.v as PackedVector3Array)
+	o.hull = t * (o.hull as PackedVector3Array)
+	o.center = c
 
 
 # --- Masse und Form --------------------------------------------------------------------------

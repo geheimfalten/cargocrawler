@@ -7,6 +7,11 @@ const STATE_COL := [Color(0.55, 0.6, 0.65, 0.75), Color(0.95, 0.85, 0.5), Color(
 
 var p: Player
 var target: Loot
+var tool: CutTool
+var scanner: Scanner
+var fix := ""                 ## fest verbautes Teil im Blick
+var fix_need := 0.0
+var need := 0.0               ## noetige Kraft, solange gezerrt wird
 var credits := 0
 var shown := 0.0
 var done := {}
@@ -52,18 +57,34 @@ func _draw() -> void:
 	var c := size * 0.5
 	var teal := Color(0.5, 0.95, 0.88)
 	# Fadenkreuz
-	if p.cutting:
+	_cut_help(c, teal)
+	if p.cutting or tool.drawing:
 		for k in 4:
 			var d := Vector2.from_angle(PI * 0.25 + k * PI * 0.5)
 			draw_line(c + d * 7, c + d * 14, teal, 2.0, true)
-		_text(c + Vector2(24, 6), ("%.1f m tief" % p.beam_depth).replace(".", ","), 14, teal)
 	else:
 		draw_circle(c, 2.4, Color(1, 1, 1, 0.75))
 		if target and p.held == null:
 			draw_arc(c, 13, 0, TAU, 32, teal if target.mounts.is_empty() else Color(1, 0.6, 0.3), 1.8, true)
+	if scanner.mode != Scanner.OFF:
+		var r: float = Scanner.RADIUS[scanner.mode] * size.y
+		draw_arc(c, r, 0, TAU, 96, Color(0.25, 1.0, 0.45, 0.55), 2.0, true)
+		draw_arc(c, r + 5, 0, TAU, 96, Color(0.25, 1.0, 0.45, 0.2), 1.0, true)
+		_text(c + Vector2(0, r + 22), "Beam Emittance %s, %d m" % [Scanner.NAMES[scanner.mode], Scanner.DEPTH[scanner.mode]], 13, Color(0.45, 1.0, 0.6), HORIZONTAL_ALIGNMENT_CENTER, 400)
+	if p.grip:
+		var w := 220.0
+		var u := clampf(p.pull / maxf(need, 1.0), 0.0, 1.0)
+		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w, 8)), Color(0, 0, 0, 0.55))
+		draw_rect(Rect2(c + Vector2(-w * 0.5, 44), Vector2(w * u, 8)), Color(1, 0.66, 0.3).lerp(teal, u))
+		_text(c + Vector2(0, 74), "Zug %d von %d N" % [roundi(p.pull), roundi(need)], 15, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 400)
+		_text(c + Vector2(0, 94), "Wegziehen zum Abreißen. Mit den Hinterpfoten an der Wand geht mehr." if need > 190.0 else "Wegziehen zum Abreißen", 13, Color(0.75, 0.82, 0.84), HORIZONTAL_ALIGNMENT_CENTER, 700)
+	elif fix != "" and target == null:
+		draw_arc(c, 13, 0, TAU, 32, Color(1, 0.6, 0.3), 1.8, true)
+		_text(c + Vector2(0, 74), fix, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
+		_text(c + Vector2(0, 96), "Sitzt fest, hält rund %d N" % (roundi(fix_need / 10.0) * 10), 14, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
 	# Ziel oder getragenes Teil
 	var l: Loot = p.held as Loot if p.held else target
-	if l and is_instance_valid(l):
+	if l and is_instance_valid(l) and p.grip == null:
 		var at := c + Vector2(0, 74)
 		var kg := ("%.0f kg" % l.kg) if l.kg >= 10.0 else ("%.2f kg" % l.kg).replace(".", ",")
 		_text(at, l.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
@@ -73,7 +94,7 @@ func _draw() -> void:
 			if p.held:
 				_text(at + Vector2(0, 68), "%s, Fundstück %d von 48" % [l.owner_name, found.size()], 13, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		elif not l.mounts.is_empty():
-			_text(at + Vector2(0, 44), "Noch %d Halterung%s: durchtrennen oder das Teil selbst zerlegen" % [l.mounts.size(), "" if l.mounts.size() == 1 else "en"], 15, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
+			_text(at + Vector2(0, 44), "Noch %d Halterung%s: durchtrennen, zerlegen oder greifen und abreißen" % [l.mounts.size(), "" if l.mounts.size() == 1 else "en"], 15, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		elif p.held:
 			_text(at + Vector2(0, 44), "Linke Maustaste: loslassen    F: werfen", 14, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
 	# Wegmarken im freien All
@@ -86,6 +107,10 @@ func _draw() -> void:
 		if Rect2(Vector2.ZERO, size).grow(-30).has_point(sp):
 			draw_arc(sp, 7, 0, TAU, 20, Color(1, 0.86, 0.55, 0.8), 1.5, true)
 			_text(sp + Vector2(14, 5), "%s, %d m" % [q[0], roundi(far)], 13, Color(1, 0.9, 0.7, 0.85))
+	# Schnittformen
+	for k in 4:
+		var on := tool.mode == k
+		_text(Vector2(c.x + (k - 1.5) * 96.0, size.y - 22), "%d %s" % [k + 1, CutTool.NAMES[k]], 15 if on else 13, teal if on else Color(0.65, 0.7, 0.72, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 96)
 	# Gliedmassen von oben gesehen
 	var o := Vector2(74, size.y - 92)
 	draw_set_transform(o, 0, Vector2.ONE)
@@ -125,8 +150,47 @@ func _draw() -> void:
 	if msg_t > 0.0:
 		_text(Vector2(c.x, 236 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen, F: werfen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "Mausrad: Schnitttiefe", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit", "R: schlaff werden, L: Lampe", "F1: Hilfe, F11: Vollbild, Esc: Maus freigeben"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
 	_text(Vector2(size.x - 26, size.y - 18), "%d fps" % roundi(fps), 12, Color(0.6, 0.65, 0.68), HORIZONTAL_ALIGNMENT_RIGHT, 100)
+
+
+## Schnitthilfe: Vorschau der Form (durchgezogen: geht durch, gestrichelt: zu flach) und die noetige Tiefe.
+func _cut_help(c: Vector2, teal: Color) -> void:
+	var amber := Color(1, 0.66, 0.3)
+	var cam := get_viewport().get_camera_3d()
+	if tool.running:
+		draw_arc(c, 18, -PI * 0.5, -PI * 0.5 + TAU * tool.done, 40, teal, 3.0, true)
+	elif tool.preview.size() > 1 and cam:
+		for k in tool.preview.size() - 1:
+			var a: Array = tool.preview[k]
+			var b: Array = tool.preview[k + 1]
+			if cam.is_position_behind(a[0]) or cam.is_position_behind(b[0]):
+				continue
+			var x := cam.unproject_position(a[0])
+			var y := cam.unproject_position(b[0])
+			if tool.too_far:
+				draw_line(x, y, Color(1, 0.35, 0.3), 2.0, true)
+			elif a[1] and b[1]:
+				draw_line(x, y, teal, 2.5, true)
+			else:
+				draw_line(x.lerp(y, 0.2), x.lerp(y, 0.7), amber, 2.5, true)
+	if tool.danger != "" and not tool.running:
+		_text(c + Vector2(26, -16), "Dahinter: " + tool.danger, 15, Color(1, 0.42, 0.35))
+	if not (p.cutting or tool.drawing):
+		return
+	var t := ("%.1f m tief" % p.beam_depth).replace(".", ",")
+	var ok := true
+	if tool.need >= CutTool.DEEP:
+		t += ", zu dick für einen Schnitt"
+		ok = false
+	elif tool.need > p.beam_depth:
+		t += (", braucht %.1f m" % (ceilf(tool.need * 10.0) / 10.0)).replace(".", ",")
+		ok = false
+	elif tool.need > 0.0:
+		t += ", geht durch"
+	_text(c + Vector2(26, 6), t, 14, teal if ok else amber)
+	if target and is_instance_valid(target) and target.hold < 0.97:
+		_text(c + Vector2(26, 26), "hält noch zu %d %%" % ceili(target.hold * 100.0), 14, amber)

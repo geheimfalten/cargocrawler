@@ -12,7 +12,13 @@ func _initialize() -> void:
 		var a: Vector2 = c[k]
 		var b: Vector2 = c[(k + 1) % 4]
 		ws.push_back(Slicer.wedge(Vector3(7 + off, a.x, a.y), Vector3(40, a.x, a.y), Vector3(40, b.x, b.y), Vector3(7 + off, b.x, b.y)))
-	var pick := func(p: Vector3, _n: Array) -> int: return 1 if p.x > 7 + off and absf(p.y) < r and absf(p.z) < r else 0
+	# zweiter Stollen nach +Z zum Crewtrakt (Mitte x = -6)
+	var x0 := -6.0 + off
+	for k in 4:
+		var a: Vector2 = c[k]
+		var b: Vector2 = c[(k + 1) % 4]
+		ws.push_back(Slicer.wedge(Vector3(x0 + a.x, a.y, 7), Vector3(x0 + a.x, a.y, 40), Vector3(x0 + b.x, b.y, 40), Vector3(x0 + b.x, b.y, 7)))
+	var pick := func(p: Vector3, _n: Array) -> int: return 1 if absf(p.y) < r and ((p.x > 7 + off and absf(p.z) < r) or (p.z > 7 and absf(p.x - x0) < r)) else 0
 	var parts: Array = await Slicer.divide(s, ws, 2, pick, -1000.0, 0.0003)
 	var m := Slicer.to_mesh(parts[0])
 	ResourceSaver.save(m, "res://assets/meshes/basisfels.res", ResourceSaver.FLAG_COMPRESS)

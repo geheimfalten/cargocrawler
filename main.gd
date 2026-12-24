@@ -5,6 +5,12 @@ var level: Level
 var p: Player
 var cam: CameraRig
 var view: PlayerView
+var tool: CutTool
+var turn_axis := 0.0
+var scanner: Scanner
+var fix: Cutter.Solid = null    ## fest verbautes Teil im Blick, das sich abreissen laesst
+var _over := 0.0
+var cut_down := false       ## Schneidtaste (oder Testbot)
 var hud: Hud
 var env: Environment
 var closed_door := false
@@ -37,6 +43,14 @@ func _ready() -> void:
 	view = PlayerView.new()
 	view.p = p
 	add_child(view)
+	tool = CutTool.new()
+	tool.p = p
+	tool.cutter = level.cutter
+	scanner = Scanner.new()
+	scanner.level = level
+	scanner.p = p
+	add_child(scanner)
+	tool.scanner = scanner
 	cam.make_current()
 	if RenderingServer.get_current_rendering_method() != "forward_plus":
 		_light_diet()
@@ -44,7 +58,9 @@ func _ready() -> void:
 	add_child(ui)
 	hud = Hud.new()
 	hud.p = p
-	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Anselm Frey", Vector3(-9, 0, 0), 30.0]]
+	hud.tool = tool
+	hud.scanner = scanner
+	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0], ["Anselm Frey", Vector3(-9, 0, 0), 30.0]]
 	ui.add_child(hud)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
@@ -139,7 +155,8 @@ func _probe() -> void:
 
 func _keys() -> void:
 	var m := {"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "hoch": KEY_SPACE, "runter": KEY_CTRL, "roll_l": KEY_Q, "roll_r": KEY_E,
-		"sprint": KEY_SHIFT, "bremse": KEY_X, "werfen": KEY_F, "schlaff": KEY_R, "lampe": KEY_L, "hilfe": KEY_F1}
+		"sprint": KEY_SHIFT, "bremse": KEY_X, "werfen": KEY_F, "schlaff": KEY_R, "lampe": KEY_L, "hilfe": KEY_F1,
+		"form1": KEY_1, "form2": KEY_2, "form3": KEY_3, "form4": KEY_4, "fackel": KEY_G, "scanner": KEY_V}
 	for a: String in m:
 		if InputMap.has_action(a):
 			continue
@@ -190,7 +207,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-			use()
+			if tool.drawing:
+				tool.cancel()
+			else:
+				use()
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
 			p.beam_depth = minf(2.0, p.beam_depth + 0.1)
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -203,20 +223,132 @@ func _unhandled_input(e: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif e.is_action("werfen"):
 			p.throw_held(-cam.global_basis.z)
+		elif e.is_action("fackel"):
+			flare(-cam.global_basis.z)
+		elif e.is_action("scanner"):
+			scanner.next()
 		elif e.is_action("lampe"):
 			view.lamp.visible = not view.lamp.visible
 		elif e.is_action("hilfe"):
 			hud.help = not hud.help
+		else:
+			for k in 4:
+				if e.is_action("form%d" % (k + 1)):
+					tool.pick(k)
 
 
 func use() -> void:
 	if p.held:
 		p.drop()
+	elif p.grip:
+		p.let_go()
 	elif hud.target and hud.target.mounts.is_empty():
 		p.grab(hud.target, hud.target.size)
+	elif hud.target:
+		p.take_hold(hud.target, _near_point(hud.target.mesh_i))
+	elif fix:
+		p.take_hold(fix.node, _near_point(fix.mi))
+
+
+## Griffpunkt: wo der Blick das Teil trifft, sonst sein naechster Punkt.
+func _near_point(m: MeshInstance3D) -> Vector3:
+	var inv := m.global_transform.affine_inverse()
+	var b := m.mesh.get_aabb()
+	return m.global_transform * (inv * p.aim_point).clamp(b.position, b.end)
+
+
+## Magnesiumfackel werfen: der Rueckstoss ist klein, aber da.
+func flare(dir: Vector3) -> void:
+	Flare.throw_from(level, p.chest.global_position + dir * 0.6, dir, p.vel)
+	p._impulse(-dir * 7.0 * 0.25)
+
+
+## Festigkeit der Befestigungen in N. Frei schwebend schafft der Marder rund 190, mit beiden Hinterpfoten rund 780.
+const GRIP := {"batteriekern": 700.0, "navcomputer": 350.0, "tank": 2000.0, "schubduese": 1600.0, "cockpit": 3000.0, "reaktor": 4000.0, "schwerkraftplatte": 900.0, "rosttuer": 1500.0, "dock_kapsel": 6000.0,
+	"lampe_lang": 150.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
+	"g_feuerloescher": 120.0, "g_kartenwand": 130.0, "g_deckenleuchte": 150.0, "g_drehhocker": 450.0, "g_leitstuhl": 600.0, "g_wassertank": 650.0, "c_schild": 220.0, "c_lamellen": 380.0, "c_strahler": 260.0, "c_kabelkasten": 700.0, "c_antennenreihe": 560.0, "dock_schaltpult": 680.0, "rohrbuendel": 500.0}
+
+
+func strength(n: Node3D) -> float:
+	if n is Loot:
+		var l := n as Loot
+		return float(GRIP.get(l.id, clampf(l.kg * 25.0, 150.0, 3000.0))) * l.mounts.size() / maxi(l.mounts0, 1) * l.hold
+	for s in level.cutter.fixed:
+		if s.node == n:
+			return float(GRIP[n.get_meta("was")]) * s.hold
+	return 1e9
+
+
+## Abreissen: haelt der Zug kurz ueber der Festigkeit an, gibt eine Befestigung nach.
+func _rip(dt: float) -> void:
+	hud.need = 0.0
+	if p.grip == null:
+		_over = 0.0
+		return
+	if not is_instance_valid(p.grip) or (p.grip is Loot and (p.grip as Loot).mounts.is_empty()):
+		var free: Loot = p.grip if is_instance_valid(p.grip) else null
+		p.let_go()
+		if free:
+			p.grab(free, free.size)
+		return
+	hud.need = strength(p.grip)
+	_over = _over + dt if p.pull > hud.need else maxf(0.0, _over - dt)
+	if _over < 0.12:
+		return
+	_over = 0.0
+	var at := p.grip.global_transform * p.grip_at
+	var got: Loot = null
+	if p.grip is Loot:
+		var l := p.grip as Loot
+		var m: Node3D = l.mounts[0]
+		for q in l.mounts:
+			if q.global_position.distance_to(at) < m.global_position.distance_to(at):
+				m = q
+		Fx.sparks(m.global_position, p.chest.global_position - at)
+		for q: Dictionary in level.brackets.duplicate():
+			if q.node == m:
+				level.brackets.erase(q)
+		l.unmount(m)
+		l.value = int(l.value * 0.9) # abgerissen ist nicht ausgebaut
+		if l.mounts.is_empty():
+			got = l
+	else:
+		for s in level.cutter.fixed.duplicate():
+			if s.node == p.grip and s.task < 0:
+				got = await level.cutter.loosen(s, (p.chest.global_position - at).normalized() * 0.4)
+	if got == null:
+		return
+	Fx.sparks(at, p.chest.global_position - at)
+	for c in Cable.all: # Kabel in der Naehe reissen aus ihren Schellen
+		for i in c.pts.size():
+			if c.pinned[i] and c.pts[i].distance_to(at) < 0.5:
+				c.pinned[i] = 0
+				c.calm = 0.0
+				Fx.sparks(c.pts[i])
+	p.let_go()
+	p.grab(got, got.size)
+	cam.shake = 0.5
+	hud.say(got.title + " abgerissen")
+
+
+## Fest verbautes Teil dicht am Sehstrahl, das sich abreissen laesst.
+func _find_fix(o: Vector3, d: Vector3) -> void:
+	fix = null
+	if hud.target or p.held:
+		return
+	var end := p.aim_point + d * 0.15
+	var bd := 1.7
+	for s in level.cutter.fixed:
+		if not is_instance_valid(s.node) or not GRIP.has(s.node.get_meta("was", "")) or not s.box.grow(0.03).intersects_segment(o, end):
+			continue
+		var far := s.box.get_center().distance_to(p.chest.global_position) - s.box.get_shortest_axis_size() * 0.5
+		if far < bd:
+			bd = far
+			fix = s
 
 
 func _process(_dt: float) -> void:
+	scanner.update(cam)
 	RenderingServer.global_shader_parameter_set("cut_clock", Time.get_ticks_msec() / 1000.0)
 
 
@@ -227,10 +359,18 @@ func _physics_process(dt: float) -> void:
 		p.sprint = Input.is_action_pressed("sprint")
 		p.brake = Input.is_action_pressed("bremse")
 		p.relax = Input.is_action_pressed("schlaff")
-		p.cutting = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-		cam.roll = Input.get_axis("roll_r", "roll_l")
+		cut_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		p.cutting = cut_down and tool.mode == CutTool.FREE
+		turn_axis = Input.get_axis("roll_r", "roll_l")
+	cam.roll = 0.0 if tool.drawing else turn_axis
 	_aim()
-	if p.cutting and p.tension > 0.4:
+	tool.step(dt, cut_down, turn_axis, cam.global_position, cam.global_basis)
+	if tool.note != "":
+		hud.say(tool.note)
+		tool.note = ""
+	if tool.running:
+		_was_cutting = false
+	elif p.cutting and p.tension > 0.4:
 		if p.beam_on:
 			level.cutter.beam(p.beam_from, p.beam_to, _was_cutting and not _snapped and not _was_snapped, p.held, dt)
 			if p.beam_hit:
@@ -249,13 +389,14 @@ func _physics_process(dt: float) -> void:
 		sp.push_back(Vector4(q[0].x, q[0].y, q[0].z, q[1]))
 	for c: Cable in Cable.all.duplicate():
 		c.step(dt, sp, p.com)
+	_rip(dt)
 	if _t % 15 == 0:
 		_net()
 	hud.outside = level.sight.where == ""
 	if level.sight.by_layer and _t % 10 == 0:
 		Sight.layer(view, level.sight.room_at(p.com, 0.2) == "")
 	# Im Schiff richtet sich die Kamera am Schiff aus, draussen nicht
-	cam.ref_up = Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) else Vector3.ZERO
+	cam.ref_up = Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) or Hideout.TRACT.grow(3.0).has_point(p.com - Hideout.AT) else Vector3.ZERO
 
 
 func _aim() -> void:
@@ -290,6 +431,10 @@ func _aim() -> void:
 	if not h.is_empty() and h.collider is Loot and (h.position as Vector3).distance_to(p.chest.global_position) < 2.3:
 		best = h.collider
 	hud.target = best
+	if _t % 3 == 0:
+		_find_fix(o, d)
+		hud.fix = "" if fix == null else Cutter._name(fix.node.get_meta("was")).trim_suffix(" (Teil)")
+		hud.fix_need = strength(fix.node) if fix else 0.0
 	_story(best)
 	view.look_at_point = best.global_position if best and p.held == null else o + d * 9.0
 	if _marked != best:

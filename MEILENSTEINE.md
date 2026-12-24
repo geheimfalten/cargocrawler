@@ -1,20 +1,21 @@
 # Cargocrawler: Meilensteine
 
-Stand: 23.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei.
+Stand: 24.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei.
 
 ## Reihenfolge
 
 | | Meilenstein | Fertig, wenn |
 |---|---|---|
 | 0 ✅ | Öffentliches Git | Repository mit Bildern, Anleitung und dieser Liste ist online |
-| 1 | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
-| 2 (Probe läuft) | Browserversion | Rundkurs, Schneiden und Bergen laufen im Browser |
-| | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
+| 1 ✅ | Werkzeuge | Schnittformen, Schnitthilfe, Abreißen, Fackeln und Scanner funktionieren |
+| als Nächstes | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
 | 3 | Orbit | Tag und Nacht wechseln alle vier Minuten und verändern das Spiel |
-| 4 (Unterschlupf steht) | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
+| 4 (Unterschlupf und Crewtrakt stehen) | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
 | 5 | Level, Stufe 3 und 4 | Bug, Brücke und das Ende der Geschichte sind spielbar |
 
-Abreißen und Schnittformen greifen in Physik und Schnitt ein, und die Browserversion verlangt Änderungen am Schneiden und an der Grafik. Deshalb liegen beide vor dem Featurelock.
+Abreißen und Schnittformen greifen in Physik und Schnitt ein, deshalb liegen sie vor dem Featurelock.
+
+Die **Browserversion ist eingestellt** (24.12.2026). Sie wird nicht weiterentwickelt, nicht mehr getestet und bestimmt keine Entscheidung mehr.
 
 ## 0. Öffentliches Git
 
@@ -22,56 +23,46 @@ Abreißen und Schnittformen greifen in Physik und Schnitt ein, und die Browserve
 - Offen ist nur noch die Lizenz. Bis dahin sind alle Rechte vorbehalten.
 - Commits laufen über die anonyme GitHub-Adresse, damit keine private E-Mail öffentlich wird.
 
-## 1. Werkzeuge
+## 1. Werkzeuge ✅
 
 ### Schnittformen
-Alle Formen benutzen den vorhandenen Schneider. Es bleibt also dabei: alles, in jedem Winkel.
+Alle Formen benutzen denselben Schneider. Es bleibt also dabei: alles, in jedem Winkel.
 
 | Taste | Form | Bedienung |
 |---|---|---|
-| 1 | Frei | wie jetzt: halten und ziehen |
+| 1 | Frei | rechte Maustaste halten und ziehen |
 | 2 | Schwert | halten, Maus reißen, loslassen: ein gerader Schnitt in einem Zug |
-| 3 | Rechteck | aufziehen, mit Q und E drehen, bestätigen |
-| 4 | Kreis | aufziehen, bestätigen |
+| 3 | Rechteck | aufziehen, mit Q und E drehen, loslassen |
+| 4 | Kreis | aufziehen, loslassen |
 
-Rechteck und Kreis fährt der Arm selbst ab. Das dauert je nach Länge, und so lange braucht der Marder Halt. Das Schwert ist schnell, aber ungenau.
+Rechteck und Kreis fährt der Arm selbst ab. Das dauert je nach Länge, und so lange hält sich der Marder fest. Das Schwert ist schnell, aber ungenau. Die linke Maustaste bricht das Vorzeichnen ab. Die Form hängt am getroffenen Teil, auch wenn es treibt.
 
 ### Schnitthilfe
 - Die Schnittlinie liegt vor dem Schnitt als Vorschau auf der Oberfläche.
-- Durchgezogen heißt: geht ganz durch. Gestrichelt heißt: zu flach eingestellt.
-- Am Teil steht, wie viel noch zusammenhält. Diese Zahl kennt der Schneider schon.
-- Warnung, wenn hinter der Fläche Tank, Stromkabel oder Druck liegt, aber nur, wenn der Scanner das vorher gezeigt hat.
+- Durchgezogen heißt: geht ganz durch. Gestrichelt heißt: zu flach eingestellt. Rot heißt: außer Reichweite.
+- Am Fadenkreuz steht, welche Tiefe nötig ist und wie viel ein angeschnittenes Teil noch hält.
+- Warnung, wenn hinter der Fläche Tank, Batterie, Reaktor oder Stromkabel liegt, aber nur, wenn der Scanner das vorher gezeigt hat.
 
 ### Abreißen
-Greifen und ziehen. Ob etwas nachgibt, entscheidet der Halt:
+Greifen und wegziehen. Ob etwas nachgibt, entscheidet der Halt:
 
-- Frei schwebend schafft die Düse rund 190 N. Meist zieht der Marder dann nur sich selbst heran.
-- Mit beiden Hinterpfoten an der Wand sind es rund 780 N.
-- Jede Befestigung hat eine Festigkeit, zum Beispiel Lampe 150 N, Schaltkasten 400 N, Batterie 700 N, Tank 2.000 N.
-- Anschneiden schwächt: Hängt ein Teil nur noch zu einem Fünftel, braucht es auch nur noch ein Fünftel der Kraft.
-- Abreißen geht schneller als Schneiden, beschädigt aber das Teil und lässt Kabel funken.
+- Frei schwebend kamen im Test 155 bis 270 N zusammen, mit den Hinterpfoten an der Wand 780 bis 970 N.
+- Jede Befestigung hat eine Festigkeit, zum Beispiel Lampe 150 N, Schaltkasten 400 N, Batterie 700 N, Tank 2.000 N (Tabelle `GRIP` in `main.gd`).
+- Anschneiden schwächt: Hängt ein Teil nur noch zu einem Fünftel, braucht es auch nur noch ein Fünftel der Kraft. Jede durchtrennte Halterung zählt ebenso.
+- Abreißen kostet bei Modulen etwas Wert und reißt Kabel in der Nähe aus den Schellen.
 
 ### Magnesiumfackeln
-- Brennen rund 45 Sekunden, auch im Vakuum. Der Wurf stößt zurück wie jeder andere.
+- Taste G. Sie brennen 45 Sekunden, auch im Vakuum. Der Wurf stößt zurück wie jeder andere.
 - Sie treiben mit Strömung und Sog und machen beides sichtbar.
 - Sie entzünden austretenden Treibstoff.
-- Höchstens drei gleichzeitig, sonst leidet die Bildrate. Das Modell gibt es schon.
+- Höchstens drei gleichzeitig, die älteste erlischt.
 
 ### Scanner „Beam Emittance“
-Ein runder Ausschnitt in der Bildmitte zeigt, was hinter der Wand liegt: als grüne Punktwolke wie auf einem alten Röhrenschirm. Je dichter das Material, desto heller und enger die Punkte.
+Taste V. Ein runder Ausschnitt in der Bildmitte zeigt, was hinter der Wand liegt: als grüne Punktwolke wie auf einem alten Röhrenschirm. Dichtes Material leuchtet heller.
 
-- Emittanz beschreibt bei echten Teilchenstrahlen, wie stark sie auffächern. Daraus wird die Bedienung: **eng** schaut tief und scharf, **weit** zeigt viel, aber flach und verrauscht.
-- Sichtbar werden Leitungen, Halterungen, Tanks, Hohlräume und angefangene Schnitte.
+- Emittanz beschreibt bei echten Teilchenstrahlen, wie stark sie auffächern. Daraus wird die Bedienung: **eng** schaut 9 m tief und scharf, **weit** zeigt viel, aber nur 5 m tief und verrauscht.
+- Sichtbar werden Leitungen, Tanks, Möbel und Loses. Angefangene Schnitte und Hohlräume fehlen noch.
 - Nahe am laufenden Reaktor überstrahlt das Bild. Wer ihn abschaltet, sieht dort mehr.
-- Technik: Zu jedem Modell werden Punkte vorberechnet, abgeschnittene Stücke bekommen ihre Punkte aus dem Zellgitter.
-
-## 2. Browserversion
-
-Die Probe läuft mit dem ganzen Wrack.
-
-- **Grafik:** Im Browser gibt es nur Godots einfacheren Renderer. Sonnenschatten kosteten dort fast die ganze Bildrate, deshalb trifft die Sonne nur, was draußen ist. Gemessen auf einer Vega 10 im Hangar: je nach Auslastung 19 bis 42 Bilder pro Sekunde, in den ersten Sekunden etwa 10 bis 14.
-- **Schneiden:** Rechnet auch im Browser im Hintergrund. Die nötigen Server-Einstellungen rüstet ein Service Worker nach. Ohne Threads rechnet der Schneider in kleinen Häppchen (`world/pace.gd`).
-- **Offen:** Bildrate auf schwachen Rechnern, Verhalten in Firefox und Safari, Ladezeit (rund 55 MB).
 
 ## 3. Orbit
 
@@ -126,12 +117,21 @@ Die Hintergrundgeschichte schreibt der Autor. Fest steht die Stimmung: Durch das
 
 ### Der Unterschlupf ✅
 
-Eine verlassene Arbeiterbasis in einem Asteroiden nahe dem Wrack. Acht Kojen, eine Küche, eine Werkbank und das, was die Arbeiter zurückgelassen haben.
+Eine verlassene Arbeiterbasis in einem Asteroiden nahe dem Wrack. Im Fels liegen Schleuse und Werkstatt.
 
 - `data/hinterlassenschaften.json` enthält 48 Gegenstände von acht Personen: Aussehen, Fundort und ein Satz beim Untersuchen.
 - Die Einträge sind Spuren ohne Auflösung und stehen auf `entwurf`, damit die Hintergrundgeschichte sie noch ändern kann.
-- Die Gestaltung der Crewkabinen richtet sich nach einem Moodboard des Autors, das noch entsteht. Bis dahin sind die Kojen Platzhalter.
+
+### Der Crewtrakt ✅
+
+Container, außen am Asteroiden festgeklammert, nach Grundriss und Moodboard des Autors.
+
+- Ein Stollen führt aus der Werkstatt in den Flur. An der einen Seite liegen vier Kabinen und ein leerer Eckraum, gegenüber eine fünfte Kabine, der Funkraum und die Küche mit rundem Tisch.
+- Zwei Kabinen haben ein Einzelbett, drei ein Hochbett. Das ergibt die acht Kojen aus der Datenbank.
+- Fenster und Kanzeln sind offen: Man kann auch von außen hineinschlüpfen.
+- Am Ende des Flurs hängt eine Versorgungskapsel an vier Halterungen am Dock. Sie lässt sich losschneiden.
+- Alles ist schneidbar, auch die Containerwände.
 
 ### Freifliegende Schiffe ✅
 
-Drei Schiffe nach den Skizzen des Autors fliegen frei durch das Trümmerfeld und sind nirgends festgemacht: der **Frachter** mit Greifarm, der **Schlepper** (Industrial, Multi, Utility, Repair) und das **Kreuz** mit vier Auslegern.
+Drei Schiffe nach den Skizzen des Autors fliegen frei durch das Trümmerfeld und sind nirgends festgemacht: der **Frachter** mit Greifarm, der **Schlepper** (Industrial, Multi, Utility, Repair) und das **Kreuz** mit vier Auslegern (Modell vom Autor).

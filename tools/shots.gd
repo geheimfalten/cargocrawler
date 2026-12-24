@@ -19,8 +19,22 @@ const S := {
 	"tuer": [Vector3(0.3, 0, -5.6), Vector3(0, -0.02, -1), Vector3.ZERO, 1.2],
 	"basis_aussen": [Vector3(-22, -9, 33), Vector3(-0.92, -0.25, -0.38), Vector3.ZERO, 1.2],
 	"basis_raum": [Vector3(-51.2, -16.8, 21.6), Vector3(-1, -0.12, 0.12), Vector3.ZERO, 1.6],
-	"basis_kueche": [Vector3(-54.6, -16.7, 22.6), Vector3(0.55, -0.12, -1), Vector3.ZERO, 1.2],
-	"basis_kojen": [Vector3(-59.6, -17, 22), Vector3(-1, -0.03, 0.0), Vector3.ZERO, 1.2],
+	"scanner": [Vector3(0.3, 0, -14.5), Vector3(-1, -0.05, -0.55), Vector3.ZERO, 1.2],
+	"scanner_weit": [Vector3(0.1, 0, -15.2), Vector3(-1, -0.1, -0.1), Vector3.ZERO, 1.2],
+	"form": [Vector3(0.3, -0.2, -20.4), Vector3(-1, 0.12, -0.35), Vector3.ZERO, 1.2],
+	"fackel": [Vector3(0, 0, -11), Vector3(0, 0.03, -1), Vector3.ZERO, 1.6],
+	"trakt_aussen": [Vector3(-42.00, -12.00, 62.00), Vector3(-17.000, -5.000, -16.000), Vector3.ZERO, 1.2],
+	"trakt_sonne": [Vector3(-77.00, -13.00, 59.00), Vector3(15.000, -4.000, -13.000), Vector3.ZERO, 1.2],
+	"trakt_dock": [Vector3(-52.50, -15.40, 64.50), Vector3(-7.500, -1.600, -8.500), Vector3.ZERO, 1.2],
+	"trakt_flur": [Vector3(-60.00, -17.00, 40.20), Vector3(0.000, -0.050, 11.800), Vector3.ZERO, 1.2],
+	"trakt_kueche": [Vector3(-61.90, -16.80, 50.50), Vector3(-1.900, -0.550, 3.100), Vector3.ZERO, 1.2],
+	"trakt_kueche2": [Vector3(-62.00, -16.90, 53.60), Vector3(-1.600, -0.400, -3.000), Vector3.ZERO, 1.2],
+	"trakt_kabine": [Vector3(-58.20, -16.90, 41.60), Vector3(1.600, -0.350, -0.600), Vector3.ZERO, 1.2],
+	"trakt_kabine2": [Vector3(-57.20, -16.90, 40.70), Vector3(-0.400, -0.400, 1.900), Vector3.ZERO, 1.2],
+	"trakt_hochbett": [Vector3(-58.10, -16.90, 43.60), Vector3(1.200, -0.200, 1.400), Vector3.ZERO, 1.2],
+	"trakt_funk": [Vector3(-61.70, -16.90, 46.40), Vector3(-1.900, -0.300, -1.800), Vector3.ZERO, 1.2],
+	"trakt_eck": [Vector3(-58.10, -16.90, 52.00), Vector3(0.800, -0.100, 3.000), Vector3.ZERO, 1.2],
+	"werkstatt": [Vector3(-57.00, -16.80, 22.40), Vector3(5.600, -0.500, -2.000), Vector3.ZERO, 1.2],
 	"basis_werkbank": [Vector3(-53.2, -16.8, 21.9), Vector3(0.05, -0.12, 1), Vector3.ZERO, 1.2],
 	"schiff": [Vector3(-46, 14, -62), Vector3(0.78, -0.17, 0.62), Vector3.ZERO, 1.0],
 	"schiff2": [Vector3(-40, 12, 34), Vector3(0.74, -0.15, -0.66), Vector3.ZERO, 1.0],
@@ -57,6 +71,13 @@ func _go() -> bool:
 	t = 0
 	n = 0
 	if m.p.held: m.p.drop()
+	m.scanner.mode = {"scanner": 1, "scanner_weit": 2}.get(names[i], 0)
+	m.scanner.visible = m.scanner.mode > 0
+	m.tool.cancel()
+	m.tool.mode = 2 if names[i] == "form" else 0
+	m.cut_down = names[i] == "form"
+	if names[i] == "fackel":
+		for k in 3: m.flare(Vector3(0.1 - k * 0.1, 0.05, -1).normalized() * (0.4 + k * 0.4))
 	m.p.cutting = names[i] == "schneiden"
 	if names[i] == "tragen":
 		for l in Loot.all:
@@ -81,6 +102,7 @@ func _process(dt: float) -> bool:
 		_go()
 		return false
 	t += dt
+	if names[i] == "form" and t > 0.3: m.cam.rot = Basis.looking_at(Vector3(-1, 0.12 - minf(t - 0.3, 0.7) * 0.45, -0.35 + minf(t - 0.3, 0.7) * 0.6).normalized())
 	if S[names[i]].size() > 4:
 		var c: Vector3 = m.p.chest.global_position.lerp(m.p.pelvis.global_position, 0.3)
 		cam2.look_at_from_position(c + (S[names[i]][4] as Vector3), c)

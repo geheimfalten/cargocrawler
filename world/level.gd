@@ -49,6 +49,7 @@ func _ready() -> void:
 	for c in cells:
 		add_child(Builder.build(c, Builder.faces(cells, c, none), -1.0, rng, walls, _ribs(c.name)))
 	_hull()
+	base.hull(self)
 	_frames()
 	_furnish()
 	_cables()
@@ -60,6 +61,7 @@ func _ready() -> void:
 	base.fill(self)
 	_rust_door()
 	_ships()
+	_wire_lamps()
 	_shadow_walls()
 	sight = Sight.new()
 	add_child(sight)
@@ -474,7 +476,7 @@ func _rust_door() -> void:
 
 # --- Freifliegende Schiffe -----------------------------------------------------------------------
 
-const LANES := [["flug_frachter", "Freier Frachter", 5200.0, Vector3(10, 26, -8), Vector3(62, 9, 78), 4.2, 0.0], ["flug_schlepper", "Schlepper MU-87", 7400.0, Vector3(4, -46, 4), Vector3(74, 5, 60), 3.0, 2.2], ["flug_kreuz", "Bergungskreuz", 2600.0, Vector3(-6, 6, -12), Vector3(58, 18, 96), 5.0, 4.1]]
+const LANES := [["flug_frachter", "Freier Frachter", 5200.0, Vector3(10, 26, -8), Vector3(62, 9, 78), 4.2, 0.0], ["flug_schlepper", "Schlepper MU-87", 7400.0, Vector3(4, -46, 4), Vector3(74, 5, 60), 3.0, 2.2], ["flug_kreuz", "Bergungskreuz", 2600.0, Vector3(-6, 8, -12), Vector3(58, -20, 96), 5.0, 4.1]]
 
 
 ## Liegt ein Brocken mit Radius r auf einer Flugbahn?
@@ -640,6 +642,18 @@ func _lamp(at: Vector3, rot: Vector3, c: Color, e: float, r: float, broken := fa
 	return o
 
 
+## Einzeln gesetzte Leuchten kennen ihr Licht: wer sie abreisst oder zerschneidet, macht es aus.
+func _wire_lamps() -> void:
+	var lights := get_children().filter(func(n: Node) -> bool: return n is OmniLight3D)
+	for n in get_children():
+		if n.has_meta("licht") or not ["grubenlampe", "warnlampe", "g_deckenleuchte"].has(n.get_meta("was", "")):
+			continue
+		for o: OmniLight3D in lights:
+			if o.position.distance_to((n as Node3D).position) < 0.95:
+				n.set_meta("licht", o)
+				break
+
+
 func _lights() -> void:
 	var cool := Color(0.82, 0.92, 1.0)
 	var warm := Color(1.0, 0.82, 0.6)
@@ -666,7 +680,7 @@ func _lights() -> void:
 	reactor_light = _lamp(Vector3(0, 12.9, -27), Vector3.ZERO, teal, 5.0, 12.0, false, false)
 	_lamp(Vector3(-4.6, 8.7, -30), Vector3(180, 0, 0), amber, 1.5, 6.5, true, false)
 	_lamp(Vector3(4.6, 8.7, -23), Vector3(180, 0, 0), amber, 1.2, 6.0, false, false)
-	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_kojen"]:
+	for n: String in ["hangar", "gang_a", "lager", "knoten", "gang_b", "crew", "reaktor", "b_raum", "b_flur", "b_kueche", "b_funk", "b_eck"]:
 		var b: AABB = rooms[n]
 		var p := ReflectionProbe.new()
 		p.position = b.get_center() + Vector3(0.3, 0.2, 0.3)
@@ -706,7 +720,7 @@ func _space() -> void:
 		var d := Vector3(rng.randfn(), rng.randfn() * 0.6, rng.randfn()).normalized()
 		var at := Vector3(6, 4, -12) + d * rng.randf_range(38, 105)
 		var s := rng.randf_range(0.7, 2.4)
-		if keep.grow(s * 8.0).has_point(at) or at.distance_to(Hideout.AT) < 24.0 + s * 8.0 or _on_lane(at, s * 7.5):
+		if keep.grow(s * 8.0).has_point(at) or at.distance_to(Hideout.AT) < 24.0 + s * 8.0 or Hideout.TRACT.grow(6.0 + s * 8.0).has_point(at - Hideout.AT) or _on_lane(at, s * 7.5):
 			continue
 		n += 1
 		var b := StaticBody3D.new()
@@ -735,7 +749,7 @@ func _space() -> void:
 		if not has_mesh(id):
 			continue
 		var at := Vector3(-24, 1, 2) + Vector3(rng.randfn() * 9, rng.randfn() * 6, rng.randfn() * 16)
-		if ship_box.grow(2.5).has_point(at) or at.distance_to(Hideout.AT) < 20.0:
+		if ship_box.grow(2.5).has_point(at) or at.distance_to(Hideout.AT) < 20.0 or Hideout.TRACT.grow(3.0).has_point(at - Hideout.AT):
 			continue
 		var names := {"b": "Asteroidenbrocken", "s": "Gesteinssplitter", "t": "Wrackteil"}
 		var kg: float = {"b": 900.0, "s": 16.0, "t": 140.0}[id[0]]
