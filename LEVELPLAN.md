@@ -14,6 +14,10 @@ Stand: 25.12.2026. Auftrag des Autors: das Level ausbauen und dabei alles nutzen
 | Nächster Ort | F2 und F4 springen, im Orbit fliegt man mit der Sternenkarte | Kein Weg innerhalb der Spielwelt vom Wrack in den Orbit |
 | Rückkehr | Ort wird neu gebaut | Schnitte sind weg und die Beute liegt wieder da. Damit lässt sich beliebig oft dasselbe verkaufen |
 
+## Geschichte
+
+Entwurf vom 25.12.2026 mit Risszeichnungen, Rätseln und Spielerwegen: `docs/story/anselm_frey.html`, erzeugt mit `python tools/riss_story.py`. Er legt für das Wrack vier Orte fest (Hangar, Kaltstart, Crewdeck, Heck) und braucht noch das Ja des Autors.
+
 ## Der Ablauf, auf den wir hinbauen
 
 1. Im **Wrack** anfangen, Strom und Wege verstehen, fünf Teile bergen.
