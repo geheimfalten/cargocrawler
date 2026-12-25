@@ -38,6 +38,8 @@ var _snapped := false
 var _was_snapped := false
 var _last_dir := Vector3.FORWARD
 var _still := 0.0
+var _ansatz := Vector3.ZERO     ## Blick beim Ansetzen des freien Schnitts
+var _zug := false               ## seitdem hat die Maus den Strahl bewegt
 var _beute_alle: Array[String] = [] ## Schluessel aller Beute, die der Ort anfangs hat
 
 
@@ -183,7 +185,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			if rig:
 				rig.grip()
-			elif tool.drawing:
+			elif tool.drawing or tool.running:
 				tool.cancel()
 			else:
 				use()
@@ -625,10 +627,17 @@ func _aim() -> void:
 		q.exclude = [p.chest.get_rid(), p.pelvis.get_rid(), p.held.get_rid()]
 	var h := get_world_3d().direct_space_state.intersect_ray(q)
 	p.aim_point = h.position if not h.is_empty() else o + d * 7.0
+	_last_dir = cam.nach * _last_dir # was die Kamera selbst nachdreht, ist keine Bewegung der Hand
+	_ansatz = cam.nach * _ansatz if p.cutting and not tool.running else Vector3.ZERO
+	cam.nach = Basis.IDENTITY
 	if p.cutting:
-		# Zielhilfe nur bei ruhiger Hand. Wer den Strahl zieht, schneidet genau dort, wohin er zieht.
+		# Zielhilfe nur beim Ansetzen. Wer den Strahl zieht, schneidet bis zum Loslassen genau dort, wohin er zieht.
+		if _ansatz == Vector3.ZERO:
+			_ansatz = d
+			_zug = false
+		_zug = _zug or d.angle_to(_ansatz) > 0.035
 		_still = _still + 1.0 if d.angle_to(_last_dir) < 0.012 else 0.0
-		var at := _cut_help(o, d, p.aim_point) if _still > 4.0 else p.aim_point
+		var at := _cut_help(o, d, p.aim_point) if _still > 4.0 and not _zug and not tool.running else p.aim_point
 		_snapped = at != p.aim_point
 		p.aim_point = at
 		p.aim_lock = _snapped
