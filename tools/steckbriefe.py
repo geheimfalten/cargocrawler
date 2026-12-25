@@ -124,6 +124,13 @@ for n, (l, r) in LAST.items():
 # vorrat: kg im vollen Tank. Er zaehlt zum Gewicht und zum groessten Teil des Werts.
 for n, kg in (("tank", 320), ("reservetank", 24), ("wassertank", 140)):
     A[n]["vorrat"] = kg
+# --- Bauformen: dieselbe Modulart in anderer Groesse, fest an ein Schiff gebunden -----------------------------
+A["triebwerk"]["bauformen"] = {m: {"titel": t, "kg": kg, "wert": w} for m, t, kg, w in (
+    ("f_triebwerk", "Triebwerk HT-34", 900, 1600), ("ct_triebwerk", "Triebwerk HT-30", 620, 1250), ("bs_triebwerk", "Triebwerk HT-24 Z", 340, 820), ("ge_triebwerk", "Triebwerk GT-18", 150, 460),
+    ("lb_triebwerk", "Triebwerk ST-16", 110, 620), ("vm_triebwerk", "Triebwerk VT-14", 80, 540))}
+A["reaktor"]["bauformen"] = {"f_reaktor": {"titel": "Bordreaktor KR-4", "kg": 5200, "wert": 3800}}
+A["tank"]["bauformen"] = {"tk_kugeltank": {"titel": "Kugeltank K-8", "kg": 14000, "wert": 1900}}
+
 # --- Ausfuehrungen ----------------------------------------------------------------------------------------
 # Dieselbe Modulart in anderer Bauweise: gleiche Anschluesse und Halterungen, anderes Modell, Gewicht, Preis und andere Kennwerte.
 # Modelle: models/var_LINIE.gd, Auftraege: tools/varianten_auftrag.py. Kennwerte liest world/stellwerk.gd:

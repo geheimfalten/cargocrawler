@@ -74,6 +74,7 @@ func anlegen(g: Netz.Geraet, artname: String, art: Dictionary) -> Stellung:
 		s.wert0 = (g.node as Loot).value
 		s.kg0 = (g.node as Loot).kg
 	stellungen[g.name] = s
+	_key = ""
 	return s
 
 
@@ -216,11 +217,10 @@ func zustand(g: Netz.Geraet) -> Array:
 			out.push_back(["Verbrauch %d von %d kW" % [roundi(q[1]), roundi(q[0])], q[1] <= q[0]])
 			if s.artname == "akkubank":
 				out.push_back(["Ladung %d %%" % roundi(s.stand * 100.0), s.stand > 0.15])
-			elif int(s.werte["Kühlung"]) > stufe_wasser(g):
+			elif g.braucht.has("wasser") and int(s.werte["Kühlung"]) > stufe_wasser(g):
 				out.push_back(["Das Wasser reicht nicht für diese Kühlung", false])
 		"triebwerk", "steuerduese", "druckregler", "pumpe":
-			var an: String = g.braucht.get("sprit", "%s.aus" % g.name)
-			var p: float = druck.get(an, 0.0)
+			var p := triebwerksdruck(s) if g.braucht.has("sprit") else float(druck.get(_ausgang(g), 0.0))
 			var gut := s.artname != "triebwerk" or p >= DRUCK_MIN and p <= DRUCK_MAX
 			out.push_back([("Druck %.0f bar" % p) + ("" if gut else (", zu niedrig" if p < DRUCK_MIN else ", zu hoch")), gut])
 	if s.art.has("vorrat"):
@@ -371,7 +371,7 @@ func _zu(x: String) -> bool:
 
 func _stand(g: Netz.Geraet) -> void:
 	var s: Stellung = stellungen.get(g.name)
-	if s and s.artname == "verteiler": # Strom an irgendeinem Abgang genuegt
+	if s and s.artname == "verteiler" and g.leitet.has("strom"): # Strom an irgendeinem Abgang genuegt
 		for x: String in g.leitet.strom:
 			if (nass.strom as Dictionary).has(x):
 				g.braucht["strom"] = x
@@ -484,23 +484,34 @@ func _druck() -> void:
 			continue
 		var s: Stellung = stellungen.get(g.name)
 		if s and s.artname in ["pumpe", "druckregler"]: # nur in Pfeilrichtung
-			if x.ends_with(".ein"):
+			if x != _ausgang(g):
 				var aus: float = p
 				if s.artname == "druckregler":
 					aus = minf(p, float(s.kenn("bar", REGLER)[int(s.werte.Enddruck)]))
 				elif g.laeuft:
 					aus = maxf(p, float(s.kenn("bar", PUMPE)[int(s.werte.Druck)]))
-				todo.push_back([g.name + ".aus", aus])
+				todo.push_back([_ausgang(g), aus])
 			continue
 		for y: String in g.leitet.sprit:
 			if y != x:
 				todo.push_back([y, p])
 
 
+## Hinter der Pumpe oder dem Regler. In den aelteren Bauplaenen heissen die Anschluesse anders, der Ausgang steht dort hinten.
+func _ausgang(g: Netz.Geraet) -> String:
+	var l: Array = g.leitet.get("sprit", [""])
+	return g.name + ".aus" if l.has(g.name + ".aus") else String(l[-1])
+
+
+## Druck am Triebwerk. Schiffe ohne Treibstoffpumpe haben eine im Triebwerk, dort stimmt er immer.
+func triebwerksdruck(s: Stellung) -> float:
+	return 4.0 if s.kenn("eigenpumpe", false) else float(druck.get(s.g.braucht.get("sprit", ""), TANKDRUCK))
+
+
 ## Schub eines Triebwerks: {kraft 0..1, stottert, gemisch, waerme}
 func schub(g: Netz.Geraet) -> Dictionary:
 	var s: Stellung = stellungen[g.name]
-	var p: float = druck.get(g.braucht.get("sprit", ""), TANKDRUCK)
+	var p := triebwerksdruck(s)
 	var stottert := s.artname == "triebwerk" and p < DRUCK_MIN
 	var k: float = SCHUB[int(s.werte.Schub)] if s.artname == "triebwerk" else DUESE[int(s.werte.Gemisch)]
 	k *= float(s.kenn("kraft", 1.0))
@@ -584,12 +595,14 @@ func _waermen(s: Stellung, dt: float) -> void:
 	s.rate = kalt
 	if s.g.laeuft:
 		if s.artname == "reaktor":
-			var kuehl := mini(int(s.werte["Kühlung"]), stufe_wasser(s.g))
+			var kuehl := int(s.werte["Kühlung"]) # ohne Wasseranschluss kuehlt er an der Luft
+			if s.g.braucht.has("wasser"):
+				kuehl = mini(kuehl, stufe_wasser(s.g))
 			var zuviel := int(s.werte.Leistung) - kuehl
 			s.rate = zuviel / 80.0 * float(s.kenn("waerme", 1.0)) if zuviel > 0 else kalt
 		else:
 			var q := schub(s.g)
-			var p: float = druck.get(s.g.braucht.sprit, TANKDRUCK)
+			var p := triebwerksdruck(s)
 			var hitze: float = [1.0, 0.0, -1.0][q.gemisch] + (0.6 if p > DRUCK_MAX else 0.0)
 			hitze = hitze * SCHUB[int(s.werte.Schub)] - 0.35
 			s.rate = hitze / 22.0 * float(s.kenn("waerme", 1.0)) if hitze > 0.0 else kalt
@@ -642,7 +655,7 @@ func _verbrauchen(dt: float) -> void:
 ## Der Wassertank speist ueber den Aufbereiter, das Leck dahinter haengt mittelbar an ihm.
 func _roh(s: Stellung, da: Dictionary) -> bool:
 	for a: Stellung in stellungen.values():
-		if a.artname == "wasseraufbereiter" and a.g.laeuft and da.has(a.g.gibt.wasser) and _lauf("wasser", [a.g.braucht.wasser]).has(s.g.gibt.get("wasser", "-")):
+		if a.artname == "wasseraufbereiter" and a.g.laeuft and da.has(a.g.gibt.wasser) and a.g.braucht.has("wasser") and _lauf("wasser", [a.g.braucht.wasser]).has(s.g.gibt.get("wasser", "-")):
 			return true
 	return false
 

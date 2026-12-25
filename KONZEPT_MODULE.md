@@ -69,7 +69,7 @@ Jede Modulart bekommt genau einen Eintrag in einer Datei. Modell, Bauplan, Spiel
 
 ## Einstellungen
 
-Gebaut im Prüfschiff und in jedem Schiff aus [SCHIFFBAU.md](SCHIFFBAU.md). **B** öffnet am Gehäuse das Einstellpult. Am Zentralcomputer lassen sich alle Module verstellen, zu denen sein Signal kommt. Module ohne Kabel, etwa der Druckregler, stellt man nur am Gehäuse ein.
+Gebaut in jedem Schiff aus [SCHIFFBAU.md](SCHIFFBAU.md) und nachgerüstet auf den sieben älteren (`world/nachruestung.gd`). Dort hat der Verteiler statt einzelner Abgänge einen Schalter für den Raumstrom, und Reaktoren ohne Wasseranschluss kühlen an der Luft. Ein voller Tank reicht bei vollem Schub mindestens drei Minuten. **B** öffnet am Gehäuse das Einstellpult. Am Zentralcomputer lassen sich alle Module verstellen, zu denen sein Signal kommt. Module ohne Kabel, etwa der Druckregler, stellt man nur am Gehäuse ein.
 
 | Modul | Einstellung | Falsch eingestellt |
 |---|---|---|
@@ -109,7 +109,19 @@ Dieselbe Modulart gibt es von verschiedenen Herstellern, aus verschiedenen Jahrz
 - **Wackelkontakt:** Eigenbau setzt im Mittel alle 35 bis 90 Sekunden für etwa eine Sekunde aus. Licht flackert, Triebwerke stocken.
 - **Erzählt etwas:** Die Linie verrät, wer an Bord Geld hatte und wer sich helfen musste.
 
+**Wo sie stehen:** Jedes der sieben älteren Schiffe hat seine eigene Mischung, eingetragen in `data/schiffe/ausstattung.json`. Das Bergungsschiff ist zusammengeflickt, das Vermessungsboot nagelneu.
+
 Ansehen lassen sich alle in der Modulmesse, siehe [SCHIFFBAU.md](SCHIFFBAU.md).
+
+## Module einsetzen
+
+In Schiffen nach [SCHIFFBAU.md](SCHIFFBAU.md) lässt sich ein ausgebautes Modul ersetzen (`world/einbau.gd`):
+
+- **Passt:** jedes heile Modul derselben Art, in jeder Ausführung. Eine Eigenbaupumpe weicht so einer Schwerlastpumpe.
+- **So geht es:** Mit dem Teil in der Hand leuchten die freien Plätze. Davor loslassen, es rastet ein.
+- **Danach:** Halterungen fassen wieder, offene Rohre sind dicht, das Gerät läuft mit seinen neuen Werten.
+
+**Das eigene Schiff** (`tools/plan_eigner.py`) ist ein Kutter mit fünf leeren Plätzen, genau den Teilen von der Bergeliste. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Dazu kommen Cockpit, kleiner Tank und Schubdüse. Ansehen mit `ort=pruefschiff plan=eigner`. Den Weg dorthin im Spiel baut die Levelsitzung ein.
 
 ## Aussehen: Industrieruine
 

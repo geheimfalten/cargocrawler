@@ -40,6 +40,8 @@ Für alle, die Schiffe oder Module modellieren, ob Mensch, Claude oder Codex. Di
 
 **Ausführung wählen:** Jeder dieser Aufrufe nimmt `variante="eigenbau"`, `"haushalt"`, `"industrie"`, `"baureihe1"` oder `"baureihe9"`. Lage, Halterungen und Anschlüsse bleiben gleich. Gibt es die Ausführung nicht, nennt die Meldung die vorhandenen.
 
+**Leerer Platz:** `leer=True` legt Leitungen und Halterungen an, das Modul fehlt noch. `voll=0` lässt Steckfächer leer. Beides füllt der Spieler, siehe `tools/plan_eigner.py`.
+
 Ein ganzes Schiff in einer Linie, zum Vergleichen oder Prüfen:
 
     LINIE=haushalt python tools/plan_kutter.py      (Git Bash, schreibt kutter_haushalt.json)
@@ -108,6 +110,8 @@ Alles, was man zum zweiten Mal von Hand baut, gehört als Funktion in `tools/sch
 |---|---|
 | `python tools/schiffbau_probe.py` | ob die Planprüfung elf eingebaute Fehler erkennt |
 | `tools/pruefprobe.gd -- ort=pruefschiff plan=NAME bau wege leitungen module` | im Spiel: Halt, begehbare Räume, Probeschnitt an jeder Leitung, jedes Modul zerteilt |
+| `tools/einbauprobe.gd -- ort=pruefschiff plan=kutter tausch` (oder `plan=eigner aufbau`) | Module tauschen, eigenes Schiff in Gang bringen |
+| `tools/nachprobe.gd -- ort=NAME` | Einstellungen und Ausführungen auf einem älteren Schiff |
 | `tools/ausfuehrungsprobe.gd -- ort=pruefschiff ausfuehrungen` | ob die Kennwerte der Ausführungen wirken |
 | `tools/stellprobe.gd -- ort=pruefschiff ruhe_ strom hitze druck platzen vorrat akku abgang pult wirkung tempo` | Einstellungen, nur am Prüfschiff |
 

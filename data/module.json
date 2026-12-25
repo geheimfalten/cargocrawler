@@ -128,6 +128,13 @@
    "Kabel und Rohr lösen",
    "Halterungen trennen"
   ],
+  "bauformen": {
+   "f_reaktor": {
+    "titel": "Bordreaktor KR-4",
+    "kg": 5200.0,
+    "wert": 3800.0
+   }
+  },
   "varianten": {
    "industrie": {
     "modell": "in_reaktor",
@@ -1491,6 +1498,13 @@
    "Halterungen trennen"
   ],
   "vorrat": 320.0,
+  "bauformen": {
+   "tk_kugeltank": {
+    "titel": "Kugeltank K-8",
+    "kg": 14000.0,
+    "wert": 1900.0
+   }
+  },
   "varianten": {
    "eigenbau": {
     "modell": "eb_tank",
@@ -2428,6 +2442,38 @@
    12.0
   ],
   "rang": 80.0,
+  "bauformen": {
+   "f_triebwerk": {
+    "titel": "Triebwerk HT-34",
+    "kg": 900.0,
+    "wert": 1600.0
+   },
+   "ct_triebwerk": {
+    "titel": "Triebwerk HT-30",
+    "kg": 620.0,
+    "wert": 1250.0
+   },
+   "bs_triebwerk": {
+    "titel": "Triebwerk HT-24 Z",
+    "kg": 340.0,
+    "wert": 820.0
+   },
+   "ge_triebwerk": {
+    "titel": "Triebwerk GT-18",
+    "kg": 150.0,
+    "wert": 460.0
+   },
+   "lb_triebwerk": {
+    "titel": "Triebwerk ST-16",
+    "kg": 110.0,
+    "wert": 620.0
+   },
+   "vm_triebwerk": {
+    "titel": "Triebwerk VT-14",
+    "kg": 80.0,
+    "wert": 540.0
+   }
+  },
   "varianten": {
    "industrie": {
     "modell": "in_triebwerk",

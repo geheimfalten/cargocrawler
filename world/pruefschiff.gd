@@ -14,6 +14,7 @@ const FARBE := {"kabel": Color("d9a92e"), "sprit": Color("c03a30"), "wasser": Co
 
 var arten := {}
 var werk: Stellwerk
+var einbau: Einbau
 var _feld := {}               ## Schwerkraft, Luftzug und Lampen, die eine Einstellung veraendert: Name -> Knoten
 var _modul := {}              ## Name -> Knoten
 var _enden: Array = []        ## [Strang, Stueck, Modulname]: offene Rohrenden nach dem Ausbau
@@ -281,7 +282,7 @@ func _ausf(q: Dictionary) -> Dictionary:
 func _modul_bauen(q: Dictionary) -> void:
 	var a := _ausf(q)
 	var xf := Transform3D(_basis(q.basis), plan.v(q.p))
-	if a.bau == "kran":
+	if a.bau == "kran" or q.get("leer", false): # leer: Platz mit Leitungen, das Modul fehlt noch (world/einbau.gd)
 		return
 	var raum: String = q.raum
 	if a.bau == "fest":
@@ -809,11 +810,11 @@ func _netz() -> void:
 		g.an = not q.get("aus", false)
 		g.licht = q.get("licht", [])
 		g.node = _modul.get(q.n)
-		g.koerper = g.node != null
+		g.koerper = g.node != null or q.get("leer", false)
 		werk.anlegen(g, q.art, a)
 		var folgen: Array[Callable] = []
 		if a.has("faecher"):
-			_faecher(g, a.faecher)
+			_faecher(g, a.faecher, int(q.get("voll", a.faecher.voll)))
 		match String(q.art):
 			"verteiler":
 				if g.licht.size():
@@ -851,11 +852,14 @@ func _netz() -> void:
 		_lampenkette(q, netz.geraete[String(q.a).get_slice(".", 0)])
 		werk.lampen_an(q.a)
 	werk.gestellt.connect(_gestellt)
+	einbau = Einbau.new()
+	add_child(einbau)
+	einbau.setup(self)
 	netz.bereit = true
 	netz.rechnen()
 
 
-func _faecher(g: Netz.Geraet, d: Dictionary) -> void:
+func _faecher(g: Netz.Geraet, d: Dictionary, voll: int) -> void:
 	for k in (d.p as Array).size():
 		var e: Array = d.p[k]
 		var f := Steckfach.new()
@@ -864,7 +868,7 @@ func _faecher(g: Netz.Geraet, d: Dictionary) -> void:
 		f.transform = g.node.transform * Transform3D(Basis.IDENTITY, Vector3(e[0], e[1], e[2]))
 		add_child(f)
 		g.faecher.push_back(f)
-		if k < int(d.voll):
+		if k < voll:
 			var akku: bool = d.id == "batteriekern"
 			var l := Loot.make(d.id, "Asterion Batteriekern B-1" if akku else "Vektra Navigationscomputer NC-1", 14 if akku else 9, 90 if akku else 380, "Rastet im Fach ein.")
 			l.is_module = true

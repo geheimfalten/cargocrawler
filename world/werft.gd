@@ -21,9 +21,11 @@ func _ready() -> void:
 	plan = Bauplan.lade(schiff)
 	trag = Tragwerk.new()
 	trag.level = self
-	netz = Netz.new()
+	netz = Stellwerk.new()
 	netz.level = self
 	add_child(netz)
+	var nach := Nachruestung.fuer(self, schiff) # Einstellungen, Vorraete und Ausfuehrungen
+	nach.vorher()
 	start = plan.v(plan.d.start)
 	_cells()
 	_kaesten()
@@ -38,6 +40,7 @@ func _ready() -> void:
 		rohre = JSON.parse_string(FileAccess.get_file_as_string(pfad))
 	_leitungen()
 	_moebel()
+	nach.moebel()
 	_junk()
 	_lights()
 	_space()
@@ -52,6 +55,7 @@ func _ready() -> void:
 	add_child(cutter)
 	cutter.setup()
 	_netz()
+	nach.nachher()
 	if kran:
 		kran.arm.enlist()
 	build_ms = Time.get_ticks_msec() - t0

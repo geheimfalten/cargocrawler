@@ -136,7 +136,7 @@ def modul(n, art, p, ry=0, rx=0, rz=0, basis=None, raum="", titel=None, variante
             q[f] = a[f]
     if art == "verteiler":
         q["braucht"] = {"strom": f"{n}.o1"}
-    q.update({f: k[f] for f in ("steuert", "mit", "licht") if f in k})
+    q.update({f: k[f] for f in ("steuert", "mit", "licht", "leer", "voll") if f in k})   # leer: Platz ohne Modul, voll: belegte Steckfaecher
     P["geraete"].append(q)
 
 
