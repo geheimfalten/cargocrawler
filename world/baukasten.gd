@@ -436,20 +436,19 @@ func _schub_folgt(an: bool, g: Netz.Geraet) -> void:
 	if _schub.has(g.name):
 		for x: Node in _schub[g.name]:
 			if is_instance_valid(x):
-				x.queue_free()
+				if x is Strahl:
+					x.abschalten()
+				else:
+					x.queue_free()
 		_schub.erase(g.name)
 	if not an or not Netz.heil(g.node):
 		return
 	var gr := (g.node.get_child(g.node.get_child_count() - 1) as MeshInstance3D).mesh.get_aabb().size
 	var f0 := gr.x / 3.4
 	var at := g.node.global_position + Vector3(0, 0, gr.z * 0.46)
-	var flamme := MeshInstance3D.new()
-	var k := MeshKit.new()
-	k.mat(Color("9fe0ff"), 0.0, 1.0, 1.0).push(Vector3(0, 0, 3.4 * f0), Vector3(90, 0, 0)).cyl(1.25 * f0, 7.0 * f0, 24, 0.0, 0.15 * f0).pop()
-	flamme.mesh = k.commit()
-	flamme.material_override = Look.glow(Color("8fd8ff"), 2.0, 0.4)
-	flamme.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flamme.position = at
+	var flamme := Strahl.neu(Strahl.Art.HAUPT, f0)
+	flamme.transform = Transform3D(Basis(Vector3.UP, PI), at)
+	flamme.ziel = 1.0
 	add_child(flamme)
 	var o := OmniLight3D.new()
 	o.position = at + Vector3(0, 0, 3)

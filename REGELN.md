@@ -71,6 +71,19 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 | Brückenpult, Steuerpult | Triebwerke |
 | Ventil am Rohr | sperrt den Treibstoff, stoppt damit ein Leck |
 
+- **Nachschlagen (Taste Tab):** Der Teilekatalog zeigt zu jedem Modul mit Funktion ein Datenblatt: Zeichnung, Bedarf, Bedienung, Folgen eines Ausfalls und Ausbau. Gibt es ein Modul in mehreren Ausführungen, blättern Q und E zwischen ihnen. Wer dabei ein Modul ansieht, landet auf dessen Blatt. Derselbe Katalog läuft auf den Wandanzeigen und am Verwaltungscomputer: Glas ansehen und B drücken. Dort läuft die Welt weiter, und ohne Strom bleibt das Glas dunkel.
+- **Zentralcomputer (B davor):** Er verstellt alle Module, zu denen sein Signal kommt, und schaltet Triebwerke, Tor, Wasser und Luft.
+  - Erst aussuchen (A und D oder Klick), dann die Folgen lesen, dann mit der Leertaste übernehmen.
+  - Drei Programme: die Werkseinstellung und zwei eigene Speicher.
+  - Wer sich selbst Strom oder Signal abdreht, kann das nur noch am Gehäuse zurückstellen. Bruchstellen zeigt weiterhin nur das Netzpult.
+  - Bisher haben ihn das Prüfschiff, der Kutter und die drei Händlerschiffe.
+- **Turnbeutel (T und C):** Er hängt im Crewtrakt am Haken und fasst zwölf Felder. T steckt ein, C öffnet. Auf den anderen Schiffen treibt einer am Start.
+  - Sein Gewicht bremst, und an engen Stellen kann er hängen bleiben und abrutschen.
+  - Kracht es, während er offen ist, fliegt alles heraus. Wird er aufgeschnitten, ebenso.
+- **Bergenetz:** Es zahlt den halben Wert. Die fünf Teile fürs eigene Schiff behält man ohne Bezahlung, jedes weitere wird verkauft. Erinnerungsstücke kauft es nicht.
+- **Händlerschiffe (F2: Kontor, Krämer, Tauschhof):** Nimm Ware aus dem Regal und bezahle an der Kasse mit B. Verkaufen geht auf der Schwingwaage. Wer ohne Zahlen hinausfliegt, lässt anschreiben.
+- **Automatikrechner (B davor):** sechs Regeln der Form „wenn ein Fühler meldet, dann stelle ein Gerät“. Fühler gibt es für Bewegung, Wärme und Lecks. Kabel durch heißt: Fühler schweigt, Regel ruht.
+- **Großanzeige und Laufschrift:** B wählt das Programm. Es geht auch am Zentralcomputer und durch eine Regel.
 - **Module stecken:** Batteriekern oder Navigationscomputer vor dem leeren Fach loslassen, er rastet ein. Ohne Navigationscomputer zünden die Triebwerke nicht.
 - **Flicken:** Drahtspule (Strom, Daten) oder Schlauchkupplung (Treibstoff, Wasser) an die Bruchstelle halten und B drücken. Je drei Stück liegen in der Werkstatt des Frachters und im Lager des Wracks.
 

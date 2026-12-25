@@ -2,7 +2,8 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor"]
+const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof"]
+const NACH_RICHTLINIE := ["pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
 
 var level: Level
 var p: Player
@@ -18,6 +19,11 @@ var desk := {}                  ## Pult im Blick: {node, art, ship}
 var _over := 0.0
 var cut_down := false       ## Schneidtaste (oder Testbot)
 var hud: Hud
+var katalog: CanvasLayer    ## Teilekatalog, Taste Tab
+var rucksack: CanvasLayer   ## Turnbeutel auf dem Ruecken, Tasten T und C
+var laden: Node3D            ## Warenhaus, nur auf Haendlerschiffen
+var automat: CanvasLayer    ## Fuehler, Regeln und grosse Anzeigen
+var zentrale: CanvasLayer   ## Zentralcomputer, nur auf Schiffen mit Stellwerk
 var env: Environment
 var closed_door := false
 var bot := false            ## Testlauf: keine Tastatur
@@ -42,7 +48,7 @@ func _ready() -> void:
 	if ort == "wrack":
 		level = Level.new()
 	else:
-		level = Werft.new()
+		level = Pruefschiff.new() if ort in NACH_RICHTLINIE else Werft.new()
 		(level as Werft).schiff = ort
 	level.open_doors = bot and not closed_door
 	add_child(level)
@@ -79,6 +85,25 @@ func _ready() -> void:
 	hud.netz = level.netz
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
+	katalog = preload("res://katalog.gd").new()
+	katalog.haupt = self
+	add_child(katalog)
+	rucksack = preload("res://rucksack.gd").new()
+	rucksack.haupt = self
+	add_child(rucksack)
+	if level is Werft and level.plan.d.has("laden"):
+		laden = preload("res://laden.gd").new()
+		laden.haupt = self
+		level.add_child(laden)
+	if level.netz is Stellwerk: # Zentralcomputer auf dem Glas des Steuercomputers
+		var z := preload("res://zentrale.gd").new()
+		z.haupt = self
+		level.add_child(z)
+		zentrale = z
+		if (level.netz as Stellwerk).stellungen.values().any(func(s: Stellwerk.Stellung) -> bool: return s.artname in ["automatik", "grossanzeige", "laufschrift", "warnleuchte"]):
+			automat = preload("res://automat.gd").new()
+			automat.haupt = self
+			level.add_child(automat)
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
 	overlay_cut = overlay.duplicate()
@@ -210,7 +235,13 @@ func operate() -> void:
 		return
 	if desk.has("geraet"):
 		var g: Netz.Geraet = desk.geraet
-		if g.pult != "arm":
+		if g.pult == "archiv" and g.laeuft: # Verwaltungscomputer
+			katalog.schirm_auf(desk.node)
+		elif g.pult in ["kasse", "waage"]:
+			laden.bedienen(g)
+		elif g.pult == "automatik":
+			automat.auf(g)
+		elif g.pult != "arm":
 			hud.say(level.netz.bedienen(g), 4.0)
 		elif not g.laeuft or not (level.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:
 			hud.say("Der Kran bekommt keinen Strom")
@@ -268,6 +299,9 @@ func _find_desk(o: Vector3, d: Vector3) -> void:
 			if far < bd:
 				bd = far
 				desk = {"node": q.node, "art": q.art, "ship": s}
+	var schirm: Dictionary = katalog.im_visier(o, d)
+	if schirm.size():
+		desk = schirm
 	hud.desk = desk
 
 
@@ -411,7 +445,7 @@ func _physics_process(dt: float) -> void:
 		cut_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		p.cutting = cut_down and tool.mode == CutTool.FREE
 		turn_axis = Input.get_axis("roll_r", "roll_l")
-		if rig: # die Tasten bewegen jetzt die Klaue, der Marder haelt sich am Pult fest
+		if rig or katalog.am: # die Tasten bewegen jetzt die Klaue oder blaettern im Katalog, der Marder haelt sich am Pult fest
 			reach = p.move
 			p.move = Vector3.ZERO
 			p.sprint = false
@@ -556,21 +590,36 @@ func _story(best: Loot) -> void:
 		hud.found[l.id] = true
 
 
+## Das Bergenetz nimmt alles, zahlt aber nur einen Teil des Werts (KONZEPT_HANDEL.md).
+const NETZ_ZAHLT := 0.5
+
+
+func netzpreis(l: Loot) -> int:
+	return ceili(l.value * NETZ_ZAHLT)
+
+
 func _net() -> void:
 	for l: Loot in Loot.all.duplicate():
 		if l == p.held or l.freeze or not Level.NET.has_point(l.global_position):
 			continue
-		if l.is_module and Hud.NEEDS.has(l.id) and l.share >= 0.75:
-			if not hud.done.has(l.id):
+		if l == rucksack.beutel or l.id == "h_turnbeutel": # sein Inhalt wird verkauft, er selbst nicht
+			continue
+		if l.note != "": # Erinnerungsstuecke sind kein Schrott
+			if not l.has_meta("abgelehnt"):
+				l.set_meta("abgelehnt", true)
+				hud.say("Erinnerungsstücke kauft das Netz nicht", 3.0)
+			continue
+		if l.is_module and Hud.NEEDS.has(l.id) and l.share >= 0.75 and (not hud.done.has(l.id) or l.has_meta("behalten")):
+			if not hud.done.has(l.id): # das erste behaelt man, jedes weitere wird verkauft
 				hud.done[l.id] = true
-				hud.credits += l.value
-				hud.say(l.title + " geborgen")
+				l.set_meta("behalten", true)
+				hud.say(l.title + " bleibt für dein Schiff")
 				if hud.done.size() == Hud.NEEDS.size():
 					hud.say("Alle Teile da. Als Nächstes wird daraus dein Schiff.", 8.0)
 		elif not l.has_meta("sold"):
 			l.set_meta("sold", true)
-			hud.credits += l.value
-			hud.say("%s: +%d Cr" % [l.title, l.value], 2.0)
+			hud.credits += netzpreis(l)
+			hud.say("%s: +%d Cr" % [l.title, netzpreis(l)], 2.0)
 			var tw := l.create_tween()
 			tw.tween_property(l.mesh_i, "scale", Vector3.ONE * 0.01, 0.35)
 			tw.tween_callback(l.queue_free)

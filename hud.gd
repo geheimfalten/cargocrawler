@@ -97,7 +97,7 @@ func _draw() -> void:
 		var at := c + Vector2(0, 74)
 		var kg := ("%.0f kg" % l.kg) if l.kg >= 10.0 else ("%.2f kg" % l.kg).replace(".", ",")
 		_text(at, l.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
-		_text(at + Vector2(0, 22), "%s   %d Cr" % [kg, l.value], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
+		_text(at + Vector2(0, 22), "%s   %s" % [kg, "%d Cr" % l.value if not l.has_meta("ware") else "Preis %d Cr" % roundi(ceilf(l.value * 1.15 - 0.001))], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		if l.note != "":
 			_text(at + Vector2(0, 46), l.note if p.held else l.owner_name, 17 if p.held else 14, Color(0.98, 0.9, 0.72), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 			if p.held:
@@ -167,9 +167,9 @@ func _draw() -> void:
 			draw_arc(r + Vector2(-6, y - 5), 5, 0, TAU, 20, Color(0.7, 0.75, 0.78), 1.5, true)
 		y += 21
 	if msg_t > 0.0:
-		_text(Vector2(c.x, 236 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
+		_text(Vector2(c.x, 258 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe", "F1: Hilfe, F2: Ort wechseln, F11: Vollbild, Esc: Maus"]
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "T: einstecken oder Beutel ab- und aufsetzen, C: Beutel öffnen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe, Tab: Teilekatalog", "F1: Hilfe, F2: Ort wechseln, F11: Vollbild, Esc: Maus"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
@@ -183,11 +183,14 @@ func _desk_view(c: Vector2, teal: Color) -> void:
 	if desk.has("geraet"):
 		var g: Netz.Geraet = desk.geraet
 		row.call(0, g.titel, 19, Color.WHITE)
-		if not g.laeuft and g.pult != "ventil":
-			row.call(1, "Tot: " + g.grund, 15, Color(1, 0.6, 0.3))
-			return
-		row.call(1, {"arm": "B: Kran steuern", "netz": "B: Störstellen anzeigen", "ventil": "B: Ventil drehen"}.get(g.pult, "B: ein oder aus"), 15, teal)
-		var k := 2
+		var steht: bool = not g.laeuft and g.pult != "ventil"
+		var stellbar: bool = netz is Stellwerk and (netz as Stellwerk).bedienbar(g) # laesst sich auch im Stand einstellen
+		if steht:
+			row.call(2 if stellbar else 1, "Tot: " + g.grund, 15, Color(1, 0.6, 0.3))
+			if not stellbar:
+				return
+		row.call(1, {"arm": "B: Kran steuern", "netz": "B: Störstellen anzeigen", "ventil": "B: Ventil drehen", "archiv": "B: Teilekatalog aufschlagen", "automatik": "B: Regeln schreiben", "kasse": "B: bezahlen", "waage": "Etwas in den Korb legen, B: Preis annehmen"}.get(g.pult, (netz as Stellwerk).hinweis(g) if netz is Stellwerk else "B: ein oder aus"), 15, teal)
+		var k := 3 if steht else 2
 		for q: Array in netz.zeilen(g):
 			row.call(k, q[0], 14, Color(0.8, 0.86, 0.88) if q[1] else Color(1, 0.6, 0.3))
 			k += 1

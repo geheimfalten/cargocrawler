@@ -361,7 +361,7 @@ func _tragen(dt: float) -> void:
 	var vr := p._vel_at(p.chest, ziel.origin) - beutel.linear_velocity
 	var f := ((err * 220.0 + vr * 28.0) * beutel.mass).limit_length(900.0)
 	beutel.apply_central_force(f)
-	p._push_all(-f / Player.M)
+	p._push_all(-f / p.bau.kg)
 	var q := (ziel.basis * beutel.global_basis.orthonormalized().inverse()).get_rotation_quaternion()
 	if q.w < 0.0:
 		q = -q

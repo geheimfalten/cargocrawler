@@ -44,6 +44,10 @@ const STYLES := {
 }
 
 
+## Offene Paneele mit erfundenen Leitungen und Zierstreifen. Schiffe nach KONZEPT_MODULE.md schalten beides ab.
+static var attrappen := true
+
+
 ## Alle Randflaechen einer Menge von Quadern. out = -1: Waende zeigen nach innen (Raeume), +1: nach aussen (Huelle)
 static func faces(cells: Array[Cell], me: Cell, holes: Array[Cell]) -> Array:
 	var out := []
@@ -196,7 +200,7 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			var q := rng.randf()
 			var col := base.lerp(alt, rng.randf()).darkened(rng.randf() * 0.12)
 			var small := pw < 0.45 or ph < 0.45
-			if q < 0.07 and not small and not hull:
+			if q < 0.07 and attrappen and not small and not hull:
 				_open_panel(k, c, pw, ph, rng)
 				continue
 			k.mat(col, 0.25, st.rough)
@@ -211,7 +215,7 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 					for s in 5:
 						k.box(Vector3(pw * 0.55, 0.022, 0.014), 0.004, Vector3(0, (s - 2) * minf(0.07, ph * 0.12), 0.033))
 						wall.relief.push_back([_area(mid + Vector2(c.x, c.y + (s - 2) * minf(0.07, ph * 0.12)), pw * 0.55, 0.022), 0.01])
-				elif q < 0.42:    # Farbstreifen
+				elif q < 0.42 and attrappen:    # Farbstreifen
 					k.mat(acc, 0.05, 0.6).box(Vector3(pw - 0.05, 0.09 if not hull else 0.3, 0.008), 0.002, Vector3(0, ph * 0.22, 0.032))
 					wall.relief.push_back([_area(mid + Vector2(c.x, c.y + ph * 0.22), pw - 0.05, 0.09 if not hull else 0.3), 0.006])
 				elif q < 0.47 and axis != 1:

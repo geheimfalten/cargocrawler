@@ -20,8 +20,29 @@ Brust (34 kg) und Becken (26 kg) sind echte Starrkörper mit Gelenk. Alles ander
 | Landung | Vor einer Wand bremst er, dreht die Pfoten hin und federt ab. |
 | Spannung | Harte Stöße machen ihn kurz schlaff, danach fängt er sich. |
 | Schwanz | Elf simulierte Punkte, schwingt gegen Drehungen und hilft beim Wenden. |
+| Taille | Weiche Grenzen (`_waist` in `player/player.gd`): ab 35° Beugen, 30° Seite, 25° Verdrehen wächst ein gedämpftes Gegenmoment, bei 90°/80°/65° ist es kräftig. Gleich große Gegenmomente auf Brust und Becken, der Drehimpuls bleibt. Die Grenzen sind unabhängig von der Spannung. |
+| Pfoten | Freie Pfoten haben eine weiche Reichweite (ab 80 % Armlänge Feder und Bremse). Die Stützkraft einer Pfote wird nach dem Aufsetzen über 0,07 s eingeblendet und nach dem Loslassen ausgeblendet, damit das Becken nicht anschlägt. |
 
 Stellschrauben stehen oben in `player/player.gd`.
+
+**Körpergefühl** (`player/koerpergefuehl.gd`): Der Marder kennt seine Glieder als Kapseln. Ellbogen und Knie drehen sich gefedert zur freien Seite, Pfoten weichen Nachbarn aus, und Halt quer über ein anderes Glied zählt weniger. Vor einer Wand spreizt er die Pfoten (`fang`), klemmt etwas länger als 0,16 s, lässt er los und setzt neu an (`_entwirren`). Die Schnauze bleibt vor der Wand, im Stillstand sieht er sich um, die Lampe folgt weiter dem Ziel. `-- ohnegefuehl` schaltet es zum Vergleichen ab.
+
+**Fell** (`player/fell.gd`, `player/fell.gdshader`, Schwanz in `player/tail.gdshader`): Über jeder Fellfläche liegen 4 bis 11 Schichten desselben Netzes in einem Zeichenaufruf, ab 7 m keine. Je Körperteil schwingt eine gedämpfte Feder gegen die Beschleunigung. Schwerkraftplatten ziehen das Fell in ihre Richtung, Sog und Lecks lassen es flattern (`Forces`). Nahe stromführenden Geräten und Leitungen sträubt es sich, auch durch Wände, am stärksten an offenen Enden (`strom_nah` fragt `Netz`). Voll geladen springt beim nächsten Tritt ein harmloser Funke über. `-- ohnefell` schaltet es ab.
+
+**Figuren:** `player/figure.gd` kennt alle Figuren (`ALLE`), F3 geht sie im Spiel durch, `-- jung`, `-- schneckenkatze` oder `-- tier` startet damit. Der Marder besteht aus `models/marder_kopf.gd` und `models/marder_anzug_fein.gd` (baut auf `models/marder_anzug.gd` auf), Pip der Fennek aus `models/figur_jung.gd`, Mokka die Schneckenkatze aus `models/figur_schneckenkatze.gd`. Ellbogen und Knie sind eigene Stoffkugeln (`beuge_arm`, `beuge_knie`), beim Tragen zeigt die Ansicht die zugreifende Pfote (`griff_l`, `griff_r`). Fell erkennt der Shader am Leuchten 0,011, Stoff an der Rauheit um 0,85.
+
+**Körperbau** (`player/koerperbau.gd`): Der Controller hat keine festen Körpermaße. `Koerperbau` nennt Gewicht, Kapseln, Gelenke, Gliedlängen, Kopf, Schwanz, Düse und das Wesen (Tempo, Kraft, Haftung, Wendigkeit). Reichweite, Stand, Bremsweg, Haltwahl, Tragen, Kamera und Fell ergeben sich daraus. Die Vorgaben sind der Marder. Eine neue Figur bringt `ids()`, `build(id)` und `bau()` in einer Modelldatei mit und kommt in `ALLE`. `Player.verwandeln()` wechselt den Körper im laufenden Spiel. Gewicht zählt: Pip wiegt 10 kg und zieht mit höchstens 125 N, der Marder mit rund 970 N. Pip muss also schneiden, was der Marder abreißt.
+
+## Triebwerksstrahlen
+
+`world/strahl.gd` (`Strahl`) und `world/strahl.gdshader`: eine Hülle um die Strahlachse (-Z), Form und Helligkeit im Shader aus Umgebungsdruck und Schub. Ein Netz für alle Strahlen.
+
+- **Vakuum** (`druck` 0): weitet sich bis aufs Sechsfache, blass und durchscheinend, heller Kern an der Mündung, kein Rauch.
+- **Atmosphäre** (`druck` 1): schmal und dicht, fünf Stoßknoten (Mach-Scheiben) auf der Achse, unruhiger Rand. Dazwischen stufenlos. In Luft kommt `world/strahl_flimmern.gdshader` als zweite Hülle dazu (Hitzeflimmern, liest den Bildschirm, wird nur bei `druck` > 0,2 angelegt).
+- **Arten** (`Strahl.Art`): `HAUPT` (Schiffstriebwerke, skaliert), `STEUER`, `MARDER` (Hauptdüsen am Rücken), `MARDER_KLEIN` (Steuerdüsen). Neue Art: Eintrag in `ARTEN`.
+- **Bedienung:** nur `ziel` setzen (0 bis 1,3). Zünden (Blitz und Zündfront), Aussetzen (`stoerung` 0 bis 1) und Abschalten (kühlt rot ab, `abschalten()` räumt danach auf) ergeben sich daraus. Den Umgebungsdruck setzt `Strahl.umgebung` (Spiel: 0), einzelne Strahlen können `druck` überschreiben.
+- **Eingebaut** in `world/baukasten.gd` und `world/pruefschiff.gd` (`_schub_folgt`) und im Marder (`_jets` in `player/player_view.gd`). Die Kraftwirkung (`Forces.Kind.JET`) ist unverändert.
+- **Bilder:** `tools/strahlbild.gd` (Vakuum, Luft, Druckreihe, Zünden bis Abschalten) und `tools/strahlschiff.gd -- ort=bauart_a` (brennendes Schiff), beide mit Fenster, Ausgabe in `shots/`.
 
 ## Die Welt
 
@@ -73,6 +94,27 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Fackeln:** `world/flare.gd`, hängen an gewöhnlichen losen Teilen und treiben deshalb mit jeder Strömung.
 - **Scanner:** `world/scanner.gd` streut Punkte auf jedes Netz (einmal berechnet) und zeichnet sie durch alles hindurch.
 
+## Teilekatalog
+
+`katalog.gd` liest `data/katalog.json`: ein Eintrag je Modulart und je Hersteller Papierfarbe, Tinte und Kleingedrucktes. Die Zeichnungen entstehen im Spiel aus den Modellen in `assets/meshes` (`katalog_form.gdshader`, `katalog_strich.gdshader`).
+
+- **Neues Modul:** Eintrag in `data/katalog.json` anlegen. `marken` sind Hinweise am Schrägbild, angegeben als Anteil der halben Maße von -1 bis 1.
+- **Bildschirme:** `GLAS` in `katalog.gd` nennt je Modell Mitte, Neigung und Größe des Glases. Alle Bildschirme teilen sich ein Bild, das nur beim Blättern neu gezeichnet wird. `tools/katalogprobe.gd -- ort=NAME schirm` prüft sie.
+- **Prüfen:** `tools/katalogprobe.gd` (mit Fenster starten) meldet Geräte ohne Blatt, falschen Bedarf und zu lange Texte. Mit `bilder=ORDNER` speichert es jedes Blatt.
+
+## Zentralcomputer
+
+`zentrale.gd` läuft auf dem Glas des Steuercomputers und bekommt jedes Schiff, dessen Netz ein `Stellwerk` ist. Gerechnet wird nur in `world/stellwerk.gd`. Die Vorschau (`probe`) setzt die neue Stufe, lässt das Stellwerk rechnen und stellt alles zurück, ohne dass Signale nach außen gehen. `bildschirm.gd` ist der gemeinsame Baustein für Katalog und Zentralcomputer: Glas aufs Modell, Kamerafahrt, Maus auf Bildpunkte.
+
+Prüfen: `tools/zentralprobe.gd -- ort=pruefschiff [plan=kutter] [bilder=ORDNER]` spielt jede Einstellung durch und vergleicht die Vorschau mit dem, was dann geschieht.
+
+## Händlerschiffe und Automatik
+
+- **Schiffe:** `tools/plan_kontor.py`, `plan_kraemer.py` und `plan_tauschhof.py`, gemeinsame Bauweisen in `tools/schiffbau_handel.py` (`regal`, `vitrine`, `sockel`, `ware`, `regel`). Leitungen umgehen Möbel von selbst.
+- **Laden:** `laden.gd`, Preise in `data/handel.json`.
+- **Automatik:** `automat.gd` kommt auf jedes Schiff mit Automatikrechner, Anzeige, Laufschrift oder Warnleuchte. Ein neuer Fühler ist ein Steckbrief mit `fuehler="..."` und ein Zweig in `messen()`, ein neues Bildschirmprogramm eine Stufe im Steckbrief und ein Zweig in `_malen()`.
+- **Prüfen:** `tools/handelprobe.gd -- ort=kontor`, Bilder mit `tools/handelbild.gd`.
+
 ## Modelle
 
 Alle Modelle bestehen aus Code in `models/`, gebaut mit `kit/mesh_kit.gd`. Vorgaben für neue Teile stehen in `MODELL_VORGABEN.md`.
@@ -107,12 +149,17 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/formschnitt.gd`: Rechteck, Kreis und Schwert mit dem echten Werkzeug quer über Tür und Wand, feste Fälle oder gewürfelt (`zufall 0 30` rund um die rostige Tür, `raum 0 30` irgendwo im Wrack). Prüft, ob die Form zu Ende gefahren wird und die Fläche danach frei ist.
 - `tools/freischnitt.gd`: freies Schneiden mit dem echten Marder an allen Luken und Türen (`versatz=0` bis `3` ergibt jede Schnittart an jeder Luke). Sucht zu große Bruchstücke, Reste ohne Halt und unsichtbare Wände.
+- `tools/ueberlappung.gd -- paare | kunst | wand | stoss [ort=NAME] [teil=0/3]`: schneidet dort, wo Teile ineinander stecken, und prüft, ob jedes Stück ganz auf einer Seite liegt und das Material gleich bleibt.
 - `tools/loesen.gd -- [ort=NAME] doppelt | teile`: Liegt etwas doppelt am selben Platz? Und bleibt das Material gleich, wenn man jede Sorte zerschneidet und löst?
 - `tools/feuerprobe.gd`: Hält sich das Feuer an seine Regeln? Ersticken, Luftzug, Überspringen, Vakuum, Schwerkraftplatte, Kabel, Leck. Mit `bilder` (braucht eine Grafikkarte) Fotos nach `.tmp`.
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.
 - `tools/werftprobe.gd`: Schiffe mit Gerippe (`rundgang`, `strom`, `sprit`, `flicken`, `pulte`, `struktur`, `allgemein`), `tools/werftbild.gd` macht dort Bilder.
+- `tools/ragdollmass.gd`: misst die Bewegung des Marders ohne Fenster (`slalom wand schacht kisten aufprall greifen`): Taillenwinkel, Zittern, Drehbeschleunigung, Pfotensprünge. Mit einem zweiten Argument (`trace`) werden Ausreißer einzeln gedruckt.
+- `tools/posenbild.gd`: Bilder der Figur in acht schwierigen Haltungen (mit Fenster), je drei Ansichten.
+- `tools/knotenmass.gd`: misst, wie oft sich Glieder durchdringen und die Schnauze in der Wand steckt (`landen schraeg wenden boden drehen schacht kisten tragen`).
+- `tools/modulprobe.gd`, `tools/einbau.gd`, `tools/ergonomie.gd`: Schneidbarkeit jedes Modells, was wo verbaut und was es gelöst wert ist, Bedienung des Schneiders. `tools/moduluebersicht.py` macht daraus die Tabellen in [PRUEFUNG_SCHNEIDER.md](PRUEFUNG_SCHNEIDER.md).
 - `tools/formprobe.gd`: Liegt die Kollisionsform am sichtbaren Netz? Sonst schneidet der Strahl in die Luft davor.
 - `tools/funde.gd`: Fehler aus Playtests als Prüfung, damit sie nicht wiederkommen.
 - `tools/cutshots.gd` und `tools/shots.gd`: Bilder und Bildraten an festen Orten.
