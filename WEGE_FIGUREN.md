@@ -24,6 +24,17 @@ Schneiden können alle drei gleich gut.
 - **Nur Mokka:** Sog von 18 bis 22 m/s² mit durchgehender Wand auf einer Seite. Der Marder schafft bis 15 m/s², Pip bis 5 m/s².
 - **Nur mit Kraft:** Befestigung zwischen 400 und 900 N. Darunter schafft es auch Mokka, darüber niemand ohne Anschneiden.
 
+## Mit Beutel oder Gestell
+
+Der Beutel und ein Modul am Tragegestell stoßen an. Hängen sie fest, rutschen sie ab, die Figur selbst kommt immer weiter. Aus den Körpermaßen gerechnet, nicht geflogen:
+
+| Höhe des Durchgangs mit | Marder | Pip | Mokka |
+|---|---|---|---|
+| Beutel auf dem Rücken | 0,85 m | 0,70 m | 0,70 m |
+| Modul am Gestell (Beispiel Batteriekern) | 1,15 m | 1,00 m | 1,00 m |
+
+Die Breite ändert sich nicht. Durch einen Schacht nur für Pip kommt also kein Beutel auf dem Rücken: absetzen und vorausschieben. Der enge Schacht am Bug (Ort D): 0,40 m breit und hoch, gerade, höchstens 4 m lang.
+
 ## Niemand hängt fest
 
 - Jeder Sonderweg ist eine Abkürzung oder führt zu Beute, nie der einzige Weg. Schneiden bleibt immer die zweite Lösung.

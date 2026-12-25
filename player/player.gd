@@ -123,6 +123,7 @@ var beam_body: Object
 var tail: PackedVector3Array = []
 var tail_prev: PackedVector3Array = []   # Verlet-Vorposition
 var tail_draw: PackedVector3Array = []   # fuer die Interpolation
+var traglast := Traglast.new(self)         ## Modul am Tragegestell, leer ohne Aufruestung
 var gefuehl := Koerpergefuehl.new(self)   ## haelt Glieder, Kopf und Rumpf auseinander
 var _vel_last := Vector3.ZERO
 var _space: PhysicsDirectSpaceState3D
@@ -161,6 +162,7 @@ func _ready() -> void:
 	_probe.exclude = [chest.get_rid(), pelvis.get_rid()]
 	_ray.exclude = _probe.exclude
 	_schwanz_neu()
+	add_child(traglast)
 
 
 func _kopf_dran() -> void:
@@ -207,6 +209,8 @@ func verwandeln(neu: Koerperbau, an := Vector3.INF) -> void:
 	drop()
 	let_go()
 	bau = neu
+	if traglast.masse() > traglast.grenze():
+		traglast.abnehmen()
 	if an != Vector3.INF:
 		chest.global_position = an
 	remove_child(_pin)
@@ -520,7 +524,7 @@ func has_wish() -> bool:
 ## Wie schwer traegt er gegen sein eigenes Gewicht? Kleine werden mit Last langsamer und stemmen sich staerker dagegen,
 ## sonst schleudert die Ladung sie im Kreis. Der Marder bleibt, wie er ist.
 func _last() -> float:
-	return minf(held.mass / bau.kg, 3.0) if held and not bau.marder else 0.0
+	return 0.0 if bau.marder else minf(((held.mass if held else 0.0) + traglast.masse()) / bau.kg, 3.0)
 
 
 func _set_goal(_dt: float) -> void:
