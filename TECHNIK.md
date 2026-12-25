@@ -166,6 +166,7 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/posenbild.gd`: Bilder der Figur in acht schwierigen Haltungen (mit Fenster), je drei Ansichten.
 - `tools/knotenmass.gd`: misst, wie oft sich Glieder durchdringen und die Schnauze in der Wand steckt (`landen schraeg wenden boden drehen schacht kisten tragen`).
 - `tools/modulprobe.gd`, `tools/einbau.gd`, `tools/ergonomie.gd`: Schneidbarkeit jedes Modells, was wo verbaut und was es gelöst wert ist, Bedienung des Schneiders. `tools/moduluebersicht.py` macht daraus die Tabellen in [PRUEFUNG_SCHNEIDER.md](PRUEFUNG_SCHNEIDER.md).
+- `tools/laufschnitt.gd`: Schwerthieb im Stand, im Laufen und im Sprint, an der Wand und über zwei schwebende Teile. Misst auch, wie weit der Schnitt neben der gezeichneten Linie liegt.
 - `tools/formprobe.gd`: Liegt die Kollisionsform am sichtbaren Netz? Sonst schneidet der Strahl in die Luft davor.
 - `tools/funde.gd`: Fehler aus Playtests als Prüfung, damit sie nicht wiederkommen.
 - `tools/cutshots.gd` und `tools/shots.gd`: Bilder und Bildraten an festen Orten.
