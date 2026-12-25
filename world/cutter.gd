@@ -30,6 +30,8 @@ class Solid:
 	var hold := 1.0
 	var ship: Ship                ## Teil eines Schiffs
 	var klein: Array = []         ## Schnitte, die das grobe Gitter nicht spuert: die Lupe schaut sie sich am Ende des Zugs an
+	var zug := 0                  ## zaehlt die Zuege: wartende werden einzeln abgearbeitet, damit jeder auf fertige Flaechen trifft
+	var ebenen: Array = []        ## [Normale, Abstand] der bisherigen Schnitte. Eigene Liste: die Keile selbst aendert der Hintergrundauftrag
 	var frisch := false           ## seit dem letzten Blick durch die Lupe kam etwas dazu
 	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
 
@@ -280,6 +282,7 @@ static func _wie(a: Vector3, b: Vector3, near: Array, na: Vector3, nb: Vector3) 
 
 func _ansetzen(s: Solid, a: Vector3, b: Vector3, near: Array) -> void:
 	_commit(s)
+	s.zug += 1
 	s.a0 = a
 	s.b0 = b
 	s.c0 = near
@@ -326,7 +329,12 @@ func _commit(s: Solid) -> void:
 	s.frisch = true
 	for x: Dictionary in Slicer.teilen(w, s.grain * 0.012):
 		x["neu"] = true
+		x["zug"] = s.zug
 		s.fresh.push_back(x)
+	if not s.ebenen.has([w.n, w.d]):
+		s.ebenen.push_back([w.n, w.d])
+		if s.ebenen.size() > 300:
+			s.ebenen.pop_front()
 	s.a0 = e[0]
 	s.b0 = e[1]
 	s.c0 = e[2]
@@ -337,23 +345,24 @@ func _commit(s: Solid) -> void:
 ## sonst entstuenden zwei fast gleiche Schnittflaechen und hauchduenne Splitter dazwischen.
 func _einrasten(s: Solid, w: Dictionary, zuletzt: Array) -> Dictionary:
 	var tol := s.grain * 0.012
-	for alt: Dictionary in s.wedges + s.fresh + s.klein:
-		var n: Vector3 = alt.n
+	for alt: Array in s.ebenen:
+		var n: Vector3 = alt[0]
+		var d: float = alt[1]
 		var gleich := n.dot(w.n)
 		if absf(gleich) < 0.999:
 			continue
 		var weit := 0.0
 		for p: Vector3 in s.c0 + zuletzt:
-			weit = maxf(weit, absf(n.dot(p) - (alt.d as float)))
+			weit = maxf(weit, absf(n.dot(p) - d))
 		if weit > tol:
 			continue
 		var q := []
 		for p: Vector3 in w.q:
-			q.push_back(p - n * (n.dot(p) - (alt.d as float)))
+			q.push_back(p - n * (n.dot(p) - d))
 		if gleich < 0.0:
 			q = [q[3], q[2], q[1], q[0]]
 		var box := AABB(q[0], Vector3.ZERO).expand(q[1]).expand(q[2]).expand(q[3])
-		return {"n": n, "d": alt.d, "q": q, "box": box}
+		return {"n": n, "d": d, "q": q, "box": box}
 	return w
 
 
@@ -383,9 +392,13 @@ static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl:
 			var q: Array = (w.q as Array).map(move)
 			# Normale und Abstand uebernehmen statt neu rechnen: Bahnen in derselben Ebene muessen genau gleich bleiben
 			var x := {"n": w.n, "d": (w.d as float) * scl.x - (w.n as Vector3).dot(shift), "q": q, "box": AABB(q[0], Vector3.ZERO).expand(q[1]).expand(q[2]).expand(q[3])}
-			if w.has("draft"):
-				x["draft"] = true
+			for k: String in ["draft", "lage", "zug"]:
+				if w.has(k):
+					x[k] = w[k]
 			(to.wedges if is_same(list, p.open) else (to.fresh if is_same(list, from.fresh) else to.klein)).push_back(x)
+	to.zug = from.zug
+	for e: Array in from.ebenen:
+		to.ebenen.push_back([e[0], (e[1] as float) * scl.x - (e[0] as Vector3).dot(shift)])
 	if from.c0.size():
 		to.a0 = move.call(from.a0)
 		to.b0 = move.call(from.b0)
@@ -507,10 +520,10 @@ func _start(s: Solid, lupe := false) -> void:
 	if s.g.is_empty() and s.raw.is_empty():
 		for k in s.mi.mesh.get_surface_count():
 			s.raw.push_back(s.mi.mesh.surface_get_arrays(k))
-	var ws := s.fresh.duplicate()
-	s.fresh = []
+	var ws := s.fresh.filter(func(w: Dictionary) -> bool: return w.zug == s.fresh[0].zug)
+	s.fresh = s.fresh.slice(ws.size())
 	var every := s.wedges.filter(func(w: Dictionary) -> bool: return not w.has("draft")) + ws
-	if s.draft.size():
+	if s.draft.size() and s.fresh.is_empty():
 		ws.push_back(s.draft)
 		every.push_back(s.draft)
 	s.dirty = false
@@ -536,6 +549,10 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 		s.raw = []
 		s.g = await Slicer.lattice(s.soup.v, pace, s.fine)
 	var hits := 0
+	var lang := (s.g.box as AABB).get_longest_axis_size()
+	for w: Dictionary in ws:
+		if not w.has("lage"):
+			await Slicer.ruecken(s.soup, w, s.wedges + s.klein + ws, lang, pace)
 	for w: Dictionary in ws: # was nichts kappt, muss spaeter auch nicht zerteilen
 		var n: int = await Slicer.sever(s.g, [w], pace)
 		hits += n

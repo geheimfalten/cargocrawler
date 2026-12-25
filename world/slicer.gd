@@ -448,6 +448,62 @@ static func _node_comp(g: Dictionary, comp: PackedInt32Array, ws: Array, p: Vect
 
 
 ## Kompletter Schnitt eines Koerpers. parts leer: er haengt noch zusammen. g.comp sagt danach, welche Zelle zu welchem Teil gehoert.
+## Liegen Ecken des Koerpers genau auf der Schnittebene (Rohr laengs durch die Mitte), ist an ihnen nicht zu entscheiden,
+## was oben und was unten ist. Darum rueckt eine neue Ebene in die naechste Luecke, hoechstens 0,04 % der Koerperlaenge.
+static func ruecken(s: Dictionary, w: Dictionary, alte: Array, lang: float, pace: Pace = null) -> void:
+	var eps := lang * 1e-5
+	var spiel := eps * 40.0
+	var n: Vector3 = w.n
+	var d: float = w.d
+	var x := 0.0
+	var ziel := d
+	var fest := false
+	for a: Dictionary in alte: # dieselbe Ebene wie ein frueherer Schnitt: dabei bleiben
+		if not is_same(a, w) and a.has("lage") and (a.n as Vector3) == n and absf((a.d as float) - d) < spiel * 1.01:
+			ziel = a.d # genau dieselbe Zahl, sonst zaehlt sie als zweite Ebene
+			x = ziel - d
+			fest = true
+			break
+	if not fest:
+		if not s.has("ecken"):
+			var da := {}
+			for p: Vector3 in s.v:
+				da[p] = true
+			s["ecken"] = PackedVector3Array(da.keys())
+		if pace and pace.due():
+			await pace.rest()
+		var nah := PackedFloat32Array()
+		var stoert := false
+		for p: Vector3 in s.ecken:
+			var t := n.dot(p) - d
+			if t < spiel and t > -spiel:
+				nah.push_back(t)
+				stoert = stoert or absf(t) < eps * 3.0
+		if stoert:
+			nah.sort()
+			var best := INF
+			var weit := 0.0
+			var notfalls := 0.0
+			for i in nah.size() + 1:
+				var lo := nah[i - 1] if i > 0 else -spiel
+				var hi := nah[i] if i < nah.size() else spiel
+				if hi - lo > weit:
+					weit = hi - lo
+					notfalls = (lo + hi) * 0.5
+				if hi - lo >= eps * 8.0:
+					var y := clampf(0.0, lo + eps * 4.0, hi - eps * 4.0)
+					if absf(y) < absf(best):
+						best = y
+			x = best if best < INF else notfalls
+			ziel = d + x
+	w["lage"] = true
+	if x == 0.0:
+		return
+	w.d = ziel
+	w.q = (w.q as Array).map(func(p: Vector3) -> Vector3: return p + n * x)
+	w.box = AABB((w.box as AABB).position + n * x, (w.box as AABB).size)
+
+
 static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf := 0.0, pace: Pace = null) -> Array:
 	var comp := flood(g)
 	var n := 0
@@ -843,6 +899,8 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 	for k in ws.size():
 		await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, null, boden)
 	_boeden(parts, boden, now, eps, back)
+	if kerf > 0.0:
+		_ecken(parts, gruppen, kerf, eps)
 	# Schnittfuge: nur Ecken, an denen wirklich zwei Stuecke aneinandergrenzen, weichen zurueck
 	if back.size():
 		for k in n:
@@ -1011,11 +1069,17 @@ static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Di
 			var base := n * ((w.d as float) + (side * kerf if part >= kerf_from else 0.0))
 			var nn := -n * side
 			var o: Dictionary = parts[part]
-			for z: Array in fill(seg, snap):
+			if kerf > 0.0 and part >= kerf_from:
+				if not o.has("kappen"):
+					o["kappen"] = []
+				o.kappen.push_back([k, side, (o.v as PackedVector3Array).size(), 0])
+			for z: Array in fill(seg, snap, true):
 				if pace and o.v.size() % 24 == 0 and pace.due():
 					await pace.rest()
 				_cap_tri(o, base, ux, uy, z[0], z[1], z[2], nn, now)
 				_cap_tri(o, base, ux, uy, z[0], z[2], z[3], nn, now)
+			if kerf > 0.0 and part >= kerf_from:
+				o.kappen[-1][3] = (o.v as PackedVector3Array).size()
 
 
 ## Auf einer Seite des Schnitts kann ein Dreieck ueber den Knick hinausreichen, auf der anderen ist es dort geteilt. Wo ein
@@ -1083,6 +1147,50 @@ static func _weichen(back: Dictionary, key: Array, weg: Vector3) -> void:
 	var had: Vector3 = back.get(key, Vector3.ZERO)
 	if had.dot(weg) < weg.length_squared() * 0.5:
 		back[key] = had + weg
+
+
+## Stossen zwei Schnittflaechen im Winkel aneinander, ruecken beide um die Fuge zurueck. Ihre gemeinsame Kante muss mit,
+## sonst steht am Stueck ein Grat ueber und in der Ecke des Lochs klafft ein Spalt.
+static func _ecken(parts: Array, gruppen: Array, kerf: float, eps: float) -> void:
+	var snap := eps * 6.0
+	for o: Dictionary in parts:
+		if not o.has("kappen"):
+			continue
+		var kappen: Array = o.kappen
+		o.erase("kappen")
+		var seite := {} # Ebene -> auf welcher Seite das Teil liegt, 0 = auf beiden
+		for q: Array in kappen:
+			seite[q[0]] = q[1] if not seite.has(q[0]) or seite[q[0]] == q[1] else 0.0
+		var v: PackedVector3Array = o.v
+		for q: Array in kappen:
+			var n: Vector3 = gruppen[q[0]][0].n
+			var eigen := n * (q[1] as float) * kerf
+			var nachbarn := []
+			for j: int in seite:
+				if j == q[0] or seite[j] == 0.0 or absf(n.dot(gruppen[j][0].n)) > 0.97:
+					continue
+				var nah := false
+				for a: Dictionary in gruppen[q[0]]:
+					for b: Dictionary in gruppen[j]:
+						nah = nah or (a.box as AABB).grow(kerf).intersects((b.box as AABB).grow(kerf))
+				if nah:
+					nachbarn.push_back(j)
+			if nachbarn.is_empty():
+				continue
+			for i in range(q[2], q[3]):
+				var p := v[i] - eigen
+				var weg := Vector3.ZERO
+				for j: int in nachbarn:
+					var m: Vector3 = gruppen[j][0].n
+					if absf(m.dot(p) - (gruppen[j][0].d as float)) > snap * 3.0:
+						continue
+					for b: Dictionary in gruppen[j]:
+						if in_quad(b, p, kerf * 2.0):
+							weg += m * (seite[j] as float) * kerf
+							break
+				if weg != Vector3.ZERO:
+					v[i] += weg
+		o.v = v
 
 
 ## Schnittgerade zweier Schnittebenen und der Abschnitt, den beide Bahnen wirklich erreichen: [Punkt, Richtung, von, bis]
@@ -1158,10 +1266,13 @@ static func _schliessen(segs: Dictionary, k: int, side: float, gruppen: Array, l
 	var fuss := n * (gruppen[k][0].d as float)
 	var rest := {}
 	var je_linie := {}
+	var weiter := {} # [Teil, Ecke, Richtung] -> naechste Ecke des Umrisses
 	for part: int in segs:
 		rest[part] = []
 		var bal := {}
 		for s: Array in segs[part]:
+			weiter[[part, Vector2i((s[0] / snap).round()), 1]] = s[1]
+			weiter[[part, Vector2i((s[1] / snap).round()), -1]] = s[0]
 			for q: Array in [[s[0], -1, s[1]], [s[1], 1, s[0]]]:
 				var key := Vector2i((q[0] / snap).round())
 				var had: Array = bal.get(key, [0, q[0], q[2]])
@@ -1203,38 +1314,56 @@ static func _schliessen(segs: Dictionary, k: int, side: float, gruppen: Array, l
 	for j: int in je_linie:
 		var l: Array = linien[[mini(j, k), maxi(j, k)]]
 		var dir := Vector2(ux.dot(l[1]), uy.dot(l[1]))
+		# An derselben Geraden koennen Stuecke von beiden Seiten liegen. Jede Seite wird fuer sich verbunden,
+		# sonst gelten zwei Nachbarn als Vorder- und Rueckseite eines Kerns.
 		var links := 0.0
-		for e: Array in je_linie[j]:
-			links += signf(dir.cross(e[4] - e[3]))
-		var lauf := 1.0 if links >= 0.0 else -1.0 # so herum liegt das Material links
-		var liste: Array = je_linie[j]
-		liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] * lauf < b[0] * lauf)
-		var stapel := []
-		var offen := []
-		for e: Array in liste:
-			if e[1] > 0:
-				stapel.push_back(e)
-				continue
-			var wer := stapel.size() - 1
-			for i in stapel.size():
-				if stapel[i][2] == e[2]:
-					wer = i
-			if wer < 0:
-				offen.push_back(e)
-				continue
-			var o: Array = stapel[wer]
-			stapel.remove_at(wer)
-			if o[2] == e[2]:
-				if (o[3] as Vector2).distance_squared_to(e[3]) > snap * snap:
+		var lage := []
+		for e: Array in je_linie[j]: # dem Umriss folgen, bis er die Gerade klar verlaesst
+			var p: Vector2 = e[4]
+			for schritt in 24:
+				if absf(dir.cross(p - e[3])) > snap * 30.0:
+					break
+				var q: Variant = weiter.get([e[2], Vector2i((p / snap).round()), -e[1]])
+				if q == null:
+					break
+				p = q
+			lage.push_back(dir.cross(p - e[3]))
+			links += signf(lage[-1])
+		# In einer Kurve knickt die Bahn nur wenig, dort liegt nie auf beiden Seiten etwas: die Mehrheit entscheidet
+		var kurve := absf(n.dot(gruppen[j][0].n)) > 0.9
+		var seiten := {1.0: [], -1.0: []}
+		for i in lage.size():
+			var x: float = lage[i] if absf(lage[i]) > snap * 3.0 and not kurve else links
+			seiten[1.0 if x >= 0.0 else -1.0].push_back(je_linie[j][i])
+		for lauf: float in seiten: # so herum liegt das Material links
+			var liste: Array = seiten[lauf]
+			liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] * lauf < b[0] * lauf)
+			var stapel := []
+			var offen := []
+			for e: Array in liste:
+				if e[1] > 0:
+					stapel.push_back(e)
+					continue
+				var wer := stapel.size() - 1
+				for i in stapel.size():
+					if stapel[i][2] == e[2]:
+						wer = i
+				if wer < 0:
+					offen.push_back(e)
+					continue
+				var o: Array = stapel[wer]
+				stapel.remove_at(wer)
+				if o[2] == e[2]:
+					if (o[3] as Vector2).distance_squared_to(e[3]) > snap * snap:
+						segs[o[2]].push_back([o[3], e[3]])
+				elif paare != null:
+					(paare as Array).push_back([o[2], e[2]])
+				else: # die Rueckseite gehoert noch zum Rest: der Kern endet genau dort
 					segs[o[2]].push_back([o[3], e[3]])
-			elif paare != null:
-				(paare as Array).push_back([o[2], e[2]])
-			else: # die Rueckseite gehoert noch zum Rest: der Kern endet genau dort
-				segs[o[2]].push_back([o[3], e[3]])
-				_merken(aus, o[2], [e[3], e[5]])
-				_merken(ein, e[2], [e[3], e[5]])
-		for e: Array in stapel + offen:
-			uebrig.push_back([e, l, (l[1] as Vector3) * (lauf if e[1] > 0 else -lauf)])
+					_merken(aus, o[2], [e[3], e[5]])
+					_merken(ein, e[2], [e[3], e[5]])
+			for e: Array in stapel + offen:
+				uebrig.push_back([e, l, (l[1] as Vector3) * (lauf if e[1] > 0 else -lauf)])
 	# Dicht beieinander liegende Knicke: vorn endet der Umriss am einen, hinten am andern. Was sich in Strahlrichtung
 	# gegenueberliegt, gehoert zusammen.
 	for i in uebrig.size():
@@ -1426,7 +1555,7 @@ static func _cap_tri(o: Dictionary, base: Vector3, ux: Vector3, uy: Vector3, a: 
 
 
 ## Fuellt gerichtete Kanten streifenweise (Windungszahl), mit Loechern und ineinander steckenden Koerpern.
-static func fill(seg: Array, snap: float) -> Array:
+static func fill(seg: Array, snap: float, einzeln := false) -> Array:
 	# Kanten nach Unterkante sortiert, von unten nach oben durchgehen: nur die gerade aktiven pruefen
 	var es := []
 	var ys := PackedFloat64Array()
@@ -1444,8 +1573,11 @@ static func fill(seg: Array, snap: float) -> Array:
 	if es.is_empty():
 		return []
 	es.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
+	for i in es.size():
+		es[i].push_back(i)
 	ys.sort()
 	var out := []
+	var letzte := {} # [linke, rechte Kante] -> Streifen der Zeile davor: liegt der naechste zwischen denselben Kanten, waechst er einfach weiter
 	var act := []
 	var next := 0
 	var y0 := ys[0]
@@ -1465,14 +1597,25 @@ static func fill(seg: Array, snap: float) -> Array:
 				var x: float = e[2]
 				var m: float = e[3]
 				var l: float = e[0]
-				hit.push_back([x + (ym - l) * m, x + (y0 - l) * m, x + (y1 - l) * m, e[4]])
+				hit.push_back([x + (ym - l) * m, x + (y0 - l) * m, x + (y1 - l) * m, e[4], e[5]])
 		act = keep
 		hit.sort_custom(func(p: Array, q: Array) -> bool: return p[0] < q[0])
 		var wind := 0
+		var zeile := {}
 		for i in hit.size() - 1:
 			wind += hit[i][3]
 			if wind > 0 and hit[i + 1][0] - hit[i][0] > snap * 0.2:
-				out.push_back([Vector2(hit[i][1], y0), Vector2(hit[i + 1][1], y0), Vector2(hit[i + 1][2], y1), Vector2(hit[i][2], y1)])
+				# Stecken Koerper ineinander, bekommt jeder seinen Deckel. Sonst geht die Rechnung beim naechsten Schnitt nicht auf.
+				for mal in (mini(wind, 4) if einzeln else 1):
+					var key := Vector3i(hit[i][4], hit[i + 1][4], mal)
+					var z: Array = letzte.get(key, [])
+					if z.is_empty():
+						z = [Vector2(hit[i][1], y0), Vector2(hit[i + 1][1], y0), Vector2.ZERO, Vector2.ZERO]
+						out.push_back(z)
+					z[2] = Vector2(hit[i + 1][2], y1)
+					z[3] = Vector2(hit[i][2], y1)
+					zeile[key] = z
+		letzte = zeile
 		y0 = y1
 	return out
 

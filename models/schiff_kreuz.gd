@@ -473,7 +473,8 @@ static func _ring(x: float, y: float, w: float, h: float, winkel: float) -> Pack
 	return p
 
 
-static func _haut(k: MeshKit, a: PackedVector3Array, b: PackedVector3Array, innen: bool, abrieb: float = 0.0) -> void:
+## Von a nach b nach vorn gezogen zeigt die Haut nach aussen, nach hinten gezogen ins Innere.
+static func _haut(k: MeshKit, a: PackedVector3Array, b: PackedVector3Array, abrieb: float = 0.0) -> void:
 	for i: int in range(8):
 		var j := (i + 1) % 8
 		var p := a[i]
@@ -481,8 +482,6 @@ static func _haut(k: MeshKit, a: PackedVector3Array, b: PackedVector3Array, inne
 		var r := b[j]
 		var s := b[i]
 		var n := (q - p).cross(s - p).normalized()
-		if innen:
-			n = -n
 		k.quad(k.vert(p, n, abrieb), k.vert(q, n, abrieb),
 			k.vert(r, n, abrieb), k.vert(s, n, abrieb))
 
@@ -515,16 +514,17 @@ static func _fluegel(k: MeshKit, w: float, farbe: Color, senkung: float, typ: in
 	var g := _ring(vorn.x, vorn.y, w, 0.355, winkel)
 
 	k.mat(GRAU, 0.65, 0.47)
-	_haut(k, a, b, false)
+	_abschluss(k, a, Vector3(0.49, -0.018, 0), Vector3.LEFT)
+	_haut(k, a, b)
 	k.mat(farbe, 0.43, 0.53)
-	_haut(k, b, c, false)
-	_haut(k, c, d, false)
+	_haut(k, b, c)
+	_haut(k, c, d)
 	k.mat(farbe.darkened(0.055), 0.46, 0.52)
-	_haut(k, d, e, false)
-	_haut(k, e, f, false)
+	_haut(k, d, e)
+	_haut(k, e, f)
 
 	k.mat(STAHL, 0.8, 0.38)
-	_haut(k, f, g, false, 0.85)
+	_haut(k, f, g, 0.85)
 
 	var ig := _ring(vorn.x, vorn.y, w - 0.064, 0.296, winkel)
 	var iff := _ring(1.668, -0.35 - senkung * 0.92, w - 0.088, 0.273, winkel)
@@ -534,11 +534,11 @@ static func _fluegel(k: MeshKit, w: float, farbe: Color, senkung: float, typ: in
 	k.mat(SILBER, 0.79, 0.4)
 	_rand(k, g, ig, n)
 	k.mat(GUMMI, 0.13, 0.82)
-	_haut(k, ig, iff, true)
+	_haut(k, ig, iff)
 	k.mat(DUNKEL, 0.57, 0.62)
-	_haut(k, iff, ie, true)
+	_haut(k, iff, ie)
 	k.mat(SCHWARZ, 0.3, 0.81)
-	_haut(k, ie, id, true)
+	_haut(k, ie, id)
 	_abschluss(k, id, Vector3(1.26, -0.078 - senkung * 0.27, 0),
 		Vector3(cos(0.235), -sin(0.235), 0))
 
@@ -600,6 +600,17 @@ static func _blechfeld(k: MeshKit, a: Vector3, b: Vector3, c: Vector3, d: Vector
 		n = -n
 	k.quad(k.vert(a, n, 0.5), k.vert(b, n, 0.5),
 		k.vert(c, n, 0.5), k.vert(d, n, 0.5))
+	# Unterseite und Kanten: ein Blech ohne Dicke liesse sich nicht sauber zerschneiden.
+	var t := n * -0.006
+	k.quad(k.vert(a + t, -n, 0.5), k.vert(b + t, -n, 0.5),
+		k.vert(c + t, -n, 0.5), k.vert(d + t, -n, 0.5))
+	var mitte := (a + b + c + d) * 0.25
+	for e: Array in [[a, b], [b, c], [c, d], [d, a]]:
+		var s: Vector3 = (e[1] - e[0] as Vector3).cross(n).normalized()
+		if s.dot((e[0] + e[1]) * 0.5 - mitte) < 0.0:
+			s = -s
+		k.quad(k.vert(e[0], s, 0.5), k.vert(e[1], s, 0.5),
+			k.vert(e[1] + t, s, 0.5), k.vert(e[0] + t, s, 0.5))
 
 
 static func _lamellen(k: MeshKit, vorn: Vector3, winkel: float, w: float, typ: int) -> void:

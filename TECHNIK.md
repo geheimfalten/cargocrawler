@@ -48,6 +48,10 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Massive Kerne:** Ein Kreis, der nicht durchgeht, löst einen Pfropfen so tief wie der Strahl und hinterlässt einen Krater. Geht er durch, gehören Vorder- und Rückseite zum selben Kern (`_schliessen`, `_boeden`).
 - **Lupe:** Spürt das grobe Gitter am Ende eines Zugs nichts, schaut der Schneider rund um den Schnitt noch einmal mit feinem Gitter nach (`lupe`). So fallen auch kleine Kreise aus großen Teilen.
 - **Nachgezogene Linien** rasten in der alten Schnittebene ein, sonst entstünden doppelte Schnittflächen (`_einrasten`).
+- **Ecken auf der Schnittebene:** Läuft ein Schnitt genau durch die Ecken eines Modells, etwa längs durch ein Rohr, rückt die Ebene um höchstens 0,04 % der Teillänge daneben (`ruecken`).
+- **Ineinandersteckende Körper** bekommen jeder seine eigene Schnittfläche, sonst geht die Rechnung beim nächsten Schnitt nicht auf (`fill`).
+- **Schnittfuge:** Beide Seiten rücken 6 mm auseinander. Wo zwei Schnittflächen im Winkel aufeinandertreffen, rückt die gemeinsame Kante mit (`_ecken`).
+- **Mehrere Züge in der Warteschlange** werden einzeln verrechnet, damit jeder auf fertige Flächen trifft.
 - **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Läuft sie um eine Raumecke, gehört zu jeder Wand ein Stück. Sie fallen zusammen, sobald keines mehr an einer Nachbarwand hängt (`_wandraender`). Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
 - **Systeme** fallen beim Zerschneiden aus: Der Reaktor verliert Licht und Sog, der Tank bläst Gas ab, Lampen gehen aus.
 - **Schnittformen und Schnitthilfe** (`player/cut_tool.gd`): Die Form liegt auf einer Ebene am getroffenen Teil. Der Strahl geht beim Abfahren von einem festen Punkt aus, damit sich Rechteck und Kreis sauber schließen.
@@ -87,7 +91,7 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
-- `tools/schnittprobe.gd`: Härtetest für den Schneider. Jedes Modell auf neun Arten zerschneiden und nachmessen, ob die Stücke geschlossen sind und die Schnittflächen stimmen.
+- `tools/schnittprobe.gd`: Härtetest für den Schneider. Jedes Modell auf neun Arten zerschneiden, ein Stück davon noch einmal, und nachmessen, ob die Stücke geschlossen sind und die Schnittflächen stimmen.
 - `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
