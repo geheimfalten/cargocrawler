@@ -232,11 +232,11 @@ func wechseln(ziel: String) -> void:
 
 ## Das eigene Schiff: Schiffsteil -> [Titel, kg, Wert, Platz (leer: Steckfach), Fach des Geraets, wo es lose wartet (Bauplan)]
 const EIGEN := {
-	"cockpit": ["Cockpitkanzel", 55.0, 620, "cockpit", "", [-1.6, 0.9, 9.6]],
+	"cockpit": ["Cockpitkanzel", 55.0, 620, "cockpit", "", [0.3, 0.7, 17.6]],
 	"schubduese": ["HBS Schubdüse SD-10", 30.0, 480, "duese", "", [-1.7, 0.7, 6.4]],
 	"tank": ["Treibstofftank", 38.0, 260, "reserve", "", [0.9, 1.2, 6.2]],
 	"batteriekern": ["Asterion Batteriekern B-1", 14.0, 90, "", "akku", [-0.7, 0.5, 11.4]],
-	"navcomputer": ["Vektra Navigationscomputer NC-1", 9.0, 380, "", "kurs", [-0.8, 0.4, 16.8]]}
+	"navcomputer": ["Vektra Navigationscomputer NC-1", 9.0, 380, "", "kurs", [-1.5, 0.4, 14.8]]}
 
 
 ## Eingebautes sitzt wieder wie beim letzten Besuch. Was sonst noch im Bergenetz lag, wartet hier lose.
@@ -258,7 +258,7 @@ func _eigen_aufbauen() -> void:
 
 
 func _eigen_fliegt() -> void:
-	if not _stand.flug and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft:
+	if not _stand.flug and (level as Pruefschiff).einbau.vollstaendig() and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft:
 		_stand.flug = true
 		hud.say("Beide Triebwerke laufen. Dein Schiff ist flugbereit, F4 bringt dich in den Orbit.", 9.0)
 
