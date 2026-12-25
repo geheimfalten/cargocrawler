@@ -631,10 +631,10 @@ func _physics_process(dt: float) -> void:
 func _aim() -> void:
 	var o := cam.global_position
 	var d := -cam.global_basis.z
-	var q := PhysicsRayQueryParameters3D.create(o + d * 0.4, o + d * 7.0, Player.LAYER_WORLD | Player.LAYER_ITEM, [p.chest.get_rid(), p.pelvis.get_rid()])
+	var ohne: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
 	if p.held:
-		q.exclude = [p.chest.get_rid(), p.pelvis.get_rid(), p.held.get_rid()]
-	var h := get_world_3d().direct_space_state.intersect_ray(q)
+		ohne.push_back(p.held.get_rid())
+	var h := Strahlform.strahl(get_world_3d().direct_space_state, o + d * 0.4, o + d * 7.0, ohne)
 	p.aim_point = h.position if not h.is_empty() else o + d * 7.0
 	_last_dir = cam.nach * _last_dir # was die Kamera selbst nachdreht, ist keine Bewegung der Hand
 	_ansatz = cam.nach * _ansatz if p.cutting and not tool.running else Vector3.ZERO

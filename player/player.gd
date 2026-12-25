@@ -1230,7 +1230,7 @@ func _beam() -> void:
 	var liegt := beam_on or l.foot.distance_to(s + d * (arm - spitze)) < 0.03
 	beam_on = liegt and l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05
 	# bis einen halben Meter hinter die getroffene Flaeche, hoechstens 2.6 m weit
-	var h := _cast(beam_from, beam_from + d * 2.4, LAYER_WORLD | LAYER_ITEM)
+	var h := Strahlform.strahl(_space, beam_from, beam_from + d * 2.4, _ray.exclude)
 	beam_hit = not h.is_empty()
 	if beam_hit:
 		beam_n = h.normal
@@ -1245,7 +1245,7 @@ func _beam() -> void:
 ## hinter der Wand, die er schneiden will.
 func reach_to(s: Vector3, d: Vector3) -> float:
 	var g := bau.g_arm
-	var h := _cast(s, s + d * 0.85 * g, LAYER_WORLD | LAYER_ITEM)
+	var h := Strahlform.strahl(_space, s, s + d * 0.85 * g, _ray.exclude)
 	return 0.64 * g if h.is_empty() else clampf(s.distance_to(h.position) - 0.16 * g, 0.12 * g, 0.64 * g)
 
 

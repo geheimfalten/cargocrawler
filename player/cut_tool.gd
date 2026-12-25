@@ -393,7 +393,7 @@ func _ray(from: Vector3, d: Vector3, far: float) -> Dictionary:
 	var ex: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
 	if p.held:
 		ex.push_back(p.held.get_rid())
-	return p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * far, Player.LAYER_WORLD | Player.LAYER_ITEM, ex))
+	return Strahlform.strahl(p.get_world_3d().direct_space_state, from, from + d * far, ex)
 
 
 ## Dicke des getroffenen Koerpers entlang des Strahls: von hinten zurueckschauen, Fremdes ueberspringen. Bei Waenden rechnen,
@@ -402,11 +402,9 @@ func thick(h: Dictionary, d: Vector3, unter: Array[Wall] = cutter.level.walls) -
 	var w := _wand(h, unter)
 	if w:
 		return maxf(0.17, w.durch((h.position as Vector3) - d * 0.05, d) - 0.05)
-	var q := PhysicsRayQueryParameters3D.create(h.position + d * DEEP, h.position, Player.LAYER_WORLD | Player.LAYER_ITEM)
 	var ex: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
 	for k in 24:
-		q.exclude = ex
-		var b := p.get_world_3d().direct_space_state.intersect_ray(q)
+		var b := Strahlform.strahl(p.get_world_3d().direct_space_state, h.position + d * DEEP, h.position, ex)
 		if b.is_empty():
 			return DEEP
 		if b.collider == h.collider:

@@ -111,8 +111,10 @@ static func shapes_of(id_: String) -> Array[Shape3D]:
 	var out: Array[Shape3D] = []
 	while ResourceLoader.exists("res://assets/meshes/%s_form_%d.res" % [id_, out.size()]):
 		out.push_back(load("res://assets/meshes/%s_form_%d.res" % [id_, out.size()]))
-	if out.is_empty():
+	if out.is_empty() and ResourceLoader.exists("res://assets/meshes/%s_form.res" % id_):
 		out.push_back(load("res://assets/meshes/%s_form.res" % id_))
+	if out.is_empty(): # Schiffsteile (x_...) haben keine gebackene Form
+		out.push_back(_hull((load("res://assets/meshes/%s.res" % id_) as Mesh).get_faces()))
 	return out
 
 
