@@ -31,6 +31,7 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Module** sitzen an orangen Halterungen. Sind alle durchtrennt, schwebt das Teil frei (`world/loot.gd`). Für das eigene Schiff zählt ein Modul nur, wenn mindestens drei Viertel davon heil sind.
 - **Sichtbarkeit** (`world/sight.gd`): Räume werden gezeichnet, wenn sie nah genug verbunden sind. Für draußen verfolgt das Spiel die Sichtlinie der Kamera durch Türen, Fenster und Schnittlöcher. Wände verdecken zusätzlich, was dahinter liegt.
 
+- **Leitungen mit gemeinsamem Anfang** werden beim Aufbau ein Stamm mit Abzweigen (`staemme` in `world/baukasten.gd`), damit nie zwei Rohre ineinander liegen.
 - **Rohrbündel in den Gängen** (`ROHRE` in `world/level.gd`, Modelle in `models/rohrbruecken.gd`): laufen lückenlos von Schott zu Schott. Ist etwas im Weg, tauchen sie mit `rohr_bogen` in die Wand ab, laufen im Hohlraum weiter (`rohr_innen`, `rohr_steig`) und kommen dahinter wieder heraus. Neue Stücke haben an beiden Enden den Flansch des Bündels, ihre Länge steht in `LAENGE`.
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
 - **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
@@ -55,6 +56,7 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Mehrere Züge in der Warteschlange** werden einzeln verrechnet, damit jeder auf fertige Flächen trifft.
 - **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Läuft sie um eine Raumecke, gehört zu jeder Wand ein Stück. Ein Stück fällt, sobald es an keiner ungeschnittenen Nachbarwand mehr hängt (`_wandraender`). Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
 - **Türen und Rahmen:** Eine Wand mit Tür besteht aus mehreren Rechtecken, ein Stück um die Türecke darf auf allen liegen (`beschneiden`). Die Laibung gilt als durch, wenn der Strahl hinten **oder an ihrer Hinterkante** austritt (`hit`), auch wenn er der Länge nach hindurchschwenkt (`quer`). Schräg geschnittene Löcher sind auch für die Kollision schräg (`kerne`).
+- **Lösen:** Ein Bruchstück bleibt ein Bruchstück (`loosen`), auch wenn es noch den Namen des ganzen Teils trägt. Angefangene Schnitte gehen mit. Was an einem herausgetrennten Stück Wand hing und noch berechnet wurde, folgt nach (`_nachzuegler`). Der Schacht einer Luke fällt, sobald ihn keine Wand mehr hält (`_schacht_los`).
 - **Kurven** bestehen aus ebenen Stücken. Jedes beginnt genau auf der Ebene des vorigen, sonst bleibt dazwischen eine Stufe offen, an der das Teil hängen bleibt (`_commit`).
 - **Systeme** fallen beim Zerschneiden aus: Der Reaktor verliert Licht und Sog, der Tank bläst Gas ab, Lampen gehen aus.
 - **Schnittformen und Schnitthilfe** (`player/cut_tool.gd`): Die Form liegt auf der Fläche, die sie zum größten Teil bedeckt, nicht auf dem Griff oder Scharnier, an dem man ansetzt (`_anlegen`). An Festem steht sie im Raum, an Treibendem hängt sie am Körper. Fällt unterwegs ein Stück ab, fährt der Arm trotzdem bis zum Ende. Der Strahl geht von einem festen Punkt aus, damit sich Rechteck und Kreis sauber schließen, und seine Tiefe zählt ab der Fläche beim Loslassen.
@@ -99,6 +101,8 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `tools/rohrprobe.gd -- [ort=NAME]`: Endet ein Rohr im Nichts? Prüft jedes Ende der Bordnetz-Leitungen und Rohrbündel.
 - `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/formschnitt.gd`: Rechteck, Kreis und Schwert mit dem echten Werkzeug quer über Tür und Wand, feste Fälle oder gewürfelt (`zufall 0 30` rund um die rostige Tür, `raum 0 30` irgendwo im Wrack). Prüft, ob die Form zu Ende gefahren wird und die Fläche danach frei ist.
+- `tools/freischnitt.gd`: freies Schneiden mit dem echten Marder an allen Luken und Türen (`versatz=0` bis `3` ergibt jede Schnittart an jeder Luke). Sucht zu große Bruchstücke, Reste ohne Halt und unsichtbare Wände.
+- `tools/loesen.gd -- [ort=NAME] doppelt | teile`: Liegt etwas doppelt am selben Platz? Und bleibt das Material gleich, wenn man jede Sorte zerschneidet und löst?
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.

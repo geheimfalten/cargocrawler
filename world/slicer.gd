@@ -323,21 +323,29 @@ static func _lerp(a: Array, b: Array, t: float) -> Array:
 
 ## Teilt ein Dreieck an allen Keilen, die es wirklich treffen. Liefert Dreiecke aus je drei Ecken.
 static func _shatter(tri: Array, ws: Array, eps: float) -> Array:
-	var todo := [tri]
+	var kisten: Array[AABB] = []
 	for w: Dictionary in ws:
-		var n: Vector3 = w.n
-		var d: float = w.d
-		var box := (w.box as AABB).grow(eps * 40.0)
-		var next := []
-		for t: Array in todo:
+		kisten.push_back((w.box as AABB).grow(eps * 40.0))
+	var fertig := []
+	var todo := [[tri, PackedInt32Array(range(ws.size()))]] # [Dreieck, Keile, die noch an der Reihe sind]
+	while todo.size():
+		var q: Array = todo.pop_back()
+		var t: Array = q[0]
+		var tb := AABB(t[0][0], Vector3.ZERO).expand(t[1][0]).expand(t[2][0]).grow(eps)
+		var nah := PackedInt32Array() # jedes Bruchstueck nimmt nur mit, was es ueberhaupt erreichen kann
+		for i: int in q[1]:
+			if kisten[i].intersects(tb):
+				nah.push_back(i)
+		var ganz := true
+		for z in nah.size():
+			var w: Dictionary = ws[nah[z]]
+			var n: Vector3 = w.n
+			var d: float = w.d
 			var s := [n.dot(t[0][0]) - d, n.dot(t[1][0]) - d, n.dot(t[2][0]) - d]
 			for k in 3:
 				if absf(s[k]) < eps:
 					s[k] = 0.0
-			var hi: float = maxf(s[0], maxf(s[1], s[2]))
-			var lo: float = minf(s[0], minf(s[1], s[2]))
-			if hi <= 0.0 or lo >= 0.0 or not box.intersects(AABB(t[0][0], Vector3.ZERO).expand(t[1][0]).expand(t[2][0]).grow(eps)):
-				next.push_back(t)
+			if maxf(s[0], maxf(s[1], s[2])) <= 0.0 or minf(s[0], minf(s[1], s[2])) >= 0.0:
 				continue
 			var up := []
 			var dn := []
@@ -360,13 +368,16 @@ static func _shatter(tri: Array, ws: Array, eps: float) -> Array:
 					dn.push_back(x)
 					cut.push_back(x[0])
 			if cut.size() >= 2 and not _touches(w, cut[0], cut[1], eps * 40.0):
-				next.push_back(t)
 				continue
+			var weiter := nah.slice(z + 1)
 			for poly: Array in [up, dn]:
 				for k in range(1, poly.size() - 1):
-					next.push_back([poly[0], poly[k], poly[k + 1]])
-		todo = next
-	return todo
+					todo.push_back([[poly[0], poly[k], poly[k + 1]], weiter])
+			ganz = false
+			break
+		if ganz:
+			fertig.push_back(t)
+	return fertig
 
 
 ## Trifft die Strecke a-b (auf der Ebene) das Viereck?
@@ -766,14 +777,14 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		var crossing := false
 		var tb := AABB(a, Vector3.ZERO).expand(b).expand(c)
 		for k in (wn.size() if zone.intersects(tb) else 0):
+			if not wb[k].intersects(tb):
+				continue
 			var m := wn[k]
 			var d := wd[k]
 			var sa := m.dot(a) - d
 			var sb := m.dot(b) - d
 			var sc := m.dot(c) - d
 			if (sa > margin and sb > margin and sc > margin) or (sa < -margin and sb < -margin and sc < -margin):
-				continue
-			if not wb[k].intersects(tb):
 				continue
 			if maxf(absf(sa), maxf(absf(sb), absf(sc))) < eps * 2.0:
 				for q: Array in [[a, b], [b, c], [c, a]]: # liegt schon in dieser Ebene: dort ist zu
@@ -896,6 +907,8 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		o.uv.append_array(pu)
 		o.uv2.append_array(pw)
 	var boden := []
+	if g.is_empty(): # Wand: der Schnitt geht immer ganz durch, nach Material in der Tiefe muss niemand suchen
+		v = PackedVector3Array()
 	for k in ws.size():
 		await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, null, boden)
 	_boeden(parts, boden, now, eps, back)
@@ -1267,6 +1280,15 @@ static func _schliessen(segs: Dictionary, k: int, side: float, gruppen: Array, l
 	var rest := {}
 	var je_linie := {}
 	var weiter := {} # [Teil, Ecke, Richtung] -> naechste Ecke des Umrisses
+	# Nur Ebenen, deren Bahn in der Naehe liegt: eine freihaendige Linie hat schnell hundert davon
+	var hier: AABB = gruppen[k][0].box
+	for w: Dictionary in gruppen[k]:
+		hier = hier.merge(w.box)
+	hier = hier.grow(snap * 80.0 + hier.get_longest_axis_size() * 0.01)
+	var andere := PackedInt32Array()
+	for j in gruppen.size():
+		if j != k and not gruppen[j].is_empty() and gruppen[j].any(func(w: Dictionary) -> bool: return hier.intersects(w.box)):
+			andere.push_back(j)
 	for part: int in segs:
 		rest[part] = []
 		var bal := {}
@@ -1283,9 +1305,7 @@ static func _schliessen(segs: Dictionary, k: int, side: float, gruppen: Array, l
 				var p3 := ux * (q[1] as Vector2).x + uy * (q[1] as Vector2).y + fuss
 				var am := -1
 				var nah := snap * 1.5
-				for j in gruppen.size():
-					if j == k or gruppen[j].is_empty():
-						continue
+				for j in andere:
 					var weit := absf((gruppen[j][0].n as Vector3).dot(p3) - (gruppen[j][0].d as float))
 					if weit < nah:
 						var g := [mini(j, k), maxi(j, k)]

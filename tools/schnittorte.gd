@@ -19,7 +19,7 @@ func ruhe() -> void:
 	for k in 6: await physics_frame
 	while c.busy() and Time.get_ticks_msec() - t < 25000: await physics_frame
 	for k in 14: await physics_frame
-	if c.busy(): say(false, "Rechnung haengt")
+	if c.busy(): say(false, "Rechnung haengt: Auftraege %s, Waende %s, wartend %s" % [c.jobs.map(func(s) -> String: return "%s bereit %s" % [s.node.get_meta("was", s.node.name) if is_instance_valid(s.node) else "weg", s.ready]), c.wall_jobs.map(func(w) -> String: return "%s bereit %s" % [w.cell, w.ready]), c.hot_walls.filter(func(w) -> bool: return w.queue.size() > 0).map(func(w) -> String: return "%s %d Auftrag %d" % [w.cell, w.queue.size(), w.task]) + (c.hot + c.live.values()).filter(func(s) -> bool: return (s.fresh.size() > 0 or s.frisch) and is_instance_valid(s.node)).map(func(s) -> String: return "%s neu %d frisch %s Auftrag %d letzter %d jetzt %d" % [s.node.get_meta("was", s.node.name), s.fresh.size(), s.frisch, s.task, s.last_tick, c.tick])])
 
 func _initialize() -> void:
 	art = OS.get_cmdline_user_args()[0]
@@ -31,7 +31,7 @@ func _initialize() -> void:
 	w = m.level
 	c = w.cutter
 	await call(art)
-	print("== %s: %d Fehler, laengste Rechnung %d ms, %d Stuecke, %d Loecher" % [art, bad, c.stats.slowest, c.stats.pieces, c.stats.holes])
+	print("== %s: %d Fehler, laengste Rechnung %d ms, Wand %d ms (%s), %d Stuecke, %d Loecher" % [art, bad, c.stats.slowest, c.stats.wand, c.stats.get("wand_was", ""), c.stats.pieces, c.stats.holes])
 	quit()
 
 ## Strahl vom Auge durch eine Reihe von Zielpunkten, wie mit der Maus gezogen. tief: Weg hinter dem Punkt

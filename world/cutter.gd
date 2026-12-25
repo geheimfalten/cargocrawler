@@ -48,10 +48,11 @@ var tick := 0
 var last_a := Vector3.ZERO
 var last_b := Vector3.ZERO
 var pieces: Array[Loot] = []
-var stats := {"cuts": 0, "pieces": 0, "holes": 0, "slowest": 0}
+var stats := {"cuts": 0, "pieces": 0, "holes": 0, "slowest": 0, "wand": 0}
 var clock := 0.0
 var threads := (not OS.has_feature("web") or OS.has_feature("threads")) and not OS.get_cmdline_user_args().has("haeppchen")
 var seam: Seam
+var _stellen: Array = []      ## [Wand, Umriss, Tempo, bis Tick]: hier ging eben die Wand auf, was daran hing, kommt noch
 var _pairs: Array = []        ## frisch getrennte Haelften: erst nach kurzer Zeit wieder aneinander stossen lassen
 
 signal split(title: String, broken: bool)
@@ -187,6 +188,18 @@ func _wandraender() -> void:
 			w.queue.push_back(Wall._simple(p))
 			w.blobs.push_back(p)
 			w.pruefen = true
+
+
+## Strahl nur auf bestimmte Teile, fuer die Pruefung.
+func beam_auf(teile: Array[Solid], a: Vector3, b: Vector3, joined: bool) -> void:
+	var vor := [last_a, last_b] if joined else []
+	for s in teile:
+		if is_instance_valid(s.node):
+			_mark(s, a, b, vor)
+			if s.fixed and not hot.has(s):
+				hot.push_back(s)
+	last_a = a
+	last_b = b
 
 
 ## Teil des Strahls, der nahe am Koerper verlaeuft.
@@ -474,6 +487,8 @@ func _physics_process(dt: float) -> void:
 			_start(s, true)
 	_wandraender()
 	for w in hot_walls:
+		if w.queue.size() and w.mi.mesh.get_surface_count() == 0: # von dieser Wand ist nichts mehr da
+			w.queue.clear()
 		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
 			var raw := [w.mi.mesh.surface_get_arrays(0)]
 			w.out = {}
@@ -485,6 +500,8 @@ func _physics_process(dt: float) -> void:
 				w.task = 0
 				w.compute(raw, poly, w.slant(poly), clock, Pace.make(get_tree()))
 			wall_jobs.push_back(w)
+	if _stellen.size() and tick % 10 == 0:
+		_nachzuegler()
 	for k: int in live.keys():
 		var s: Solid = live[k]
 		if s.task < 0 and (not is_instance_valid(s.node) or tick - s.last_tick > 3600):
@@ -886,6 +903,8 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 	var was := String(s.node.get_meta("was", "Wrackteil"))
 	var heavy := 1400.0 if s.size > 5.0 and s.node is StaticBody3D and not s.node.has_meta("was") else 130.0
 	var o := _piece(was, _name(was), clampf(p.vol * heavy, 0.3, 4000.0), 1 + int(minf(p.vol * 40.0, 60.0)), p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
+	if p.has("g") and p.has("open"):
+		_mitnehmen(s, o, p)
 	o.linear_velocity = v + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.08
 	o.angular_velocity = Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.15
 	return o
@@ -900,7 +919,20 @@ static func _name(was: String) -> String:
 		"k_kabinentuer": "Kabinentür", "k_wandlamellen": "Wandverkleidung", "g_feuerloescher": "Feuerlöscher", "g_kartenwand": "Kartenwand", "g_funkgestell": "Funkgestell", "g_kuehlschrank": "Kühlschrank", "g_wassertank": "Wassertank", "g_drehhocker": "Hocker", "g_rundtisch": "Tisch", "g_kuechenzeile": "Küchenzeile",
 		"g_leitplatz": "Leitplatz", "g_leitstuhl": "Bedienersitz", "g_theke": "Theke", "g_deckenleuchte": "Leuchte", "c_schild": "Schild", "c_lamellen": "Lüftungsgitter", "c_strahler": "Strahler", "c_kabelkasten": "Aggregat", "c_antennenreihe": "Antennenreihe", "c_strebe": "Stützstrebe", "arm_sockel": "Drehkranz", "arm_ober": "Oberarm", "arm_unter": "Unterarm", "arm_hand": "Klauenhand", "arm_finger": "Greiffinger", "arm_ablage": "Armablage", "s_pilotensitz": "Pilotensitz", "s_steuerpult": "Steuerpult", "s_ueberkopf": "Schaltertafel", "s_seitenpult": "Seitenpult", "s_armsteuerung": "Armsteuerung", "s_staunetz": "Staunetz", "s_notkoje": "Notkoje", "s_bordlampe": "Bordlampe", "s_schalttafel": "Sicherungskasten", "s_schottrahmen": "Schottrahmen",
 		"l_spant": "Spant", "l_klemme": "Containerklemme", "l_zurrschiene": "Zurrschiene", "l_winde": "Seilwinde", "l_lukenrahmen": "Lukenrahmen", "l_lukenklappe": "Lukenklappe", "m_rohrwand": "Rohrwand", "m_pumpe": "Treibstoffpumpe", "m_werkzeugwand": "Werkzeugwand", "kantenpanzer": "Kantenpanzer", "triebwerksring": "Triebwerksring", "j_antenne": "Antenne", "hangartor_segment": "Hangartor",
-		"dock_schaltpult": "Schaltpult", "dock_kranhaken": "Kranhaken", "dock_giesspfanne": "Gießpfanne", "dock_greifer": "Erzgreifer", "dock_haltearm": "Haltearm", "dock_tankrahmen": "Tankrahmen"}
+		"dock_schaltpult": "Schaltpult", "dock_kranhaken": "Kranhaken", "dock_giesspfanne": "Gießpfanne", "dock_greifer": "Erzgreifer", "dock_haltearm": "Haltearm", "dock_tankrahmen": "Tankrahmen",
+		"basisfels": "Felsbrocken", "felsstuetze": "Felsstütze", "blindkappe": "Blindkappe", "bs_flutlicht": "Flutlicht", "bs_greifklaue": "Greifklaue", "bs_kranarm": "Kranarm", "bs_schmelzofen": "Schmelzofen", "bs_schneidportal": "Schneidportal", "bs_seilwinde": "Seilwinde",
+		"bs_triebwerk": "Triebwerk", "bs_wrackstueck": "Rumpfstück", "c_dachkasten_a": "Dachkasten", "c_dachkasten_b": "Dachkasten", "c_eckbeschlag": "Eckbeschlag", "c_erker": "Erker", "c_felsanker": "Felsanker", "c_fenster": "Fenster", "rundfenster": "Rundfenster",
+		"ct_container_blau": "Frachtcontainer", "ct_container_gelb": "Frachtcontainer", "ct_container_rot": "Frachtcontainer", "ct_container_kuehl": "Kühlcontainer", "ct_klammer": "Containerklammer", "ct_ladeplan": "Ladeplan", "ct_rangierkran": "Rangierkran", "ct_scheinwerfer": "Scheinwerfer", "ct_steuerduese": "Steuerdüse",
+		"ct_triebwerk": "Triebwerk", "dock_balg": "Faltenbalg", "dock_ring": "Dockingring", "dock_schlauchbuendel": "Schlauchbündel", "dockingkragen": "Dockingkragen", "f_andockkragen": "Dockingkragen", "kragen": "Kragen", "durchfuehrung": "Durchführung", "wr_durchfuehrung": "Durchführung",
+		"f_poslampe_gruen": "Positionslampe", "f_poslampe_rot": "Positionslampe", "ge_bohrturm": "Bohrturm", "ge_kernlager": "Bohrkernlager", "ge_landekralle": "Landekralle", "ge_mikroskoptisch": "Mikroskoptisch", "ge_probenkarussell": "Probenkarussell", "ge_rover": "Rover", "ge_triebwerk": "Triebwerk",
+		"ge_zentrifuge": "Zentrifuge", "j_frachtkiste": "Frachtkiste", "kistenregal": "Kistenregal", "k_kugelsessel": "Kugelsessel", "lb_abzug": "Laborabzug", "lb_antennenring": "Antennenring", "lb_gewaechskuppel": "Gewächskuppel", "lb_handschuhkasten": "Handschuhkasten", "lb_kryolager": "Kryolager",
+		"lb_labortisch": "Labortisch", "lb_teleskop": "Teleskop", "lb_triebwerk": "Triebwerk", "luke_rahmen": "Lukenrahmen", "lukenfeld": "Lukenfeld", "wr_lukendeckel": "Lukendeckel", "schott_rahmen": "Schottrahmen", "o_dusche": "Dusche", "o_fernrohr": "Fernrohr",
+		"o_kicker": "Kickertisch", "o_kistentisch": "Kistentisch", "o_leiter": "Leiter", "o_sofa": "Sofa", "o_toilette": "Toilette", "o_vorratsregal": "Vorratsregal", "o_waschmaschine": "Waschmaschine", "o_waschplatz": "Waschplatz", "ofen": "Ofen",
+		"paneelrahmen": "Paneelrahmen", "reaktor": "Reaktor", "rohrfeld": "Rohrfeld", "rt_gitterrost": "Gitterrost", "rt_verwaltung": "Verwaltungscomputer", "schelle": "Rohrschelle", "stecker": "Stecker", "wr_stecker": "Stecker", "tk_kugeltank": "Kugeltank",
+		"tk_kuppler": "Schlauchkuppler", "tk_ladearm": "Ladearm", "tk_pumpstand": "Pumpstand", "tk_schlauchtrommel": "Schlauchtrommel", "tk_steg": "Laufsteg", "tk_steuerstand": "Steuerstand", "tk_triebwerk": "Triebwerk", "vm_ausleger": "Ausleger", "vm_lidar": "Lidar",
+		"vm_messtisch": "Messtisch", "vm_parabol": "Parabolantenne", "vm_schlafnische": "Schlafnische", "vm_solarfluegel": "Solarflügel", "vm_triebwerk": "Triebwerk", "wr_blechfetzen_a": "Blechfetzen", "wr_blechfetzen_b": "Blechfetzen", "wr_blechfetzen_c": "Blechfetzen", "wr_druckflaschen": "Druckflaschen",
+		"wr_filterkasten": "Filterkasten", "wr_kabeltrommel": "Kabeltrommel", "wr_kupplung": "Kupplungsring", "wr_luftkanal": "Luftkanal", "wr_luftkanal_bogen": "Luftkanal", "wr_rohrverteiler": "Rohrverteiler", "wr_schaltschrank": "Schaltschrank", "wr_spantbruch": "Spant", "wr_tankbock": "Tankbock",
+		"wr_traegerende_a": "Träger", "wr_traegerende_b": "Träger", "wr_wassertank": "Wassertank"}
 	if was.begins_with("x_"):
 		return "Rumpfteil (Teil)"
 	if was.begins_with("s_scheibe"):
@@ -935,6 +967,9 @@ func _dark(n: Node3D) -> void:
 
 func _open_wall(w: Wall) -> void:
 	var poly: PackedVector2Array = w.out.poly
+	if w.out.ms > stats.wand:
+		stats.wand = w.out.ms
+		stats["wand_was"] = "%s, %d Ecken, %d Dreiecke" % [w.cell, poly.size(), (w.out.parts[0].v as PackedVector3Array).size() / 3]
 	var sl: Vector2 = w.out.sl
 	var genau := w.beschneiden(poly) # Stuecke vom Rand ragen etwas ueber die Wand hinaus
 	var teile: Array[PackedVector2Array] = []
@@ -986,16 +1021,10 @@ func _open_wall(w: Wall) -> void:
 		var q := inv * at
 		return q.z > -0.35 and q.z < 0.45 and Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly)
 	# was an diesem Wandstueck hing, kommt mit frei
+	_stellen.push_back([w, poly, o.linear_velocity, tick + 900])
 	for s: Solid in fixed.duplicate():
-		if s.task >= 0 or not is_instance_valid(s.node) or s.node.has_meta("schale"):
-			continue
-		var q := inv * s.box.get_center()
-		if not Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly) or absf(q.z) > 5.0:
-			continue
-		var lb := inv * s.box
-		if lb.position.z > 0.15 or lb.end.z < -0.3 or q.z < -0.35:
-			continue
-		await loosen(s, o.linear_velocity)
+		if s.task < 0 and _hing_an(s, w, poly):
+			await loosen(s, o.linear_velocity)
 	for q: Dictionary in level.brackets.duplicate():
 		if inside.call((q.node as Node3D).global_position):
 			level.brackets.erase(q)
@@ -1023,6 +1052,82 @@ func _open_wall(w: Wall) -> void:
 		level.sight.opened(w.cell, level.sight.room_at(c - w.xf.basis.z * 0.45), gap)
 	Fx.sparks(here, w.xf.basis.z)
 	split.emit(o.title, false)
+	_schacht_los(w.xf * Vector3(r2.get_center().x, r2.get_center().y, 0), r2.size.length() * 0.5 + 1.2)
+
+
+## Der kurze Schacht einer Luke oder Tuer haengt nur an den Waenden davor und dahinter. Sind beide rundherum weg, faellt er mit,
+## sonst stuenden seine vier Seiten als leerer Kasten im Raum.
+func _schacht_los(at: Vector3, weit: float) -> void:
+	for cell: Builder.Cell in level.cells:
+		if cell.style != "tuer" or cell.frei or cell.box.get_center().distance_to(at) > weit:
+			continue
+		var seiten := level.walls.filter(func(w: Wall) -> bool: return w.cell == cell.name and not w.away and not w.los)
+		if seiten.is_empty():
+			continue
+		var nah := level.walls.filter(func(o: Wall) -> bool: return o.cell != cell.name and not o.away and o.rects.any(func(r: Rect2) -> bool: return absf((o.inv * cell.box.get_center()).z) < 1.0 and r.grow(1.5).has_point(Vector2((o.inv * cell.box.get_center()).x, (o.inv * cell.box.get_center()).y))))
+		var alle := 0
+		var halt := 0
+		for w: Wall in seiten:
+			for k: Array in w.kante():
+				alle += 1
+				var p := w.xf * Vector3(k[0].x, k[0].y, 0)
+				var aus := w.xf.basis * Vector3(k[1].x, k[1].y, 0)
+				var fest := false
+				for o: Wall in nah:
+					if absf((o.inv * p).z) > 0.12:
+						continue
+					# neben dem Schacht, in der Ebene der Nachbarwand, hinter der eigenen Platte
+					fest = fest or o.stoff(p - w.xf.basis.z * 0.04 - o.xf.basis.z * (o.inv * p).z) >= 0
+				halt += int(fest)
+		if halt * 20 > alle: # der Schnitt laeuft nie ganz genau an der Kante entlang
+			continue
+		for w: Wall in seiten:
+			w.los = true
+			for r in w.rects:
+				var p := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+				w.queue.push_back(p)
+				w.blobs.push_back(p)
+			if not hot_walls.has(w):
+				hot_walls.push_back(w)
+
+
+## Hing dieses Teil an dem herausgetrennten Stueck Wand?
+func _hing_an(s: Solid, w: Wall, poly: PackedVector2Array) -> bool:
+	if not is_instance_valid(s.node) or s.node.is_queued_for_deletion() or s.node.has_meta("schale"):
+		return false
+	var q := w.inv * s.box.get_center()
+	if absf(q.z) > 5.0 or q.z < -0.35 or not Geometry2D.is_point_in_polygon(Vector2(q.x, q.y), poly):
+		return false
+	var lb := w.inv * s.box
+	return lb.position.z <= 0.15 and lb.end.z >= -0.3
+
+
+## Teile, an denen beim Oeffnen der Wand noch gerechnet wurde, und ihre Bruchstuecke. Sonst blieben sie in der Luft stehen.
+func _nachzuegler() -> void:
+	_stellen = _stellen.filter(func(q: Array) -> bool: return q[3] > tick)
+	for s: Solid in hot.duplicate():
+		if s.task >= 0 or s.fresh.size() or not fixed.has(s):
+			continue
+		for q: Array in _stellen:
+			if _hing_an(s, q[0], q[1]):
+				loosen(s, q[2])
+				break
+
+
+## Angefangene Schnitte gelten auf dem geloesten Teil weiter. p: sein Netz, falls es neu berechnet wurde
+func _mitnehmen(s: Solid, o: Loot, p := {}) -> void:
+	var n := Solid.new()
+	n.node = o
+	n.mi = o.mesh_i
+	n.size = o.mesh_i.mesh.get_aabb().get_longest_axis_size()
+	n.fine = s.fine
+	if p.is_empty(): # dasselbe Netz am selben Ort
+		for key: String in ["soup", "g", "wedges", "fresh", "klein", "ebenen", "zug", "frisch"]:
+			n.set(key, s.get(key))
+		n.last_tick = 0
+	else:
+		_inherit(s, n, p, p.center, s.mi.global_basis.get_scale())
+	live[o.get_instance_id()] = n
 
 
 ## Ein fest verbautes Teil ganz aus seiner Befestigung loesen.
@@ -1032,8 +1137,9 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 	if s.ship:
 		s.ship.hurt = true
 	var was := String(s.node.get_meta("was", ""))
-	var flat := s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
-	if was != "" and flat and level.has_mesh(was):
+	var heil := was != "" and level.has_mesh(was) and s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE)
+	heil = heil and s.mi.mesh == load("res://assets/meshes/%s.res" % was) # ein Bruchstueck bleibt ein Bruchstueck
+	if heil:
 		var bx := s.mi.mesh.get_aabb().size
 		var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
 		whole.is_module = true
@@ -1041,10 +1147,15 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		whole.transform = s.mi.global_transform
 		whole.linear_velocity = v
 		level.add_child(whole)
+		if s.g.size():
+			_mitnehmen(s, whole)
 		out = whole
 	else:
 		var all: Dictionary = await Slicer.soup(s.mi.mesh)
 		await Slicer.finish([all], s.mi.global_basis.get_scale(), [false])
+		if s.g.size():
+			all["g"] = s.g
+			all["open"] = s.wedges
 		out = _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, v)
 	_dark(s.node)
 	_durchblick(s)

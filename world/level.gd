@@ -605,6 +605,9 @@ func _run(from: Vector3, to: Vector3, n: int, out: Vector3, slack := 1.13, r := 
 	return _run_pts(p, out, slack, r)
 
 
+var _schellen := {}
+
+
 func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) -> Cable:
 	var c := Cable.strung(p, slack, out, r)
 	c.was_cut.connect(func(w: Vector3) -> void: cable_cut.emit(w))
@@ -616,6 +619,10 @@ func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) ->
 		var x := (along - out * along.dot(out)).normalized()
 		if x == Vector3.ZERO: # Kabel laeuft hier in Richtung des Durchhangs
 			x = out.cross(Vector3.RIGHT if absf(out.x) < 0.9 else Vector3.UP).normalized()
+		var hier := p[k].snapped(Vector3.ONE * 0.02)
+		if _schellen.has(hier): # zwei Kabel stossen hier aneinander und teilen sich die Schelle
+			continue
+		_schellen[hier] = true
 		var m := MeshInstance3D.new()
 		m.mesh = load("res://assets/meshes/kabelschelle.res")
 		m.material_override = Look.variant(2.0)

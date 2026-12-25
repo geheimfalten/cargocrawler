@@ -31,6 +31,7 @@ var away := false                           ## Schiff in Fahrt: hier wird nicht 
 var relief: Array = []                      ## [Rechteck, Hoehe]: aufgesetzte Felder, Wellblech
 var offen: Array[PackedVector2Array] = []   ## vom Rest der Wand getrennt, haengt nur noch an der Nachbarwand
 var pruefen := false                        ## nachsehen, ob am Rand etwas abgetrennt ist
+var los := false                            ## ganz aus dem Verbund geloest (Schacht einer Luke)
 var am_rand := false                        ## ein Schnitt hat den Rand erreicht
 var nachsehen := -1                         ## in diesem Tick den Rand pruefen
 var _umriss: Array[PackedVector2Array] = []
@@ -442,6 +443,7 @@ func slant(poly: PackedVector2Array) -> Vector2:
 
 ## Hintergrundrechnung: Kern aus dem Wandnetz loesen.
 func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace: Pace = null) -> void:
+	var t0 := Time.get_ticks_msec()
 	var s := await Slicer.soup_of(raw, pace)
 	var ws := []
 	for i in poly.size():
@@ -457,7 +459,7 @@ func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace
 		return 1 if Geometry2D.is_point_in_polygon(Vector2(l.x, l.y) - sl * l.z, poly) else 0
 	var parts: Array = await Slicer.divide(s, ws, 2, pick, now, 0.00005, {}, PackedInt32Array(), 0.009, 1, pace)
 	await Slicer.finish(parts, Vector3.ONE, [false, true], pace)
-	out = {"parts": parts, "poly": poly, "sl": sl}
+	out = {"parts": parts, "poly": poly, "sl": sl, "ms": Time.get_ticks_msec() - t0}
 	ready = true
 
 

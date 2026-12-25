@@ -207,8 +207,49 @@ func leitung(a: Vector3, b: Vector3, r: float, medium: String, flick := false, r
 	return n
 
 
+## Mehrere Leitungen vom selben Anschluss laufen oft erst ein Stueck gemeinsam, etwa vom Tank zu drei Triebwerken. Das
+## gemeinsame Stueck wird ein Rohr mit Abzweigen. Sonst laegen dort mehrere Rohre ineinander, jedes mit eigenem Leck.
+static func staemme(leitungen: Array) -> Array:
+	var out := []
+	var gruppen := {}
+	for q: Array in leitungen:
+		var key := "%s|%s" % [q[0], q[1]]
+		if not gruppen.has(key):
+			gruppen[key] = []
+		gruppen[key].push_back([q, 0])
+	for key: String in gruppen:
+		_abzweigen(gruppen[key], (gruppen[key][0][0] as Array)[1], out)
+	return out
+
+
+## Leitungen [q, ab Punkt], die alle hier beginnen, nach ihrem naechsten Punkt aufteilen.
+static func _abzweigen(hier: Array, von: String, out: Array) -> void:
+	var nach := {}
+	for l: Array in hier:
+		var weg: Array = l[0][4]
+		if l[1] + 1 >= weg.size():
+			continue
+		var p := str(Vector3(weg[l[1] + 1][0], weg[l[1] + 1][1], weg[l[1] + 1][2]).snapped(Vector3.ONE * 0.001))
+		if not nach.has(p):
+			nach[p] = []
+		nach[p].push_back(l)
+	for p: String in nach:
+		var zweig: Array = nach[p]
+		var q: Array = zweig[0][0]
+		var i: int = zweig[0][1]
+		if zweig.size() == 1:
+			out.push_back([q[0], von, q[2], q[3], (q[4] as Array).slice(i)])
+			continue
+		var name := "%s/%d" % [von, out.size()]
+		for l: Array in zweig: # endet eine davon genau hier, heisst der Knoten wie ihr Anschluss
+			if l[1] + 2 == (l[0][4] as Array).size():
+				name = l[0][2]
+		out.push_back([q[0], von, name, q[3], (q[4] as Array).slice(i, i + 2)])
+		_abzweigen(zweig.map(func(l: Array) -> Array: return [l[0], l[1] + 1]), name, out)
+
+
 func _leitungen() -> void:
-	for q: Array in plan.d.leitungen:
+	for q: Array in staemme(plan.d.leitungen):
 		var s := netz.strang(q[0], q[1], q[2], q[3])
 		for w: Array in plan.stuecke(q[4]):
 			var raum := zwischenraum((w[0] + w[1]) * 0.5)
