@@ -7,7 +7,7 @@ extends RefCounted
 ##          ware: [Modell, Name, kg, Wert, Satz, alle s, hoechstens], auswurf: Ort am Modell}
 ## straenge [Medium, von, bis, Weg, Luecken]. Weg: Punkte ["Bauplatz", x, z] am Boden oder ["frei", Vector3] in Mondkoordinaten
 
-const Monde := preload("res://proto/monde.gd")
+const Monde := preload("res://orbit/monde.gd")
 const DICK := {"strom": 0.045, "wasser": 0.07}
 const PLAN := {
 	"grube": {
@@ -44,6 +44,7 @@ var _uhr := {}                 ## Geraet -> Sekunden bis zur naechsten Ware
 var _da := {}                  ## Geraet -> [Loot], was noch am Auswurf liegt
 var _licht := []               ## [Lampe, volle Staerke]
 var _fertig := false
+var _kugel: ShaderMaterial
 
 signal laeuft_alles
 
@@ -111,7 +112,15 @@ func _lampen(p: Dictionary) -> void:
 
 
 ## Ohne Strom glimmt die Notbeleuchtung.
-func _schalten(an: bool, _name: String, q: Dictionary) -> void:
+func _schalten(an: bool, name_: String, q: Dictionary) -> void:
+	if q.has("sonne"): # auch die Kugel selbst wird dunkel
+		var g: Netz.Geraet = level.netz.geraete[name_]
+		if is_instance_valid(g.node):
+			var m := g.node.get_child(1) as MeshInstance3D
+			if _kugel == null:
+				_kugel = m.material_override.duplicate()
+			m.material_override = _kugel
+			_kugel.set_shader_parameter("glow_boost", 3.0 if an else 0.04)
 	for x: Array in _licht:
 		if is_instance_valid(x[0]):
 			var gross: bool = (x[0] as OmniLight3D).omni_range > 20.0

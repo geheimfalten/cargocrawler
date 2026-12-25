@@ -1,5 +1,5 @@
 extends SceneTree
-## Backt grobe Schattennetze fuer die Monde. Nach tools/bake.gd -- monde aufrufen: godot --headless --path . -s proto/schattennetz.gd
+## Backt grobe Schattennetze fuer die Monde. Nach tools/bake.gd -- monde aufrufen: godot --headless --path . -s orbit/schattennetz.gd
 
 
 func _initialize() -> void:

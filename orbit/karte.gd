@@ -2,8 +2,8 @@ extends CanvasLayer
 ## Sternenkarte (Taste M): das ganze System als Modell. Ziel waehlen, mit dem Schiff hinfliegen, in dem man gerade sitzt.
 ## Waehrend sie offen ist, steht das Spiel.
 
-const System := preload("res://proto/system.gd")
-const Himmel := preload("res://proto/himmel.gd")
+const System := preload("res://orbit/system.gd")
+const Himmel := preload("res://orbit/himmel.gd")
 var haupt: Node
 var offen := false
 var wahl := 0
@@ -57,7 +57,7 @@ func _ready() -> void:
 	q.size = Vector2(2, 2)
 	sonne.mesh = q
 	var sm := ShaderMaterial.new()
-	sm.shader = load("res://proto/sonne.gdshader")
+	sm.shader = load("res://orbit/sonne.gdshader")
 	sm.set_shader_parameter("farbe", Color(1.0, 0.9, 0.72))
 	sm.set_shader_parameter("kern", 0.24)
 	sonne.material_override = sm
@@ -74,7 +74,7 @@ func _ready() -> void:
 			var r := MeshInstance3D.new()
 			r.mesh = load("res://assets/meshes/hk_ring.res")
 			var rm := ShaderMaterial.new()
-			rm.shader = load("res://proto/ring.gdshader")
+			rm.shader = load("res://orbit/ring.gdshader")
 			rm.set_shader_parameter("hell", 1.6)
 			r.material_override = rm
 			_vp.add_child(r)

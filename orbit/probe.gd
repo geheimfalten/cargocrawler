@@ -1,8 +1,8 @@
 extends SceneTree
-## Messungen zum Orbit-Prototyp: godot --headless --fixed-fps 60 --path . -s proto/probe.gd -- NAME
+## Messungen zum Orbit-Prototyp: godot --headless --fixed-fps 60 --path . -s orbit/probe.gd -- NAME
 ## halt, lauf, schnitt [still], sprung [starr] [vorhalten], kisten [hart], klemm, schaden; mit Fenster: tempo [still], bilder
 ## Gemessen wird am Kahn (a), gerammt vom Schlepper (b). Das Uhrwerk allein prueft uhrprobe.gd.
-const Feld := preload("res://proto/feld.gd")
+const Feld := preload("res://orbit/feld.gd")
 var m: Node
 var p: Player
 var t := 0
@@ -24,7 +24,7 @@ func _initialize() -> void:
 	for x in arg:
 		if x.begins_with("ort") and x.length() > 3:
 			Feld.ort = int(x.substr(3))
-	m = load("res://proto/orbit.tscn").instantiate()
+	m = load("res://orbit/orbit.tscn").instantiate()
 	m.bot = true
 	root.add_child(m)
 

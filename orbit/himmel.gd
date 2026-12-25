@@ -2,8 +2,8 @@ extends Node3D
 ## Himmel eines Orts: Planeten und Monde als echte Koerper weit draussen, wandernde Sonne, Planetenschatten, Staubstroemung.
 ## Der Hauptplanet steht fest am Himmel, Sonne und Sterne ziehen in einem Umlauf einmal herum.
 
-const System := preload("res://proto/system.gd")
-const Uhrwerk := preload("res://proto/uhrwerk.gd")
+const System := preload("res://orbit/system.gd")
+const Uhrwerk := preload("res://orbit/uhrwerk.gd")
 const FERN := 500.0           ## m: so weit weg stehen die Koerper, sie wandern mit der Kamera
 const UMLAUF := 240.0
 const BEGINN := -0.36         ## Anteil des Umlaufs: der erste Schatten kommt nach rund anderthalb Minuten
@@ -27,7 +27,7 @@ var _rel := Vector3.ZERO
 func _ready() -> void:
 	process_priority = 50     # nach der Kamera
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var bild := Image.load_from_file(ProjectSettings.globalize_path("res://proto/sterne.png"))
+	var bild := Image.load_from_file(ProjectSettings.globalize_path("res://orbit/sterne.png"))
 	bild.generate_mipmaps()
 	_sterne = ImageTexture.create_from_image(bild)
 	(env.sky.sky_material as PanoramaSkyMaterial).panorama = _sterne
@@ -39,7 +39,7 @@ func _ready() -> void:
 	q.size = Vector2(2, 2)
 	_scheibe.mesh = q
 	var m := ShaderMaterial.new()
-	m.shader = load("res://proto/sonne.gdshader")
+	m.shader = load("res://orbit/sonne.gdshader")
 	m.render_priority = -2
 	_scheibe.material_override = m
 	_scheibe.extra_cull_margin = 16000.0
@@ -69,7 +69,7 @@ func _satz(nr: int) -> Dictionary:
 			r = MeshInstance3D.new()
 			r.mesh = load("res://assets/meshes/hk_ring.res")
 			var rm := ShaderMaterial.new()
-			rm.shader = load("res://proto/ring.gdshader")
+			rm.shader = load("res://orbit/ring.gdshader")
 			rm.render_priority = -1
 			r.material_override = rm
 			r.extra_cull_margin = 16000.0
@@ -82,7 +82,7 @@ func _satz(nr: int) -> Dictionary:
 
 static func _planet(k: Dictionary, achse: Vector3) -> ShaderMaterial:
 	var s := ShaderMaterial.new()
-	s.shader = load("res://proto/himmel.gdshader")
+	s.shader = load("res://orbit/himmel.gdshader")
 	s.set_shader_parameter("korn", load("res://assets/grunge.png"))
 	s.set_shader_parameter("luft", k.luft)
 	s.set_shader_parameter("glut", k.get("glut", 0.0))
@@ -109,7 +109,7 @@ func _staub_bauen() -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	_stoff = ShaderMaterial.new()
-	_stoff.shader = load("res://proto/staub.gdshader")
+	_stoff.shader = load("res://orbit/staub.gdshader")
 	mi.material_override = _stoff
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.custom_aabb = AABB(Vector3.ONE * -9000, Vector3.ONE * 18000)

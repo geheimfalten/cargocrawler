@@ -5,7 +5,7 @@ extends RefCounted
 ## Ein Bauplatz ist eine Ebene am Mond: Richtung, Abstand vom Mittelpunkt, vorn. Module nennen Ort und Drehung auf dieser Ebene
 ## und versinken 0.4 m. "frei" steht irgendwo im Gelaende, die Hoehe kommt aus dem Netz.
 
-const Boden := preload("res://proto/boden.gd")
+const Boden := preload("res://orbit/boden.gd")
 const SOCKEL := 0.4
 const MONDE := {
 	"grube": {"name": "Grubenmond", "netz": "mo_grube", "r": 26.0, "zug": 0.9, "hohl": 0.0},

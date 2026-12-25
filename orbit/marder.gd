@@ -3,8 +3,8 @@ extends Player
 ## Kraefte wirken weiter echt.
 ## Draussen hat die Duese nur einen kleinen Vorrat.
 
-const Uhrwerk := preload("res://proto/uhrwerk.gd")
-const Monde := preload("res://proto/monde.gd")
+const Uhrwerk := preload("res://orbit/uhrwerk.gd")
+const Monde := preload("res://orbit/monde.gd")
 const SCHWACH := 0.5          ## Schub draussen gegenueber nahe an Waenden
 const VORRAT := 6.0           ## m/s, die eine volle Duese hergibt
 

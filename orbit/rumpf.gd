@@ -2,7 +2,7 @@ extends Node3D
 ## Bewegter Rumpf. Wohin er faehrt, bestimmt allein das Uhrwerk (uhrwerk.gd). Dieser Knoten traegt die genauen, schneidbaren
 ## Teile als bewegte Koerper. Er wird als Letztes im Tick gesetzt: Knoten, Kollision und Marder stimmen dann ueberein.
 
-const Boden := preload("res://proto/boden.gd")
+const Boden := preload("res://orbit/boden.gd")
 const DICKE := 0.14
 const NAH := 20.0             ## m bis zum Rumpf: ab hier ist er echt
 const FERN := 26.0

@@ -2,13 +2,13 @@ extends Level
 ## Ein Ort im Sonnensystem: etwas Stehendes in der Mitte, Schiffe, Wracks, Felsen und Trittsteine auf drei Ringen, dazu
 ## Splitter, die mit der Stroemung ziehen. Bewegung macht das Uhrwerk. Reisen: Das eigene Schiff bleibt, der Ort wechselt.
 
-const Rumpf_ := preload("res://proto/rumpf.gd")
-const Uhrwerk := preload("res://proto/uhrwerk.gd")
-const Wracks := preload("res://proto/wracks.gd")
-const System := preload("res://proto/system.gd")
-const Boden := preload("res://proto/boden.gd")
-const Monde := preload("res://proto/monde.gd")
-const Anlagen := preload("res://proto/anlagen.gd")
+const Rumpf_ := preload("res://orbit/rumpf.gd")
+const Uhrwerk := preload("res://orbit/uhrwerk.gd")
+const Wracks := preload("res://orbit/wracks.gd")
+const System := preload("res://orbit/system.gd")
+const Boden := preload("res://orbit/boden.gd")
+const Monde := preload("res://orbit/monde.gd")
+const Anlagen := preload("res://orbit/anlagen.gd")
 const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
 const MITTE := Vector3(2.4, 1.9, 6.0)
@@ -92,12 +92,12 @@ func _ready() -> void:
 	seed(5)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
 	ship_box = AABB(Vector3(0, -9000, 0), Vector3.ONE)
-	sight = preload("res://proto/sicht.gd").new()
+	sight = preload("res://orbit/sicht.gd").new()
 	add_child(sight)
 	netz = Netz.new()
 	netz.level = self
 	add_child(netz)
-	cutter = preload("res://proto/schnitt.gd").new()
+	cutter = preload("res://orbit/schnitt.gd").new()
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
@@ -111,7 +111,7 @@ func _ready() -> void:
 		uhr.schritt(1.0 / 60.0)
 	for q: Array in neu:
 		_bauen(q[0], q[1])
-	var takt := preload("res://proto/takt.gd").new()
+	var takt := preload("res://orbit/takt.gd").new()
 	takt.feld = self
 	add_child(takt)
 	_licht()

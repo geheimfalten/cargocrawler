@@ -1,7 +1,7 @@
 extends SceneTree
-## Rechnet das Uhrwerk allein durch: godot --headless --path . -s proto/uhrprobe.gd -- [stunden]
-const Uhrwerk := preload("res://proto/uhrwerk.gd")
-const Feld := preload("res://proto/feld.gd")
+## Rechnet das Uhrwerk allein durch: godot --headless --path . -s orbit/uhrprobe.gd -- [stunden]
+const Uhrwerk := preload("res://orbit/uhrwerk.gd")
+const Feld := preload("res://orbit/feld.gd")
 
 
 func _initialize() -> void:

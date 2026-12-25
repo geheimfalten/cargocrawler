@@ -23,4 +23,4 @@ for n,lo,hi,sg in((26000,.05,.45,0),(2600,.5,1.6,.55),(170,5,16,.95)):
 img+=st
 sun=np.array([-.80,.36,.42]); sun/=np.linalg.norm(sun)
 out=np.clip(img,0,1)**(1/2.2); out+=rng.uniform(-.5,.5,out.shape)/255
-Image.fromarray((np.clip(out,0,1)*255).astype('uint8')).save('proto/sterne.png',optimize=False,compress_level=4); print('sky ok')
+Image.fromarray((np.clip(out,0,1)*255).astype('uint8')).save('orbit/sterne.png',optimize=False,compress_level=4); print('sky ok')

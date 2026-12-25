@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdoubi5pq886d"
-path="res://.godot/imported/sterne.png-5b80f7fb66cf0c0cd6f70b2db508c1a7.ctex"
+uid="uid://d4aopej5fqbo8"
+path="res://.godot/imported/sterne.png-cf3a774cdd3ae38ac3c4bf898ef765a5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://proto/sterne.png"
-dest_files=["res://.godot/imported/sterne.png-5b80f7fb66cf0c0cd6f70b2db508c1a7.ctex"]
+source_file="res://orbit/sterne.png"
+dest_files=["res://.godot/imported/sterne.png-cf3a774cdd3ae38ac3c4bf898ef765a5.ctex"]
 
 [params]
 

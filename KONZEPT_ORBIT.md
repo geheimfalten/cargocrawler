@@ -1,6 +1,6 @@
 # Konzept: Orbit und Sonnensystem
 
-Stand: 25.12.2026. Im Spiel mit F4 erreichbar, der Code liegt weiter in `proto/`. Geld kommt mit, Turnbeutel und Bergenetz sind dort noch nicht angeschlossen.
+Stand: 25.12.2026. Im Spiel mit F4 erreichbar, der Code liegt in `orbit/`. Turnbeutel, Geld und Verkauf sind angeschlossen.
 
 ## Worum es geht
 
@@ -52,7 +52,7 @@ Die Stärke folgt aus dem Tempo beim Treffen, die Folge aus der Regel.
 ## Übersetzen
 
 - Eine Marke zeigt den Vorhaltepunkt für einen Sprung mit normalem Tempo.
-- Die **Düse** hat draußen einen kleinen Vorrat (6 m/s). Er füllt sich beim Festhalten in zwei Sekunden, beim Treiben sehr langsam.
+- Die **Düse** hat draußen einen kleinen Vorrat (6 m/s). Er füllt sich beim Festhalten in zwei Sekunden, beim Treiben sehr langsam. Draußen schiebt sie nur halb so stark: Der Sprung kommt aus den Beinen, die Düse korrigiert.
 - Wer danebenspringt, verliert Zeit, stirbt aber nicht.
 
 ## Große Wracks
@@ -102,13 +102,33 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 - **Im Hohlmond ist man schwerelos.** Das stimmt sogar mit der echten Physik überein: Im Inneren einer Kugelschale hebt sich die Anziehung auf.
 - Module haben einheitliche Durchgänge (1,5 x 1,7 m) und lassen sich frei zusammenstecken.
-- Alles ist schneidbar, auch der Mondboden. Ein Schnitt in den Boden löst einen Brocken heraus.
+- Alles ist schneidbar, auch der Mondboden. Er besteht aus 80 Schollen. Liegt eine Schnittform über einer Grenze, werden die Schollen darunter vorher eine.
 - In den Basen liegen Bohrkerne, Erz, Topfpflanzen, ein Radio und Ähnliches. Die kurzen Sätze dazu sind Entwürfe.
 - Gelände, Module, Technik und Einrichtung sind 47 Modelle von Codex.
 
+## Was man dort tut
+
+**Stillgelegte Anlagen:** Auf jedem kleinen Mond steht eine Anlage still. Sie hängt am selben Bordnetz wie die Schiffe. Leitungen liegen offen im Gelände, haben Lücken und lassen sich auch wieder durchschneiden.
+
+| Mond | Was fehlt | Was danach geschieht |
+|---|---|---|
+| Grubenmond | Batteriekern im Reaktor, eine Lücke in der Stromleitung zum Tagebau | Licht in der Basis, der Bohrturm fördert alle 75 Sekunden einen Erzbrocken (60 Cr) |
+| Frostmond | eine Lücke in der Stromleitung über den Steg, eine in der Wasserleitung | der Eisbohrer liefert Eiskerne (35 Cr), das Gewächshaus Pflanzen (45 Cr) |
+| Hohlmond | Batteriekern im Reaktor | die künstliche Sonne geht an, das Gewächshaus wächst |
+
+- **Woher der Batteriekern kommt:** Manche große Wracks haben einen, der Händler verkauft ihn für 104 Cr, und im alten Wrack gibt es zwei. Drahtspule und Schlauchkupplung liegen auf den Monden bereit, wo man sie braucht.
+- **Warum man zurückkehrt:** Die Anlagen fördern weiter, auch wenn man weg ist, bis der Platz voll ist (vier bis sechs Stück).
+- **Ohne Strom** brennt nur Notlicht, im Hohlmond ist es fast dunkel.
+
+**Verkaufen:** Im Heck von Kahn, Schlepper und Tender steht ein Bergekorb. Er zahlt wie das Bergenetz den halben Wert und behält Schiffsteile. Er nimmt nur, was man selbst hineinlegt, keine Ladung, die hineintreibt.
+
+**Händler:** Kontor am Ringplaneten, Krämer am Eismond, Tauschhof im Asteroidengürtel. Sie ziehen als Schiff mit auf den Ringen. Wer durch die Luke fliegt und B drückt, ist an Bord. F4 führt zurück ins Feld.
+
+**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht.
+
 ## Technische Umsetzung
 
-| Datei in `proto/` | Aufgabe |
+| Datei in `orbit/` | Aufgabe |
 |---|---|
 | `uhrwerk.gd` | alle Regeln oben, ohne Szene, lässt sich allein durchrechnen |
 | `rumpf.gd` | bewegter Rumpf aus schneidbaren Teilen, Fernbild ab 26 m Abstand, Folgen von Stößen |
@@ -116,12 +136,13 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | `schnitt.gd`, `werkzeug.gd`, `spur.gd` | Schneiden an fahrenden Schiffen |
 | `wracks.gd` | Bauplan der vier großen Wracks |
 | `system.gd` | Himmelskörper und Orte, hier kommen neue dazu |
-| `monde.gd` | kleine Monde: Bauplätze, was wo steht, Anziehung |
+| `monde.gd`, `boden.gd` | kleine Monde: Bauplätze, was wo steht, Anziehung, Gelände in Schollen |
+| `anlagen.gd` | stillgelegte Anlagen, Leitungen, Ware |
 | `himmel.gd` und Shader | Planeten, Sonne, Schatten, Staub |
 | `karte.gd` | Sternenkarte |
-| `probe.gd`, `uhrprobe.gd`, `messen.sh` | Messungen, am besten auf dem Testserver: `bash tools/server.sh 'bash proto/messen.sh'` |
+| `probe.gd`, `uhrprobe.gd`, `messen.sh` | Messungen, am besten auf dem Testserver: `bash tools/server.sh 'bash orbit/messen.sh'` |
 
-Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`, `monde.gd`, `mond_basis.gd`, `mond_technik.gd` und `mond_innen.gd`, die Aufträge an Codex in `auftraege/`. Nach `tools/bake.gd -- monde` muss `proto/schattennetz.gd` laufen: Es backt die groben Netze, mit denen die Monde Schatten werfen.
+Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`, `monde.gd`, `mond_basis.gd`, `mond_technik.gd` und `mond_innen.gd`, die Aufträge an Codex in `auftraege/`. Nach `tools/bake.gd -- monde` muss `orbit/schattennetz.gd` laufen: Es backt die groben Netze, mit denen die Monde Schatten werfen.
 
 **Warum Fernbilder nötig sind:** Neun Schiffe mit allen Einzelteilen drückten die Bildrate auf unter die Hälfte. Mit Fernbild kostete die Bewegung im Vergleich zum Stand noch rund 3 Prozent.
 
@@ -140,13 +161,16 @@ Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`,
 | Marder zwischen zwei Rümpfen | 15 von 15 Mal frei |
 | 40 lose Kisten, geschlossener Rumpf | alle bleiben nach 8 Stößen drin, in zehn Sekunden ruhiger Fahrt wandern sie höchstens 14 cm |
 | Dasselbe mit harten Stößen | Platten reißen ab, danach fliegen die Kisten hinaus |
-| Sprung, nur abstoßen und treiben | 5 von 6 kommen an |
+| Sprung, nur abstoßen und treiben | 17 von 32 kommen an |
+| Sprung, unterwegs nachgesteuert | 32 von 32, die Düse wird dabei bis auf null leer |
+| Häuser und Gewächshaus im Hohlmond | alle fünf lassen sich betreten |
+| Anlagen auf den drei Monden | laufen nach dem Flicken, stehen nach einem Schnitt, fördern in Abwesenheit |
 | Rundreise durch alle neun Orte | je 24 Sekunden, alle Kisten bleiben an Bord |
 | Landung aus 9 m Höhe auf den drei Monden | nach 6 bis 7 Sekunden, weich, höchstens 0,4 m/s Stoß |
 | Auf dem Mond stehen | in zehn Sekunden höchstens 18 cm Bewegung |
 | Weg durch Schleuse und Knoten in die Räume | auf Gruben- und Frostmond frei, auf dem Hohlmond bis in den Knoten |
-| Schnitt in den Mondboden | Brocken von 60 cm löst sich, aber erst nach rund 16 Sekunden, weil das ganze Gelände ein einziges Teil ist |
-| Anflug auf einen Mond | ein Ruck von 0,2 bis 0,5 s, mitten im Flug |
+| Schnitt in den Mondboden | 30 von 30 Brocken lösen sich, nach 2 bis 5 Sekunden, auch auf Schollengrenzen |
+| Anflug auf einen Mond | längster Ruck auf dem Server 0,06 bis 0,2 s, mitten im Flug |
 
 ## Stufen bis ins Spiel
 
@@ -172,5 +196,4 @@ Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`,
 2. Kostet Reisen etwas, zum Beispiel Treibstoff oder einen Navigationscomputer?
 3. Welche der neun Orte braucht die Geschichte, und wie heißen sie?
 4. Warum ein Umlauf nur vier Minuten dauert, gehört ebenfalls zur Geschichte.
-5. Soll man im Mondboden zügig graben können? Dann muss das Gelände in Stücke geteilt werden.
-6. Wer hat auf den Monden gelebt, und warum sind sie weg? Das gehört zur Geschichte.
+5. Wer hat auf den Monden gelebt, und warum sind sie weg? Das gehört zur Geschichte.

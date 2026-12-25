@@ -5,7 +5,7 @@ var _rumpf: Node3D = null
 
 
 func setup() -> void:
-	seam = preload("res://proto/spur.gd").new()
+	seam = preload("res://orbit/spur.gd").new()
 	seam.level = level
 	level.add_child(seam)
 
@@ -55,7 +55,7 @@ func _split_fixed(s: Solid) -> void:
 	seam.clear_on(s.node)
 	var boden: bool = s.node.has_meta("scholle")
 	_anker_setzen(s)
-	var mit: Variant = s.node.get_meta("anker", null)
+	var mit: Variant = s.node.get_meta("anker") if s.node.has_meta("anker") else null
 	super(s)
 	for q in fixed:
 		if not alt.has(q):

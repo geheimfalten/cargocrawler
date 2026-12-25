@@ -1,9 +1,9 @@
 extends "res://main.gd"
-## Orbit mit Uhrwerk. Im Spiel mit F4 oder F2 erreichbar, allein: godot --path . res://proto/orbit.tscn
+## Orbit mit Uhrwerk. Im Spiel mit F4 oder F2 erreichbar, allein: godot --path . res://orbit/orbit.tscn
 ## K schickt das naechste Schiff auf Rammkurs (nur zum Testen), F4 fuehrt zurueck zum Schiff, F2 zum naechsten Ort.
 
-const Feld := preload("res://proto/feld.gd")
-const Marder := preload("res://proto/marder.gd")
+const Feld := preload("res://orbit/feld.gd")
+const Marder := preload("res://orbit/marder.gd")
 var _basis_alt := Basis.IDENTITY
 var _schiff_alt: Node3D = null
 var _anzeige: Label
@@ -22,7 +22,7 @@ func _ready() -> void:
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
 	level = Feld.new()
 	add_child(level)
-	var himmel := preload("res://proto/himmel.gd").new()
+	var himmel := preload("res://orbit/himmel.gd").new()
 	himmel.feld = level
 	himmel.env = env
 	himmel.sonne = level._sun
@@ -44,7 +44,7 @@ func _ready() -> void:
 	view = PlayerView.new()
 	view.p = p
 	add_child(view)
-	tool = preload("res://proto/werkzeug.gd").new()
+	tool = preload("res://orbit/werkzeug.gd").new()
 	tool.p = p
 	tool.cutter = level.cutter
 	scanner = Scanner.new()
@@ -63,10 +63,10 @@ func _ready() -> void:
 	_stand_laden()
 	hud.help = false
 	ui.add_child(hud)
-	katalog = preload("res://proto/katalog_feld.gd").new()
+	katalog = preload("res://orbit/katalog_feld.gd").new()
 	katalog.haupt = self
 	add_child(katalog)
-	karte = preload("res://proto/karte.gd").new()
+	karte = preload("res://orbit/karte.gd").new()
 	karte.haupt = self
 	add_child(karte)
 	rucksack = preload("res://rucksack.gd").new()
