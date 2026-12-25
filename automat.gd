@@ -31,7 +31,8 @@ static var gemerkt := {}             ## Schiff -> {regeln, text}
 
 var haupt: Node
 var werk: Stellwerk
-var level: Pruefschiff
+var level: Level
+var extra := {}                      ## was automatikraum.gd ins Level gesetzt hat: {raum, regeln}
 var regeln: Array = []               ## {wenn, ist, geraet, key, wert, zurueck, an, aktiv, alt, seit}
 var text := "WILLKOMMEN AN BORD"
 var fuehler: Array[Netz.Geraet] = []
@@ -61,9 +62,12 @@ func _ready() -> void:
 	werk = level.netz
 	_norm = _schrift(400)
 	_fett = _schrift(700)
-	for q: Dictionary in level.plan.d.module:
+	extra = level.get_meta("automatik", {"raum": {}, "regeln": []})
+	for q: Dictionary in level.plan.d.get("module", []):
 		if werk.geraete.has(q.name):
-			_raum[werk.geraete[q.name]] = String(q.raum)
+			_raum[werk.geraete[q.name]] = String(q.get("raum", ""))
+	for n: String in extra.raum:
+		_raum[werk.geraete[n]] = extra.raum[n]
 	for s: Stellwerk.Stellung in werk.stellungen.values():
 		if s.g.node == null:
 			continue
@@ -83,7 +87,7 @@ func _ready() -> void:
 			regeln.push_back(r.duplicate())
 	else:
 		text = level.plan.d.get("laufschrift", text)
-		for q: Dictionary in level.plan.d.get("regeln", []):
+		for q: Dictionary in (level.plan.d.get("regeln", []) as Array) + (extra.regeln as Array):
 			regeln.push_back(regel(q.wenn, int(q.ist), q.geraet, q.key, int(q.wert), bool(q.get("zurueck", true))))
 	while regeln.size() < REGELN:
 		regeln.push_back({})
@@ -219,7 +223,10 @@ func _bilanz() -> Array:
 ## Alles, was sich schalten laesst: [Geraet, Schluessel, Titel, Stufen]
 func ziele() -> Array:
 	var out := []
-	for g: Netz.Geraet in haupt.zentrale.geraete:
+	var da: Array = haupt.zentrale.geraete
+	if da.is_empty(): # kein Zentralcomputer an Bord: alles, wohin das eigene Signal reicht
+		da = werk.stellungen.values().map(func(s: Stellwerk.Stellung) -> Netz.Geraet: return s.g).filter(func(g: Netz.Geraet) -> bool: return is_instance_valid(g.node) and erreichbar(g))
+	for g: Netz.Geraet in da:
 		if g == rechner or g.leitet.has("strom"):
 			continue
 		for q: Array in haupt.zentrale.stellbar(g):
@@ -238,7 +245,7 @@ func ziel(r: Dictionary) -> Array:
 func erreichbar(g: Netz.Geraet) -> bool:
 	if rechner == null or not rechner.laeuft or g.koerper and not Netz.heil(g.node):
 		return false
-	var da := werk._lauf("daten", [rechner.braucht.get("daten", "")])
+	var da := werk._lauf("daten", [rechner.braucht.get("daten", rechner.gibt.get("daten", ""))])
 	return haupt.zentrale._kabel(g).any(func(x: String) -> bool: return da.has(x))
 
 
@@ -436,14 +443,14 @@ func _bild_plan(f: Control) -> void:
 	var lo := Vector2.INF
 	var hi := -Vector2.INF
 	var p := func(w: Vector3) -> Vector2: return Vector2(-w.z, w.x)
-	for q: Array in level.plan.d.raeume:
+	for q: Array in _raeume():
 		var b: AABB = level.rooms[q[0]]
 		for e: Vector3 in [b.position, b.end]:
 			lo = lo.min(p.call(e))
 			hi = hi.max(p.call(e))
 	var m := minf(r.size.x / (hi.x - lo.x), r.size.y / (hi.y - lo.y))
 	var o := r.get_center() - (lo + hi) * 0.5 * m
-	for q: Array in level.plan.d.raeume:
+	for q: Array in _raeume():
 		var b: AABB = level.rooms[q[0]]
 		var k := Rect2(p.call(b.position) * m + o, Vector2.ZERO).expand(p.call(b.end) * m + o)
 		var heiss := fuehler.any(func(g: Netz.Geraet) -> bool: return _raum.get(g, "") == q[0] and stand[g].meldet and g.laeuft)
@@ -459,6 +466,11 @@ func _bild_plan(f: Control) -> void:
 		var at: Vector2 = p.call(haupt.p.com) * m + o
 		f.draw_arc(at, 13.0, 0, TAU, 24, WARN, 4.0, true)
 		_wort(f, at + Vector2(20, 8), "du", 24, WARN)
+
+
+## [Name, Titel] der Raeume. Das alte Wrack nennt keine, dort zaehlen die mit Fuehlern.
+func _raeume() -> Array:
+	return level.plan.d.raeume if level.plan.d.has("raeume") else (extra.raum as Dictionary).values().reduce(func(a: Array, r: String) -> Array: return a if a.any(func(q: Array) -> bool: return q[0] == r) else a + [[r, r]], [])
 
 
 func _bild_fuehler(f: Control) -> void:

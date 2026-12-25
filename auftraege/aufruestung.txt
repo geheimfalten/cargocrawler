@@ -1,0 +1,7 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Sieh dir als Qualitätsmaß auch models/werft_pulte.gd und models/ruine_technik.gd an. Du modellierst für ein Spiel in Schwerelosigkeit, die Dinge müssen aus der Nähe gut aussehen. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Datei models/aufruestung.gd: zwei Aufrüstungen, die im Ladenregal stehen. ids():
+au_duesenpatrone (0.3 x 0.34 x 0.2, Zusatztank für einen Düsenrucksack: zwei nebeneinander stehende Druckflaschen in Flaschengrün mit cremefarbenen Schultern, gemeinsames Manometer oben, Schnellkupplung, Tragbügel und zwei Schellen; Vorderseite nach -Z),
+au_schneidkopf (0.36 x 0.22 x 0.18, Brennerkopf für einen Plasmaschneider in einer offenen flachen Transportschale: langer Düsenhals mit Kühlrippen, Keramikspitze, Fokusring in Stahlblau, aufgewickeltes kurzes Kabel mit Stecker; Vorderseite nach -Z).
+Stil: gebrauchte Industrie, robust, geflickt, Farben Stahlblau, Creme, Flaschengrün, wenig Orange. Maße Breite x Höhe x Tiefe in m genau einhalten, Unterseite eben, 2000 bis 5000 Dreiecke.
+
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.

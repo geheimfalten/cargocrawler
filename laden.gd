@@ -8,6 +8,7 @@ extends Node3D
 const Bildschirm := preload("res://bildschirm.gd")
 const GLAS_KASSE := [Vector3(0, 0.16, -0.31), 0.0, Vector2(0.52, 0.30)]
 const Wert := preload("res://wert.gd")
+const AUFRUESTUNG := {"au_tragegestell": "tragegestell", "au_duesenpatrone": "duesenvorrat", "au_schneidkopf": "schneidtiefe"} ## Modell -> Name in player/ausruestung.gd
 const AUFFUELLEN := 720.0             ## so viele Sekunden bleibt ein verkaufter Platz leer
 const HOLT := 0.45                   ## naeher am alten Platz gilt als zurueckgelegt
 
@@ -77,7 +78,7 @@ func _auslegen() -> void:
 	var liste: Array = level.plan.d.get("ware", [])
 	for nr in liste.size():
 		var q: Dictionary = liste[nr]
-		if _weg.has(nr) or q.id == "au_tragegestell" and haupt.rucksack.gestell:
+		if _weg.has(nr) or not _im_angebot(q.id):
 			continue
 		if not level.has_mesh(q.id) or not _werte.has(q.id):
 			push_warning("Ware ohne Modell oder Wert: " + q.id)
@@ -94,6 +95,11 @@ func _auslegen() -> void:
 		ware.push_back(l)
 		if q.has("tag"):
 			_schildchen(level.plan.v(q.tag), float(q.tw), "%d Cr" % preis(q.id), 0.05 if q.art == "klein" else 0.075)
+
+
+## Aufruestungen: jede nur einmal, und erst, wenn sie im Spiel etwas bewirkt (handel.json, "wirkt").
+func _im_angebot(id: String) -> bool:
+	return not AUFRUESTUNG.has(id) or not Ausruestung.hat.has(AUFRUESTUNG[id]) and AUFRUESTUNG[id] in daten.wirkt
 
 
 func _schildchen(at: Vector3, w: float, t: String, hoch: float) -> void:
@@ -356,10 +362,24 @@ func bedienen(g: Netz.Geraet) -> void:
 	barschaft += s - gut
 	for l in z:
 		_gehoert_dir(l)
+	var eingebaut := false
 	for l in z:
+		if not AUFRUESTUNG.has(l.id):
+			continue
+		eingebaut = true
 		if l.id == "au_tragegestell":
 			haupt.rucksack.gestell_nehmen(l)
-			return
+			continue
+		Ausruestung.nimm(AUFRUESTUNG[l.id])
+		haupt.hud.say("%s eingebaut" % Ausruestung.ALLES[AUFRUESTUNG[l.id]], 5.0)
+		if l.get_meta("im_beutel", false):
+			haupt.rucksack.leeren(func(x: Loot) -> bool: return x == l)
+		else:
+			if haupt.p.held == l:
+				haupt.p.drop()
+			l.queue_free()
+	if eingebaut:
+		return
 	haupt.hud.say("Bezahlt: %d Cr%s" % [s, ", davon %d Cr Gutschrift" % gut if gut else ""], 4.0)
 
 

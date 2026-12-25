@@ -7,15 +7,17 @@ extends CanvasLayer
 const BEUTEL := "h_turnbeutel"
 const LANG := 0.55                   ## laengere Teile passen nicht hinein
 const FELD := 0.16                   ## so gross ist ein Feld in Metern, fuer Teile ohne Angabe in items.json
-const RUECKEN := Vector3(0, 0.27, 0.1)
 const ZELLE := 0.105                 ## Feld in der Auslage
 
 static var gepaeck := {}             ## {beutel, inhalt, hand}: reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 
-static var gestell := false           ## Tragegestell gekauft: 24 statt 12 Felder
-
-var SPALTEN := 6 if gestell else 4
-var REIHEN := 4 if gestell else 3
+## Mit dem Tragegestell 24 statt 12 Felder
+var SPALTEN: int:
+	get:
+		return 6 if gestell() else 4
+var REIHEN: int:
+	get:
+		return 4 if gestell() else 3
 var haupt: Node
 var _angekommen := false
 var beutel: Loot                     ## null, solange keiner gefunden ist
@@ -81,11 +83,13 @@ static func aus_daten(d: Dictionary) -> Loot:
 	return l
 
 
+static func gestell() -> bool:
+	return Ausruestung.hat.has("tragegestell")
+
+
 ## An der Kasse bezahlt: Das Gestell kommt auf den Ruecken, der Beutel haengt darin.
 func gestell_nehmen(l: Loot) -> void:
-	gestell = true
-	SPALTEN = 6
-	REIHEN = 4
+	Ausruestung.nimm("tragegestell")
 	if haupt.p.held == l:
 		haupt.p.drop()
 	for q in inhalt.duplicate(): # wer es im Beutel zur Kasse getragen hat
@@ -96,11 +100,11 @@ func gestell_nehmen(l: Loot) -> void:
 	_gestell_zeigen()
 	_wiegen()
 	_neu()
-	haupt.hud.say("Tragegestell: Dein Beutel fasst jetzt 24 Felder" if _hat else "Tragegestell gekauft. Es passt an deinen Beutel", 5.0)
+	haupt.hud.say("Tragegestell: 24 Felder, und ein Modul passt außen dran" if _hat else "Tragegestell gekauft. Es passt an deinen Beutel", 5.0)
 
 
 func _gestell_zeigen() -> void:
-	if not gestell or not is_instance_valid(beutel) or beutel.mesh_i.has_node("gestell") or not ResourceLoader.exists("res://assets/meshes/au_tragegestell.res"):
+	if not gestell() or not is_instance_valid(beutel) or beutel.mesh_i.has_node("gestell") or not ResourceLoader.exists("res://assets/meshes/au_tragegestell.res"):
 		return
 	var m := MeshInstance3D.new()
 	m.name = "gestell"
@@ -118,8 +122,10 @@ func packen() -> void:
 	var h: Loot = haupt.p.held as Loot if is_instance_valid(haupt.p.held) else null
 	if h and h != beutel and not h.has_meta("behalten") and not h.has_meta("sold") and h.mounts.is_empty() and not h.freeze:
 		hand = als_daten(h)
+	var a := _heil(haupt.p.traglast.teil)
+	var last := als_daten(a) if a else {}
 	var drin := inhalt.map(func(q: Dictionary) -> Dictionary: return {"platz": q.platz, "mass": q.mass, "teile": (q.teile as Array).map(func(l: Loot) -> Dictionary: return als_daten(l))})
-	gepaeck = {"beutel": _hat, "leer": _leer_kg, "inhalt": drin, "hand": hand} if _hat or hand.size() else {}
+	gepaeck = {"beutel": _hat, "leer": _leer_kg, "inhalt": drin, "hand": hand, "last": last} if _hat or hand.size() or last.size() else {}
 
 
 func _auspacken() -> void:
@@ -151,6 +157,12 @@ func _auspacken() -> void:
 			inhalt.push_back({"teile": teile, "platz": q.platz, "mass": q.mass})
 		_wiegen()
 		_neu()
+	if (g.get("last", {}) as Dictionary).size():
+		var a := aus_daten(g.last)
+		a.position = haupt.p.chest.global_transform * Vector3(0, 0.6, 0.3)
+		haupt.level.add_child(a)
+		if not haupt.p.traglast.anhaengen(a):
+			a.linear_velocity = haupt.p.vel
 	if (g.hand as Dictionary).size():
 		var l := aus_daten(g.hand)
 		l.position = haupt.p.chest.global_transform * Vector3(0, -0.15, -0.9)
@@ -431,7 +443,7 @@ func absetzen(in_die_pfote := true) -> void:
 ## Platz auf dem Ruecken: flach zwischen den Schultern, Oeffnung nach vorn.
 func _sitz() -> Transform3D:
 	var c: Transform3D = haupt.p.chest.global_transform
-	return Transform3D(c.basis.orthonormalized() * Basis(Vector3.RIGHT, -PI * 0.5), c * RUECKEN)
+	return Transform3D(c.basis.orthonormalized() * Basis(Vector3.RIGHT, -PI * 0.5), c * haupt.p.bau.ruecken)
 
 
 func _physics_process(dt: float) -> void:
@@ -553,11 +565,42 @@ func waehlen(d: int) -> void:
 		_neu()
 
 
+## Das Ziel kann im selben Bild zerschnitten worden sein.
+func _heil(x: Variant) -> Loot:
+	return x as Loot if is_instance_valid(x) and x is Loot else null
+
+
+## Zu gross fuer den Beutel: aussen ans Tragegestell. Unbezahlte Ware nicht, sonst uebersieht sie die Kasse.
+func _ans_gestell(l: Loot) -> bool:
+	if not gestell() or l.has_meta("ware") or l.mesh_i.mesh.get_aabb().get_longest_axis_size() <= LANG:
+		return false
+	var warum: String = haupt.p.traglast.hindernis(l)
+	if warum != "":
+		haupt.hud.say(warum, 2.5)
+	elif haupt.p.traglast.anhaengen(l):
+		haupt.hud.say("%s hängt am Gestell. T nimmt es wieder ab" % l.title, 3.0)
+	return true
+
+
+## Leere Pfoten und nichts zum Einstecken im Blick: Das Modul kommt vom Gestell in die Pfoten.
+func _vom_gestell(ziel: Loot) -> bool:
+	var l := _heil(haupt.p.traglast.teil)
+	if l == null or ziel and ziel != l:
+		return false
+	haupt.p.traglast.abnehmen()
+	haupt.p.grab(l, l.size)
+	return true
+
+
 func taste(k: Key) -> bool:
 	match k:
 		KEY_T:
-			var hand := haupt.p.held as Loot if haupt.p.held is Loot else null
-			var ziel: Loot = hand if hand else haupt.hud.target
+			var hand := _heil(haupt.p.held)
+			var ziel := hand if hand else _heil(haupt.hud.target)
+			if hand and hand.id != BEUTEL and _ans_gestell(hand):
+				return true
+			if hand == null and _vom_gestell(ziel):
+				return true
 			if ziel and ziel.id == BEUTEL and not ziel.piece and not auf:
 				aufsetzen(ziel)
 			elif not auf:
@@ -697,10 +740,8 @@ func _malen() -> void:
 	var matt := Color(0.75, 0.82, 0.84)
 	if haupt.rig:
 		return
-	var hand := haupt.p.held as Loot if haupt.p.held is Loot else null
-	var ziel: Loot = hand if hand else haupt.hud.target
-	if ziel and not is_instance_valid(ziel):
-		ziel = null
+	var hand := _heil(haupt.p.held)
+	var ziel := hand if hand else _heil(haupt.hud.target)
 	if beutel and is_instance_valid(beutel):
 		if auf:
 			_wort(Vector2(134, gr.y - 38), "Beutel: %d von %d Feldern, %s" % [felder(), SPALTEN * REIHEN, _kg(beutel.kg)], 14, matt)

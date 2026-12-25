@@ -92,7 +92,7 @@ func _los() -> void:
 	ok("Tragegestell hängt im Laden", t != null)
 	await nimm(t)
 	m.laden.bedienen(m.laden.kasse)
-	ok("gekauft für 450 Cr: 24 Felder", m.hud.credits == 250 and r.SPALTEN * r.REIHEN == 24 and r.gestell)
+	ok("gekauft für 450 Cr: 24 Felder", m.hud.credits == 250 and r.SPALTEN * r.REIHEN == 24 and Ausruestung.hat.has("tragegestell"))
 	await warte(5)
 	# Unbezahlt mitnehmen
 	var d := ware("r_drahtspule")

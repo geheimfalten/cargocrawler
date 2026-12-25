@@ -6,7 +6,7 @@
  "erholt_s": 240,
  "gutschrift": 1.1,
  "kredit": 300,
- "werte": {"au_tragegestell": [391, 3.5, "ausruestung", "Tragegestell"], "frachtcontainer": [60, 120, "container", "Frachtcontainer"], "schubduese": [480, 30, "modul", "Schubdüse SD-10"], "navcomputer": [380, 9, "modul", "Navigationscomputer NC-1"], "batteriekern": [90, 14, "modul", "Batteriekern B-1"], "cockpit": [620, 55, "modul", "Cockpitkanzel"], "r_drahtspule": [12, 1.2, "flickzeug", "Drahtspule"], "schlauchkupplung": [12, 1.6, "flickzeug", "Schlauchkupplung"], "hl_schrottwuerfel": [30, 90, "schrott", "Schrottwürfel"]},
+ "wirkt": ["tragegestell"], "werte": {"au_duesenpatrone": [521, 4.2, "ausruestung", "Düsenpatrone"], "au_schneidkopf": [782, 2.1, "ausruestung", "Schneidkopf"], "au_tragegestell": [391, 3.5, "ausruestung", "Tragegestell"], "frachtcontainer": [60, 120, "container", "Frachtcontainer"], "schubduese": [480, 30, "modul", "Schubdüse SD-10"], "navcomputer": [380, 9, "modul", "Navigationscomputer NC-1"], "batteriekern": [90, 14, "modul", "Batteriekern B-1"], "cockpit": [620, 55, "modul", "Cockpitkanzel"], "r_drahtspule": [12, 1.2, "flickzeug", "Drahtspule"], "schlauchkupplung": [12, 1.6, "flickzeug", "Schlauchkupplung"], "hl_schrottwuerfel": [30, 90, "schrott", "Schrottwürfel"]},
  "haendler": {
   "kontor": {"kasse": 900, "kauft": {"modul": 1.1}, "sonst": 0.6},
   "kraemer": {"kasse": 400, "kauft": {"persoenlich": 1.2, "elektronik": 1.1, "komponente": 1.1, "nahrung": 1.1}, "sonst": 0.8},
