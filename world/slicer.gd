@@ -906,14 +906,15 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		o.c.append_array(pc)
 		o.uv.append_array(pu)
 		o.uv2.append_array(pw)
+	var fugen := _fugen(v, gruppen, eps, kerf) if kerf > 0.0 else {}
 	var boden := []
 	if g.is_empty(): # Wand: der Schnitt geht immer ganz durch, nach Material in der Tiefe muss niemand suchen
 		v = PackedVector3Array()
 	for k in ws.size():
-		await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, null, boden)
+		await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, null, boden, fugen)
 	_boeden(parts, boden, now, eps, back)
 	if kerf > 0.0:
-		_ecken(parts, gruppen, kerf, eps)
+		_ecken(parts, gruppen, kerf, eps, fugen)
 	# Schnittfuge: nur Ecken, an denen wirklich zwei Stuecke aneinandergrenzen, weichen zurueck
 	if back.size():
 		for k in n:
@@ -1023,9 +1024,40 @@ static func _klaeren(unklar: Array, v: PackedVector3Array, plain: Array[PackedIn
 			_zuteilen(f, q, m, u[2], blatt, wn, wd, parts, rim, edges, eps, kerf)
 
 
+## Laeuft ein Schnitt dicht an einer gleichgerichteten Flaeche entlang, bleibt dort nur eine duenne Schicht stehen. Weicht die
+## Schnittflaeche weiter zurueck, als die Schicht dick ist, kommt sie auf der anderen Seite wieder heraus, und man sieht ins
+## Innere. Dort wird die Fuge schmaler. [Ebene, Seite] -> Fuge, nur wo sie von der vollen abweicht
+static func _fugen(v: PackedVector3Array, gruppen: Array, eps: float, kerf: float) -> Dictionary:
+	var out := {}
+	for k in gruppen.size():
+		if gruppen[k].is_empty():
+			continue
+		var n: Vector3 = gruppen[k][0].n
+		var d: float = gruppen[k][0].d
+		var box: AABB = gruppen[k][0].box
+		for w: Dictionary in gruppen[k]:
+			box = box.merge(w.box)
+		box = box.grow(kerf * 1.5)
+		for t in range(0, v.size(), 3):
+			var a := n.dot(v[t]) - d
+			if absf(a) > kerf * 1.5:
+				continue
+			var b := n.dot(v[t + 1]) - d
+			var c := n.dot(v[t + 2]) - d
+			var side := signf(a + b + c)
+			var dick := minf(absf(a), minf(absf(b), absf(c)))
+			if maxf(absf(b), absf(c)) > kerf * 1.5 or dick < eps * 2.0 or dick > kerf * 1.2 or signf(a) != side or signf(b) != side or signf(c) != side:
+				continue
+			var fn := (v[t + 1] - v[t]).cross(v[t + 2] - v[t])
+			if absf(fn.dot(n)) < fn.length() * 0.9 or not box.intersects(AABB(v[t], Vector3.ZERO).expand(v[t + 1]).expand(v[t + 2])):
+				continue
+			out[[k, side]] = minf(out.get([k, side], kerf), dick * 0.4)
+	return out
+
+
 ## Schnittflaechen: Randkanten beider Seiten einsammeln, orientieren, an den Knicken schliessen und fuellen.
 ## paare != null: nur nachsehen, welche Teile durch Material verbunden sind. boden sammelt die Kanten am Grund blinder Schnitte.
-static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Dictionary, haupt: int, ganz: PackedVector3Array, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0, pace: Pace = null, paare: Variant = null, boden: Array = []) -> void:
+static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Dictionary, haupt: int, ganz: PackedVector3Array, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0, pace: Pace = null, paare: Variant = null, boden: Array = [], fugen := {}) -> void:
 	if edges.is_empty():
 		return
 	var w: Dictionary = gruppen[k][0]
@@ -1063,7 +1095,7 @@ static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Di
 			var pb: Vector3 = e[2]
 			if paare == null and kerf > 0.0 and part >= kerf_from:
 				for key: Array in [[part, a], [part, b]]:
-					_weichen(back, key, n * side * kerf)
+					_weichen(back, key, n * side * (fugen.get([k, side], kerf) as float))
 			# Material liegt links der Kante
 			if n.cross(pb - pa).dot(e[4]) > 0.0:
 				var h := pa
@@ -1079,7 +1111,7 @@ static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Di
 			var seg: Array = segs[part]
 			if seg.size() < 2:
 				continue
-			var base := n * ((w.d as float) + (side * kerf if part >= kerf_from else 0.0))
+			var base := n * ((w.d as float) + (side * (fugen.get([k, side], kerf) as float) if part >= kerf_from else 0.0))
 			var nn := -n * side
 			var o: Dictionary = parts[part]
 			if kerf > 0.0 and part >= kerf_from:
@@ -1164,7 +1196,7 @@ static func _weichen(back: Dictionary, key: Array, weg: Vector3) -> void:
 
 ## Stossen zwei Schnittflaechen im Winkel aneinander, ruecken beide um die Fuge zurueck. Ihre gemeinsame Kante muss mit,
 ## sonst steht am Stueck ein Grat ueber und in der Ecke des Lochs klafft ein Spalt.
-static func _ecken(parts: Array, gruppen: Array, kerf: float, eps: float) -> void:
+static func _ecken(parts: Array, gruppen: Array, kerf: float, eps: float, fugen := {}) -> void:
 	var snap := eps * 6.0
 	for o: Dictionary in parts:
 		if not o.has("kappen"):
@@ -1177,7 +1209,7 @@ static func _ecken(parts: Array, gruppen: Array, kerf: float, eps: float) -> voi
 		var v: PackedVector3Array = o.v
 		for q: Array in kappen:
 			var n: Vector3 = gruppen[q[0]][0].n
-			var eigen := n * (q[1] as float) * kerf
+			var eigen := n * (q[1] as float) * (fugen.get([q[0], q[1]], kerf) as float)
 			var nachbarn := []
 			for j: int in seite:
 				if j == q[0] or seite[j] == 0.0 or absf(n.dot(gruppen[j][0].n)) > 0.97:
@@ -1199,7 +1231,7 @@ static func _ecken(parts: Array, gruppen: Array, kerf: float, eps: float) -> voi
 						continue
 					for b: Dictionary in gruppen[j]:
 						if in_quad(b, p, kerf * 2.0):
-							weg += m * (seite[j] as float) * kerf
+							weg += m * (seite[j] as float) * (fugen.get([j, seite[j]], kerf) as float)
 							break
 				if weg != Vector3.ZERO:
 					v[i] += weg
