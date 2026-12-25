@@ -1,0 +1,11 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Du modellierst für ein Spiel, die Teile müssen aus der Nähe gut aussehen. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Es geht um Wahrzeichen an verschiedenen Orten eines Sonnensystems. Jeder Ort hat genau eines, an dem man ihn aus 60 m Entfernung erkennt und auf dem man landen kann. Verlassene Industrie, gebraucht, glaubwürdig, klare Silhouette.
+Datei models/orte.gd, je 4000 bis 16000 Dreiecke. ids():
+od_ringschuerfer (12.0 x 6.0 x 9.0, Schürfkahn der Ringe: breites Maul bei -Z mit Zahnwalze, Sieb und Förderband, zwei Bunker, kleine Kanzel oben),
+od_eisfaenger (14.0 x 10.0 x 4.0, Eisernte über dem Eismond: Rahmen mit drei großen Fangnetzen aus dicken Stäben, ein Brocken Eis hängt noch darin, Schmelztank in der Mitte),
+od_schwefelturm (6.0 x 16.0 x 6.0, Pumpstation über dem Vulkanmond: Gitterturm, gelb verkrustete Rohre, drei Hitzeschilde wie Teller, Kabine),
+od_spiegel (16.0 x 16.0 x 3.0, Sonnenspiegel nahe der Sonne: sechseckiger Rahmen mit 19 sechseckigen Spiegelfeldern, drei fehlen, eines gebrochen, hinten Speichen und Nabe),
+od_relais (7.0 x 9.0 x 7.0, Funkrelais am Rand des Systems: große Schüssel mit Loch, Gittermast, Batteriekästen, ein abgeknickter Ausleger),
+od_boje (1.4 x 2.2 x 1.4, Wegboje mit Warnlicht, Griffbügeln und Solarstreifen).
+Maße Breite x Höhe x Tiefe in m einhalten, die Mitte liegt im Ursprung. Der Spieler kann alles in jedem Winkel zerschneiden: geschlossene, dicke Körper bauen (Stäbe mindestens 0.06 m, Bleche mindestens 0.05 m), keine einseitigen Flächen, keine frei schwebenden Einzelteile, alles berührt sich. Farbwelt: ausgeblichenes Graugrün, Creme, stahlblaues Gerippe (5d7480), Rost, kräftiges Orange (ea7a26) nur für Halterungen und Warnkanten, schwarzes Gummi. Keine echten Firmennamen, Logos, Hoheitszeichen oder Flaggen.
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.

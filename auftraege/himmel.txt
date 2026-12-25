@@ -1,0 +1,16 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Du modellierst für ein Spiel, die Teile müssen aus der Nähe gut aussehen. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Es geht um Himmelskörper, die man vom Orbit aus groß am Himmel und auf einer Sternenkarte sieht. Sie werden im Spiel skaliert, Licht und Atmosphäre macht ein eigener Shader. Das Modell liefert Form und Farbe.
+Datei models/himmel.gd. ids(), alle mit Radius genau 1.0 m um den Ursprung (Gelände höchstens 3 Prozent darüber oder darunter), wenn nichts anderes steht:
+hk_felsmond (dicht verkraterter grauer Mond, dunkle Lavaebenen auf einer Seite, zwei junge Krater mit hellen Strahlen),
+hk_eismond (weiß und blassblau, glatt, mit langem Netz aus rostroten Rissen und wenigen Kratern, helle Polkappe),
+hk_vulkanmond (schwefelgelb, ocker und schwarz, Lavaflüsse, runde Calderen, zwei glühende Flecken),
+hk_wuestenplanet (rostrot bis sandfarben, langes verzweigtes Schluchtensystem am Äquator, Dünenfelder, kleine helle Polkappen),
+hk_ozeanplanet (tiefblaues Meer, grünbraune Inselketten mit hellem Küstensaum, Eis an den Polen, keine Wolken),
+hk_glutplanet (fast schwarze Kruste, Netz glühender Spalten),
+hk_eisriese (glatte Kugel, blasse türkise Bänder mit einem dunklen Sturm),
+hk_ringplanet (glatte, um 6 Prozent abgeplattete Kugel, Breitenbänder in Ocker, Creme, Rotbraun und Graublau mit wellig verwirbelten Rändern, ein ovaler Sturm),
+hk_ring (flacher Ring in der XZ-Ebene, Innenradius 1.35, Außenradius 2.30, 0.006 dick, oben und unten Flächen: 60 bis 90 konzentrische Bahnen mit eigener Farbe von Eisgrau bis Staubbraun, zwei echte breite Lücken und mehrere sehr dunkle Bahnen, 144 Seiten),
+hk_zwerg (Zwergplanet, kartoffelförmig 1.0 x 0.8 x 0.75, zwei große Krater, graubraun mit hellem Eis in Kraterböden).
+Bauweise der Kugeln: Ikosaeder mit gemeinsamen Punkten fünfmal unterteilt (20480 Dreiecke), Punkte auf den Radius gebracht, verformt durch FastNoiseLite mit festem Seed und echte Krater. Farben pro Punkt aus mehreren Lagen Rauschen, damit nichts nach glatter Spielzeugkugel aussieht: große Regionen, mittlere Flecken, feine Körnung. Übergabe mit raw(points, indices, 60.0, colors). Glühendes als eigene Farbe hell orange (ff7a20), kein Leuchtwert nötig. Die Unterteilung einmal als gemeinsame Hilfsfunktion schreiben. Ein Körper darf beim Bauen höchstens etwa drei Sekunden dauern. Nicht recenter() aufrufen, die Mitte ist schon im Ursprung.
+
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.

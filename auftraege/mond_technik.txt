@@ -1,0 +1,21 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Du modellierst für ein Spiel, die Teile müssen aus der Nähe gut aussehen. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Es geht um die Technik rund um Mondbasen auf sehr kleinen Monden: Bergbau, Eisbohrung, Landeplatz.
+Datei models/mond_technik.gd, je 3000 bis 14000 Dreiecke. ids():
+mt_landeplatz (12.0 x 1.2 x 12.0, achteckige Landeplattform auf kurzen Beinen, Gitterrost und Platten, Lichter am Rand, verblasster Kreis, eine Rampe, versengte Mitte),
+mt_bohrturm (5.0 x 11.0 x 5.0, Bohrturm als Gittermast mit Antrieb oben, Gestänge bis zum Boden, Schlammbecken, Bedienbühne auf 2 m Höhe),
+mt_foerderband (1.6 x 3.6 x 9.0, schräges Förderband von Bodennähe bei -Z bis 3.4 m Höhe bei +Z, Gurt mit liegengebliebenem Gestein, Stützen, Schutzbügel),
+mt_silo (3.6 x 7.0 x 3.6, Erzsilo mit Trichter auf vier Beinen, Leiter, Füllstandsfenster, seitlich aufgerissene Stelle),
+mt_brecher (4.0 x 3.6 x 4.4, Gesteinsbrecher mit offenem Trichter oben und zwei Zahnwalzen, Schwungrad, Auswurf bei +Z),
+mt_solarfeld (7.0 x 2.6 x 4.0, zwei Reihen geneigter Solartafeln auf Gestell, eine Tafel gebrochen, Kabelkasten),
+mt_funkmast (3.0 x 9.0 x 3.0, Gittermast mit zwei Schüsseln, Rundstrahler, Warnlicht, Abspannseile als dicke Stäbe innerhalb der Maße),
+mt_kriecher (3.2 x 2.8 x 5.2, Mondfahrzeug auf sechs großen Drahtgitterrädern, Kabine vorn bei -Z mit offener Tür an +X, innen begehbar mit zwei Sitzen, hinten Ladefläche mit Kranarm),
+mt_reaktor (3.4 x 3.0 x 3.4, kleiner Reaktor unter Abschirmhaube mit acht Kühlrippen, Leuchtring türkis, Kabelanschlüsse),
+mt_tank (2.4 x 2.8 x 5.0, liegender Drucktank auf Sattel, Armaturen, Beulen),
+mt_leuchte (0.7 x 3.4 x 0.7, Lampenmast mit nach unten gerichteter warmer Leuchte, Solarzelle oben, Kabel am Fuß),
+mt_eisbohrer (4.4 x 8.0 x 4.4, Dreibein mit Kernbohrer, Bohrkerne aus blauem Eis in einem Gestell, Heizschlangen),
+mt_bruecke (2.0 x 1.8 x 12.0, Steg über eine Spalte: Fachwerk, Gitterrostboden, Geländer, in der Mitte eine Bodenplatte abgerutscht; frei begehbar auf 1.3 Breite),
+mt_kunstsonne (4.4 x 4.4 x 4.4, künstliche Sonne für das Innere eines hohlen Mondes: große warme Leuchtkugel mit hohem Leuchtwert in einem Käfig aus drei gekreuzten Ringen, sechs Anschlussflansche bei den sechs Achsenenden),
+mt_strebe (0.9 x 0.9 x 14.0, Gitterträger entlang Z mit Flanschplatten an beiden Enden, Kabelstrang),
+mt_haengehaus (4.6 x 5.0 x 4.6, Hütte, die mit der Unterseite an der Wand sitzt: zwei Ebenen, unten Durchgang 1.5 x 1.7 frei bei -Z, Balkon oben bei +Z, innen hohl mit Leiteröffnung 1.0 x 1.0 zwischen den Ebenen, Wellblech und Holzimitat, Topfpflanzen).
+Maße Breite x Höhe x Tiefe (X x Y x Z) in m auf 5 cm genau einhalten, Mitte im Ursprung, recenter() darf die Maße nicht verschieben. +Y oben, die Unterseite steht auf dem Boden; die untersten 0.4 m sind ein Sockel, der etwas im Boden versinkt. Der Spieler ist ein 1.2 m langer, 0.4 m dicker Marder und kann alles in jedem Winkel zerschneiden: geschlossene, dicke Körper bauen (Stäbe mindestens 0.06 m, Bleche mindestens 0.05 m, Wände 0.12 m), keine einseitigen Flächen, keine frei schwebenden Einzelteile, alles berührt sich. Hohles hat innen und außen eine Fläche. Farbwelt: ausgeblichenes Creme und Graugrün (d8d2c2, a3a39a), stahlblaues Gerippe (5d7480), Rost (7a5038), kräftiges Orange (ea7a26) nur für Halterungen und Warnkanten, Ocker, schwarzes Gummi, Staub am Fuß. Verlassen, gebraucht, alltäglich, nicht düster. Keine echten Firmennamen, Logos, Hoheitszeichen oder Flaggen.
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.

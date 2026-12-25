@@ -1,0 +1,80 @@
+extends Cutter
+## Schneider fuer bewegte Ruempfe. Schnittbahnen liegen schon in Koerperkoordinaten, hier kommen nur Halt, Tempo und Zugehoerigkeit dazu.
+
+var _rumpf: Node3D = null
+
+
+func setup() -> void:
+	seam = preload("res://proto/spur.gd").new()
+	seam.level = level
+	level.add_child(seam)
+
+
+var _anker: Array = []         ## Weltpunkte, an denen das gerade geteilte Stueck haelt
+var _weite := 0.95
+
+
+func _anchored(p: Vector3) -> bool:
+	if _rumpf == null:
+		return false
+	if _anker.is_empty():
+		return _rumpf.haelt(p)
+	for a: Vector3 in _anker:
+		if a.distance_squared_to(p) < _weite * _weite:
+			return true
+	return false
+
+
+## Woran haengt das Teil? Grosse Wrackteile an ihren Ankern, Einzelstuecke an ihrem groessten Rest.
+func _anker_setzen(s: Solid) -> void:
+	_anker = []
+	_weite = 0.95
+	if s.node.has_meta("anker"):
+		for a: Vector3 in s.node.get_meta("anker"):
+			_anker.push_back(s.node.global_transform * a)
+	elif _rumpf.einzeln:
+		var zahl := {}
+		for i in range(0, s.g.p.size(), 2):
+			zahl[s.comp[i]] = zahl.get(s.comp[i], 0) + 1
+		var best: int = zahl.keys().reduce(func(x: int, y: int) -> int: return x if zahl[x] >= zahl[y] else y)
+		_weite = 0.002
+		for i in range(0, s.g.p.size(), 2):
+			if s.comp[i] == best and _anker.size() < 4:
+				_anker.push_back(s.mi.global_transform * (s.g.p[i] as Vector3))
+
+
+func _split_fixed(s: Solid) -> void:
+	_rumpf = s.node.get_parent().get_parent()
+	var alt := fixed.duplicate()
+	var stuecke := pieces.duplicate()
+	seam.clear_on(s.node)
+	_anker_setzen(s)
+	var mit: Variant = s.node.get_meta("anker", null)
+	super(s)
+	for q in fixed:
+		if not alt.has(q):
+			if mit != null:
+				q.node.set_meta("anker", mit)
+			_rumpf.uebernehmen(q)
+	for l in pieces:
+		if not stuecke.has(l):
+			l.linear_velocity += _rumpf.tempo(l.global_position)
+			l.angular_velocity += _rumpf.w
+	_rumpf = null
+
+
+## Der Strahl vom letzten Tick gilt am Rumpf, nicht in der Welt: er faehrt mit.
+var _mit: Node3D = null
+var _mit_xf := Transform3D.IDENTITY
+
+
+func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void:
+	var r: Node3D = level.player.schiff
+	if joined and r and r == _mit:
+		var zug := r.global_transform * _mit_xf.affine_inverse()
+		last_a = zug * last_a
+		last_b = zug * last_b
+	_mit = r
+	if r:
+		_mit_xf = r.global_transform
+	super(a, b, joined, skip, dt)

@@ -1,0 +1,20 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Du modellierst für ein Spiel, die Teile müssen aus der Nähe gut aussehen. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Es geht um große Wrackstücke, die im Orbit eines Ringplaneten langsam aneinander vorbeiziehen. Man springt darauf, kriecht hinein und zerlegt sie. Alt, ausgeblichen, zerrissen.
+Datei models/gross_b.gd. ids():
+Wrackstück 3, offenes Rumpfsegment eines Frachters, Achse entlang Z:
+gr_spant (11.0 x 8.0 x 0.5, achteckiger Ringspant als Doppel-T-Profil, Bolzenlöcher, innen frei auf 9.8 x 6.8),
+gr_spant_bruch (11.0 x 8.0 x 0.8, wie gr_spant, aber das obere rechte Viertel fehlt, Enden gezackt und verbogen),
+gr_schale_oben (7.0 x 0.9 x 8.4, Hüllenfeld für das Dach, außen Platten mit Fugen, innen Längssicken, ein gezackter Riss etwa 1.6 x 3.0 frei),
+gr_schale_seite (0.9 x 5.0 x 8.4, Hüllenfeld für die Seite, verbeult, mit drei Bullaugenöffnungen Durchmesser 0.7 frei),
+gr_deck (9.6 x 0.4 x 8.4, Zwischendeck aus Trägern und Gitterplatten, eine Platte fehlt: Loch 2.0 x 2.0 frei, eine Platte ist hochgebogen, höchstens bis 0.4 Gesamthöhe),
+gr_kiel (1.2 x 1.2 x 16.6, Kielträger als Fachwerkkasten mit Leitungen),
+gr_zelle (4.0 x 2.8 x 5.0, noch heile Kabine als Kasten mit 0.12 dicker Wand, innen hohl, Türöffnung 1.2 x 2.0 frei bei -Z, ein Fenster 1.0 x 0.7 frei bei +X, innen Koje und Spind an der Wand, Tapete aus ausgeblichenem Creme und Orange).
+Wrackstück 4, Bogen eines Wohnrings:
+gw_segment (5.2 x 3.6 x 6.0, Gangröhre mit abgerundet rechteckigem Querschnitt, an beiden Z-Enden offen, innen frei auf 3.8 x 2.6, außen Rippen, Rohre und zwei Fensterbänder, innen Handläufe und Bodenrinne),
+gw_segment_bruch (5.2 x 3.6 x 5.0, wie gw_segment, aber bei -Z aufgerissen, Decke halb weg, Zungen nach außen gebogen),
+gw_gelenk (5.4 x 3.8 x 1.6, keilförmiges Zwischenstück: an +X 1.6 tief, an -X nur 0.5 tief, symmetrisch zur Mitte bei z = 0, innen frei wie gw_segment, orange Spannklauen),
+gw_speiche (1.9 x 1.9 x 9.0, Verbindungsröhre als Gitterträger um ein Rohr, das Rohr ist hohl und auf 1.2 Durchmesser frei),
+gw_nabe (4.6 x 4.6 x 5.0, Nabe mit Andockring bei -Z, 1.4 Durchmesser frei bis ins hohle Innere, seitlich bei -X eine Öffnung 1.3 Durchmesser für die Speiche),
+gw_solar (9.0 x 0.5 x 3.2, geknickter Solarflügel, viele Zellen zerbrochen, Mast entlang X, dick genug zum Festhalten).
+Maße Breite x Höhe x Tiefe (X x Y x Z) in m auf 5 cm genau einhalten, die Mitte des Modells liegt im Ursprung, denn die Teile werden nach festen Koordinaten zusammengesetzt und müssen dann aneinanderstoßen. Genannte freie Öffnungen und Innenräume müssen wirklich frei sein, der Spieler (0.4 m dick, 1.2 m lang) schwebt hindurch. Der Spieler kann alles in jedem Winkel zerschneiden: geschlossene, dicke Körper bauen (Bleche mindestens 0.05 m, Hüllen 0.10 m), keine einseitigen Flächen, keine frei schwebenden Einzelteile, alles berührt sich. Hohles bekommt innen und außen eine Fläche. Farbwelt: ausgeblichenes Graugrün und Grau (a3a39a, 8d8f89), stahlblaues Gerippe (5d7480), Rost (7a5038) an Kanten und Rissen, blankes Metall an frischen Bruchstellen, kräftiges Orange (ea7a26) nur für Halterungen und Warnkanten, schwarzes Gummi. Treibstoffleitungen rot (c03a30), Strom gelb (d9a92e). Keine echten Firmennamen, Logos, Hoheitszeichen oder Flaggen. Je Teil 1500 bis 12000 Dreiecke. Sieh dir als Beispiel für die Bauart an (nur lesen): models/wrack_bruch.gd und docs/bilder/bruchzeichnung.jpg.
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.
