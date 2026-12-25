@@ -123,6 +123,18 @@ In Schiffen nach [SCHIFFBAU.md](SCHIFFBAU.md) lässt sich ein ausgebautes Modul 
 
 **Das eigene Schiff** (`tools/plan_eigner.py`) ist ein Kutter mit fünf leeren Plätzen, genau den Teilen von der Bergeliste. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Dazu kommen Cockpit, kleiner Tank und Schubdüse. Ansehen mit `ort=pruefschiff plan=eigner`. Den Weg dorthin im Spiel baut die Levelsitzung ein.
 
+## Technik fürs Level
+
+`world/zusatznetz.gd` hängt Technik an beliebigem Ort ans Bordnetz, auch über mehrere Sektionen. Stand 25.12.2026: gebaut, aber noch nicht im Spiel geprüft.
+
+| Teil | Mit Strom | Ohne Strom | Weitere Lösung |
+|---|---|---|---|
+| **Schachtlüfter** | bläst durch den Schacht und stößt den Marder zurück | läuft langsam aus | ein Teil ab 12 kg hineinwerfen, dann klemmt er. Oder den Rotor zerschneiden |
+| **Schleuse** | fährt auf | bleibt, wie sie ist | Flügel aufschneiden |
+| **Verteiler** | versorgt die Lampen seiner Räume | Raum dunkel | |
+
+Die Kabel bestehen aus einzelnen Stücken und lassen sich überall kappen und flicken.
+
 ## Aussehen: Industrieruine
 
 **Leitbild:** Eine Werkshalle, die fliegen musste. Schwere Träger, offene Technik, jede Leitung greifbar. Die Ordnung stammt von den Erbauern, das Durcheinander von Jahrzehnten Betrieb. Beides muss man unterscheiden können.

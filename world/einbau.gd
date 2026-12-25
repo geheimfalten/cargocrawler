@@ -156,3 +156,92 @@ func _anschliessen(g: Netz.Geraet, l: Loot, a: Dictionary) -> void:
 		Pruefschiff._netz_zuletzt(l)
 		if not l.child_order_changed.is_connected(Pruefschiff._netz_zuletzt):
 			l.child_order_changed.connect(Pruefschiff._netz_zuletzt.bind(l), CONNECT_DEFERRED)
+
+
+# --- Merken ueber den Ortswechsel -------------------------------------------------------------------------
+
+## Diese Plaetze waren im Plan leer. Beim eigenen Schiff sind das die fuenf Teile von der Bergeliste.
+func fehlend() -> PackedStringArray:
+	var out := PackedStringArray()
+	for p in plaetze:
+		if p.q.get("leer", false) and frei(p):
+			out.push_back(p.q.titel)
+	for q: Dictionary in level.plan.d.module:
+		if q.has("voll") and int(q.voll) == 0:
+			var g: Netz.Geraet = level.netz.geraete[q.name]
+			if not g.faecher.any(func(f: Steckfach) -> bool: return f.drin != null):
+				out.push_back(g.titel)
+	return out
+
+
+## Sitzen alle Teile? Ob die Triebwerke laufen, sagt netz.geraete.triebwerk_sb.laeuft.
+func vollstaendig() -> bool:
+	return fehlend().is_empty()
+
+
+## Was auf welchem Platz sitzt, nur einfache Werte: laesst sich speichern.
+func stand() -> Dictionary:
+	var out := {"plaetze": {}, "faecher": {}}
+	for p in plaetze:
+		if frei(p):
+			out.plaetze[p.q.name] = null
+			continue
+		var l: Loot = level._modul[p.q.name]
+		out.plaetze[p.q.name] = {"modell": l.id, "titel": l.title, "kg": l.kg, "wert": l.value}
+	for g: Netz.Geraet in level.netz.geraete.values():
+		if g.faecher.size():
+			out.faecher[g.name] = g.faecher.map(func(f: Steckfach) -> Variant: return null if f.drin == null else {"modell": f.drin.id, "titel": f.drin.title, "kg": f.drin.kg, "wert": f.drin.value})
+	return out
+
+
+## Einen gemerkten Stand wiederherstellen, am besten gleich nach dem Aufbau.
+func setzen(s: Dictionary) -> void:
+	for p in plaetze:
+		if not (s.get("plaetze", {}) as Dictionary).has(p.q.name):
+			continue
+		var soll: Variant = s.plaetze[p.q.name]
+		if not frei(p):
+			var l: Loot = level._modul[p.q.name]
+			if soll != null and soll.modell == l.id:
+				l.kg = soll.kg
+				l.value = soll.wert
+				continue
+			_weg(l)
+			level._modul.erase(p.q.name)
+			if p.geraet:
+				p.geraet.node = null
+		if soll != null:
+			einsetzen(p, _bauen(soll, p.xf))
+	for name_: String in s.get("faecher", {}):
+		if not level.netz.geraete.has(name_):
+			continue
+		var faecher: Array = (level.netz.geraete[name_] as Netz.Geraet).faecher
+		for k in mini(faecher.size(), (s.faecher[name_] as Array).size()):
+			var f: Steckfach = faecher[k]
+			var soll: Variant = s.faecher[name_][k]
+			if (f.drin == null) == (soll == null):
+				continue
+			if soll == null:
+				_weg(f.drin)
+				f.drin = null
+			else:
+				f.setzen(_bauen(soll, f.global_transform))
+	level.netz.rechnen()
+
+
+func _bauen(q: Dictionary, xf: Transform3D) -> Loot:
+	var l := Loot.make(q.modell, q.titel, q.kg, int(q.wert), "")
+	l.is_module = true
+	l.transform = xf
+	level.add_child(l)
+	return l
+
+
+func _weg(l: Loot) -> void:
+	for m in l.mounts:
+		for q: Dictionary in level.brackets.duplicate():
+			if is_same(q.node, m):
+				level.brackets.erase(q)
+		m.queue_free()
+	l.mounts.clear()
+	l.queue_free()
