@@ -22,6 +22,7 @@ var glow_light: OmniLight3D
 var mesh_i: MeshInstance3D
 var hold := 1.0              ## so viel haelt an der letzten Schnittebene noch zusammen
 var share := 1.0             ## Anteil am urspruenglichen Bauteil (1 = heil)
+var versatz := Vector3.ZERO  ## so weit ist der Ursprung durch Schnitte gewandert: was am Koerper haftet, rechnet es heraus
 var piece := false           ## abgeschnittenes Stueck
 var data := {}               ## Netz eines Stuecks, siehe Slicer
 var forms: Array[Shape3D] = []

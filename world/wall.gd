@@ -15,9 +15,10 @@ var shapes: Array[CollisionShape3D] = []
 var rects: Array[Rect2] = []
 var blobs: Array[PackedVector2Array] = []   ## Schlitze, Loecher und Tueroeffnungen
 var holes: Array[PackedVector2Array] = []   ## was wirklich fehlt
+var kerne: Array = []                       ## [Umriss, Versatz pro Meter Tiefe] der Loecher, nicht am Wandrand gestutzt: schraeg geschnitten, schraeg offen
 var last := Vector2.INF
 var last_tick := -9
-var dir := Vector3.ZERO
+var quelle := Vector3.ZERO                  ## von hier kam der Strahl zuletzt
 var queue: Array = []                       ## herausgetrennte Umrisse, die noch gerechnet werden
 var task := -1
 var out := {}
@@ -31,7 +32,9 @@ var relief: Array = []                      ## [Rechteck, Hoehe]: aufgesetzte Fe
 var offen: Array[PackedVector2Array] = []   ## vom Rest der Wand getrennt, haengt nur noch an der Nachbarwand
 var pruefen := false                        ## nachsehen, ob am Rand etwas abgetrennt ist
 var am_rand := false                        ## ein Schnitt hat den Rand erreicht
+var nachsehen := -1                         ## in diesem Tick den Rand pruefen
 var _umriss: Array[PackedVector2Array] = []
+var _kante: Array = []
 
 
 static func area2(p: PackedVector2Array) -> float:
@@ -56,7 +59,8 @@ func height(p: Vector2) -> float:
 	return z
 
 
-## Strahl a-b. Liefert den Durchstosspunkt auf der Wand oder INF.
+## Strahl a-b. Liefert den Durchstosspunkt auf der Wand oder INF. Durch ist er, wenn er hinten herauskommt oder an der
+## Stirnseite: eine Tuerlaibung ist nur 40 cm tief, flache Strahlen verlassen sie an der Hinterkante.
 func hit(a: Vector3, b: Vector3) -> Vector2:
 	if away:
 		return Vector2.INF
@@ -64,13 +68,18 @@ func hit(a: Vector3, b: Vector3) -> Vector2:
 	var q := inv * b
 	var hi := maxf(p.z, q.z)
 	var lo := minf(p.z, q.z)
-	if hi < 0.0 or lo > -0.16:
+	if hi < 0.0 or lo >= 0.0:
 		return Vector2.INF
+	if lo > -0.16:
+		var ende := p if p.z < q.z else q
+		for r in rects:
+			if r.has_point(Vector2(ende.x, ende.y)):
+				return Vector2.INF
 	var t := p.z / (p.z - q.z)
 	var x := p.lerp(q, t)
 	for r in rects:
 		if r.grow(0.3).has_point(Vector2(x.x, x.y)):
-			dir = dir.lerp((q - p).normalized(), 0.2) if last_tick >= 0 and dir != Vector3.ZERO else (q - p).normalized()
+			quelle = a
 			side = signf(p.z + 0.08)
 			return Vector2(x.x, x.y)
 	return Vector2.INF
@@ -93,22 +102,156 @@ func _rand(p: Vector2) -> Array:
 	return [tief, aus]
 
 
-## Der Strahl kommt von einer Nachbarwand herueber: der Schlitz beginnt schon am Rand.
-func rein(h: Vector2) -> void:
+## Wo der verlaengerte Strahl die Wandebene trifft, auch neben der Wand oder zu weit weg
+func _ebene(a: Vector3, b: Vector3) -> Vector2:
+	var p := inv * a
+	var q := inv * b
+	if absf(p.z - q.z) < 1e-4:
+		return Vector2.INF
+	var t := p.z / (p.z - q.z)
+	if t < 0.0 or t > 4.0:
+		return Vector2.INF
+	var x := p.lerp(q, t)
+	return Vector2(x.x, x.y)
+
+
+## Vom Punkt p auf der Wand zum Strahl daneben: der Punkt ein Stueck jenseits des Rands, den er dabei ueberquert. INF, wenn
+## er die Wand nicht ueber den Rand verlaesst, sondern nur nicht tief genug reicht.
+func _hinaus(p: Vector2, a: Vector3, b: Vector3) -> Vector2:
+	var r := _rand(p)
+	var x := _ebene(a, b)
+	if x == Vector2.INF or (_rand(x)[0] as float) >= 0.0:
+		return r[1] if r[0] < 0.03 else Vector2.INF
+	var d := (x - p).normalized()
+	for k in 16:
+		var q := p + d * 0.02 * k
+		if (_rand(q)[0] as float) < 0.0:
+			return q + d * 0.08
+	return Vector2.INF
+
+
+## Der Strahl kommt von einer Nachbarwand herueber: der Schlitz beginnt schon am Rand. a, b: Strahl im letzten Tick
+func rein(h: Vector2, a: Vector3, b: Vector3) -> void:
 	last = h
-	var r := _rand(h)
-	if r[0] < 0.3:
-		last = r[1]
+	var x := _hinaus(h, a, b)
+	if x != Vector2.INF:
+		last = x
 		draw(h)
+		last = h
 		am_rand = true
 
 
 ## Der Strahl wandert auf eine Nachbarwand: Schlitz bis ueber den Rand ziehen.
-func raus() -> void:
-	var r := _rand(last)
-	if r[0] < 0.3:
-		draw(r[1])
+func raus(a: Vector3, b: Vector3) -> void:
+	var x := _hinaus(last, a, b)
+	if x != Vector2.INF:
+		draw(x)
 		am_rand = true
+
+
+## Der Strahl schwenkt der Laenge nach durch die Wand, etwa an einer Tuerlaibung, auf die man von vorn schaut. Er kommt nie
+## auf der Rueckseite heraus, trennt sie aber: der Schlitz liegt dort, wo die ueberstrichene Flaeche die Wandmitte schneidet.
+func quer(a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3) -> bool:
+	if away:
+		return false
+	var q := [inv * a0, inv * b0, inv * b1, inv * a1]
+	var tief := false
+	var flach := true
+	for k: int in [0, 3]:
+		var d: Vector3 = (q[1] if k == 0 else q[2]) - q[k]
+		flach = flach and absf(d.z) < d.length() * 0.35
+	if not flach:
+		return false
+	var s := []
+	for k in 4:
+		var u: Vector3 = q[k] + Vector3(0, 0, 0.08)
+		var v: Vector3 = q[(k + 1) % 4] + Vector3(0, 0, 0.08)
+		if (u.z < 0.0) != (v.z < 0.0):
+			var x := u.lerp(v, u.z / (u.z - v.z))
+			s.push_back(Vector2(x.x, x.y))
+	if s.size() != 2:
+		return false
+	var alt := last
+	for r in rects:
+		var c := Cutter._clip(AABB(Vector3(r.position.x - 0.08, r.position.y - 0.08, -1), Vector3(r.size.x + 0.16, r.size.y + 0.16, 2)), Vector3(s[0].x, s[0].y, 0), Vector3(s[1].x, s[1].y, 0))
+		if c.is_empty():
+			continue
+		last = Vector2(c[0].x, c[0].y)
+		draw(Vector2(c[1].x, c[1].y))
+		tief = true
+	last = alt
+	return tief
+
+
+## Weg vom Punkt a in Richtung d, bis der Strahl die Wand ganz durchquert hat, -1 wenn er sie nicht trifft.
+func durch(a: Vector3, d: Vector3) -> float:
+	var p := inv * a
+	var v := inv.basis * d
+	var weit := -1.0
+	for r in rects:
+		var c := Cutter._clip(AABB(Vector3(r.position.x, r.position.y, -0.17), Vector3(r.size.x, r.size.y, 0.17)), p, p + v * 6.0)
+		if c.is_empty():
+			continue
+		var m: Vector3 = (c[0] + c[1]) * 0.5
+		if holes.any(func(h: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(Vector2(m.x, m.y), h)):
+			continue
+		weit = maxf(weit, p.distance_to(c[1]))
+	return weit
+
+
+## Punkte am aeusseren Rand der Wand, alle 3 cm: [Ort, Richtung nach aussen]
+func kante() -> Array:
+	if _kante.is_empty():
+		for r in rects:
+			for s: Array in [[r.position, Vector2(r.end.x, r.position.y), Vector2(0, -1)], [Vector2(r.position.x, r.end.y), r.end, Vector2(0, 1)], [r.position, Vector2(r.position.x, r.end.y), Vector2(-1, 0)], [Vector2(r.end.x, r.position.y), r.end, Vector2(1, 0)]]:
+				var n := maxi(1, ceili((s[0] as Vector2).distance_to(s[1]) / 0.03))
+				for k in n:
+					var p := (s[0] as Vector2).lerp(s[1], (k + 0.5) / n)
+					var aus: Vector2 = p + (s[2] as Vector2) * 0.01
+					if not rects.any(func(o: Rect2) -> bool: return o.grow(0.002).has_point(aus)):
+						_kante.push_back([p, s[2]])
+	return _kante
+
+
+## Ein herausgetrennter Umriss ohne das, was ueber die Wand hinausragt. Eine Wand mit Tuer besteht aus mehreren Rechtecken:
+## ein Stueck um die Tuerecke liegt auf zweien oder dreien davon. Liefert [Flaechen, umschliesst eine Oeffnung].
+func beschneiden(poly: PackedVector2Array) -> Array:
+	var aus: Array[PackedVector2Array] = []
+	var offnung := false
+	for r in rects:
+		var g := r.grow(0.002)
+		for neu: PackedVector2Array in Geometry2D.intersect_polygons(poly, PackedVector2Array([g.position, Vector2(g.end.x, g.position.y), g.end, Vector2(g.position.x, g.end.y)])):
+			var k := 0
+			while k < aus.size():
+				var m := Geometry2D.merge_polygons(aus[k], neu)
+				var voll := m.filter(func(q: PackedVector2Array) -> bool: return not Geometry2D.is_polygon_clockwise(q))
+				if voll.size() == 1:
+					offnung = offnung or m.size() > 1
+					neu = voll[0]
+					aus.remove_at(k)
+					k = 0
+				else:
+					k += 1
+			aus.push_back(neu)
+	return [aus.filter(func(q: PackedVector2Array) -> bool: return absf(area2(q)) > 0.0005), offnung]
+
+
+## Umriss eines Lochs, dort wo er am Wandrand endet ein Stueck darueber hinaus. Sonst wanderte bei einem schraegen Loch der
+## Rand mit in die Tiefe, und hinten bliebe ein Streifen stehen.
+func ueber_rand(poly: PackedVector2Array, weit: float) -> PackedVector2Array:
+	var out_ := poly
+	var s := signf(area2(poly))
+	for i in poly.size():
+		var a := poly[i]
+		var b := poly[(i + 1) % poly.size()]
+		var n := Vector2(b.y - a.y, a.x - b.x).normalized() * s
+		var m := (a + b) * 0.5 + n * 0.02
+		if a.distance_to(b) < 0.005 or rects.any(func(r: Rect2) -> bool: return r.has_point(m)):
+			continue
+		for q: PackedVector2Array in Geometry2D.merge_polygons(out_, PackedVector2Array([a - n * 0.004, b - n * 0.004, b + n * weit, a + n * weit])):
+			if not Geometry2D.is_polygon_clockwise(q) and absf(area2(q)) >= absf(area2(out_)):
+				out_ = q
+	return out_
 
 
 ## Welche Stuecke sind vom groessten Rest getrennt, haben also nur noch Kontakt zum Wandrand?
@@ -271,26 +414,30 @@ static func _dp(p: PackedVector2Array) -> PackedVector2Array:
 	return a
 
 
-## Verbliebene Wandflaeche als Trapeze.
-func area() -> Array:
+## Verbliebene Wandflaeche als Trapeze, vorn (z = 0) oder hinten.
+func area(z := 0.0) -> Array:
 	var seg := []
 	for r in rects:
 		var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 		for i in 4:
 			seg.push_back([c[i], c[(i + 1) % 4]])
-	if holes.is_empty():
+	if kerne.is_empty():
 		return rects.map(func(r: Rect2) -> Array: return [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-	for h in holes:
+	for k: Array in kerne:
+		var h: PackedVector2Array = k[0]
+		var weg: Vector2 = k[1] * z
 		for i in h.size():
-			seg.push_back([h[(i + 1) % h.size()], h[i]])
+			seg.push_back([h[(i + 1) % h.size()] + weg, h[i] + weg])
 	return Slicer.fill(seg, 0.0005)
 
 
-## Schraeger Durchstoss: Versatz der Hinterseite pro Meter Tiefe.
-func slant() -> Vector2:
-	if absf(dir.z) < 0.25:
+## Schraeger Durchstoss: Versatz der Hinterseite pro Meter Tiefe, gesehen vom Schneider auf die Mitte des Stuecks.
+func slant(poly: PackedVector2Array) -> Vector2:
+	var m := _box(poly).get_center()
+	var d := (Vector3(m.x, m.y, 0) - inv * quelle).normalized()
+	if absf(d.z) < 0.25:
 		return Vector2.ZERO
-	return Vector2(dir.x, dir.y) / dir.z
+	return Vector2(d.x, d.y) / d.z
 
 
 ## Hintergrundrechnung: Kern aus dem Wandnetz loesen.
@@ -328,11 +475,13 @@ func _steht(p: Vector2) -> bool:
 ## Kollision nach einem Loch neu aufbauen: Vorder- und Rueckseite plus Lochrand.
 func rebuild() -> void:
 	var f := PackedVector3Array()
-	for z: Array in area():
-		for d: float in [0.0, -0.2]:
+	for d: float in [0.0, -0.2]:
+		for z: Array in area(d):
 			for i: int in [0, 1, 2, 0, 2, 3]:
 				f.push_back(frame * Vector3(z[i].x, z[i].y, d))
-	for h in holes:
+	for k0: Array in kerne:
+		var h: PackedVector2Array = k0[0]
+		var weg: Vector2 = k0[1] * -0.2
 		var aussen := 1.0 if area2(h) > 0.0 else -1.0
 		for i in h.size():
 			var e0 := h[i]
@@ -342,9 +491,12 @@ func rebuild() -> void:
 			for k in n:
 				var a := e0.lerp(e1, float(k) / n)
 				var b := e0.lerp(e1, (k + 1.0) / n)
-				if not _steht((a + b) * 0.5 + quer): # die Kante liegt im Nachbarloch oder am Wandrand: dort ist nichts mehr
+				var m := (a + b) * 0.5 + quer
+				if not _steht(m) and not (weg != Vector2.ZERO and not rects.any(func(r: Rect2) -> bool: return r.has_point(m)) and rects.any(func(r: Rect2) -> bool: return r.has_point(m + weg))): # die Kante liegt im Nachbarloch oder am Wandrand: dort ist nichts mehr
 					continue
-				for q: Vector3 in [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b.x, b.y, -0.2), Vector3(a.x, a.y, 0), Vector3(b.x, b.y, -0.2), Vector3(a.x, a.y, -0.2)]:
+				var a2 := a + weg
+				var b2 := b + weg
+				for q: Vector3 in [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b2.x, b2.y, -0.2), Vector3(a.x, a.y, 0), Vector3(b2.x, b2.y, -0.2), Vector3(a2.x, a2.y, -0.2)]:
 					f.push_back(frame * q)
 	for c in shapes:
 		c.queue_free()

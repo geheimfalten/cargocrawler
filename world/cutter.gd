@@ -122,16 +122,20 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 		_mark(s, a, b, vor)
 	for w in level.walls:
 		var h := w.hit(a, b)
+		if joined and (h == Vector2.INF or w.last_tick != tick - 1) and w.quer(last_a, last_b, a, b):
+			w.am_rand = true
+			w.nachsehen = tick + 2
+			if not hot_walls.has(w):
+				hot_walls.push_back(w)
 		if h == Vector2.INF:
 			if joined and w.last_tick == tick - 1:
-				w.raus()
+				w.raus(a, b)
 			continue
 		if w.last_tick == tick - 1 and joined:
 			w.draw(h)
 		else:
-			w.dir = w.inv.basis * (b - a).normalized()
 			if joined:
-				w.rein(h)
+				w.rein(h, last_a, last_b)
 			else:
 				w.last = h
 		if not w.am_rand and (w._rand(h)[0] as float) < 0.0:
@@ -144,11 +148,12 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 
 
 ## Ein Schnitt um eine Raumecke trifft mehrere Waende. Jedes Stueck reicht dort bis an den Wandrand und haengt an der
-## Nachbarwand, bis auch deren Seite getrennt ist. Dann fallen alle zusammen.
+## Nachbarwand, bis auch deren Seite getrennt ist. Ist sie das, reisst die Kante, auch wenn das Nachbarstueck selbst noch
+## weiter hinten haengt: sonst hielte der Gangboden ein Stueck Wand fest, das vorn neben der Tuer rundum geschnitten ist.
 func _wandraender() -> void:
 	var neu := false
 	for w in hot_walls:
-		if w.am_rand and (tick - w.last_tick == 2 or tick - w.last_tick < 2 and tick % 6 == 0):
+		if w.am_rand and (tick - w.last_tick == 2 or w.nachsehen == tick or tick - w.last_tick < 2 and tick % 6 == 0):
 			w.pruefen = true
 		if w.pruefen:
 			w.zerfall()
@@ -158,7 +163,7 @@ func _wandraender() -> void:
 	var stuecke := []
 	for w in hot_walls:
 		for i in w.offen.size():
-			stuecke.push_back([w, i, false, []]) # Wand, Nummer, haengt fest, verbunden mit
+			stuecke.push_back([w, i, false]) # Wand, Nummer, haengt fest
 	for s: Array in stuecke:
 		var w: Wall = s[0]
 		var n := w.xf.basis.z
@@ -172,24 +177,9 @@ func _wandraender() -> void:
 				if absf((o.inv * (q[0] as Vector3)).z) > 0.1:
 					continue
 				for weg: Vector3 in [n * 0.04, -n * 0.04, (q[1] as Vector3) * 0.04]:
-					var was := o.stoff((q[0] as Vector3) + weg)
-					if was == 0:
-						hier = true
-					elif was > 0 and not (s[3] as Array).has([o, was - 1]):
-						s[3].push_back([o, was - 1])
+					hier = hier or o.stoff((q[0] as Vector3) + weg) == 0
 			fest += int(hier)
 		s[2] = fest > maxi(1, orte.size() / 5) # die Schnitte beider Waende treffen sich am Rand nie ganz genau
-	var weiter := true # was an etwas Festem haengt, haelt auch seine Nachbarn
-	while weiter:
-		weiter = false
-		for s: Array in stuecke:
-			if s[2]:
-				continue
-			for q: Array in s[3]:
-				for t: Array in stuecke:
-					if t[2] and is_same(t[0], q[0]) and t[1] == q[1]:
-						s[2] = true
-						weiter = true
 	for s: Array in stuecke:
 		if not s[2]:
 			var w: Wall = s[0]
@@ -335,9 +325,12 @@ func _commit(s: Solid) -> void:
 		s.ebenen.push_back([w.n, w.d])
 		if s.ebenen.size() > 300:
 			s.ebenen.pop_front()
-	s.a0 = e[0]
-	s.b0 = e[1]
-	s.c0 = e[2]
+	# Das naechste Stueck beginnt genau auf dieser Ebene, nicht am Strahl daneben. Sonst bleibt in Kurven zwischen zwei
+	# Stuecken eine Stufe von einem Zentimeter offen, und daran haelt das Teil fest, obwohl der Schnitt rundum laeuft.
+	var auf := func(p: Vector3) -> Vector3: return p - (w.n as Vector3) * ((w.n as Vector3).dot(p) - (w.d as float))
+	s.a0 = auf.call(e[0])
+	s.b0 = auf.call(e[1])
+	s.c0 = (e[2] as Array).map(auf)
 	s.trail = []
 
 
@@ -487,10 +480,10 @@ func _physics_process(dt: float) -> void:
 			w.ready = false
 			var poly: PackedVector2Array = w.queue.pop_front()
 			if threads:
-				w.task = WorkerThreadPool.add_task(w.compute.bind(raw, poly, w.slant(), clock))
+				w.task = WorkerThreadPool.add_task(w.compute.bind(raw, poly, w.slant(poly), clock))
 			else:
 				w.task = 0
-				w.compute(raw, poly, w.slant(), clock, Pace.make(get_tree()))
+				w.compute(raw, poly, w.slant(poly), clock, Pace.make(get_tree()))
 			wall_jobs.push_back(w)
 	for k: int in live.keys():
 		var s: Solid = live[k]
@@ -725,6 +718,7 @@ func _split_loot(s: Solid) -> void:
 			l.loosen()
 	else:
 		l.global_transform = Transform3D(xf.basis, main_c)
+		l.versatz += xf.affine_inverse() * main_c
 		l.linear_velocity = v + w.cross(main_c - com) + recoil / l.mass
 		l.reset_physics_interpolation()
 	_carry_on(s, l, mp, xf)
@@ -942,27 +936,38 @@ func _dark(n: Node3D) -> void:
 func _open_wall(w: Wall) -> void:
 	var poly: PackedVector2Array = w.out.poly
 	var sl: Vector2 = w.out.sl
-	for r in w.rects: # Stuecke vom Rand ragen etwas ueber die Wand hinaus
-		var innen := Geometry2D.intersect_polygons(poly, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
-		if innen.size() == 1 and absf(Wall.area2(innen[0])) > absf(Wall.area2(poly)) * 0.6:
-			poly = innen[0]
-			break
+	var genau := w.beschneiden(poly) # Stuecke vom Rand ragen etwas ueber die Wand hinaus
+	var teile: Array[PackedVector2Array] = []
+	teile.assign(genau[0])
+	if teile.is_empty():
+		teile.push_back(poly)
 	var p: Dictionary = w.out.parts[1]
 	if (p.v as PackedVector3Array).is_empty():
 		return
 	w.mi.mesh = Slicer.to_mesh(w.out.parts[0])
 	# das Loch umfasst auch den Schlitz drumherum
-	var grown := Geometry2D.offset_polygon(poly, Wall.KERF * 2.0)
-	w.holes.push_back(grown[0] if grown.size() else poly)
+	for q in teile:
+		var grown := Geometry2D.offset_polygon(q, Wall.KERF * 2.0)
+		w.holes.push_back(grown[0] if grown.size() else q)
+	var ganz := Geometry2D.offset_polygon(w.ueber_rand(poly, sl.length() * 0.2 + 0.03), Wall.KERF * 2.0)
+	w.kerne.push_back([ganz[0] if ganz.size() else poly, sl])
 	w.rebuild()
 	level.shade(w.cell)
 	stats.holes += 1
 	var base := w.body.global_transform
 	var forms: Array[Shape3D] = []
 	var c: Vector3 = p.center
-	for s: PackedVector2Array in Geometry2D.offset_polygon(poly, -0.012):
-		if Geometry2D.is_polygon_clockwise(s):
-			continue
+	var flach: Array[PackedVector2Array] = []
+	for q in teile:
+		for s: PackedVector2Array in Geometry2D.offset_polygon(q, -0.012):
+			if Geometry2D.is_polygon_clockwise(s):
+				continue
+			if not genau[1]:
+				flach.push_back(s)
+				continue
+			for r in w.rects: # rings um eine Tuer: die Oeffnung bleibt offen
+				flach.append_array(Geometry2D.intersect_polygons(s, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])))
+	for s in flach:
 		for q: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(s):
 			var pts := PackedVector3Array()
 			for x in q:
@@ -971,7 +976,9 @@ func _open_wall(w: Wall) -> void:
 			var h := ConvexPolygonShape3D.new()
 			h.points = pts
 			forms.push_back(h)
-	var area := absf(Wall.area2(poly))
+	var area := 0.0
+	for q in flach if genau[1] else teile:
+		area += absf(Wall.area2(q))
 	var o := _piece("wandplatte", "Hüllenplatte" if w.hull else "Wandplatte", area * (90.0 if w.hull else 42.0), 2 + int(area * 14.0), p, Transform3D(base.basis, base * c), w.mi.material_override, [], forms)
 	o.linear_velocity = w.xf.basis.z * w.side * 0.14
 	var inv := w.inv

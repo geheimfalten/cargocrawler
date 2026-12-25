@@ -1,7 +1,8 @@
 class_name CutTool
 extends RefCounted
 ## Schnittformen und Schnitthilfe. Frei zieht der Spieler den Strahl selbst; Schwert, Rechteck und Kreis zeichnet er vor,
-## beim Loslassen faehrt der Arm sie ab. Die Form haengt am getroffenen Koerper, auch wenn der treibt.
+## beim Loslassen faehrt der Arm sie ab. Auf einem treibenden Koerper haengt die Form an ihm, sonst steht sie fest im Raum.
+## Faellt unterwegs schon ein Stueck ab, faehrt der Arm trotzdem bis zum Ende: die Form liegt oft ueber mehreren Teilen.
 
 enum { FREE, SWORD, RECT, CIRCLE }
 const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis"]
@@ -9,6 +10,7 @@ const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.15           ## m pro Tick: Schwerthieb
 const REACH := 2.9            ## so weit kommt der Strahl von der Schulter aus
 const DEEP := 2.5             ## weiter wird die Dicke nicht gemessen
+const MOST := 2.0             ## tiefer stellt das Mausrad nicht
 
 var p: Player
 var cutter: Cutter
@@ -26,14 +28,22 @@ var done := 0.0               ## Fortschritt 0..1
 var _o := Vector3.ZERO        ## Sehstrahl beim Druecken
 var _d := Vector3.ZERO
 var _has := false             ## Zeichenebene gefunden
-var _on: Loot                 ## Koerper, an dem die Form haengt (null: Welt)
-var _mesh: Mesh
+var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
+var _treibt := false
+var _v0 := Vector3.ZERO       ## Loot.versatz beim Ansetzen
+var _lage := Transform3D.IDENTITY ## letzte Lage von _on, falls es unterwegs verschwindet
 var _f := Transform3D.IDENTITY   ## Zeichenebene, bezogen auf _on
 var _a := Vector2.ZERO
 var _b := Vector2.ZERO
 var _angle := 0.0
 var _spent := false
 var _apex := Vector3.ZERO     ## fester Ausgangspunkt des Strahls, bezogen auf _on
+var _soll := PackedFloat32Array() ## Weg bis zur Flaeche beim Loslassen. Was unterwegs herausschwebt oder wegfaellt, aendert die Tiefe nicht mehr
+var _such := 0.6              ## so weit hinter der Zeichenebene wird noch Flaeche gesucht
+var _nah: Array[Wall] = []    ## Waende rund um die Form
+var _rahmen: Array[Wall] = [] ## Waende, die durch muessen, damit das Stueck frei ist
+var _rand_need := PackedFloat32Array([0, 0, 0, 0]) ## Tiefe dafuer, enger abgetastet als die Vorschau: jedes Mal ein Viertel der Punkte
+var _runde := 0
 var _path := PackedVector2Array()
 var _k := 0
 var _tick := 0
@@ -78,13 +88,19 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 	if not _has or mode == SWORD:
 		_find(o, view)
 	if _has:
-		if _on and not is_instance_valid(_on):
+		if _treibt and not is_instance_valid(_on):
 			cancel()
 			return
 		_angle += roll * 1.5 * dt
 		_b = _flat(o, -view.z, _b)
-		if _tick % 3 == 0 or not down:
-			_look()
+		if mode != SWORD and not _treibt and _tick % 6 == 0:
+			_anlegen(o, view)
+		if not down:
+			_look(true)
+		elif _tick % 12 == 0:
+			_umgebung(_base() * _f, _eye(), outline())
+		elif _tick % 3 == 0:
+			_look(false)
 	if not down:
 		_release()
 
@@ -101,15 +117,77 @@ func _find(o: Vector3, view: Basis) -> void:
 	var up := view.y - n * view.y.dot(n)
 	up = up.normalized() if up.length() > 0.1 else view.x.cross(n).normalized()
 	_on = h.collider as Loot
-	_mesh = _on.mesh_i.mesh if _on else null
+	if _on and _on.freeze:
+		_on = null
+	_treibt = _on != null
+	_v0 = _on.versatz if _treibt else Vector3.ZERO
 	_f = _base().affine_inverse() * Transform3D(Basis(up.cross(n), up, n), h.position)
 	_has = true
+	_nah.clear()
+	_rahmen.clear()
+	_such = 0.6 if n != view.z or mode == SWORD else 1.8
 	_a = _flat(_o, _d, Vector2.ZERO, false)
 	_b = _a
+	if mode != SWORD and not _treibt:
+		_anlegen(o, view)
+
+
+## Die Form liegt auf der Flaeche, die sie zum groessten Teil bedeckt. Der eine Punkt, an dem man ansetzt, taugt dafuer nicht:
+## an einem Griff oder Scharnier stuende sie schraeg im Raum, und der Strahl ginge neben der Wand ins Leere.
+func _anlegen(o: Vector3, view: Basis) -> void:
+	var von := Vector2(_d.dot(view.x), _d.dot(view.y)) / maxf(-_d.dot(view.z), 0.2)
+	var weit := von.length()
+	var mitte := von * 0.5
+	var halb := (von * 0.5).abs().max(Vector2(0.12, 0.12))
+	if mode == CIRCLE:
+		mitte = von
+		halb = Vector2.ONE * maxf(weit, 0.12)
+	var lagen := [] # [Normale, vorderster Punkt, Stimmen]
+	var alt := _f.basis.z
+	var fuer := 0
+	var alle := 0
+	for i in 5:
+		for k in 5:
+			var q := mitte + halb * Vector2(i - 2, k - 2) * 0.5
+			var h := _ray(o, (view.x * q.x + view.y * q.y - view.z).normalized(), 5.0)
+			if h.is_empty():
+				continue
+			alle += 1
+			var n: Vector3 = h.normal
+			var at: Vector3 = h.position
+			if n.dot(alt) > 0.97 and absf(alt.dot(at - _f.origin)) < 0.25:
+				fuer += 1
+			var neu := true
+			for l: Array in lagen:
+				var ab := n.dot(at - l[1])
+				if n.dot(l[0]) > 0.97 and absf(ab) < 0.25:
+					l[2] += 1
+					neu = false
+					if ab > 0.0:
+						l[1] = at
+					break
+			if neu:
+				lagen.push_back([n, at, 1])
+	var best := []
+	for l: Array in lagen:
+		if best.is_empty() or l[2] > best[2]:
+			best = l
+	if best.is_empty() or best[2] * 3 < alle or best[2] * 10 <= fuer * 14:
+		return # keine Flaeche ueberwiegt (rund, zerklueftet), oder sie liegt schon gut
+	var nn: Vector3 = best[0]
+	if nn.dot(view.z) < 0.35:
+		return
+	var up := view.y - nn * view.y.dot(nn)
+	up = up.normalized() if up.length() > 0.1 else view.x.cross(nn).normalized()
+	_f = Transform3D(Basis(up.cross(nn), up, nn), best[1])
+	_such = 0.6
+	_nah.clear()
+	_a = _flat(_o, _d, _a, false)
+	_b = _flat(o, -view.z, _a)
 
 
 func _base() -> Transform3D:
-	return _on.global_transform if _on else Transform3D.IDENTITY
+	return _on.global_transform * Transform3D(Basis.IDENTITY, _v0 - _on.versatz) if is_instance_valid(_on) else Transform3D.IDENTITY
 
 
 ## Sehstrahl auf die Zeichenebene, hoechstens 1.6 m vom Anfang.
@@ -163,8 +241,8 @@ func _eye() -> Vector3:
 	return s + d * clampf(platz, 0.0, p.reach_to(s, d))
 
 
-## Schnitthilfe: wo trifft die Form, und reicht die Tiefe?
-func _look() -> void:
+## Schnitthilfe: wo trifft die Form, und reicht die Tiefe? genau: alles auf einmal, sonst verteilt es sich auf mehrere Ticks
+func _look(genau := true) -> void:
 	preview = []
 	need = 0.0
 	danger = ""
@@ -176,6 +254,13 @@ func _look() -> void:
 	var q := outline()
 	var near := false
 	var sum := 0.0
+	if genau:
+		_umgebung(x, eye, q)
+	_runde = (_runde + 1) % 4
+	for k in 4:
+		if genau or k == _runde:
+			_rand_need[k] = _randtiefe(x, eye, q, k)
+		need = maxf(need, _rand_need[k])
 	for k in q.size() - 1:
 		sum += q[k].distance_to(q[k + 1])
 	for v in _dense(q, maxf(0.05, sum / 40.0)):
@@ -184,17 +269,106 @@ func _look() -> void:
 		var far := at.distance_to(p.limbs[1].shoulder()) > REACH
 		too_far = too_far or far
 		near = near or not far
-		var h := _ray(eye, d, eye.distance_to(at) + 0.6)
+		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if h.is_empty():
 			preview.push_back([at, true])
 			continue
-		var t := thick(h, d)
+		var t := maxf(thick(h, d, _nah), _tief(eye, d, h))
+		if t > MOST:
+			t = DEEP
 		need = maxf(need, t)
 		if danger == "":
 			danger = scanner.warn(h.position, h.position + d * p.beam_depth, h.collider)
 		preview.push_back([h.position + h.normal * 0.004, t <= p.beam_depth])
 	if mode == SWORD: # Enden duerfen ins Leere gehen
 		too_far = not near
+
+
+## Waende rund um die Form, und welche davon durch muessen: die getroffenen und was am Rand an ihnen haengt, etwa die Laibung
+## einer Tuer. Sonst hiesse es "geht durch", und das Stueck hinge doch noch am Rahmen fest.
+func _umgebung(x: Transform3D, eye: Vector3, q: PackedVector2Array) -> void:
+	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
+	if _nah.is_empty():
+		for w: Wall in cutter.level.walls:
+			var l := w.inv * mitte
+			if not w.away and w.rects.any(func(r: Rect2) -> bool: return l.distance_to(Vector3(clampf(l.x, r.position.x, r.end.x), clampf(l.y, r.position.y, r.end.y), 0)) < 2.6):
+				_nah.push_back(w)
+	_rahmen.clear()
+	if mode == SWORD or _nah.is_empty() or _a.distance_to(_b) < 0.03:
+		return
+	var ring := _ring(q)
+	for v in _dense(ring + PackedVector2Array([ring[0]]), 0.15):
+		var at := x * Vector3(v.x, v.y, 0)
+		var h := _ray(eye, (at - eye).normalized(), eye.distance_to(at) + _such)
+		var w := _wand(h, _nah)
+		if w and not _rahmen.has(w):
+			_rahmen.push_back(w)
+	var inv := x.affine_inverse()
+	var e := inv * eye
+	for w: Wall in _rahmen.duplicate():
+		var n := w.xf.basis.z
+		var da := w.inv * mitte
+		for k: Array in w.kante():
+			if absf(k[0].x - da.x) > 2.0 or absf(k[0].y - da.y) > 2.0:
+				continue
+			var ort := w.xf * Vector3(k[0].x, k[0].y, 0)
+			var l := inv * ort
+			if e.z - l.z < 0.05:
+				continue
+			var auf := e.lerp(l, e.z / (e.z - l.z))
+			if not Geometry2D.is_point_in_polygon(Vector2(auf.x, auf.y), ring):
+				continue
+			for o in _nah:
+				if o == w or o.hull != w.hull or _rahmen.has(o) or absf((o.inv * ort).z) > 0.1:
+					continue
+				for weg: Vector3 in [n * 0.04, -n * 0.04, w.xf.basis * Vector3(k[1].x, k[1].y, 0) * 0.04]:
+					if o.stoff(ort + weg) >= 0:
+						_rahmen.push_back(o)
+						break
+
+
+## Die Form ohne den Ueberstand am Ende
+func _ring(q: PackedVector2Array) -> PackedVector2Array:
+	return q.slice(1, q.size() - 2) if mode == RECT else q.slice(0, q.size() - 2)
+
+
+## Tiefe an den Raendern, jeder vierte Punkt ab k
+func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> float:
+	if _rahmen.size() < 2:
+		return 0.0
+	var ring := _ring(q)
+	var punkte := _dense(ring + PackedVector2Array([ring[0]]), 0.04)
+	var tief := 0.0
+	for i in range(k, punkte.size(), 4):
+		var at := x * Vector3(punkte[i].x, punkte[i].y, 0)
+		var d := (at - eye).normalized()
+		var h := _ray(eye, d, eye.distance_to(at) + _such)
+		if not h.is_empty():
+			var t := _tief(eye, d, h)
+			tief = maxf(tief, t if t <= MOST else DEEP)
+	return tief
+
+
+## So tief hinter der getroffenen Flaeche endet die letzte Wand, die durch muss.
+func _tief(eye: Vector3, d: Vector3, h: Dictionary) -> float:
+	var t := 0.0
+	for w in _rahmen:
+		t = maxf(t, w.durch(eye, d) - eye.distance_to(h.position))
+	return t
+
+
+## Welche Wand hat der Strahl getroffen? Alle Waende eines Raums teilen sich einen Koerper, der sagt also noch nichts.
+static func _wand(h: Dictionary, unter: Array[Wall]) -> Wall:
+	if h.is_empty() or not h.collider is StaticBody3D or (h.collider as Node).has_meta("was"):
+		return null
+	for w in unter: # nach der Lage, nicht nach dem Koerper: liegen zwei Waende buendig, meldet der Strahl manchmal die hintere
+		if (h.normal as Vector3).dot(w.xf.basis.z) < 0.9:
+			continue
+		var l := w.inv * (h.position as Vector3)
+		var x := Vector2(l.x, l.y)
+		if absf(l.z) < 0.03 and w.rects.any(func(r: Rect2) -> bool: return r.grow(0.02).has_point(x)) and not w.holes.any(func(q: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(x, q)):
+			return w
+	return null
 
 
 func _probe_free(o: Vector3, d: Vector3) -> void:
@@ -214,11 +388,15 @@ func _ray(from: Vector3, d: Vector3, far: float) -> Dictionary:
 	return p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + d * far, Player.LAYER_WORLD | Player.LAYER_ITEM, ex))
 
 
-## Dicke des getroffenen Koerpers entlang des Strahls: von hinten zurueckschauen, Fremdes ueberspringen.
-func thick(h: Dictionary, d: Vector3) -> float:
+## Dicke des getroffenen Koerpers entlang des Strahls: von hinten zurueckschauen, Fremdes ueberspringen. Bei Waenden rechnen,
+## denn hinter der Wand liegt oft gleich die naechste desselben Raums.
+func thick(h: Dictionary, d: Vector3, unter: Array[Wall] = cutter.level.walls) -> float:
+	var w := _wand(h, unter)
+	if w:
+		return maxf(0.17, w.durch((h.position as Vector3) - d * 0.05, d) - 0.05)
 	var q := PhysicsRayQueryParameters3D.create(h.position + d * DEEP, h.position, Player.LAYER_WORLD | Player.LAYER_ITEM)
 	var ex: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
-	for k in 8:
+	for k in 24:
 		q.exclude = ex
 		var b := p.get_world_3d().direct_space_state.intersect_ray(q)
 		if b.is_empty():
@@ -241,16 +419,30 @@ func _release() -> void:
 	if mode == SWORD: # schnell, aber ungenau
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
-	_apex = _base().affine_inverse() * _eye()
+	_lage = _base()
+	_apex = _lage.affine_inverse() * _eye()
+	_soll.clear()
+	var von := _lage * _apex
+	for v in _path:
+		var at := _lage * _f * Vector3(v.x, v.y, 0)
+		var h := _ray(von, (at - von).normalized(), von.distance_to(at) + _such)
+		_soll.push_back(von.distance_to(h.position if not h.is_empty() else at))
 	_k = -14 # der Arm geht erst in Stellung
 	drawing = false
 	running = true
 
 
 func _run() -> void:
-	if (_mesh and (not is_instance_valid(_on) or _on.mesh_i.mesh != _mesh)) or p.tension < 0.4:
-		_end(p.tension < 0.4)
+	if p.tension < 0.4:
+		_end(true)
 		return
+	if not is_instance_valid(_on): # Welt, oder der Koerper ist weg: dann bleibt die Form dort stehen
+		_on = null
+		_f = _lage * _f
+		_apex = _lage * _apex
+		_lage = Transform3D.IDENTITY
+	else:
+		_lage = _base()
 	var x := _base() * _f
 	var v := _path[maxi(_k, 0)]
 	var at := x * Vector3(v.x, v.y, 0)
@@ -264,8 +456,8 @@ func _run() -> void:
 	if _k >= 0:
 		var from := _base() * _apex
 		var d := (at - from).normalized()
-		var h := _ray(from, d, from.distance_to(at) + 0.6)
-		cutter.beam(from, (h.position if not h.is_empty() else at) + d * p.beam_depth, _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
+		var h := _ray(from, d, from.distance_to(at) + _such)
+		cutter.beam(from, from + d * (_soll[_k] + p.beam_depth), _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
 		if h.is_empty():
 			cutter.seam.lift()
 		else:
