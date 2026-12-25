@@ -48,7 +48,7 @@ Crewkabinen bleiben, wie sie abgenommen sind. Druckzonen kommen erst ganz am End
 
 Jeder Schritt ist für sich spielbar und wird einzeln committet. „Eingebaut“ heißt: noch nicht von Hand gespielt.
 
-**Mehr lohnende Ziele:** Sechs Schiffe (Tanker, Containerträger, Bergungsschiff, Vermessungsboot, Geologie- und Laborschiff) bieten nur 785 bis 968 Cr an Modulen, das Wrack 7.558. Jedes braucht ein besonderes Teil, für das sich der Weg lohnt.
+**Mehr lohnende Ziele:** Auf sechs Schiffen (Tanker, Containerträger, Bergungsschiff, Vermessungsboot, Geologie- und Laborschiff) sind die losen Module nur 785 bis 968 Cr wert. Fest eingebaut sind dort 2.300 bis 13.400 Cr, aber ein heil herausgeschnittenes Gerät bringt bisher nur 4 Cr. Das löst der Bergewert, siehe unten. Vorschläge je Schiff: `VORSCHLAG_ZIELE.md`.
 
 | | Schritt | Fertig, wenn |
 |---|---|---|
