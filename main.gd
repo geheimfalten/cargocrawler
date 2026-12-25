@@ -188,7 +188,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			else:
 				use()
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
-			p.beam_depth = minf(2.0, p.beam_depth + 0.1)
+			p.beam_depth = minf(Ausruestung.schneidtiefe(), p.beam_depth + 0.1)
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			p.beam_depth = maxf(0.1, p.beam_depth - 0.1)
 	elif e is InputEventKey and e.pressed and not e.echo:
@@ -221,7 +221,7 @@ func _unhandled_input(e: InputEvent) -> void:
 					tool.pick(k)
 
 
-## Der Orbit hat eine eigene Szene (proto/orbit.gd erbt von dieser hier), alle anderen Orte baut main.tscn.
+## Der Orbit hat eine eigene Szene (orbit/orbit.gd erbt von dieser hier), alle anderen Orte baut main.tscn.
 func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort
@@ -230,7 +230,7 @@ func wechseln(ziel: String) -> void:
 	_beute_merken()
 	ort = ziel
 	_stand.geld = hud.credits
-	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
+	get_tree().change_scene_to_file("res://orbit/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
 
 
 ## Beute hat je Ort einen festen Schluessel aus Modell und Startplatz. Was beim Gehen fehlt oder zerschnitten ist, kommt beim
