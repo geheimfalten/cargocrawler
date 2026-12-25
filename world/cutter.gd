@@ -581,7 +581,10 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 			most = maxi(most, k + 1)
 		if most > 1:
 			t1 = Time.get_ticks_msec()
-			parts = await Slicer.cut_solid(s.soup, s.g, every, now, fuge, pace)
+			# Trennt schon die laufende Bahn, steckt der Strahl noch im letzten Rest: der reisst mit durch. Sonst blieben dort
+			# ganze Flaechen ungeteilt und ragten ueber den Schnitt hinaus.
+			var ganz := every.map(func(w: Dictionary) -> Dictionary: return Slicer.laenger(w, (s.g.cell as float) * 2.0) if w.has("draft") else w)
+			parts = await Slicer.cut_solid(s.soup, s.g, ganz, now, fuge, pace)
 			if parts.size():
 				s.comp = s.g.comp
 	var nah := parts.is_empty() and lupe

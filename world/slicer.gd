@@ -1771,6 +1771,19 @@ static func _viereck(n: Vector3, d: float, ecken: Array) -> Dictionary:
 	return {"n": n, "d": d, "q": q, "box": box}
 
 
+## Dieselbe Bahn, am Ende um dieses Stueck verlaengert.
+static func laenger(w: Dictionary, weit: float) -> Dictionary:
+	var q: Array = w.q
+	var weg := ((q[2] - q[1]) as Vector3) + ((q[3] - q[0]) as Vector3)
+	if weg.length() < 1e-6:
+		return w
+	weg = weg.normalized() * weit
+	var x := w.duplicate()
+	x.q = [q[0], q[1], q[2] + weg, q[3] + weg]
+	x.box = (w.box as AABB).expand(q[2] + weg).expand(q[3] + weg)
+	return x
+
+
 ## Kreuzen sich Anfang und Ende der Bahn (das Teil dreht sich um einen Punkt auf dem Strahl), sind es zwei Dreiecke.
 static func teilen(w: Dictionary, more: float) -> Array:
 	var q: Array = w.q
