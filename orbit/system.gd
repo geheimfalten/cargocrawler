@@ -59,4 +59,5 @@ const ORTE := [
 		"mitte": "mond:hohl", "schiffe": [["kahn", 0, 0.0], ["platte", 0, 2.0], ["platte", 0, 3.9], ["schlepper", 1, 0.9], ["platte", 1, 2.9], ["wrack:tanks", 1, 4.9], ["platte", 2, 1.6], ["tender", 2, 3.6]]}]
 
 const HAENDLER := {"kontor": "Kontor", "kraemer": "Krämer", "tauschhof": "Tauschhof"}
+const EIGEN := Vector3(2.0, 1.8, 4.5)   ## Innenmass des eigenen Schiffs, halbe Kanten
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}

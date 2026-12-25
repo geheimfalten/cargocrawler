@@ -21,9 +21,11 @@ static var zu := false          ## Testlauf: Luke des Kahns verschlossen
 static var still := false       ## Testlauf: nichts bewegt sich
 static var samen := 1
 static var ort := 0
+static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
 static var fracht: Array = []   ## [Daten, Lage]: Ladung im eigenen Schiff, waehrend man beim Haendler oder im Wrack ist
 var koerper: Array = []
+var eigen: Node3D               ## das selbst gebaute Schiff, null solange es nicht fliegt
 var uhr: RefCounted
 var himmel: Node3D
 var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
@@ -42,7 +44,23 @@ static func bahnen(u: RefCounted, nr: int) -> Array:
 	var out := []
 	for q: Array in [[o.mitte, -1, 0.0]] + o.schiffe:
 		out.push_back([q[0], bahn(u, q[0], q[1], q[2])])
+	if flug: # zuletzt, damit die Beute der anderen ihre Nummern behaelt
+		out.push_back(["eigen", bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
 	return out
+
+
+## Mitte der groessten Luecke auf einem Ring
+static func luecke_im_ring(o: Dictionary, ring: int) -> float:
+	var w: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return q[1] == ring).map(func(q: Array) -> float: return fposmod(q[2], TAU))
+	w.sort()
+	var best := 0.0
+	var weit := 0.0
+	for k in w.size():
+		var d: float = (w[k + 1] if k + 1 < w.size() else w[0] + TAU) - w[k]
+		if d > weit:
+			weit = d
+			best = w[k] + d * 0.5
+	return best
 
 
 static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCounted:
@@ -51,6 +69,10 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 		return u.dazu("Altes Wrack", MITTE + Vector3.ONE * Rumpf_.DICKE + puffer, 400.0, ring, winkel)
 	if art.begins_with("haendler:"):
 		return u.dazu(System.HAENDLER[art.get_slice(":", 1)], Vector3(2.2, 1.8, 4.2) + Vector3.ONE * Rumpf_.DICKE + puffer, 160.0, ring, winkel)
+	if art == "eigen": # Rumpf, vorn die Kanzel, hinten die Duesen, oben der Tank
+		var h := System.EIGEN + Vector3.ONE * Rumpf_.DICKE
+		return u.dazu("Dein Schiff", Vector3(h.x + 0.45, h.y + 1.0, h.z + 2.4), 80.0, ring, winkel, [[Vector3.ZERO, h + puffer],
+			[Vector3(0, 0, -h.z - 1.2), Vector3(1.2, 0.9, 1.25)], [Vector3(0, 0, h.z + 0.65), Vector3(1.75, 0.6, 0.75)], [Vector3(0, h.y + 0.5, -1.0), Vector3(0.6, 0.6, 1.1)]])
 	if System.SCHIFFE.has(art):
 		var q: Array = System.SCHIFFE[art]
 		return u.dazu(q[0], (q[1] as Vector3) + Vector3.ONE * Rumpf_.DICKE + puffer, q[2], ring, winkel)
@@ -134,6 +156,15 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		if zu and art == "kahn":
 			r.teil(MeshKit.new().box(Vector3(0.14, 1.5, 1.5)), Vector3(1.94, 0, 1.75), "huellenfeld")
 		r.bergekorb()
+	elif art == "eigen":
+		r.innen = System.EIGEN
+		r.huette(1.4)
+		r.bergekorb()
+		var h: Vector3 = r.halb
+		r.modell("cockpit", Transform3D(Basis.IDENTITY, Vector3(0, 0, -h.z - 1.17)), [], false, "huellenfeld")
+		r.modell("tank", Transform3D(Basis.IDENTITY, Vector3(0, h.y + 0.47, -1.0)), [], false, "huellenfeld")
+		for x: float in [-1.2, 1.2]:
+			r.modell("schubduese", Transform3D(Basis.IDENTITY, Vector3(x, 0, h.z + 0.62)), [], false, "huellenfeld")
 	elif art == "platte":
 		r.platte(PLATTE)
 	elif art.begins_with("haendler:"):
@@ -165,7 +196,11 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	koerper.push_back(r)
 	r.anmelden()
 	_quelle = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size()]
-	if r.haendler != "":
+	if art == "eigen":
+		eigen = r
+		if langsam: # beim Start legt orbit.gd die Ladung hinein
+			auslagern(r)
+	elif r.haendler != "":
 		pass
 	elif r.innen != Vector3.ZERO:
 		_kisten(r, 7)
@@ -219,7 +254,7 @@ func losfliegen(ziel: int) -> String:
 		return "Da bist du schon"
 	var r: Node3D = player.schiff
 	if r == null or r.innen == Vector3.ZERO or not r.drin(player.com):
-		return "Steig erst in ein Schiff: Kahn, Schlepper oder Tender"
+		return "Steig erst in ein Schiff mit Bergekorb"
 	if r.bahn.fest:
 		return "Das alte Wrack fliegt nirgendwohin"
 	uhr.eigen = r.bahn
@@ -244,6 +279,8 @@ func _reisen(dt: float) -> void:
 				l.linear_velocity -= dir * a * dt
 	elif not reise.weg:
 		reise.weg = true
+		if is_instance_valid(eigen) and reise.schiff != eigen: # es fliegt von selbst hinterher, samt Ladung
+			einlagern(eigen)
 		abschied(reise.schiff)
 		if anlage:
 			anlage.abbauen()
@@ -255,6 +292,9 @@ func _reisen(dt: float) -> void:
 		uhr.versatz = dir * WEIT
 		for q: Array in [[o.mitte, -1, 0.0]] + o.schiffe:
 			reise.liste.push_back(q)
+		if flug and reise.schiff != eigen:
+			eigen = null
+			reise.liste.push_back(["eigen", 0, luecke_im_ring(o, 0)])
 	elif t < ABFLUG + FLUG or reise.liste.size() or reise.baut > 0:
 		uhr.versatz = dir * WEIT
 		reise.tempo = a * ABFLUG
@@ -300,9 +340,10 @@ func _vorrat_holen(ziel: int) -> void:
 	var arten: Array = [o.mitte] + (o.schiffe as Array).map(func(q: Array) -> String: return q[0])
 	var plaene := _plaene.duplicate()
 	_geholt = {}
+	var auch: Array = ["cockpit", "tank", "schubduese"] if flug else []
 	_auftrag = WorkerThreadPool.add_task(func() -> void:
 		var neu := {}
-		var ids := []
+		var ids := auch.duplicate()
 		for art: String in arten:
 			var teil := art.get_slice(":", 1)
 			if art.begins_with("wrack:"):
@@ -416,21 +457,25 @@ func _anlage_bauen(r: Node3D, art: String) -> void:
 
 ## Merken, was hier noch liegt. Was mitgenommen oder verkauft ist, kommt nicht wieder.
 func abschied(mein: Node3D) -> void:
-	for q: String in _quellen:
-		var l: Variant = _quellen[q]
-		var da: bool = is_instance_valid(l) and l.is_inside_tree() and not l.is_queued_for_deletion() and l != player.held
-		if not da or mein and (mein.drin(l.global_position) or mein.ladung.any(func(x: Array) -> bool: return x[0] == l)):
-			fort[q] = true
+	_mitgenommen(mein)
 	_quellen.clear()
 	if anlage:
 		anlage.merken()
 
 
+func _mitgenommen(mein: Node3D) -> void:
+	for q: String in _quellen:
+		var l: Variant = _quellen[q]
+		var da: bool = is_instance_valid(l) and l.is_inside_tree() and not l.is_queued_for_deletion() and l != player.held
+		if not da or mein and (mein.drin(l.global_position) or mein.ladung.any(func(x: Array) -> bool: return x[0] == l)):
+			fort[q] = true
+
+
 ## Vor dem Wechsel in eine andere Szene: Was im eigenen Schiff liegt, bleibt dort.
 func einlagern(mein: Node3D) -> void:
-	abschied(mein)
-	fracht = []
+	_mitgenommen(mein)
 	if mein:
+		fracht = []
 		for q: Array in mein.ladung: # fernes Schiff: die Ladung liegt eingefroren darin
 			if is_instance_valid(q[0]) and q[0].id != "h_turnbeutel":
 				fracht.push_back([Beutel.als_daten(q[0]), q[1]])

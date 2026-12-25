@@ -124,7 +124,9 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 **Händler:** Kontor am Ringplaneten, Krämer am Eismond, Tauschhof im Asteroidengürtel. Sie ziehen als Schiff mit auf den Ringen. Wer durch die Luke fliegt und B drückt, ist an Bord. F4 führt zurück ins Feld.
 
-**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht. Als eigenes Schiff gilt das, in dem man zuletzt war, am Anfang das Startschiff.
+**Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei. Man kommt darin an, vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
+
+**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht. Ohne eigenes Schiff gilt dafür das, in dem man zuletzt war, am Anfang das Startschiff.
 
 ## Technische Umsetzung
 

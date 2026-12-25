@@ -17,6 +17,12 @@ func _ready() -> void:
 	_keys()
 	_environment()
 	add_child(Fx.new())
+	if _stand.has("orbit"): # was der Orbit sich merkt, liegt beim uebrigen Stand
+		Feld.ort = _stand.orbit.ort
+		Feld.fort = _stand.orbit.fort
+		Feld.fracht = _stand.orbit.fracht
+		Feld.Anlagen.stand = _stand.orbit.anlagen
+	Feld.flug = _stand.flug or "flug" in OS.get_cmdline_user_args() # flug: zum Ansehen
 	for q in OS.get_cmdline_user_args(): # ort=6 beginnt gleich dort
 		if q.begins_with("ort="):
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
@@ -33,7 +39,9 @@ func _ready() -> void:
 	p.ruempfe = level.koerper
 	add_child(p)
 	level.player = p
-	if a.innen == Vector3.ZERO: # nicht ueberall steht etwas Begehbares in der Mitte: dann beginnt es im ersten Schiff
+	if level.eigen:
+		a = level.eigen
+	elif a.innen == Vector3.ZERO: # nicht ueberall steht etwas Begehbares in der Mitte: dann beginnt es im ersten Schiff
 		a = level.koerper.filter(func(r: Node3D) -> bool: return r.innen != Vector3.ZERO)[0]
 	var at: Vector3 = a.global_transform * Vector3(0.9, 0, a.innen.z * 0.5)
 	p.teleport(at, a.global_basis * Basis(Vector3.UP, -PI * 0.5), a.tempo(at))
@@ -172,8 +180,10 @@ func _beutel_verkaufen() -> void:
 		hud.say("Aus dem Beutel verkauft: +%d Cr" % summe[0], 4.0)
 
 
-## Das Schiff, dessen Ladung einem gehoert: das, in dem man ist, sonst das letzte.
+## Das Schiff, dessen Ladung einem gehoert: das selbst gebaute, ohne eines das, in dem man zuletzt war.
 func eigenes() -> Node3D:
+	if Feld.flug:
+		return level.eigen if is_instance_valid(level.eigen) else null
 	if p.schiff and p.schiff.korb.size.x > 0.0 and not p.schiff.bahn.fest and p.schiff.drin(p.com):
 		_eigenes = p.schiff
 	return _eigenes if is_instance_valid(_eigenes) else null
@@ -192,7 +202,10 @@ func operate() -> void:
 
 
 func wechseln(ziel: String) -> void:
-	level.einlagern(eigenes())
+	var mein := eigenes()
+	level.einlagern(mein)
+	level.abschied(mein)
+	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand}
 	super(ziel)
 
 
