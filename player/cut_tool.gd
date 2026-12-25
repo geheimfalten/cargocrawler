@@ -9,8 +9,7 @@ const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.15           ## m pro Tick: Schwerthieb
 const REACH := 2.9            ## so weit kommt der Strahl von der Schulter aus
-const DEEP := 2.5             ## weiter wird die Dicke nicht gemessen
-const MOST := 2.0             ## tiefer stellt das Mausrad nicht
+const DEEP := 3.5             ## weiter wird die Dicke nicht gemessen. Muss ueber der groessten Schnitttiefe liegen (Ausruestung.schneidtiefe)
 
 var p: Player
 var cutter: Cutter
@@ -283,7 +282,7 @@ func _look(genau := true) -> void:
 			preview.push_back([at, true])
 			continue
 		var t := maxf(thick(h, d, _nah), _tief(eye, d, h))
-		if t > MOST:
+		if t > Ausruestung.schneidtiefe(): # tiefer stellt das Mausrad nicht
 			t = DEEP
 		need = maxf(need, t)
 		if danger == "":
@@ -354,7 +353,7 @@ func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> 
 		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if not h.is_empty():
 			var t := _tief(eye, d, h)
-			tief = maxf(tief, t if t <= MOST else DEEP)
+			tief = maxf(tief, t if t <= Ausruestung.schneidtiefe() else DEEP)
 	return tief
 
 

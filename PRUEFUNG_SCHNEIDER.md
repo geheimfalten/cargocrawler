@@ -12,6 +12,36 @@ Stand: 25.12.2026, erster Durchgang auf Schneider-Stand `00fdab0`. Geprüft wurd
 
 **Behoben:** die Wartungsluke (in `00fdab0`, hier nachgeprüft) und das Mausrad während einer laufenden Form.
 
+## Zweite Runde, 25.12.2026 abends
+
+Der Text darunter beschreibt den Stand vor dieser Runde.
+
+| | Änderung | Commit | Nachweis |
+|---|---|---|---|
+| B1 | Der Schnitt beginnt am Fadenkreuz: Kamera hält das Ziel, der Strahl zündet erst, wenn die Pfote darauf zeigt | `9d12310`, `6d6fb02` | erster Schnittpunkt 2 statt 27 bis 35 cm daneben |
+| B2 | Einrasten nur beim Ansetzen, nie im Zug | `ffb79b5` | im Zug 0 cm Abweichung statt bis zu 17 |
+| B3 | Linksklick bricht eine laufende Form ab, was geschnitten ist, bleibt | `f19c6b0`, `ffb79b5` | Abbruch am Werkzeug geprüft, der Mausklick selbst nicht |
+| L3 | Neben einer gleichgerichteten Fläche wird die Fuge schmaler. Die vermutete Ursache stimmte | `fdfaf9a` | 105 betroffene Modelle ohne `hk_ring` nachgemessen: 122 Löcher auf 38, kein neues |
+| L4 | Kreis am Tank: Er war größer als der Tank und lief daran vorbei. Jetzt sagt ein Hinweis, dass die Form daneben geht | `f19c6b0` | Hinweis selbst ungeprüft |
+| | Die Schneidhilfe rechnet mit der gekauften Schnitttiefe (3 m) | dieser Commit | nur gelesen, ungeprüft |
+
+**Weiter offen:** Tank über Wand und Tür schräg links (schwanken von Lauf zu Lauf), Rohrschott (`rohrbuendel` 23 cm nicht getrennt), Tisch mit Rohr darin (schwankt), Schnittdauer auf dem Zielrechner. Die Überstände an Spanten traten im Wrack nicht mehr auf, Tanker und Containerträger sind ungeprüft.
+
+**Bergewert:** fertig vorbereitet, aber nicht eingebaut. Er wartet auf die Entscheidung des Autors.
+
+## Schneiden im Level
+
+Vorschläge, nichts davon ist gebaut. Jeder nutzt nur, was der Schneider schon kann.
+
+| | Hindernis | Warum es Spaß macht | Ort im Levelplan |
+|---|---|---|---|
+| 1 | **Reihenfolge:** Ein Gerät hängt an Kabel, Treibstoffrohr und Halterungen. Erst abstellen und absperren, dann Rohr, dann Halter | Wer zuerst das Rohr trifft, bekommt Leck und Feuer | B, Tanker |
+| 2 | **Das Reststück als Schild:** eine Wandplatte großflächig ausschneiden und vor sich her durch Dampf oder Funken schieben | Die Größe des Ausschnitts entscheidet, wie gut man geschützt ist | B |
+| 3 | **Das Reststück als Trittstein:** im offenen Raum ein Trümmerteil teilen und sich von einer Hälfte abstoßen | Die schwerere Hälfte gibt mehr Schwung | Orbit |
+| 4 | **Passt nicht durch die Tür:** Rahmen weiter schneiden, Bordwand öffnen oder das Teil zerlegen und Wert verlieren | drei Wege mit verschiedenem Preis, siehe `VORSCHLAG_ZIELE.md` | C, alle sechs Schiffe |
+| 5 | **Dahinter liegt etwas:** Der Scanner zeigt hinter der Wand eine Leitung. Flach schneiden schont sie, tief schneiden trennt beides | gibt Mausrad und Scanner eine Aufgabe | F |
+| 6 | **Tragendes Teil:** Wer die Spanten eines Abschnitts trennt, löst den ganzen Abschnitt | ein großer Schnitt statt vieler kleiner | C, Orbit |
+
 ## Bedienung
 
 | | Befund | Beleg | Vorschlag |
@@ -29,7 +59,7 @@ Stand: 25.12.2026, erster Durchgang auf Schneider-Stand `00fdab0`. Geprüft wurd
 | | Befund | Stand |
 |---|---|---|
 | L1 | **Wartungsluke:** Sie war nicht doppelt verbaut. Beim Lösen wurde aus jedem Bruchstück wieder das ganze Modell, zwei Hälften ergaben zwei volle Rahmen. | behoben in `00fdab0`. 52 freie Schnitte an Wartungsluken, Türen und Durchgängen ohne Fehler, an allen neun Orten nichts mehr doppelt |
-| L2 | **Mausrad:** Wer während einer laufenden Form drehte, änderte die Tiefe mittendrin (gemessen 0,5 auf 0,1 m). | behoben in `player/cut_tool.gd`, nicht committet. Das Mausrad gilt jetzt für den nächsten Schnitt |
+| L2 | **Mausrad:** Wer während einer laufenden Form drehte, änderte die Tiefe mittendrin (gemessen 0,5 auf 0,1 m). | behoben in `5718a0f`. Das Mausrad gilt jetzt für den nächsten Schnitt |
 | L3 | **Löcher in der Schnittfläche:** 122 von 2330 Schnitten zeigen ein deutliches Loch, davon 58 bei Längsschnitten. An 8 von 13 Beispielen verschwindet es, wenn man den Schnitt wenige Millimeter verschiebt. Wahrscheinliche Ursache: Die Schnittfuge ist 6 mm breit und frisst eine Fläche, die dicht daneben parallel liegt. | offen, Ursache noch nicht im Code belegt |
 | L4 | **Formen am Tank:** Der Kreis meldet „geht durch“, fährt ganz ab, aber 144 von 163 Schritten gehen ins Leere und nichts fällt. Beim Rechteck über Tank und Wand bleiben 33 von 63 Punkten stehen. | offen, in allen vier Vergleichsläufen gleich |
 | L5 | **Rechteck schräg über Tür und linke Wand:** Bei 12 bis 19 von 117 Punkten bleibt etwas stehen. | offen, tritt nicht in jedem Lauf auf |
