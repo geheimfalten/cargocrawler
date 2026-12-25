@@ -36,6 +36,7 @@ class Solid:
 	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
 
 const MAX_PIECES := 110
+const Wert := preload("res://wert.gd")
 
 var level: Level
 var fixed: Array[Solid] = []
@@ -861,6 +862,10 @@ func _split_fixed(s: Solid) -> void:
 	var whole: float = s.size * xf.basis.get_scale().x
 	var room: String = level.sight.room_at(s.box.get_center(), 0.45)
 	var had_shape := s.node is StaticBody3D
+	var total := 0.0
+	for p: Dictionary in s.parts:
+		total += p.vol
+	var anteil := float(s.node.get_meta("anteil", 1.0)) / maxf(total, 1e-9)
 	for k in s.parts.size():
 		var p: Dictionary = s.parts[k]
 		if not _big(p, whole):
@@ -885,6 +890,7 @@ func _split_fixed(s: Solid) -> void:
 			for key: String in ["was", "draussen", "schale", "raum"]:
 				if s.node.has_meta(key):
 					n.set_meta(key, s.node.get_meta(key))
+			n.set_meta("anteil", p.vol * anteil)
 			n.transform = rot
 			level.add_child(n)
 			level.sight.add(n, s.node.get_meta("raum", "" if s.node.has_meta("draussen") else room))
@@ -893,7 +899,7 @@ func _split_fixed(s: Solid) -> void:
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
 			hot.push_back(fixed[fixed.size() - 1])
 		else:
-			_free_part(s, p, rot, mat, Vector3.ZERO)
+			_free_part(s, p, rot, mat, Vector3.ZERO, p.vol * anteil)
 	_dark(s.node)
 	_durchblick(s)
 	s.node.queue_free()
@@ -901,11 +907,29 @@ func _split_fixed(s: Solid) -> void:
 		trag.umhaengen(s.node, neu)
 
 
-func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3) -> Loot:
+## Bergewert, vorlaeufig: am Stueck geloest der volle Wert aus wert.gd, als Bruchstueck dieser Teil davon
+const WERT_BRUCH := 0.6
+
+
+## [kg, Cr] eines heilen Teils, leer ohne Eintrag
+static func steckbrief(was: String) -> Array:
+	var w: Array = Wert.tabelle().get(was, [])
+	return [w[1], w[0]] if w.size() else []
+
+
+## anteil: so viel vom heilen Bauteil steckt in dem Stueck
+func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vector3, anteil := 1.0) -> Loot:
 	Slicer.recentre(p)
 	var was := String(s.node.get_meta("was", "Wrackteil"))
 	var heavy := 1400.0 if s.size > 5.0 and s.node is StaticBody3D and not s.node.has_meta("was") else 130.0
-	var o := _piece(was, _name(was), clampf(p.vol * heavy, 0.3, 4000.0), 1 + int(minf(p.vol * 40.0, 60.0)), p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
+	var kg := clampf(p.vol * heavy, 0.3, 4000.0)
+	var wert := 1 + int(minf(p.vol * 40.0, 60.0))
+	var brief := steckbrief(was)
+	if brief.size():
+		kg = maxf(brief[0] * anteil, 0.3)
+		wert = maxi(1, int(brief[1] * anteil * WERT_BRUCH))
+	var o := _piece(was, _name(was), kg, wert, p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
+	o.share = anteil
 	if p.has("g") and p.has("open"):
 		_mitnehmen(s, o, p)
 	o.linear_velocity = v + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.08
@@ -1147,7 +1171,10 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 	heil = heil and s.mi.mesh == load("res://assets/meshes/%s.res" % was) # ein Bruchstueck bleibt ein Bruchstueck
 	if heil:
 		var bx := s.mi.mesh.get_aabb().size
-		var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4)
+		var brief := steckbrief(was)
+		if brief.is_empty():
+			brief = [clampf(bx.x * bx.y * bx.z * 45.0, 0.5, 900.0), 4]
+		var whole := Loot.make(was, _name(was).trim_suffix(" (Teil)"), brief[0], brief[1])
 		whole.is_module = true
 		whole.look = s.mi.material_override
 		whole.transform = s.mi.global_transform
@@ -1162,7 +1189,7 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		if s.g.size():
 			all["g"] = s.g
 			all["open"] = s.wedges
-		out = _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, v)
+		out = _free_part(s, all, Transform3D(s.mi.global_basis.orthonormalized(), s.mi.global_position), s.mi.material_override, v, s.node.get_meta("anteil", 1.0))
 	_dark(s.node)
 	_durchblick(s)
 	s.node.queue_free()
