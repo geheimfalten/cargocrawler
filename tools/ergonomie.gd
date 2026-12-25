@@ -1,9 +1,11 @@
 extends SceneTree
 ## Misst die Bedienung des Schneiders mit dem echten Marder, ohne Fenster:
-##   godot --headless --fixed-fps 60 --path . -s tools/ergonomie.gd -- [anlauf rasten unterwegs anzeige takt]
+##   godot --headless --fixed-fps 60 --path . -s tools/ergonomie.gd -- [anlauf ansetzen rasten unterwegs abbruch anzeige takt]
 ## anlauf: zielen, Maus stillhalten, rechte Taste druecken. Wie weit liegt der Schnitt neben dem Fadenkreuz von vorher?
+## ansetzen: Maus ruht 10 cm neben einer Halterung. Rastet der Strahl ein und trennt sie?
 ## rasten: freier Zug quer an einer Halterung vorbei, verschieden schnell. Folgt der Strahl der Maus?
 ## unterwegs: Mausrad waehrend einer laufenden Form. Bleibt die Schnitttiefe?
+## abbruch: linke Taste mitten in einer Form. Bleibt der Arm stehen, und geht danach die naechste Form?
 ## anzeige: stimmt "geht durch" beim freien Schneiden (Dicke am Blickstrahl) mit dem Weg des echten Strahls (ab Pfote) ueberein?
 ## takt: wie lange dauern die Formen?
 var m
@@ -17,7 +19,7 @@ func _initialize() -> void:
 	for k in 30: await physics_frame
 	w = m.level
 	var a := Array(OS.get_cmdline_user_args()).filter(func(x: String) -> bool: return not x.contains("="))
-	if a.is_empty(): a = ["anlauf", "rasten", "unterwegs", "anzeige", "takt"]
+	if a.is_empty(): a = ["anlauf", "ansetzen", "rasten", "unterwegs", "abbruch", "anzeige", "takt"]
 	for x: String in a:
 		print("== ", x)
 		await call(x)
@@ -151,3 +153,47 @@ func anlauf() -> void:
 		m.p.cutting = false
 		print("   %.1f m vor der Wand: erster Schnittpunkt %.0f cm neben dem Fadenkreuz von vorher, nach einer Sekunde %.0f cm, Kamera %.0f cm gewandert, Marder %.0f cm" % [weit, vorher.distance_to(erster) * 100, vorher.distance_to(jetzt) * 100, kam.distance_to(m.cam.global_position) * 100, m.p.com.distance_to(Vector3(1.6, 0.0, -8.0 + weit)) * 100])
 	w.cutter.set_physics_process(true)
+
+func ansetzen() -> void:
+	var t: Loot = null
+	for l: Loot in Loot.all: if l.id == "rosttuer" and l.mounts.size(): t = l
+	var halter: Node3D = t.mounts[0]
+	var h := halter.global_position
+	await stellen(h + Vector3.BACK * 1.5, Vector3.FORWARD)
+	m.tool.pick(CutTool.FREE)
+	for k in 20:
+		zielen(h + Vector3(0.1, 0, 0))
+		await physics_frame
+	var gerastet := 0
+	for k in 90:
+		m.p.cutting = true
+		await physics_frame
+		if m._snapped: gerastet += 1
+	m.p.cutting = false
+	print("   %d von 90 Ticks eingerastet, Halterung getrennt: %s" % [gerastet, not is_instance_valid(halter) or not t.mounts.has(halter)])
+
+func abbruch() -> void:
+	await stellen(Vector3(1.6, 0.2, -6.3), Vector3.FORWARD)
+	m.tool.pick(CutTool.RECT)
+	for runde in 2:
+		zielen(Vector3(1.5, 0.4, -8.0))
+		for k in 20: await physics_frame
+		m.cut_down = true
+		for k in 20:
+			zielen(Vector3(1.5, 0.4, -8.0).lerp(Vector3(2.1, -0.1, -8.0), k / 19.0))
+			await physics_frame
+		m.cut_down = false
+		for k in 40: await physics_frame
+		var lief: bool = m.tool.running
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = true
+		if runde == 0:
+			m.bot = false # sonst nimmt das Spiel keine Maustaste an
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			m._unhandled_input(e)
+			if m.tool.running and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: # ohne Fenster gibt es keine gefangene Maus
+				m.tool.cancel()
+				print("   (ohne Fenster: Abbruch direkt am Werkzeug)")
+			m.bot = true
+		print("   Form %d: lief %s, danach %s, Marder greift: %s" % [runde + 1, lief, m.tool.running, m.p.held != null])

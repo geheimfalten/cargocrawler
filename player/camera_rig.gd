@@ -15,6 +15,10 @@ var shake := 0.0
 var _cast := SphereShape3D.new()
 var focus: Node3D = null        ## statt des Marders verfolgen (Klaue des Greifarms)
 var skip: Array[Node3D] = []    ## daran stoesst die Kamera dabei nicht
+var nach := Basis.IDENTITY      ## so weit hat die Kamera den Blick selbst nachgedreht, main.gd holt es ab
+var _seite := 0.0               ## so weit steht sie beim Schneiden rechts neben dem Marder, m
+var _lift := 0.0
+var _setzt_an := 0.0            ## so lange haelt sie das Ziel nach dem Druecken noch fest, s
 
 
 func _ready() -> void:
@@ -50,6 +54,18 @@ func turn(d: Vector2) -> void:
 	rot = (rot * Basis(Vector3.UP, -d.x * sens) * Basis(Vector3.RIGHT, -d.y * sens)).orthonormalized()
 
 
+## Beim Ansetzen rueckt die Kamera zur Seite, und der Koerper dreht sich in den Schnitt. Der Blick dreht sich so mit, dass das
+## Fadenkreuz auf der Stelle bleibt, auf die man gezielt hat. schub: so weit wandert dabei der Marder selbst.
+func _nachdrehen(seite: float, lift: float, schub: Vector3) -> void:
+	var weit := (p.aim_point - global_position).dot(-rot.z) - _dist # vom Marder bis zum Ziel, laengs des Blicks
+	var ziel := Vector3(_seite, _lift, -weit) - rot.inverse() * schub
+	var rest := ziel.length_squared() - seite * seite - lift * lift
+	if weit > 0.3 and rest > 0.09:
+		var alt := rot
+		rot = (rot * Basis(Quaternion(Vector3(seite, lift, -sqrt(rest)).normalized(), ziel.normalized()))).orthonormalized()
+		nach = rot * alt.inverse() * nach
+
+
 func _process(dt: float) -> void:
 	if absf(roll) > 0.01:
 		rot = (rot * Basis(Vector3.BACK, roll * 1.7 * dt)).orthonormalized()
@@ -70,6 +86,7 @@ func _process(dt: float) -> void:
 	var c := p.chest.get_global_transform_interpolated()
 	var h := p.pelvis.get_global_transform_interpolated()
 	var mid := c.origin.lerp(h.origin, 0.35)
+	var war := _pivot
 	_pivot = _pivot.lerp(mid, 1.0 - exp(-16.0 * dt)) if _pivot.distance_to(mid) < 3.0 else mid
 	# In engen Roehren rueckt die Kamera heran und bleibt auf der Achse
 	var lift := lerpf(0.5, 0.12, p.narrow) * p.bau.gross
@@ -84,10 +101,21 @@ func _process(dt: float) -> void:
 	q.motion = rot.y * lift
 	lift *= sp.cast_motion(q)[0]
 	var from := _pivot + rot.y * lift
-	if p.cutting:
+	var seite := lerpf(_seite, 0.3 if p.cutting else 0.0, 1.0 - exp(-12.0 * dt))
+	if seite > 0.002:
 		q.transform.origin = from
-		q.motion = rot.x * 0.3
-		from += rot.x * 0.3 * sp.cast_motion(q)[0]
+		q.motion = rot.x * seite
+		seite *= sp.cast_motion(q)[0]
+	else:
+		seite = 0.0
+	_setzt_an = maxf(0.0, _setzt_an - dt) if p.cutting else 0.8
+	var haelt := clampf(_setzt_an * 4.0, 0.0, 1.0) if p.cutting else 0.0
+	if seite != _seite or haelt > 0.0:
+		_nachdrehen(seite, lift, (_pivot - war) * haelt)
+	from = _pivot + rot.y * lift + rot.x * seite
+	_seite = seite
+	_lift = lift
+	p.view = rot
 	q.transform.origin = from
 	q.motion = rot.z * want_d
 	var room := maxf(0.45, want_d * sp.cast_motion(q)[0])

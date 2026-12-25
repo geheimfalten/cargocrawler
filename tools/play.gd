@@ -86,10 +86,12 @@ func _physics_process(dt: float) -> bool:
 					var at: Vector3 = g + (side * 0.6 + (room.get_center() - g).normalized()).normalized() * 1.5
 					at = at.clamp(room.position + Vector3.ONE * 0.6, room.end - Vector3.ONE * 0.6)
 					m.p.teleport(at, Basis.looking_at((g - at).normalized(), Vector3.UP if absf((g - at).normalized().y) < 0.95 else Vector3.RIGHT))
-					wait = 1.8
+					wait = 2.1
 				wait -= dt
 				m.p.cutting = wait < 1.5
-				look(g)
+				if wait > 1.45: # wie ein Mensch: erst zielen, dann druecken. Danach haelt die Kamera das Ziel selbst
+					var hin: Vector3 = (g - m.cam.global_position).normalized()
+					m.cam.rot = Basis.looking_at(hin, Vector3.UP if absf(hin.y) < 0.95 else Vector3.RIGHT)
 			else:
 				m.p.cutting = false
 				var frei: bool = bat.mounts.is_empty()
