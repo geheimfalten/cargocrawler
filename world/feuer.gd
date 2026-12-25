@@ -175,6 +175,7 @@ func _physics_process(dt: float) -> void:
 		_zeigen(t)
 	if _tick % 6 == 0:
 		_nachbarn()
+	_wirken()
 	_leuchten()
 
 
@@ -246,19 +247,28 @@ func _nachbarn() -> void:
 				break
 			if a.brennt != b.brennt and weit < (a if a.brennt else b).hitze() * 1.25 + (b if a.brennt else a).r:
 				_an(b if a.brennt else a)
-	for t in tropfen:
-		if not t.brennt:
-			continue
-		var weit := t.hitze()
-		for c: Cable in Cable.all.duplicate():
-			if c.pts[c.pts.size() / 2].distance_to(t.p) < 9.0:
-				c.burn(t.p - Vector3.ONE * weit * 0.4, t.p + Vector3.ONE * weit * 0.4, 6.0 / Engine.physics_ticks_per_second * 0.25 * t.staerke)
-		for l in Loot.all:
-			if l.vent.length_squared() > 16.0 and not l.has_meta("brand") and l.global_position.distance_to(t.p) < weit + l.size:
-				Flare._ignite(l)
-		if level.player and _stoss <= 0.0 and level.player.chest.global_position.distance_to(t.p) < weit + 0.3:
-			_stoss = 0.8 # der Marder zuckt zurueck
-			level.player._impulse((level.player.chest.global_position - t.p).normalized() * 22.0)
+
+
+## Was eine Flamme anrichtet. Jedes Bild ist nur eine an der Reihe, sonst suchten alle zugleich alle Kabel ab.
+func _wirken() -> void:
+	var an := tropfen.filter(func(x: Tropfen) -> bool: return x.brennt)
+	if an.is_empty():
+		return
+	var t: Tropfen = an[_tick % an.size()]
+	var weit := t.hitze()
+	var dt := float(an.size()) / Engine.physics_ticks_per_second
+	for c: Cable in Cable.all.duplicate():
+		var nah := false
+		for k in range(0, c.pts.size(), 3):
+			nah = nah or c.pts[k].distance_squared_to(t.p) < 1.5
+		if nah:
+			c.burn(t.p - Vector3.ONE * weit * 0.4, t.p + Vector3.ONE * weit * 0.4, dt * 0.25 * t.staerke)
+	for l in Loot.all:
+		if l.vent.length_squared() > 16.0 and not l.has_meta("brand") and l.global_position.distance_to(t.p) < weit + l.size:
+			Flare._ignite(l)
+	if level.player and _stoss <= 0.0 and level.player.chest.global_position.distance_to(t.p) < weit + 0.3:
+		_stoss = 0.8 # der Marder zuckt zurueck
+		level.player._impulse((level.player.chest.global_position - t.p).normalized() * 22.0)
 
 
 func _weg(i: int) -> void:
