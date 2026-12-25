@@ -4,7 +4,7 @@ extends Node3D
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
 const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eingebaut": [], "flug": false} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
@@ -224,7 +224,7 @@ func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort
 	if ort == "eigner":
-		_eigen_merken()
+		_stand.eigen = (level as Pruefschiff).einbau.stand()
 	ort = ziel
 	_stand.geld = hud.credits
 	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
@@ -239,39 +239,22 @@ const EIGEN := {
 	"navcomputer": ["Vektra Navigationscomputer NC-1", 9.0, 380, "", "kurs", [-0.8, 0.4, 16.8]]}
 
 
-func _eigen_platz(id: String) -> Einbau.Platz:
-	for q in (level as Pruefschiff).einbau.plaetze:
-		if q.q.name == EIGEN[id][3]:
-			return q
-	return null
-
-
-## Was im Bergenetz lag, wartet hier lose. Was beim letzten Besuch schon eingebaut war, sitzt wieder.
+## Eingebautes sitzt wieder wie beim letzten Besuch. Was sonst noch im Bergenetz lag, wartet hier lose.
 func _eigen_aufbauen() -> void:
+	var s: Dictionary = _stand.eigen
+	if s.size():
+		(level as Pruefschiff).einbau.setzen(s)
 	for id: String in EIGEN:
-		if not hud.done.has(id):
-			continue
 		var e: Array = EIGEN[id]
+		if not hud.done.has(id) or s.size() and (s.plaetze.get(e[3]) != null or (s.faecher.get(e[4], []) as Array).any(func(x: Variant) -> bool: return x != null)):
+			continue
 		var l := Loot.make(id, e[0], e[1], e[2], "Gehört zu deinem Schiff.")
+		l.is_module = true
 		l.position = level.plan.v(e[5])
 		level.add_child(l)
-		if not id in _stand.eingebaut:
-			continue
-		if e[3] != "":
-			(level as Pruefschiff).einbau.einsetzen(_eigen_platz(id), l)
-		else:
-			(level.netz.geraete[e[4]] as Netz.Geraet).faecher[0].setzen(l)
-	level.netz.rechnen()
 	var da: int = hud.done.size()
-	hud.say("Dein Schiff. %s" % ("Setz die geborgenen Teile ein, die Plätze leuchten." if da == EIGEN.size() else "Geborgen sind %d von %d Teilen, der Rest wartet im Wrack." % [da, EIGEN.size()]), 8.0)
-
-
-func _eigen_merken() -> void:
-	_stand.eingebaut = EIGEN.keys().filter(func(id: String) -> bool:
-		var e: Array = EIGEN[id]
-		if e[3] != "":
-			return not (level as Pruefschiff).einbau.frei(_eigen_platz(id))
-		return (level.netz.geraete[e[4]] as Netz.Geraet).faecher.any(func(f: Steckfach) -> bool: return is_instance_valid(f.drin)))
+	var offen: PackedStringArray = (level as Pruefschiff).einbau.fehlend()
+	hud.say("Dein Schiff. %s" % ("Alle Teile sind eingebaut." if offen.is_empty() else "Setz die geborgenen Teile ein." if da == EIGEN.size() else "Geborgen sind %d von %d Teilen, der Rest wartet im Wrack." % [da, EIGEN.size()]), 8.0)
 
 
 func _eigen_fliegt() -> void:
