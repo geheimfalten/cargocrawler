@@ -97,7 +97,7 @@ func _draw() -> void:
 		var at := c + Vector2(0, 74)
 		var kg := ("%.0f kg" % l.kg) if l.kg >= 10.0 else ("%.2f kg" % l.kg).replace(".", ",")
 		_text(at, l.title, 19, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 700)
-		_text(at + Vector2(0, 22), "%s   %s" % [kg, "%d Cr" % l.value if not l.has_meta("ware") else "Preis %d Cr" % roundi(ceilf(l.value * 1.15 - 0.001))], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
+		_text(at + Vector2(0, 22), kg if not l.has_meta("ware") else "%s   Preis %d Cr" % [kg, roundi(ceilf(l.value * 1.15 - 0.001))], 15, Color(0.8, 0.86, 0.88), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		if l.note != "":
 			_text(at + Vector2(0, 46), l.note if p.held else l.owner_name, 17 if p.held else 14, Color(0.98, 0.9, 0.72), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 			if p.held:

@@ -1,6 +1,6 @@
 # Regeln für Wrack und Schiffe
 
-Diese Regeln gelten für das Wrack der „Anselm Frey“, den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff, mit **F4** in den Orbit und wieder zurück. Dort öffnet **M** die Sternenkarte. Geld, geborgene Schiffsteile und Funde kommen mit, der Turnbeutel noch nicht. Im Orbit gibt es noch kein Bergenetz.
+Diese Regeln gelten für das Wrack der „Anselm Frey“, den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff, mit **F4** in den Orbit und wieder zurück. Dort öffnet **M** die Sternenkarte. Geld, geborgene Schiffsteile und Funde kommen mit, der Turnbeutel auch.
 
 ![Frachter nach Bauart Anselm](docs/bilder/bruchzeichnung.jpg)
 
@@ -71,7 +71,7 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 | Brückenpult, Steuerpult | Triebwerke |
 | Ventil am Rohr | sperrt den Treibstoff, stoppt damit ein Leck |
 
-- **Nachschlagen (Taste Tab):** Der Teilekatalog zeigt zu jedem Modul mit Funktion ein Datenblatt: Zeichnung, Bedarf, Bedienung, Folgen eines Ausfalls und Ausbau. Gibt es ein Modul in mehreren Ausführungen, blättern Q und E zwischen ihnen. Wer dabei ein Modul ansieht, landet auf dessen Blatt. Derselbe Katalog läuft auf den Wandanzeigen und am Verwaltungscomputer: Glas ansehen und B drücken. Dort läuft die Welt weiter, und ohne Strom bleibt das Glas dunkel.
+- **Nachschlagen (Taste Tab):** Der Teilekatalog zeigt zu jedem Modul mit Funktion ein Datenblatt: Zeichnung, Bedarf, Bedienung, Folgen eines Ausfalls und Ausbau. Gibt es ein Modul in mehreren Ausführungen, blättern Q und E zwischen ihnen. Unter der Zeichnung steht, was Bergenetz und Händler zahlen und ob du es selbst brauchst. Fundstücke bekommen ein Blatt, sobald du sie einmal angesehen hast. Unter „Orte“ steht, was es wo gibt. Wer dabei ein Modul ansieht, landet auf dessen Blatt. Derselbe Katalog läuft auf den Wandanzeigen und am Verwaltungscomputer: Glas ansehen und B drücken. Dort läuft die Welt weiter, und ohne Strom bleibt das Glas dunkel.
 - **Zentralcomputer (B davor):** Er verstellt alle Module, zu denen sein Signal kommt, und schaltet Triebwerke, Tor, Wasser und Luft.
   - Erst aussuchen (A und D oder Klick), dann die Folgen lesen, dann mit der Leertaste übernehmen.
   - Drei Programme: die Werkseinstellung und zwei eigene Speicher.
@@ -82,6 +82,10 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
   - Kracht es, während er offen ist, fliegt alles heraus. Wird er aufgeschnitten, ebenso.
 - **Bergenetz:** Es zahlt den halben Wert. Die fünf Teile fürs eigene Schiff behält man ohne Bezahlung, jedes weitere wird verkauft. Erinnerungsstücke kauft es nicht.
 - **Händlerschiffe (F2: Kontor, Krämer, Tauschhof):** Nimm Ware aus dem Regal und bezahle an der Kasse mit B. Verkaufen geht auf der Schwingwaage. Wer ohne Zahlen hinausfliegt, lässt anschreiben.
+- **Mitnehmen:** Beim Ortswechsel kommen der Turnbeutel samt Inhalt und das Teil in deinen Pfoten mit. Jeder Händler merkt sich dein Buch, deine Gutschrift und was er schon gekauft hat.
+- **Geholt ist geholt:** Was du an einem Ort mitgenommen, verkauft oder zerschnitten hast, liegt beim nächsten Besuch nicht wieder da. Löcher und Schnitte in den Wänden sind dagegen verschwunden. Das gilt, bis du das Spiel beendest.
+- **Tragegestell (Krämer, 450 Cr):** Der Beutel fasst damit 24 statt 12 Felder.
+- **Frachtpapiere:** An jedem Ort schwebt mindestens eines. Tab liest es, und es nennt den nächsten Ort.
 - **Automatikrechner (B davor):** sechs Regeln der Form „wenn ein Fühler meldet, dann stelle ein Gerät“. Fühler gibt es für Bewegung, Wärme und Lecks. Kabel durch heißt: Fühler schweigt, Regel ruht.
 - **Großanzeige und Laufschrift:** B wählt das Programm. Es geht auch am Zentralcomputer und durch eine Regel.
 - **Dein Schiff (F2, direkt nach dem Wrack):** Dort warten die Teile, die im Bergenetz lagen. Trag eines hin, sein Platz leuchtet, loslassen genügt. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Eingebautes bleibt beim Ortswechsel eingebaut.

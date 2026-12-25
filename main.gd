@@ -4,7 +4,7 @@ extends Node3D
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
 const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
@@ -38,6 +38,7 @@ var _snapped := false
 var _was_snapped := false
 var _last_dir := Vector3.FORWARD
 var _still := 0.0
+var _beute_alle: Array[String] = [] ## Schluessel aller Beute, die der Ort anfangs hat
 
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func _ready() -> void:
 	p.position = Vector3(-1.5, 0.2, 1.0)
 	add_child(p)
 	level.player = p
+	_beute_laden()
 	p.teleport((level as Werft).start if level is Werft else Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
 	cam = CameraRig.new()
 	cam.p = p
@@ -224,10 +226,56 @@ func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort
 	if ort == "eigner":
-		_stand.eigen = (level as Pruefschiff).einbau.stand()
+		_eigen_merken()
+	_beute_merken()
 	ort = ziel
 	_stand.geld = hud.credits
 	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
+
+
+## Beute hat je Ort einen festen Schluessel aus Modell und Startplatz. Was beim Gehen fehlt oder zerschnitten ist, kommt beim
+## naechsten Besuch nicht wieder. Haendler fuehren selbst Buch, und im eigenen Schiff liegen nur die eigenen Teile.
+func _beute_zaehlt() -> bool:
+	return ort != "eigner" and not (level is Werft and level.plan.d.has("laden"))
+
+
+func _beute_laden() -> void:
+	if not _beute_zaehlt():
+		return
+	var fort: Dictionary = _stand.fort.get(ort, {})
+	var mal := {}
+	for l: Loot in Loot.all.duplicate():
+		if l.id == "h_turnbeutel": # den verwaltet rucksack.gd
+			continue
+		var k := "%s %s" % [l.id, l.global_position.snapped(Vector3.ONE * 0.1)]
+		mal[k] = mal.get(k, 0) + 1
+		k += " %d" % mal[k]
+		l.set_meta("beute", k)
+		_beute_alle.push_back(k)
+		if not fort.has(k):
+			continue
+		for m in l.mounts.duplicate(): # wie von Hand geloest, damit Leitungen und Felder es mitbekommen
+			for q: Dictionary in level.brackets.duplicate():
+				if q.node == m:
+					level.brackets.erase(q)
+			l.unmount(m)
+		l.queue_free()
+	if fort.size():
+		level.netz.rechnen()
+
+
+func _beute_merken() -> void:
+	if not _beute_zaehlt():
+		return
+	var da := {}
+	for l: Loot in Loot.all:
+		if l != p.held and l.has_meta("beute") and not l.has_meta("sold") and not l.has_meta("behalten") and not l.is_queued_for_deletion() and not l.piece and l.share > 0.75:
+			da[l.get_meta("beute")] = true
+	var fort: Dictionary = _stand.fort.get(ort, {})
+	for k: String in _beute_alle:
+		if not da.has(k):
+			fort[k] = true
+	_stand.fort[ort] = fort
 
 
 ## Das eigene Schiff: Schiffsteil -> [Titel, kg, Wert, Platz (leer: Steckfach), Fach des Geraets, wo es lose wartet (Bauplan)]
@@ -255,6 +303,18 @@ func _eigen_aufbauen() -> void:
 	var da: int = hud.done.size()
 	var offen: PackedStringArray = (level as Pruefschiff).einbau.fehlend()
 	hud.say("Dein Schiff. %s" % ("Alle Teile sind eingebaut." if offen.is_empty() else "Setz die geborgenen Teile ein." if da == EIGEN.size() else "Geborgen sind %d von %d Teilen, der Rest wartet im Wrack." % [da, EIGEN.size()]), 8.0)
+
+
+## Ein Teil, das weder eingebaut ist noch hier herumliegt, hat man mitgenommen oder zerschnitten: Es fehlt dann wieder.
+func _eigen_merken() -> void:
+	var s: Dictionary = (level as Pruefschiff).einbau.stand()
+	_stand.eigen = s
+	for id: String in EIGEN:
+		var e: Array = EIGEN[id]
+		if s.plaetze.get(e[3]) != null or (s.faecher.get(e[4], []) as Array).any(func(x: Variant) -> bool: return x != null):
+			hud.done[id] = true
+		elif not Loot.all.any(func(l: Loot) -> bool: return l.id == id and l != p.held and not l.piece and l.share > 0.75):
+			hud.done.erase(id)
 
 
 func _eigen_fliegt() -> void:

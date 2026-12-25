@@ -964,10 +964,10 @@ func _junk() -> void:
 
 ## Flickzeug liegt im Lager.
 func _flickzeug(at: Vector3) -> void:
-	for q: Array in [["r_drahtspule", "Drahtspule", 1.2, "Flickt Strom- und Datenleitungen: an die Bruchstelle halten, Taste B."], ["schlauchkupplung", "Schlauchkupplung", 1.6, "Flickt Treibstoff- und Wasserleitungen: an die Bruchstelle halten, Taste B."]]:
+	for q: Array in [["r_drahtspule", "Drahtspule", 1.2, 15, "Flickt Strom- und Datenleitungen: an die Bruchstelle halten, Taste B."], ["schlauchkupplung", "Schlauchkupplung", 1.6, 12, "Flickt Treibstoff- und Wasserleitungen: an die Bruchstelle halten, Taste B."]]:
 		if has_mesh(q[0]):
 			for k in 3:
-				var l := Loot.make(q[0], q[1], q[2], 12, q[3])
+				var l := Loot.make(q[0], q[1], q[2], q[3], q[4])
 				l.position = at + Vector3(k * 0.5, 0.3, 0.6 if q[0] == "r_drahtspule" else -0.4)
 				add_child(l)
 
