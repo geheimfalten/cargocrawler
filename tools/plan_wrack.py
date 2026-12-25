@@ -126,6 +126,12 @@ def w(p):
     return [round(p[0], 3), round(p[1], 3), round(-p[2], 3)]
 
 
+def an_kugel(x, y, z):
+    """Punkt in der Wand des runden Haupttanks (Mitte 0 0 15.6), von x y z aus geradewegs darauf zu"""
+    d = math.dist((x, y, z), (0, 0, 15.6))
+    return tuple(round(m + (q - m) * 3.5 / d, 3) for q, m in zip((x, y, z), (0, 0, 15.6)))
+
+
 def leitung(medium, a, b, r, weg):
     P["leitungen"].append([medium, a, b, r, [w(q) for q in weg]])
     for nr, (p, q) in enumerate(zip(weg, weg[1:])):
@@ -142,7 +148,7 @@ def leitung(medium, a, b, r, weg):
                         if nm in ("tk_kugeltank", "wr_wassertank", "f_rechner", "f_akkubank", "f_wasseraufbereiter") and min(math.dist(at, weg[0]), math.dist(at, weg[-1])) < 0.1:
                             continue # Anschluss
                         if nm == "tk_kugeltank": # rund, nicht eckig
-                            if math.dist(l, [(o[i] + o[i + 3]) / 2 for i in range(3)]) > 4.05:
+                            if letzte and "kugel" in (a, b) or math.dist(l, [(o[i] + o[i + 3]) / 2 for i in range(3)]) > 3.6 + r:
                                 continue
                         if all(o[i] - r * 0.6 < l[i] < o[i + 3] + r * 0.6 for i in range(3)):
                             melde(f"{s.n}: Leitung {medium} {a}-{b} laeuft bei {[round(v, 2) for v in at]} durch {nm}")
@@ -360,7 +366,7 @@ strom("gang", "hinten", [(S_, Y, -24.4), (S_, Y, -21.2)])
 strom("hinten", "mitte", [(S_, Y, -21.2), (S_, Y, -12.4)])
 strom("mitte", "technik", [(S_, Y, -12.4), (S_, Y, -10.9)])
 strom("technik", "hangar", [(S_, Y, -10.9), (S_, Y, -8.75)])
-strom("hangar", "pumpe", [(S_, Y, -8.75), (S_, 4.2, -8.75), (S_, 4.2, 8.72), (S_, 3.3, 8.72), (S_, 3.3, 10.9), (4.92, 3.95, 12.6), (4.92, 3.95, 19.4), (1.9, 2.5, 20.6), (0.15, 1.0, 21.2), (0.15, -0.57, 21.2)])
+strom("hangar", "pumpe", [(S_, Y, -8.75), (S_, 4.2, -8.75), (S_, 4.2, 8.72), (S_, 3.3, 8.72), (S_, 3.3, 10.9), (4.92, 3.95, 12.6), (4.92, 3.95, 19.4), (1.9, 2.5, 20.6), (0.15, 1.0, 21.2), (0.15, -0.8, 21.2)])
 strom("turm", "wand", [(S_, 7.6, Z), (-6.7, 7.6, -23.4), (-6.7, 9.2, -23.4)])
 strom("wand", "v_reaktor", [(-6.7, 9.2, -23.4), (-6.7, 11.0, -23.4), (-5.98, 11.0, -23.4)])
 strom("wand", "p_reaktor", [(-6.7, 9.2, -23.4), (-6.7, 9.2, -26.6), (-5.98, 9.2, -26.6)])
@@ -391,15 +397,15 @@ wasser("ab", "reaktor", [(-7.2, 1.06, -10.3), (-7.2, Y, -10.35), (W_, Y, -10.35)
 wasser("tank_o", "zu", [(-4.5, 1.75, -12.22), (-4.15, 1.75, -12.22), (-4.15, 1.75, -11.05), (-8.1, 1.75, -11.05), (-8.1, 1.06, -10.6)])
 wasser("tank_u", "zu_u", [(-4.5, -1.75, -12.22), (-4.15, -1.75, -12.22), (-4.15, -1.75, -11.05), (-7.7, -1.75, -11.05), (-7.7, -1.06, -10.6)])
 # Treibstoff: Kugeltank, Seitentanks, Pumpe, Ventil, Triebwerke. Eine Bunkerleitung laeuft unter dem Hangarboden nach vorn.
-leitung("sprit", "kugel", "p_ein", 0.12, [(-1.2, -1.2, 19.2), (-1.2, -1.2, 21.2), (-0.62, -1.2, 21.2)])
+leitung("sprit", "kugel", "p_ein", 0.12, [an_kugel(-1.2, -1.2, 19.2), (-1.2, -1.2, 19.2), (-1.2, -1.2, 21.2), (-0.62, -1.2, 21.2)])
 leitung("sprit", "p_aus", "v_ein", 0.12, [(0.62, -1.2, 21.2), (1.3, -1.2, 21.2), (1.3, 0, 21.2), (1.3, 0, 21.9)])
 leitung("sprit", "v_aus", "tw", 0.12, [(1.3, 0, 22.4), (1.3, 0, 23.2)])
 for n, x, y in (("tw_bo", -3.4, 2.6), ("tw_so", 3.4, 2.6), ("tw_bu", -3.4, -2.6)):
     leitung("sprit", "tw", n, 0.09, [(1.3, 0, 23.2), (x, y, 23.8), (x, y, 26.0)])
 for sx, a in ((-1, "b"), (1, "s")):
     for sy, b in ((-1, "u"), (1, "o")):
-        leitung("sprit", f"tank_{a}{b}", "kugel", 0.09, [(sx * 6.0, sy * 1.9, 13.3), (sx * 6.0, sy * 1.9, 12.5), (sx * 2.3, sy * 1.9, 12.5)])
-leitung("sprit", "bunker", "kugel", 0.1, [(-9.3, -1.2, -16.4), (-8.35, -1.2, -16.4), (-8.35, -2.35, -16.4), (-3.3, -2.35, -16.4), (-3.3, -2.35, -8.75), (-3.3, -4.2, -8.75), (-3.3, -4.2, 8.72), (-3.3, -3.9, 11.0), (-3.3, -3.9, 13.4), (-2.05, -2.5, 13.4)])
+        leitung("sprit", f"tank_{a}{b}", "kugel", 0.09, [(sx * 6.0, sy * 1.9, 13.3), (sx * 6.0, sy * 1.9, 12.5), (sx * 2.3, sy * 1.9, 12.5), an_kugel(sx * 2.3, sy * 1.9, 12.5)])
+leitung("sprit", "bunker", "kugel", 0.1, [(-9.3, -1.2, -16.4), (-8.35, -1.2, -16.4), (-8.35, -2.35, -16.4), (-3.3, -2.35, -16.4), (-3.3, -2.35, -8.75), (-3.3, -4.2, -8.75), (-3.3, -4.2, 8.72), (-3.3, -3.9, 11.0), (-3.3, -3.9, 13.4), (-2.05, -2.5, 13.4), an_kugel(-2.05, -2.5, 13.4)])
 
 g = P["geraete"]
 g += [

@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . -s tools/rohrprobe.gd -- [ort=NAME] [alles]
 const BRUECKEN := preload("res://models/rohrbruecken.gd")
 const NAH := 0.06        ## so weit darf ein Buendel vom naechsten Stueck weg sein
-const STUTZEN := 0.3     ## Bordnetz: runde Tanks und Stutzen beginnen etwas hinter dem Rohrende
+const STUTZEN := 0.2     ## Bordnetz: runde Tanks und Stutzen beginnen etwas hinter dem Rohrende
 var bad := 0
 
 func _initialize() -> void:
@@ -50,7 +50,7 @@ func beruehrt(lv, e: Array) -> String:
 		if is_instance_valid(n) and n is CollisionObject3D: ex.push_back(n.get_rid())
 	q.exclude = ex
 	var treffer := []
-	for h in lv.get_world_3d().direct_space_state.intersect_shape(q, 8): treffer.push_back(h.collider)
+	for h in lv.get_world_3d().direct_space_state.intersect_shape(q, 40): treffer.push_back(h.collider)
 	# steckt das Rohr schon im Geraet, liegt am Ende selbst nichts an: dann kreuzt es vorher dessen Oberflaeche
 	var strahl := PhysicsRayQueryParameters3D.create((e[1] as Vector3) - (e[2] as Vector3) * 0.9, (e[1] as Vector3) + (e[2] as Vector3) * 0.12, 3)
 	for k in 6:
@@ -63,6 +63,8 @@ func beruehrt(lv, e: Array) -> String:
 		var w := String(c.get_meta("was", c.id if c is Loot else ""))
 		if String(e[0]).begins_with("rohr"): # ein Buendel braucht ein weiteres Stueck genau gegenueber
 			if w.begins_with("rohr"): return w
+		elif w.begins_with("leitung"): # nur dasselbe Medium zaehlt als Fortsetzung
+			if w == "leitung_" + String(e[0]).get_slice(" ", 0): return w
 		elif w != "" and not w in ["spant", "decktraeger", "laengstraeger", "raumhalter", "huellenfeld", "kappe", "griffstange", "schwerkraftplatte"]: return w
 	return ""
 
