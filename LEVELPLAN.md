@@ -40,7 +40,7 @@ Jedes Hindernis hat mindestens zwei Lösungen. Nichts ist verboten, jeder Schnit
 | F | **Turm: Brücke** (neu) | Schleuse ohne Strom öffnen, Bordcomputer bergen | Strom aus B leiten, durch die Zwischenwand schneiden | Netz über mehrere Sektionen, Feuergefahr |
 | G | Unterschlupf und Crewtrakt (stehen) | ablegen, untersuchen, Schiff zusammensetzen | | Dock, Greifarm |
 | H | Händlerschiffe (stehen, mit F2) | verkaufen, tauschen, aufrüsten | | Handel |
-| I | Orbit und Monde (stehen, mit F4) | von Schiff zu Schiff springen, Mondbasen plündern | Sprung vorhalten, Mitflug, Düsen | Uhrwerk, Anziehung |
+| I | Orbit und Monde (stehen, mit F4) | von Schiff zu Schiff springen, drei Mondanlagen in Gang setzen, die dann Ware fördern | Batteriekern einsetzen, Leitungen flicken. Der Kern fehlt dann vielleicht dem eigenen Schiff | Uhrwerk, Anziehung, Bordnetz, Handel |
 
 Crewkabinen bleiben, wie sie abgenommen sind. Druckzonen kommen erst ganz am Ende.
 
@@ -71,7 +71,7 @@ Jeder Schritt ist für sich spielbar und wird einzeln committet. „Eingebaut“
 | Schiffsdatenbank | Schuldenbuch und Gutschrift je Händler merken, Beutel als Daten speichern und laden, Aufrüstungen im Laden, Automatik für E |
 | Marder | Düsenvorrat und Tragegestell am Körper, Mindestmaße der Wege für alle drei Figuren |
 | Schnittwerkzeug | Schnitt beginnt am Fadenkreuz, laufende Form abbrechen, einstellbare größte Schnitttiefe |
-| Orbit | führt `proto/` weiter: Beutel und Bergen im Orbit, Ankunft mit dem eigenen Schiff, Händler an einem Ort |
+| Orbit | führt `orbit/` weiter. Beutel, Bergekorb und Händler im Orbit sind eingebaut, offen ist die Ankunft mit dem selbst gebauten Schiff |
 
 ## Entscheidet der Autor
 
