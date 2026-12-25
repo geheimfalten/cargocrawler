@@ -940,7 +940,10 @@ static func _name(was: String) -> String:
 		return "Rumpfteil (Teil)"
 	if was.begins_with("s_scheibe"):
 		return "Scheibe (Teil)"
-	return (n.get(was, "Wrackteil") as String) + " (Teil)"
+	if not n.has(was): # Ausfuehrungen und neuere Module heissen wie auf ihrem Datenblatt
+		var q: Array = preload("res://wert.gd").tabelle().get(was, [])
+		return (String(q[3]) if q.size() > 3 else "Wrackteil") + " (Teil)"
+	return String(n[was]) + " (Teil)"
 
 
 ## Ein Huellenfeld ist offen: ab jetzt sieht man in den Zwischenraum.

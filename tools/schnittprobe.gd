@@ -26,7 +26,7 @@ func _initialize() -> void:
 		else: ids.push_back(a)
 	if ids.is_empty():
 		for f in DirAccess.get_files_at("res://assets/meshes"):
-			if f.ends_with(".res") and not f.contains("_form") and not f.begins_with("rt_"): ids.push_back(f.trim_suffix(".res"))
+			if f.ends_with(".res") and not f.contains("_form") and not f.begins_with("rt_") and not f.ends_with("_schatten.res"): ids.push_back(f.trim_suffix(".res"))
 	var k := 0
 	for id: String in ids:
 		k += 1
