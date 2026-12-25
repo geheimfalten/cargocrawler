@@ -68,6 +68,7 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 ## Werkzeuge
 
 - **Abreißen:** `_tug()` in `player/player.gd` misst, wie stark Beine und Düse gegen die Arme ziehen. `_rip()` in `main.gd` vergleicht das mit der Festigkeit aus `GRIP`.
+- **Feuer** (`world/feuer.gd`, `world/feuer.gdshader`): verwaltet höchstens 28 Tropfen je Ort, ohne eigene Körper, mit einem Wandstrahl je Tropfen. Jede Flamme hat einen Luftvorrat, den Strömung auffüllt (`_brennen`). Drei Lichter wandern zu den nächsten Flammen. Lecks (`world/leck.gd`) geben Tropfen ab.
 - **Fackeln:** `world/flare.gd`, hängen an gewöhnlichen losen Teilen und treiben deshalb mit jeder Strömung.
 - **Scanner:** `world/scanner.gd` streut Punkte auf jedes Netz (einmal berechnet) und zeichnet sie durch alles hindurch.
 
@@ -103,6 +104,7 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `tools/formschnitt.gd`: Rechteck, Kreis und Schwert mit dem echten Werkzeug quer über Tür und Wand, feste Fälle oder gewürfelt (`zufall 0 30` rund um die rostige Tür, `raum 0 30` irgendwo im Wrack). Prüft, ob die Form zu Ende gefahren wird und die Fläche danach frei ist.
 - `tools/freischnitt.gd`: freies Schneiden mit dem echten Marder an allen Luken und Türen (`versatz=0` bis `3` ergibt jede Schnittart an jeder Luke). Sucht zu große Bruchstücke, Reste ohne Halt und unsichtbare Wände.
 - `tools/loesen.gd -- [ort=NAME] doppelt | teile`: Liegt etwas doppelt am selben Platz? Und bleibt das Material gleich, wenn man jede Sorte zerschneidet und löst?
+- `tools/feuerprobe.gd`: Hält sich das Feuer an seine Regeln? Ersticken, Luftzug, Überspringen, Vakuum, Schwerkraftplatte, Kabel, Leck. Mit `bilder` (braucht eine Grafikkarte) Fotos nach `.tmp`.
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.

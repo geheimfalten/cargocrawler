@@ -52,6 +52,7 @@ func _ready() -> void:
 	smoke.get_parent().remove_child(smoke)
 	smoke.one_shot = false
 	smoke.explosiveness = 0.0
+	(smoke.process_material as ParticleProcessMaterial).spread = 180.0 # ohne Schwere steigt nichts auf, der Rauch bleibt als Kugel stehen
 	add_child(smoke)
 	smoke.emitting = true
 
@@ -71,9 +72,16 @@ func _physics_process(dt: float) -> void:
 		die()
 		return
 	light.light_energy = minf(1.0, left * 0.4) * randf_range(3.0, 4.2)
+	Feuer.bei(level_von(self)).zuenden(global_position, 0.35)
 	for l in Loot.all:
 		if l.vent.length_squared() > 16.0 and not l.has_meta("brand") and l.global_position.distance_to(global_position) < 1.8 + l.size:
 			_ignite(l)
+
+
+static func level_von(n: Node) -> Level:
+	while n != null and not n is Level:
+		n = n.get_parent()
+	return n
 
 
 ## Treibstoff brennt mit eigenem Sauerstoff: der Strahl wird zur Flamme und schiebt viel staerker.
@@ -85,11 +93,12 @@ static func _ignite(l: Loot) -> void:
 	o.light_energy = 6.0
 	o.omni_range = 8.0
 	l.add_child(o)
-	var p := Fx.me._make(60, 0.6, Color(1.0, 0.5, 0.16), 0.06, 5.0, 6.0)
+	var p := Fx.me._make(60, 0.6, Color(1.0, 0.5, 0.16), 0.14, 5.0, 6.0)
 	p.get_parent().remove_child(p)
 	p.one_shot = false
 	p.explosiveness = 0.0
 	l.add_child(p)
+	Fx.blaue_wurzel(p)
 	p.transform = Transform3D(MeshKit.basis_y(-l.vent.normalized()), Vector3.ZERO)
 	(p.process_material as ParticleProcessMaterial).spread = 14.0
 	p.emitting = true

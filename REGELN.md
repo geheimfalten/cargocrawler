@@ -45,6 +45,18 @@ Wasserkühlung, Ventil und Pumpe gibt es nur im Frachter und im Wrack, den Navig
 - Jedes Gerät hat seinen **eigenen Abzweig** vom Hauptstrang. Der Hauptstrang läuft vom Turm über Gang A und das Hangardach bis ins Heck.
 - Unter dem Hangarboden liegt die **Bunkerleitung**. Sie steht noch unter Druck.
 
+## Feuer
+
+Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders als auf einem Planeten.
+
+- **Treibstoff** aus einer offenen Leitung bildet schwebende Tropfen. Sie treiben mit jeder Strömung, haften an Wänden und fließen zusammen.
+- **In stiller Luft** ist eine Flamme eine ruhige blaue Kugel. Nach etwa neun Sekunden erstickt sie an ihrem eigenen Abgas, der Rest des Treibstoffs bleibt und kann wieder Feuer fangen.
+- **Im Luftzug** (Leck, Sog, schnelle Bewegung) brennt sie groß und gelb, bis nichts mehr da ist.
+- **Über einer Schwerkraftplatte** steigt die Flamme auf wie bei einer Kerze und brennt weiter.
+- **Draußen im Vakuum** geht jede Flamme aus, und Treibstoff verdampft. Nur die Magnesiumfackel brennt auch dort.
+- Feuer springt von Tropfen zu Tropfen, schlägt in ein Leck zurück, entzündet undichte Tanks und brennt **Kabel** in ein bis zwei Sekunden durch.
+- **Zünden** können Schneidstrahl, Fackel und jede Flamme. Löschen heißt: die Leitung schließen und die Luft zur Ruhe kommen lassen.
+
 ## Bedienen und verbinden (Taste B)
 
 | Pult | Steuert |

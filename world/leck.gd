@@ -1,6 +1,7 @@
 class_name Leck
 extends Node3D
-## Offene Leitung: der Strahl schiebt alles Lose weg. Treibstoff entzuendet sich an Schneidstrahl und Fackel.
+## Offene Leitung: der Strahl schiebt alles Lose weg. Treibstoff entzuendet sich an Schneidstrahl, Fackel und Flammen, und was
+## nicht gleich verbrennt, schwebt als Tropfen davon (Feuer).
 
 var medium := ""
 var brennt := false
@@ -8,6 +9,7 @@ var _p: GPUParticles3D
 var _f: Forces
 var _licht: OmniLight3D
 var level: Level
+var _tropft := 0.6
 
 
 static func neu(l: Level, at: Vector3, dir: Vector3, m: String) -> Leck:
@@ -43,9 +45,14 @@ func _exit_tree() -> void:
 		_f.queue_free()
 
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	if medium != "sprit":
 		return
+	_tropft -= dt
+	if _tropft <= 0.0:
+		_tropft = randf_range(0.5, 1.1)
+		var quer := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5)
+		Feuer.bei(level).dazu(global_position + global_basis.y * 0.35 + quer * 0.12, global_basis.y * randf_range(0.5, 1.3) + quer * 0.7, randf_range(0.03, 0.065), brennt)
 	if brennt:
 		_licht.light_energy = randf_range(4.0, 6.5)
 		return
@@ -53,13 +60,17 @@ func _physics_process(_dt: float) -> void:
 	var pl := level.player
 	if pl and pl.beam_on and Geometry3D.get_closest_point_to_segment(global_position + global_basis.y * 0.6, pl.beam_from, pl.beam_to).distance_to(global_position + global_basis.y * 0.6) < 0.35:
 		nah = true
+	for weg: float in [0.3, 0.8, 1.3]: # eine Flamme irgendwo im Strahl schlaegt durch den Dampf bis zur Oeffnung zurueck
+		nah = nah or Feuer.bei(level).brennt_bei(global_position + global_basis.y * weg, 0.25)
 	if nah:
 		zuenden()
 
 
 func zuenden() -> void:
 	brennt = true
-	_strahl(Color(1.0, 0.5, 0.16), 0.08, 6.0)
+	_strahl(Color(1.0, 0.5, 0.16), 0.17, 6.0)
+	Fx.blaue_wurzel(_p)
+	Feuer.bei(level).zuenden(global_position + global_basis.y * 0.6, 0.9)
 	_f.strength *= 2.5
 	_licht = OmniLight3D.new()
 	_licht.light_color = Color(1.0, 0.6, 0.25)
