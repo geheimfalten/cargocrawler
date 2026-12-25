@@ -76,6 +76,6 @@ Jeder Schritt ist für sich spielbar und wird einzeln committet. „Eingebaut“
 ## Entscheidet der Autor
 
 1. **Rückkehr:** Soll ein Ort alle Schnitte behalten? Vorschlag: erst Beute und Beutel merken, Schnitte später.
-2. **Bergewert:** voller Wert am Stück, zehn Prozent weniger beim Abreißen, Bruchstücke 60 Prozent ihres Anteils?
+2. **Bergewert:** entschieden, die bisherigen 4 Cr waren ein Fehler. Heil zählt der volle Wert. Die Abzüge (zehn Prozent beim Abreißen, Bruchstücke 60 Prozent) sind vorläufig.
 3. **Reisen:** Kosten sie Treibstoff? Vorschlag: ja, 16 bis 38 Cr wie in `KONZEPT_HANDEL.md`.
 4. **Geschichte:** Was findet man auf der Brücke, und wer sind die Händler?

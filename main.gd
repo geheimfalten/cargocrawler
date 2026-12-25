@@ -523,6 +523,8 @@ func _rip(dt: float) -> void:
 		for s in level.cutter.fixed.duplicate():
 			if s.node == p.grip and s.task < 0:
 				got = await level.cutter.loosen(s, (p.chest.global_position - at).normalized() * 0.4)
+				if got:
+					got.value = maxi(1, int(got.value * 0.9)) # wie oben
 	if got == null:
 		return
 	Fx.sparks(at, p.chest.global_position - at)
