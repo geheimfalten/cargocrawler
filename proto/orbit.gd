@@ -59,6 +59,7 @@ func _ready() -> void:
 	hud.tool = tool
 	hud.scanner = scanner
 	hud.netz = level.netz
+	_stand_laden()
 	hud.help = false
 	ui.add_child(hud)
 	katalog = preload("res://proto/katalog_feld.gd").new()

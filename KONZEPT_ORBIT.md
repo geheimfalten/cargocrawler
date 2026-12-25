@@ -1,6 +1,6 @@
 # Konzept: Orbit und Sonnensystem
 
-Stand: 25.12.2026. Im Spiel mit F4 erreichbar, der Code liegt weiter in `proto/`. Turnbeutel, Bergenetz und Geld sind dort noch nicht angeschlossen.
+Stand: 25.12.2026. Im Spiel mit F4 erreichbar, der Code liegt weiter in `proto/`. Geld kommt mit, Turnbeutel und Bergenetz sind dort noch nicht angeschlossen.
 
 ## Worum es geht
 

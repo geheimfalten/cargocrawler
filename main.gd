@@ -4,6 +4,7 @@ extends Node3D
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
 const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
+static var _stand := {"geld": 0, "teile": {}, "funde": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
@@ -84,6 +85,7 @@ func _ready() -> void:
 	if level is Werft:
 		hud.places = [[level.plan.d.titel, Vector3.ZERO, 40.0]]
 	hud.netz = level.netz
+	_stand_laden()
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
 	katalog = preload("res://katalog.gd").new()
@@ -220,7 +222,16 @@ func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort
 	ort = ziel
+	_stand.geld = hud.credits
 	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
+
+
+## Geld, geborgene Schiffsteile und Funde vom vorigen Ort. Die beiden Verzeichnisse sind dieselben, nur das Geld ist eine Kopie.
+func _stand_laden() -> void:
+	hud.credits = _stand.geld
+	hud.shown = _stand.geld
+	hud.done = _stand.teile
+	hud.found = _stand.funde
 
 
 ## Pult bedienen: Autopilot schalten oder den Greifarm uebernehmen.

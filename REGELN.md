@@ -1,6 +1,6 @@
 # Regeln für Wrack und Schiffe
 
-Diese Regeln gelten für das Wrack der „Anselm Frey“, den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff, mit **F4** in den Orbit und wieder zurück. Dort öffnet **M** die Sternenkarte. Turnbeutel, Bergenetz und Geld gelten im Orbit noch nicht.
+Diese Regeln gelten für das Wrack der „Anselm Frey“, den Frachter nach Bauart Anselm und die sechs weiteren Schiffe. Mit **F2** wechselst du im Spiel von Schiff zu Schiff, mit **F4** in den Orbit und wieder zurück. Dort öffnet **M** die Sternenkarte. Geld, geborgene Schiffsteile und Funde kommen mit, der Turnbeutel noch nicht. Im Orbit gibt es noch kein Bergenetz.
 
 ![Frachter nach Bauart Anselm](docs/bilder/bruchzeichnung.jpg)
 
