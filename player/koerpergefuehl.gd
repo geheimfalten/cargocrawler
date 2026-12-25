@@ -29,6 +29,8 @@ var blick_w := 0.0
 var geloest := 0                        ## Zaehler fuer Tests
 var _ruhe := 0.0
 var _still := 0.0
+var gehoert: Node3D                     ## das Teil, das er zuletzt gehoert hat
+var _lausch_t := 0.0
 var _neugier := 0.0
 var _vorn := Vector3.ZERO
 var _seite := Vector2.ZERO
@@ -251,12 +253,14 @@ func _schauen(dt: float) -> void:
 			if l.front and l.state == Player.SWING and (p.vel.length() < 2.5 or p.landing > 0.3):
 				blick = l.target
 				w = 0.45
+	if p.bau.gehoer > 0.0:
+		w = _lauschen(dt, w)
 	var vorn := -p.view.z
 	if p.has_wish() or p.cutting or p.held or p.grip or p.vel.length() > 0.6 or vorn.dot(_vorn) < 0.99999:
 		_still = 0.0
 	_vorn = vorn
 	_still += dt
-	if _still > 3.0:
+	if _still > 3.0 and _lausch_t <= 0.0:
 		_neugier -= dt
 		if _neugier <= 0.0:
 			_neugier = randf_range(1.2, 3.2)
@@ -267,3 +271,28 @@ func _schauen(dt: float) -> void:
 	elif _still < 0.1 and w == 0.0:
 		blick_w = minf(blick_w, 0.3)
 	blick_w = move_toward(blick_w, w, dt * (6.0 if w > blick_w else 1.6))
+
+
+## Grosse Ohren: alle paar Sekunden horcht er auf und dreht sich kurz zum naechsten wertvollen Teil, auch durch Waende.
+func _lauschen(dt: float, w: float) -> float:
+	_lausch_t -= dt
+	if p.cutting or p.held or p.grip or p.vel.length() > 4.5:
+		_lausch_t = minf(_lausch_t, 0.0)
+		return w
+	if _lausch_t < -2.6:
+		_lausch_t = 0.0
+		gehoert = null
+		var best := p.bau.gehoer
+		for l: Loot in Loot.all:
+			if not is_instance_valid(l) or not (l.is_module or l.value >= 40) or Level.NET.has_point(l.global_position):
+				continue
+			var d := l.global_position.distance_to(p.com)
+			if d < best and d > 1.2:
+				best = d
+				gehoert = l
+		if gehoert:
+			_lausch_t = 1.3
+	if _lausch_t > 0.0 and is_instance_valid(gehoert):
+		blick = (gehoert as Node3D).global_position
+		return 1.0
+	return w

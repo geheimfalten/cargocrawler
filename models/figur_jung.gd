@@ -107,7 +107,8 @@ static func bau() -> Dictionary:
 			"tempo": 1.14,
 			"kraft": 0.68,
 			"haftung": 1.16,
-			"wendig": 1.36
+			"wendig": 1.36,
+			"gehoer": 9.0
 		}
 	}
 
@@ -220,7 +221,8 @@ static func _band_z(
 		Vector3(90, 0, 0),
 		Vector3(rx / ry, 1, 1)
 	)
-	k.cyl(ry, width, 20, minf(2.0, width * 0.2))
+	# feiner als die Flaeche darunter und klar darueber, sonst schneiden sich beide im Zickzack
+	k.cyl(ry + 3.5, width, 48, minf(2.0, width * 0.2))
 	k.pop()
 
 
@@ -229,7 +231,7 @@ static func _band_y(
 	rz: float, width: float
 ) -> void:
 	k.push(Vector3(0, y, 0), Vector3.ZERO, Vector3(rx / rz, 1, 1))
-	k.cyl(rz, width, 14, minf(1.7, width * 0.2))
+	k.cyl(rz + 2.2, width, 36, minf(1.7, width * 0.2))
 	k.pop()
 
 
@@ -247,6 +249,7 @@ static func _loft(
 	k: MeshKit, profile: Array[Vector4],
 	n: int = 20, cheek: float = 0.0
 ) -> void:
+	n = maxi(n, 36) if cheek == 0.0 else n
 	var rows: Array[PackedInt32Array] = []
 
 	for j in range(profile.size()):
@@ -989,13 +992,13 @@ static func _lower(k: MeshKit, s: float, leg: bool) -> void:
 static func _joint(k: MeshKit, leg: bool) -> void:
 	var r := 43.0 if leg else 37.0
 	_cloth(k, RUBBER)
-	_oval(k, Vector3.ZERO, Vector3(r, r, r), 14, 8)
+	_oval(k, Vector3.ZERO, Vector3(r, r, r), 28, 14)
 	_cloth(k, PETROL)
 	_oval(k, Vector3(0, 0, r * 0.57),
-		Vector3(r * 0.94, r * 0.91, r * 0.54), 14, 8)
+		Vector3(r * 0.94, r * 0.91, r * 0.54), 28, 12)
 	_cloth(k, SEAM)
 	_oval(k, Vector3(0, 0, r * 0.89),
-		Vector3(r * 0.76, r * 0.73, r * 0.28), 12, 7)
+		Vector3(r * 0.76, r * 0.73, r * 0.28), 26, 10)
 
 
 # ---------------------------------------------------------------------------

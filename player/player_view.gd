@@ -8,7 +8,8 @@ const BIEGUNG := 0.62           ## rad je Schwanzglied
 var p: Player
 var look_at_point := Vector3.ZERO
 var _m := {}
-var _netze := {}
+var buehne := false              ## Vorschaubild in der Auswahl: keine eigenen Tasten
+var _auswahl: Auswahl
 var _sohle: Array = [0.036, 0.036]
 var _muffe: Array[MeshInstance3D] = []   ## Stoffmuffe mit Polster auf Ellbogen und Knie
 var _hand := [[], [], [], []]      ## je Glied: offene Pfote, zugreifende Pfote
@@ -96,9 +97,17 @@ func _ready() -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if k.pressed and not k.echo and k.keycode == KEY_F3:
-		p.verwandeln(Figure.bau_von(Figure.weiter()))
-		_kleiden()
+	if buehne or not (k.pressed and not k.echo and k.keycode == KEY_F3):
+		return
+	if _auswahl == null:
+		_auswahl = Auswahl.new(p, self)
+		add_child(_auswahl)
+	_auswahl.auf()
+
+
+## Nach einem Wechsel des Koerpers
+func neu_kleiden() -> void:
+	_kleiden()
 
 
 ## Stoff (Rauheit um 0.85) bekommt Gewebe und Schmutz statt blanker Kratzer.
@@ -133,11 +142,9 @@ static func _mit_haaren(code: String) -> String:
 
 ## Netze, Schwanz und Fell der gewaehlten Figur. Die Masse dazu hat p.bau.
 func _kleiden() -> void:
-	var id := Figure.wahl()
+	var id := p.figur if p.figur != "" else Figure.wahl()
 	var bau := p.bau
-	if not _netze.has(id):
-		_netze[id] = Figure.parts(id)
-	var d: Dictionary = _netze[id]
+	var d := Figure.parts(id)
 	fell.vorbereiten(d, bau)
 	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
 		(_m[key] as MeshInstance3D).mesh = d.get(key)
@@ -300,9 +307,11 @@ func _limb(k: int, f: float) -> void:
 		fwd -= up * fwd.dot(up)
 		if fwd.length() < 0.1:
 			fwd = lo - up * lo.dot(up) + bx.basis.x * 0.01
+	if haelt and l.griff_um != Vector3.ZERO:
+		fwd = l.griff_um
 	var want := Basis.looking_at(fwd.normalized(), up)
 	var pw: MeshInstance3D = parts[2]
-	pw.mesh = _hand[k][1 if haelt else 0]
+	pw.mesh = _hand[k][1 if haelt and l.griff_um != Vector3.ZERO else 0]
 	var now := pw.global_basis.orthonormalized() if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
 	pw.global_transform = Transform3D(now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())), end)

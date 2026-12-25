@@ -39,6 +39,7 @@ var auge_dreh := 0.419
 var lid_auf := 1.047
 var auge_r := 0.022
 var buckel: Array = []            ## [Mitte in der Brust, Halbmesser]: was fest auf dem Ruecken sitzt und anstoesst
+var ruecken := Vector3(0, 0.27, 0.1) ## hier sitzt der Beutel, in der Brust
 var schwanz_an := Vector3(0, 0.045, 0.2)
 var schwanz_laenge := 1.0
 var schwanz_dicke: Array = []     ## leer: Form des Marders
@@ -51,6 +52,7 @@ var tempo := 1.0
 var kraft := 1.0
 var haftung := 1.0
 var wendig := 1.0
+var gehoer := 0.0                ## m: so weit hoert er wertvolle Teile, auch durch Waende
 # Abgeleitet
 var g_arm := 1.0
 var g_bein := 1.0
@@ -61,6 +63,8 @@ var kopf_g := 1.0
 var traegheit := 1.0              ## Drehtraegheit, fuer die Federn der Taille
 var bremsweg := Vector2(0.62, 0.82) ## Abstand Brust zu Wand, bei dem er stehen muss: frei, in der Enge
 var vorsicht := 1.0               ## Anteil der Bremskraft, mit dem er rechnet: kurze Beine federn wenig ab
+var schlupf := 0.23               ## Halbmesser, mit dem er nach Oeffnungen tastet
+var klebt := false                ## Schneckenfuss: nahe an einer Flaeche zerren Sog und Schwerkraft kaum an ihm
 var gross := 1.0                  ## Gesamteindruck, fuer die Kamera
 
 
@@ -106,12 +110,14 @@ static func aus(d: Dictionary) -> Koerperbau:
 	b.haar = clampf(_z(s, "haar", 0.0), 0.0, 0.06)
 	b.duese = d.get("duese", b.duese)
 	b.buckel = d.get("buckel", [])
+	b.ruecken = d.get("ruecken", Vector3(0, b.brust.x + 0.09, 0.06))
 	b.schneider = d.get("schneider", b.schneider)
 	var w: Dictionary = d.get("wesen", {})
 	b.tempo = clampf(_z(w, "tempo", 1.0), 0.4, 1.6)
 	b.kraft = clampf(_z(w, "kraft", 1.0), 0.3, 1.8)
 	b.haftung = clampf(_z(w, "haftung", 1.0), 0.4, 2.5)
 	b.wendig = clampf(_z(w, "wendig", 1.0), 0.4, 1.8)
+	b.gehoer = clampf(_z(w, "gehoer", 0.0), 0.0, 20.0)
 	b._ableiten()
 	return b
 
@@ -135,8 +141,18 @@ func _ableiten() -> void:
 	# Beine oder Kopf, je nachdem, was weiter vorsteht
 	vorsicht = clampf(stand, 0.45, 1.0)
 	var vor := schnauze - hals.z
+	schlupf = maxf(maxf(brust.x, becken.x), kopf_r) + 0.02
+	klebt = haftung > 1.3
 	bremsweg = Vector2(maxf(0.62 * stand, vor + 0.03), maxf(0.82 * stand, vor + 0.12))
 	gross = clampf((abstand + brust.y * 0.5 + becken.y * 0.5) / 0.93, 0.35, 1.3)
+
+
+## Durch so eine Oeffnung passt er gerade noch.
+func durchmesser() -> float:
+	var d := maxf(brust.x, becken.x) * 2.0
+	if buckel.size() == 2:
+		d = maxf(d, (buckel[0] as Vector3).y + float(buckel[1]) + brust.x)
+	return d
 
 
 static func _z(d: Dictionary, k: String, sonst: float) -> float:

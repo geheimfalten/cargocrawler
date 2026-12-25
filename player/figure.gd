@@ -4,7 +4,7 @@ extends RefCounted
 ## Die Modelle stehen in models/marder_*.gd, der Schwanz entsteht hier.
 
 const FUR := Color("7a4e31")
-## Alle Figuren, F3 geht sie der Reihe nach durch. Eine Datei mit bau() bringt eigene Masse mit, sonst gilt der Marder.
+## Alle Figuren, F3 oeffnet die Auswahl. Eine Datei mit bau() bringt eigene Masse mit, sonst gilt der Marder.
 const ALLE := {
 	"anzug": ["res://models/marder_kopf.gd", "res://models/marder_anzug_fein.gd"],
 	"jung": ["res://models/figur_jung.gd"],
@@ -12,7 +12,16 @@ const ALLE := {
 	"tier": ["res://models/marder_kopf_tier.gd", "res://models/marder_tier.gd"],
 }
 const UM := {"kopf": "head", "ohr_l": "ear_l", "ohr_r": "ear_r", "forearm_tool": "forearm_r"}
+## Was die Auswahl (F3) zeigt. eng und halt stammen aus tools/lochprobe.gd: kleinstes Loch 0.60, 0.40 und 0.44 m,
+## Gegenzug an der Wand 15, 5 und 25 m/s2. "tier" bleibt nur ueber `-- tier` erreichbar.
+const WAHLBAR := ["anzug", "jung", "schneckenkatze"]
+const STECKBRIEF := {
+	"anzug": {"name": "Schiffsmarder", "art": "Bergungsmarder", "eng": 0.4, "halt": 0.6, "text": "Kräftig und erfahren. Reißt Lampen, Verteiler und Rechner mit den Pfoten ab und schleppt schwere Module."},
+	"jung": {"name": "Pip", "art": "Fennek, vier Monate", "eng": 1.0, "halt": 0.22, "text": "Schnell und wendig, passt durch enge Schächte. Zu leicht zum Abreißen: Pip schneidet. Seine Ohren finden Beute hinter Wänden."},
+	"schneckenkatze": {"name": "Mokka", "art": "Hafenschneckenkatze", "eng": 0.8, "halt": 1.0, "text": "Geduldig und zäh. Haftet dort, wo Sog und Lecks andere wegreißen. Ihr Haus fängt Stöße ab. Schwach im Abreißen, sicher im Schneiden."},
+}
 static var _wahl := ""
+static var _fertig := {}
 
 
 ## Gewaehlte Figur. `-- jung`, `-- schneckenkatze` oder `-- tier` startet damit.
@@ -25,15 +34,9 @@ static func wahl() -> String:
 	return _wahl
 
 
-static func weiter() -> String:
-	var k := ALLE.keys()
-	var i := k.find(wahl())
-	for n in k.size():
-		i = (i + 1) % k.size()
-		if _da(k[i]):
-			break
-	_wahl = k[i]
-	return _wahl
+static func nimm(id: String) -> void:
+	if ALLE.has(id) and _da(id):
+		_wahl = id
 
 
 static func _da(id: String) -> bool:
@@ -47,7 +50,10 @@ static func bau_von(id: String) -> Koerperbau:
 
 ## Alle Teile als Netze. Unterschiedliche Namen der Modelldateien werden hier vereinheitlicht.
 static func parts(id := "anzug") -> Dictionary:
+	if _fertig.has(id):
+		return _fertig[id]
 	var d := {}
+	_fertig[id] = d
 	for datei: String in ALLE[id]:
 		var g: GDScript = load(datei)
 		for q: String in g.ids():

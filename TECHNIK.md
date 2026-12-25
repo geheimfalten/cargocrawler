@@ -29,7 +29,7 @@ Stellschrauben stehen oben in `player/player.gd`.
 
 **Fell** (`player/fell.gd`, `player/fell.gdshader`, Schwanz in `player/tail.gdshader`): Über jeder Fellfläche liegen 4 bis 11 Schichten desselben Netzes in einem Zeichenaufruf, ab 7 m keine. Je Körperteil schwingt eine gedämpfte Feder gegen die Beschleunigung. Schwerkraftplatten ziehen das Fell in ihre Richtung, Sog und Lecks lassen es flattern (`Forces`). Nahe stromführenden Geräten und Leitungen sträubt es sich, auch durch Wände, am stärksten an offenen Enden (`strom_nah` fragt `Netz`). Voll geladen springt beim nächsten Tritt ein harmloser Funke über. `-- ohnefell` schaltet es ab.
 
-**Figuren:** `player/figure.gd` kennt alle Figuren (`ALLE`), F3 geht sie im Spiel durch, `-- jung`, `-- schneckenkatze` oder `-- tier` startet damit. Der Marder besteht aus `models/marder_kopf.gd` und `models/marder_anzug_fein.gd` (baut auf `models/marder_anzug.gd` auf), Pip der Fennek aus `models/figur_jung.gd`, Mokka die Schneckenkatze aus `models/figur_schneckenkatze.gd`. Ellbogen und Knie sind eigene Stoffkugeln (`beuge_arm`, `beuge_knie`), beim Tragen zeigt die Ansicht die zugreifende Pfote (`griff_l`, `griff_r`). Fell erkennt der Shader am Leuchten 0,011, Stoff an der Rauheit um 0,85.
+**Figuren:** `player/figure.gd` kennt alle Figuren (`ALLE`), F3 öffnet die Auswahl (`player/auswahl.gd`): drei Karten mit lebender Vorschau, Werten und Aufgabe. Gewechselt wird nur, wo der neue Körper Platz hat (`platz_fuer`). `-- jung`, `-- schneckenkatze` oder `-- tier` startet damit. Der Marder besteht aus `models/marder_kopf.gd` und `models/marder_anzug_fein.gd` (baut auf `models/marder_anzug.gd` auf), Pip der Fennek aus `models/figur_jung.gd`, Mokka die Schneckenkatze aus `models/figur_schneckenkatze.gd`. Ellbogen und Knie sind eigene Stoffkugeln (`beuge_arm`, `beuge_knie`), beim Tragen zeigt die Ansicht die zugreifende Pfote (`griff_l`, `griff_r`). Fell erkennt der Shader am Leuchten 0,011, Stoff an der Rauheit um 0,85.
 
 **Körperbau** (`player/koerperbau.gd`): Der Controller hat keine festen Körpermaße. `Koerperbau` nennt Gewicht, Kapseln, Gelenke, Gliedlängen, Kopf, Schwanz, Düse und das Wesen (Tempo, Kraft, Haftung, Wendigkeit). Reichweite, Stand, Bremsweg, Haltwahl, Tragen, Kamera und Fell ergeben sich daraus. Die Vorgaben sind der Marder. Eine neue Figur bringt `ids()`, `build(id)` und `bau()` in einer Modelldatei mit und kommt in `ALLE`. `Player.verwandeln()` wechselt den Körper im laufenden Spiel. Gewicht zählt: Pip wiegt 10 kg und zieht mit höchstens 125 N, der Marder mit rund 970 N. Pip muss also schneiden, was der Marder abreißt.
 
@@ -100,6 +100,9 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 
 - **Neues Modul:** Eintrag in `data/katalog.json` anlegen. `marken` sind Hinweise am Schrägbild, angegeben als Anteil der halben Maße von -1 bis 1.
 - **Bildschirme:** `GLAS` in `katalog.gd` nennt je Modell Mitte, Neigung und Größe des Glases. Alle Bildschirme teilen sich ein Bild, das nur beim Blättern neu gezeichnet wird. `tools/katalogprobe.gd -- ort=NAME schirm` prüft sie.
+- **Preise:** Kasse, Waage und Katalog rechnen mit `wert.gd`, die Zahlen stehen in `data/handel.json`.
+- **Orte:** `data/orte.json` ist im laufenden Level nachgezählt. Nach jeder Änderung an einem Ort `bash tools/ortsregister.sh` laufen lassen, mit `pruefen` meldet es nur Abweichungen.
+- **Frachtpapiere:** `data/papiere.json`: Ort, Raum, Lage im Raum von 0 bis 1, Text und Ziel. Alle Texte sind Platzhalter.
 - **Prüfen:** `tools/katalogprobe.gd` (mit Fenster starten) meldet Geräte ohne Blatt, falschen Bedarf und zu lange Texte. Mit `bilder=ORDNER` speichert es jedes Blatt.
 
 ## Zentralcomputer
@@ -111,7 +114,8 @@ Prüfen: `tools/zentralprobe.gd -- ort=pruefschiff [plan=kutter] [bilder=ORDNER]
 ## Händlerschiffe und Automatik
 
 - **Schiffe:** `tools/plan_kontor.py`, `plan_kraemer.py` und `plan_tauschhof.py`, gemeinsame Bauweisen in `tools/schiffbau_handel.py` (`regal`, `vitrine`, `sockel`, `ware`, `regel`). Leitungen umgehen Möbel von selbst.
-- **Laden:** `laden.gd`, Preise in `data/handel.json`.
+- **Laden:** `laden.gd`, Preise in `data/handel.json`. `buch` merkt sich je Händler Schulden, Gutschrift, Barschaft und verkaufte Plätze.
+- **Reisen:** `rucksack.gd` packt beim Verlassen eines Orts Beutel und getragenes Teil als Daten in `gepaeck` (`als_daten`, `aus_daten`) und baut sie am Ziel wieder auf. Prüfen: `tools/reiseprobe.gd`.
 - **Automatik:** `automat.gd` kommt auf jedes Schiff mit Automatikrechner, Anzeige, Laufschrift oder Warnleuchte. Ein neuer Fühler ist ein Steckbrief mit `fuehler="..."` und ein Zweig in `messen()`, ein neues Bildschirmprogramm eine Stufe im Steckbrief und ein Zweig in `_malen()`.
 - **Prüfen:** `tools/handelprobe.gd -- ort=kontor`, Bilder mit `tools/handelbild.gd`.
 
@@ -157,6 +161,8 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.
 - `tools/werftprobe.gd`: Schiffe mit Gerippe (`rundgang`, `strom`, `sprit`, `flicken`, `pulte`, `struktur`, `allgemein`), `tools/werftbild.gd` macht dort Bilder.
 - `tools/ragdollmass.gd`: misst die Bewegung des Marders ohne Fenster (`slalom wand schacht kisten aufprall greifen`): Taillenwinkel, Zittern, Drehbeschleunigung, Pfotensprünge. Mit einem zweiten Argument (`trace`) werden Ausreißer einzeln gedruckt.
+- `tools/lochprobe.gd -- FIGUR`: kleinstes Loch, kleinster Schacht mit und ohne Knick, größter Sog, größte Last einer Figur.
+- `tools/wegprobe.gd -- ort=ORT masse` nennt je Raum, wie dick man sein darf. Mit `flug FIGUR` fliegt die Figur durch alle Räume und meldet, wo sie festsitzt.
 - `tools/posenbild.gd`: Bilder der Figur in acht schwierigen Haltungen (mit Fenster), je drei Ansichten.
 - `tools/knotenmass.gd`: misst, wie oft sich Glieder durchdringen und die Schnauze in der Wand steckt (`landen schraeg wenden boden drehen schacht kisten tragen`).
 - `tools/modulprobe.gd`, `tools/einbau.gd`, `tools/ergonomie.gd`: Schneidbarkeit jedes Modells, was wo verbaut und was es gelöst wert ist, Bedienung des Schneiders. `tools/moduluebersicht.py` macht daraus die Tabellen in [PRUEFUNG_SCHNEIDER.md](PRUEFUNG_SCHNEIDER.md).

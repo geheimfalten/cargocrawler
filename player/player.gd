@@ -58,6 +58,10 @@ class Limb:
 	var cool := 0.0
 	var item: RigidBody3D
 	var shove_dir := Vector3.ZERO
+	var griff_um := Vector3.ZERO ## Zugreifende Pfote: Richtung der Zehen ueber die Kante (Welt), ZERO: flach
+	var griff_ort := Vector3.ZERO ## Griffpunkt am Gehaltenen (lokal)
+	var griff_n := Vector3.ZERO
+	var griff_d := Vector3.ZERO
 	var fade := 0.0            ## Auslaufen der Stuetzkraft nach dem Loslassen, 1 -> 0
 	var fade_f := Vector3.ZERO
 	var fade_rb: RigidBody3D
@@ -77,6 +81,7 @@ var cutting := false
 var aim_point := Vector3.ZERO
 
 # --- Zustand -----------------------------------------------------------------------
+var figur := ""              ## leer: die gewaehlte (Figure.wahl), sonst fest, etwa fuer Vorschaubilder
 var bau := Koerperbau.new()    ## Masse des Koerpers, wechseln mit verwandeln()
 var chest: RigidBody3D
 var pelvis: RigidBody3D
@@ -88,6 +93,7 @@ var com := Vector3.ZERO
 var goal := Vector3.ZERO
 var wish := Vector3.ZERO
 var steer := Vector3.ZERO
+var durch := false             ## vor ihm ist eine Oeffnung, durch die er passt
 var tension := 1.0
 var stun := 0.0
 var ground_n := Vector3.ZERO
@@ -135,7 +141,7 @@ signal released(item: RigidBody3D)
 
 
 func _ready() -> void:
-	bau = Figure.bau_von(Figure.wahl())
+	bau = Figure.bau_von(figur if figur != "" else Figure.wahl())
 	chest = _body(bau.kg_brust, bau.brust.x, bau.brust.y, Vector3.ZERO)
 	pelvis = _body(bau.kg_becken, bau.becken.x, bau.becken.y, Vector3(0, 0, bau.abstand))
 	_kopf_dran()
@@ -197,10 +203,12 @@ func _schwanz_neu() -> void:
 
 
 ## Wechselt den Koerper im laufenden Spiel. Ort, Blick und Tempo bleiben, Gehaltenes faellt aus der Hand.
-func verwandeln(neu: Koerperbau) -> void:
+func verwandeln(neu: Koerperbau, an := Vector3.INF) -> void:
 	drop()
 	let_go()
 	bau = neu
+	if an != Vector3.INF:
+		chest.global_position = an
 	remove_child(_pin)
 	_pin.free()
 	for q: Array in [[chest, bau.brust, bau.kg_brust], [pelvis, bau.becken, bau.kg_becken]]:
@@ -229,6 +237,41 @@ func verwandeln(neu: Koerperbau) -> void:
 		l.foot_v = v
 	_schwanz_neu()
 	_vel_last = v
+
+
+## Wo hat ein anderer Koerper Platz, hier oder einen halben Schritt daneben? INF: nirgends.
+func platz_fuer(neu: Koerperbau) -> Vector3:
+	var raum := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.collision_mask = LAYER_WORLD
+	q.exclude = _ray.exclude
+	var teile := [[_kapsel(neu.brust), Vector3.ZERO], [_kapsel(neu.becken), Vector3(0, 0, neu.abstand)]]
+	for k: Array in [[neu.kopf_kugel, neu.kopf_r]] + ([neu.buckel] if neu.buckel.size() == 2 else []):
+		var c := CollisionShape3D.new()
+		var s := SphereShape3D.new()
+		s.radius = k[1]
+		c.shape = s
+		teile.push_back([c, k[0]])
+	var gut := Vector3.INF
+	var b := chest.global_basis.orthonormalized()
+	for weg: Vector3 in [Vector3.ZERO, Vector3(0, 0.18, 0), Vector3(0, -0.18, 0), Vector3(0.18, 0, 0), Vector3(-0.18, 0, 0), Vector3(0, 0, -0.25), Vector3(0, 0, 0.25), Vector3(0, 0.36, 0), Vector3(0, -0.36, 0)]:
+		var at := chest.global_position + b * weg
+		var frei := true
+		for t: Array in teile:
+			var c: CollisionShape3D = t[0]
+			q.shape = c.shape
+			q.transform = Transform3D(b, at) * Transform3D(c.basis, t[1])
+			if raum.intersect_shape(q, 1).size():
+				frei = false
+				break
+		if frei and weg != Vector3.ZERO: # nicht auf die andere Seite einer Wand
+			frei = _cast(chest.global_position, at).is_empty()
+		if frei:
+			gut = at
+			break
+	for t: Array in teile:
+		(t[0] as Node).free()
+	return gut
 
 
 static func _kapsel(m: Vector2) -> CollisionShape3D:
@@ -288,7 +331,7 @@ func _physics_process(dt: float) -> void:
 	com = (chest.global_position * bau.kg_brust + pelvis.global_position * bau.kg_becken) / bau.kg
 	vel = (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 	_feel_impact(dt)
-	field = Forces.accel_at(com)
+	field = _haften(Forces.accel_at(com))
 	_push_all(field)
 	wish = (view * move).limit_length()
 	_sense()
@@ -305,6 +348,14 @@ func _physics_process(dt: float) -> void:
 	_vel_last = (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 
 
+## Ein Schneckenfuss saugt sich fest: nahe an einer Flaeche bleibt vom Kraftfeld nur ein Rest uebrig.
+func _haften(a: Vector3) -> Vector3:
+	if not bau.klebt or a.length() < 0.5:
+		return a
+	var nah := 1.0 if planted() > 0 else smoothstep(1.0, 0.6, near_d / maxf(bau.stand, 0.1))
+	return a * (1.0 - 0.85 * nah * tension)
+
+
 ## Beschleunigung auf den ganzen Koerper.
 func _push_all(a: Vector3) -> void:
 	chest.apply_central_force(a * bau.kg_brust)
@@ -319,8 +370,9 @@ func _feel_impact(dt: float) -> void:
 		stats.hard_hits += 1
 		impact.emit(dv, com)
 		if dv > 2.4:
-			tension = minf(tension, clampf(1.15 - dv * 0.17, 0.05, 1.0))
-			stun = clampf(dv * 0.08, 0.15, 0.7)
+			var hart := dv * (0.45 if bau.buckel.size() == 2 else 1.0) # das Haus faengt den Stoss ab
+			tension = minf(tension, clampf(1.15 - hart * 0.17, 0.05, 1.0))
+			stun = clampf(hart * 0.08, 0.15, 0.7)
 	if relax:
 		tension = move_toward(tension, 0.04, dt * 6.0)
 	elif stun > 0.0:
@@ -354,7 +406,10 @@ func _sense() -> void:
 	var sp := vel.length()
 	var head := chest.global_position
 	if sp > 0.5:
-		var look := vel.normalized() * clampf(sp * 0.6, 0.6 * bau.rumpf, 4.5)
+		var hin := vel.normalized()
+		if not bau.marder and durch and has_wish() and steer.dot(hin) > 0.7:
+			hin = steer.normalized() # er zielt durch das Loch, der Rand daneben ist keine Gefahr
+		var look := hin * clampf(sp * 0.6, 0.6 * bau.rumpf, 4.5)
 		var f := _sweep(head, look, 0.17 * bau.dicke)
 		if f < 1.0:
 			var at := head + look * f
@@ -418,29 +473,33 @@ func _feel_walls() -> void:
 func _find_way() -> void:
 	if wish.length() < 0.1:
 		steer = Vector3.ZERO
+		durch = false
 		return
 	var d := wish.normalized()
 	var look := clampf(vel.length() * 0.55 + 0.7 * bau.rumpf, 0.8 * bau.rumpf, 2.6)
 	var here := chest.global_position
-	var free0 := _sweep(here, d * look, 0.23 * bau.dicke)
+	var free0 := _sweep(here, d * look, bau.schlupf)
 	if free0 >= 0.999:
 		steer = steer.lerp(d, 0.6).normalized()
+		durch = true
 		return
 	var best := d
 	var best_s := free0 * 1.15 + 0.62
+	durch = false
 	var u := d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT).normalized()
-	for ring in 2:
-		var ang := 0.36 if ring == 0 else 0.72
+	for ang: float in [0.36, 0.72] if bau.marder else [0.07, 0.16, 0.36, 0.72]: # kleine zielen auch auf kleine Loecher
+		var ring := 0 if ang == 0.36 or ang == 0.07 else 1
 		for k in 8:
 			var ax := u.rotated(d, TAU * (k + ring * 0.5) / 8.0)
 			var q := d.rotated(ax, ang)
-			var open_ := _sweep(here, q * look, 0.23 * bau.dicke)
+			var open_ := _sweep(here, q * look, bau.schlupf)
 			if open_ < 0.85 and open_ < free0 + 0.45:
 				continue # keine echte Oeffnung, nur eine schraege Wand
 			var s := open_ * 1.15 + q.dot(d) * 0.62 + (q.dot(steer) * 0.22 if steer != Vector3.ZERO else 0.0)
 			if s > best_s + 0.03:
 				best_s = s
 				best = q
+				durch = open_ >= 0.98
 	steer = steer.lerp(best, 0.45).normalized() if steer != Vector3.ZERO else best
 
 
@@ -458,8 +517,15 @@ func has_wish() -> bool:
 	return wish.length() > 0.08
 
 
+## Wie schwer traegt er gegen sein eigenes Gewicht? Kleine werden mit Last langsamer und stemmen sich staerker dagegen,
+## sonst schleudert die Ladung sie im Kreis. Der Marder bleibt, wie er ist.
+func _last() -> float:
+	return minf(held.mass / bau.kg, 3.0) if held and not bau.marder else 0.0
+
+
 func _set_goal(_dt: float) -> void:
 	var v := (SPEED_SPRINT if sprint else (SPEED_SLOW if slow else SPEED)) * bau.tempo
+	v /= 1.0 + 0.5 * _last()
 	var hoch := bau.stand
 	var sperrig := held_size * 0.8 if held and not bau.marder else 0.0 # Last mitdenken, sonst haengt sie fest
 	if has_wish():
@@ -823,7 +889,7 @@ func _jets(_dt: float) -> void:
 	var a := (goal - vel) * 3.2
 	if brake or cutting:
 		a -= field # beim Schneiden und Bremsen gegen Sog und Schwerkraft halten
-	var cap := JET * (1.5 if sprint else 1.0) * (1.0 - support * 0.75) * tension
+	var cap := JET * (1.5 if sprint else 1.0) * (1.0 - support * 0.75) * tension * (1.0 + 0.6 * _last())
 	if goal == vel:
 		a = -vel * 0.02 # Restdrift kaum merklich ausgleichen
 		cap = 0.1
@@ -831,6 +897,8 @@ func _jets(_dt: float) -> void:
 		cap *= 0.6
 	if threat_n != Vector3.ZERO and (goal - vel).dot(threat_n) > 0.5 and vel.dot(threat_n) < -1.0:
 		cap = maxf(cap, RETRO * tension)
+		if not bau.marder: # kurze Beine: sofort voll bremsen statt der Sollkurve hinterher
+			a *= 2.8
 	jet_a = a.limit_length(cap)
 	_push_all(jet_a)
 
@@ -942,6 +1010,9 @@ func grab(it: RigidBody3D, size: float) -> void:
 		drop()
 	held = it
 	held_size = size
+	for l in limbs:
+		l.griff_n = Vector3.ZERO
+		l.griff_d = Vector3.ZERO
 	it.add_collision_exception_with(chest)
 	it.add_collision_exception_with(pelvis)
 	it.sleeping = false
@@ -1030,13 +1101,64 @@ func _carry(_dt: float) -> void:
 			continue
 		l.state = WORK
 		var s := l.shoulder()
-		var side_pt := held.global_position + (b.basis.x * l.side * held_size * 0.62 if two else -b.basis.y * held_size * 0.3)
-		var h := _cast(side_pt + (side_pt - held.global_position) * 1.5, held.global_position, LAYER_ITEM)
-		var p: Vector3 = h.position if not h.is_empty() and h.collider == held else side_pt
+		if tick % 24 == l.id or l.griff_n == Vector3.ZERO:
+			_griff_suchen(l, two)
+		var hx := held.global_transform
+		var p := hx * l.griff_ort
 		l.foot = l.foot.lerp(p, 0.4)
 		l.foot = s + (l.foot - s).limit_length(l.reach)
-		l.normal = (p - held.global_position).normalized() if p.distance_to(held.global_position) > 0.01 else b.basis.y
+		l.normal = (hx.basis * l.griff_n).normalized()
+		l.griff_um = (hx.basis * l.griff_d).normalized() if l.griff_d != Vector3.ZERO else Vector3.ZERO
 		l.foot_v = vel
+
+
+## Wo fasst die Pfote zu? Von der Seite ans Teil tasten, dann zur naechsten Kante, die der Arm erreicht:
+## der Ballen liegt auf der Flaeche, die Zehen greifen herum.
+func _griff_suchen(l: Limb, two: bool) -> void:
+	var b := chest.global_basis
+	var mitte := held.global_position
+	var aussen := b.x * l.side if two else -b.y
+	var weit := maxf(held_size, 0.1)
+	var h := _cast(mitte + aussen * weit * 2.0, mitte, LAYER_ITEM)
+	if h.is_empty() or h.collider != held:
+		h = {"position": mitte + aussen * weit * (0.62 if two else 0.3), "normal": aussen}
+	var p: Vector3 = h.position
+	var n: Vector3 = h.normal
+	var s := l.shoulder()
+	var ort := p
+	var um := Vector3.ZERO
+	var best := INF
+	var hand := 0.06 * l.g
+	for d: Vector3 in [-b.z, -b.y, b.y, b.z]:
+		var q := (d - n * d.dot(n))
+		if q.length() < 0.4:
+			continue
+		q = q.normalized()
+		var kante := 0.0
+		for k in range(1, 9):
+			var x := p + q * weit * 0.16 * k
+			var t := _cast(x + n * 0.08, x - n * 0.05, LAYER_ITEM)
+			if t.is_empty() or t.collider != held or (t.normal as Vector3).dot(n) < 0.8:
+				kante = weit * 0.16 * (k - 0.5)
+				break
+		if kante <= 0.0:
+			continue
+		var x := p + q * maxf(0.0, kante - hand)
+		var fern := s.distance_to(x)
+		var wert := absf(fern - l.reach * 0.75) + (0.0 if fern < l.reach * 0.97 else 5.0)
+		if l.griff_d != Vector3.ZERO and (held.global_basis * l.griff_d).dot(q) > 0.9:
+			wert -= 0.08 # nicht dauernd umgreifen
+		if wert < best:
+			best = wert
+			ort = x
+			um = q
+	if best > 4.0: # keine Kante erreichbar: flach anlegen
+		ort = p
+		um = Vector3.ZERO
+	var inv := held.global_transform.affine_inverse()
+	l.griff_ort = inv * ort
+	l.griff_n = (inv.basis * n).normalized()
+	l.griff_d = (inv.basis * um).normalized() if um != Vector3.ZERO else Vector3.ZERO
 
 
 # --- Zerren und Abreissen ------------------------------------------------------------------------------
@@ -1100,7 +1222,9 @@ func _beam() -> void:
 	l.normal = chest.global_basis.y
 	l.foot_v = vel
 	beam_from = l.foot + d * spitze
-	beam_on = l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05
+	# er zuendet erst, wenn die Pfote auf der Linie zum Ziel liegt: sonst brennt er beim Heben eine Spur neben das Fadenkreuz
+	var liegt := beam_on or l.foot.distance_to(s + d * (arm - spitze)) < 0.03
+	beam_on = liegt and l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05
 	# bis einen halben Meter hinter die getroffene Flaeche, hoechstens 2.6 m weit
 	var h := _cast(beam_from, beam_from + d * 2.4, LAYER_WORLD | LAYER_ITEM)
 	beam_hit = not h.is_empty()

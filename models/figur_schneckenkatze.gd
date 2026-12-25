@@ -80,6 +80,7 @@ static func bau() -> Dictionary:
 			"farben": [TUPFEN, HAUT, KORALLE],
 			"haar": 0.0
 		},
+		"ruecken": Vector3(0.0, 0.20, 0.30), # hinter dem Haus, ueber der Huefte
 		"buckel": [Vector3(0.0, 0.215, 0.02), 0.165], # das Haus stoesst an
 		"duese": JET,
 		"schneider": TIP,
@@ -208,6 +209,7 @@ static func _tube(k: MeshKit, pts: Array[Vector3],
 # Weiche, asymmetrische Querschnitte entlang Z.
 # Vector4 = Z, Halbbreite, Halbhoehe, Hoehenversatz.
 static func _body(k: MeshKit, rows: Array[Vector4], n: int = 20) -> void:
+	n = maxi(n, 36) # fein genug, dass aufgesetzte Baender nicht im Zickzack schneiden
 	var p := PackedVector3Array()
 	var ix := PackedInt32Array()
 	for i in rows.size():
@@ -240,6 +242,7 @@ static func _body(k: MeshKit, rows: Array[Vector4], n: int = 20) -> void:
 
 # Die gleiche Flaeche entlang -Y. Die Kruemmung zeigt nach +Z.
 static func _limb(k: MeshKit, rows: Array[Vector4], n: int = 14) -> void:
+	n = maxi(n, 26)
 	k.push(Vector3.ZERO, Vector3(90, 0, 0))
 	_body(k, rows, n)
 	k.pop()
@@ -460,10 +463,10 @@ static func _pelvis(k: MeshKit) -> void:
 
 	k.push(_v(0, 0, -75), Vector3(90, 0, 0), Vector3(1, 1, 0.91))
 	_cloth(k, BAND)
-	k.cyl(0.135, 0.038, 22, 0.003)
+	k.cyl(0.1395, 0.038, 48, 0.003)
 	_cloth(k, ORANGE)
 	k.push(_v(0, 12, 0))
-	k.torus(0.135, 0.003, 22, 5)
+	k.torus(0.1395, 0.003, 48, 5)
 	k.pop()
 	k.pop()
 
@@ -497,9 +500,9 @@ static func _neck(k: MeshKit) -> void:
 	], 18)
 	k.push(Vector3.ZERO, Vector3(90, 0, 0), Vector3(1, 1, 0.93))
 	_cloth(k, BAND)
-	k.cyl(0.086, 0.043, 20, 0.003)
+	k.cyl(0.089, 0.043, 44, 0.003)
 	_cloth(k, ORANGE)
-	k.torus(0.086, 0.004, 20, 6)
+	k.torus(0.089, 0.004, 44, 6)
 	k.pop()
 	_metal(k, MESSING)
 	_oval(k, Vector3(0, -81, -6), Vector3(17, 8, 19), 12, 6)
@@ -715,7 +718,7 @@ static func _upper(k: MeshKit, d: float, leg: bool) -> void:
 	_cloth(k, BAND)
 	_cyl(k, Vector3(0, -l+26, 2), r*0.91, 19, r*0.92)
 	_cloth(k, ORANGE)
-	_ring(k, Vector3(0, -l+34, 2), r*0.92, 2.1, Vector3.ZERO, 14, 5)
+	_ring(k, Vector3(0, -l+34, 2), r*0.92, 2.1, Vector3.ZERO, 32, 5)
 
 	# Laengsnaht und aufgesetzte Schutzschuppe.
 	_cloth(k, WANGE)
@@ -760,11 +763,11 @@ static func _lower(k: MeshKit, d: float, leg: bool) -> void:
 		Vector4(l-37, r*0.84, r*0.86, 2)
 	])
 	_cloth(k, BAND)
-	_cyl(k, Vector3(0, -l+36, 2), r*0.87, 19, r*0.90)
+	_cyl(k, Vector3(0, -l+36, 2), r*0.92, 19, r*0.95)
 	_cloth(k, ORANGE)
-	_ring(k, Vector3(0, -l+29, 2), r*0.86, 2.5, Vector3.ZERO, 14, 5)
+	_ring(k, Vector3(0, -l+29, 2), r*0.86, 2.5, Vector3.ZERO, 32, 5)
 	_metal(k, BAND)
-	_ring(k, Vector3(0, -29, 2), r*1.04, 3.0, Vector3.ZERO, 14, 5)
+	_ring(k, Vector3(0, -29, 2), r*1.04, 3.0, Vector3.ZERO, 32, 5)
 
 	if leg or d < 0.0:
 		_cloth(k, WANGE)
@@ -784,11 +787,11 @@ static func _lower(k: MeshKit, d: float, leg: bool) -> void:
 
 static func _joint(k: MeshKit, r: float) -> void:
 	_wet(k, TUPFEN)
-	_oval(k, Vector3(0, 0, 2), Vector3(r, r, r), 12, 7)
+	_oval(k, Vector3(0, 0, 2), Vector3(r, r, r), 28, 14)
 	_cloth(k, BAND)
-	_oval(k, Vector3(0, 0, r*0.67), Vector3(r*0.85, r*0.81, r*0.42), 12, 7)
+	_oval(k, Vector3(0, 0, r*0.67), Vector3(r*0.85, r*0.81, r*0.42), 28, 12)
 	_cloth(k, ANZUG)
-	_oval(k, Vector3(0, 0, r*0.91), Vector3(r*0.68, r*0.61, r*0.26), 12, 6)
+	_oval(k, Vector3(0, 0, r*0.91), Vector3(r*0.68, r*0.61, r*0.26), 26, 10)
 
 
 # ---------------------------------------------------------------------------
