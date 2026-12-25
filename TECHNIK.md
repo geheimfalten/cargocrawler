@@ -31,6 +31,7 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Module** sitzen an orangen Halterungen. Sind alle durchtrennt, schwebt das Teil frei (`world/loot.gd`). Für das eigene Schiff zählt ein Modul nur, wenn mindestens drei Viertel davon heil sind.
 - **Sichtbarkeit** (`world/sight.gd`): Räume werden gezeichnet, wenn sie nah genug verbunden sind. Für draußen verfolgt das Spiel die Sichtlinie der Kamera durch Türen, Fenster und Schnittlöcher. Wände verdecken zusätzlich, was dahinter liegt.
 
+- **Rohrbündel in den Gängen** (`ROHRE` in `world/level.gd`, Modelle in `models/rohrbruecken.gd`): laufen lückenlos von Schott zu Schott. Ist etwas im Weg, tauchen sie mit `rohr_bogen` in die Wand ab, laufen im Hohlraum weiter (`rohr_innen`, `rohr_steig`) und kommen dahinter wieder heraus. Neue Stücke haben an beiden Enden den Flansch des Bündels, ihre Länge steht in `LAENGE`.
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
 - **Crewtrakt** (ebenfalls `world/hideout.gd`): Jeder Container ist ein Raum mit eigener Außenhaut aus Wellblech (`_sheet` in `world/builder.gd`). Fensterzellen heißen `b_f_...`; durch sie sieht man hinaus, ohne dass das ganze Wrack mitgezeichnet wird.
 - **Schiffe** (`world/ship.gd`): `world/ship_plans.gd` legt Räume und Rumpfteile fest, `tools/bake_schiffe.gd` höhlt damit die Außenmodelle aus, `world/ship_fit.gd` richtet sie ein. In der Ferne fährt nur ein leichtes Fernbild. In der Nähe übernimmt das echte Schiff, hält an und steht dann wie das Wrack fest.
@@ -95,6 +96,7 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/schnittprobe.gd`: Härtetest für den Schneider. Jedes Modell auf neun Arten zerschneiden, ein Stück davon noch einmal, und nachmessen, ob die Stücke geschlossen sind und die Schnittflächen stimmen.
+- `tools/rohrprobe.gd -- [ort=NAME]`: Endet ein Rohr im Nichts? Prüft jedes Ende der Bordnetz-Leitungen und Rohrbündel.
 - `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/formschnitt.gd`: Rechteck, Kreis und Schwert mit dem echten Werkzeug quer über Tür und Wand, feste Fälle oder gewürfelt (`zufall 0 30` rund um die rostige Tür, `raum 0 30` irgendwo im Wrack). Prüft, ob die Form zu Ende gefahren wird und die Fläche danach frei ist.
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.

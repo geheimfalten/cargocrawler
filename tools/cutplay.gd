@@ -127,7 +127,7 @@ func start() -> bool:
 			job.beams.push_back([eye, at + d * 0.5])
 		job.name = "%s %s" % [c.wall, c.form]
 		job.holes = w.holes.size()
-		job.probe = [w.frame * Vector3(o.x, o.y, 0.3), w.frame * Vector3(o.x, o.y, -0.22)]
+		job.probe = [w.frame * Vector3(o.x + 0.15, o.y + 0.09, 0.3), w.frame * Vector3(o.x - 0.11, o.y - 0.066, -0.22)] # in Schnittrichtung: schraeg geschnitten ist das Loch schraeg
 		n0 = {"ids": Loot.all.map(func(x: Loot) -> int: return x.get_instance_id())}
 	return true
 
@@ -176,7 +176,7 @@ func _physics_process(dt: float) -> bool:
 		var q := PhysicsRayQueryParameters3D.create(job.probe[0], job.probe[1], 1)
 		var h := root.get_world_3d().direct_space_state.intersect_ray(q)
 		ok = job.w.holes.size() == job.holes + 1 and fresh.size() > 0 and (h.is_empty() or (mode == "trakt" and h.collider != job.w.body)) # hinter der Aussenhaut steht die Innenwand
-		text = "Loch %s, Durchgang %s, Platte %s kg, %d Teile frei" % [job.w.holes.size() > job.holes, "frei" if h.is_empty() else "VERSPERRT", str(snappedf(fresh[0].kg, 0.1)) if fresh.size() else "-", fresh.size()]
+		text = "Loch %s, Durchgang %s, Platte %s kg, %d Teile frei" % [job.w.holes.size() > job.holes, "frei" if h.is_empty() else "VERSPERRT durch %s bei %s" % [h.collider.get_meta("was", h.collider.name), (h.position as Vector3).snapped(Vector3.ONE * 0.01)], str(snappedf(fresh[0].kg, 0.1)) if fresh.size() else "-", fresh.size()]
 	elif job.has("l"):
 		var kg := 0.0
 		for x in Loot.all:

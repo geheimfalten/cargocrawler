@@ -522,9 +522,29 @@ func _ribs(room: String) -> Array:
 	return out
 
 
+const Rohrbruecken := preload("res://models/rohrbruecken.gd")
 const VERTEILER := [["f_verteiler", "hangar", Vector3(2.4, 0.4, -7.85), 180.0], ["f_verteiler", "gang_a", Vector3(1.05, 0.05, -12.4), 90.0], ["f_verteiler", "lager", Vector3(-5.9, 0.4, -13.65), 0.0], ["f_verteiler", "knoten", Vector3(1.5, 0.2, -24.95), 0.0],
 	["f_verteiler", "gang_b", Vector3(9.4, 0.05, -25.95), 0.0], ["f_verteiler", "crew", Vector3(15.55, 0.4, -24.7), -90.0], ["f_verteiler", "reaktor", Vector3(-5.85, 11, -23.4), -90.0]]
 const PULTE := [["f_reaktorpult", "reaktor", Vector3(-5.58, 8.72, -27), -90.0], ["f_netzpult", "knoten", Vector3(0, -0.98, -28.78), 180.0], ["f_luftpult", "lager", Vector3(-2.35, -0.78, -20.18), 180.0]]
+
+
+## Rohrstraenge in den Gaengen, lueckenlos von Schott zu Schott: [Anfang, Drehung, Stuecke]. Wo etwas im Weg ist, laufen sie
+## in der Wand weiter: in Gang A ueber der Tuer zum Lager, in Gang B hinter der Schwerkraftplatte.
+const ROHRE := [[Vector3(-1.08, 0.85, -24.4), -90.0, ["rohr_schott_l", "rohrbuendel", "rohrbuendel", "rohr_bogen_r", "rohr_steig_r", "rohr_innen", "rohr_innen", "rohr_steig_l", "rohr_bogen_l", "rohr_meter", "rohrbuendel", "rohrbuendel", "rohr_schott_r"]],
+	[Vector3(15, 0.85, -28.08), 180.0, ["rohr_schott_l", "rohrbuendel", "rohrbuendel", "rohr_halb", "rohr_bogen_r", "rohr_innen", "rohr_innen", "rohr_bogen_l", "rohr_halb", "rohr_meter", "rohrbuendel", "rohr_schott_r"]]]
+
+
+func _rohrlauf(von: Vector3, dreh: float, stuecke: Array) -> void:
+	var b := Basis(Vector3.UP, deg_to_rad(dreh))
+	var at := von
+	for id: String in stuecke:
+		var l: float = Rohrbruecken.LAENGE[id]
+		if id == "rohr_steig_l": # beginnt oben
+			at.y -= Rohrbruecken.STUFE
+		_static(id, at + b.x * l * 0.5, Vector3(0, dreh, 0))
+		at += b.x * l
+		if id == "rohr_steig_r":
+			at.y += Rohrbruecken.STUFE
 
 
 func _furnish() -> void:
@@ -534,11 +554,8 @@ func _furnish() -> void:
 			["lueftung", Vector3(-3.4, 1.4, -7.93), Vector3(0, 180, 0)], ["lueftung", Vector3(6.93, 1.2, -2.5), Vector3(0, 90, 0)],
 			["griffstange", Vector3(1.4, 0.0, -7.9), Vector3(0, 180, 90)], ["griffstange", Vector3(-1.4, 0.0, -7.9), Vector3(0, 180, 90)],
 			# Gang A und Knoten
-			["rohrbuendel", Vector3(-1.08, 0.85, -11), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -13), Vector3(0, -90, 0)], ["rohrbuendel", Vector3(-1.08, 0.85, -21), Vector3(0, -90, 0)],
 			["griffstange", Vector3(1.12, -0.5, -18), Vector3(0, 90, 0)], ["griffstange", Vector3(1.12, -0.5, -20.4), Vector3(0, 90, 0)],
 			["griffstange", Vector3(-2.1, 0, -27), Vector3(0, -90, 90)], ["griffstange", Vector3(-1.4, 1.93, -27), Vector3(90, 90, 0)],
-			# Gang B
-			["rohrbuendel", Vector3(5, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(7, 0.85, -28.08), Vector3(0, 180, 0)], ["rohrbuendel", Vector3(12, 0.85, -28.08), Vector3(0, 180, 0)],
 			# Lager
 			["regal", Vector3(-7.3, -0.5, -15), Vector3(0, -90, 0)], ["regal", Vector3(-7.3, -0.5, -17), Vector3(0, -90, 0)], ["regal", Vector3(-7.3, -0.5, -19), Vector3(0, -90, 0)], ["frachtcontainer", Vector3(-4.2, -0.9, -19.8), Vector3.ZERO], ["frachtcontainer", Vector3(-4.0, -0.9, -14.2), Vector3(0, 3, 0)],
 			# Crewdeck
@@ -548,6 +565,8 @@ func _furnish() -> void:
 			# Reaktorraum
 			["schaltkasten", Vector3(-5.88, 11, -30.6), Vector3(0, -90, 0)], ["lueftung", Vector3(5.93, 13.6, -24), Vector3(0, 90, 0)]]:
 		_static(q[0], q[1], q[2])
+	for q: Array in ROHRE:
+		_rohrlauf(q[0], q[1], q[2])
 	# Verteiler und Pulte haengen am Bordnetz
 	for q: Array in VERTEILER + PULTE:
 		var n := stueck(q[0], Transform3D(Basis(Vector3.UP, deg_to_rad(q[3])), q[2]), Vector3.ONE, q[1], "", true, Look.variant(0.9).duplicate())
