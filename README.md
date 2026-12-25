@@ -52,6 +52,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | B | Pult bedienen, Leitung flicken |
 | R, L | schlaff werden, Lampe |
 | F1, F2, F11 | Hilfe, Schiff wechseln, Vollbild |
+| F4, im Orbit M | in den Orbit und zurück, Sternenkarte |
 
 ## Mehr
 

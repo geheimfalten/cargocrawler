@@ -2,8 +2,9 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof"]
+const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
+static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
 var p: Player
@@ -121,7 +122,7 @@ func _ready() -> void:
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. F2: nächstes Schiff." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
+	hud.say("%s. F2: nächstes Schiff, F4: Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz. F4: Orbit.", 7.0)
 
 
 func _keys() -> void:
@@ -195,8 +196,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif (e as InputEventKey).keycode == KEY_F2:
-			ort = ORTE[(ORTE.find(ort) + 1) % ORTE.size()]
-			get_tree().reload_current_scene()
+			wechseln(ORTE[(ORTE.find(ort) + 1) % ORTE.size()])
+		elif (e as InputEventKey).keycode == KEY_F4 and not e.alt_pressed:
+			wechseln(_davor if ort == "orbit" else "orbit")
 		elif e.is_action("werfen"):
 			p.throw_held(-cam.global_basis.z)
 		elif e.is_action("fackel"):
@@ -211,6 +213,14 @@ func _unhandled_input(e: InputEvent) -> void:
 			for k in 4:
 				if e.is_action("form%d" % (k + 1)):
 					tool.pick(k)
+
+
+## Der Orbit hat eine eigene Szene (proto/orbit.gd erbt von dieser hier), alle anderen Orte baut main.tscn.
+func wechseln(ziel: String) -> void:
+	if ziel == "orbit" and ort != "orbit":
+		_davor = ort
+	ort = ziel
+	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
 
 
 ## Pult bedienen: Autopilot schalten oder den Greifarm uebernehmen.

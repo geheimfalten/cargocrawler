@@ -1,6 +1,6 @@
 extends "res://main.gd"
-## Orbit-Prototyp mit Uhrwerk: godot --path . res://proto/orbit.tscn
-## K schickt das naechste Schiff auf Rammkurs (nur zum Testen), F2 startet neu.
+## Orbit mit Uhrwerk. Im Spiel mit F4 oder F2 erreichbar, allein: godot --path . res://proto/orbit.tscn
+## K schickt das naechste Schiff auf Rammkurs (nur zum Testen), F4 fuehrt zurueck zum Schiff, F2 zum naechsten Ort.
 
 const Feld := preload("res://proto/feld.gd")
 const Marder := preload("res://proto/marder.gd")
@@ -12,6 +12,7 @@ var karte: CanvasLayer        ## Sternenkarte, Taste M
 
 
 func _ready() -> void:
+	ort = "orbit" # auch wenn die Szene allein gestartet wurde
 	_keys()
 	_environment()
 	add_child(Fx.new())
@@ -82,7 +83,7 @@ func _ready() -> void:
 		r.stoss.connect(_krach.bind(r))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. M: Sternenkarte. K: Rammkurs zum Testen. F1: Hilfe" % level.System.ORTE[level.ort].name, 8.0)
+	hud.say("%s. M: Sternenkarte. F4: zurück. K: Rammkurs zum Testen. F1: Hilfe" % level.System.ORTE[level.ort].name, 8.0)
 
 
 func _krach(stufe: int, _tempo: float, _wo: Vector3, r: Node3D) -> void:
@@ -95,9 +96,6 @@ func _unhandled_input(e: InputEvent) -> void:
 	if not bot and e is InputEventKey and e.pressed and not e.echo:
 		if (e as InputEventKey).keycode == KEY_K:
 			hud.say(rammkurs(1.4), 4.0)
-			return
-		if (e as InputEventKey).keycode == KEY_F2:
-			get_tree().reload_current_scene()
 			return
 	super(e)
 
