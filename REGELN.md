@@ -35,7 +35,9 @@ Das Wrack besteht aus sechs Sektionen mit eigenem Gerippe: Hangar, Technik, Knot
 - **Lampen** hängen in Reihe an einem Kabel, das am Verteiler beginnt. Ein Schnitt macht alles dahinter dunkel. Ist der Verteiler zerstört, ist der ganze Raum dunkel.
 - **Reaktor und Wasser** brauchen einander. Ist beides aus, startet das Schiff nur mit einem Batteriekern in der Akkubank.
 
-Wasserkühlung, Ventil und Pumpe gibt es nur im Frachter und im Wrack, den Navigationscomputer als Teil des Antriebs nur im Frachter. Die übrigen Schiffe haben ein einfacheres Netz.
+Wasserkühlung, Ventil und Pumpe gibt es nur im Frachter und im Wrack, den Navigationscomputer als Teil des Antriebs nur im Frachter. Die übrigen Schiffe haben ein einfacheres Netz ohne Wasser.
+
+Auf jedem Schiff führt vom Hauptstrang ein **eigenes Rohr zu jedem Gerät**, durch den Zwischenraum und dann durch die Wand. Kappst du es, fällt nur dieses Gerät aus. Kappst du den Hauptstrang, steht alles dahinter.
 
 ### Im Wrack
 

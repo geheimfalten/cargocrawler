@@ -16,6 +16,7 @@ var netz: Netz
 var rumpfe: Array[Rumpf] = []
 var pulte: Array[Dictionary] = []     ## {node, geraet}
 var dinge := {}                       ## "id|raum" -> Knoten
+var rohre := {}                       ## Abzweige vom Hauptstrang zu den Geraeten, siehe tools/plan_abzweige.py
 var _lampen := {}                     ## Raum -> [[Licht, Material, dunkel]]
 
 signal cable_cut(where: Vector3)
@@ -249,13 +250,27 @@ static func _abzweigen(hier: Array, von: String, out: Array) -> void:
 
 
 func _leitungen() -> void:
-	for q: Array in staemme(plan.d.leitungen):
+	var weg: Array = rohre.get("weg", []) # Strangstuecke, die niemand braucht
+	for q: Array in staemme(plan.d.leitungen.filter(func(q: Array) -> bool: return not weg.has([q[0], q[1], q[2]]))):
 		var s := netz.strang(q[0], q[1], q[2], q[3])
 		for w: Array in plan.stuecke(q[4]):
 			var raum := zwischenraum((w[0] + w[1]) * 0.5)
 			s.wege.push_back(w)
 			s.raeume.push_back(raum)
 			s.teile.push_back(leitung(w[0], w[1], q[3], q[0], false, raum))
+	var raeume := {}
+	for q: Dictionary in rohre.get("abzweige", []):
+		raeume[q.zu] = q.raum
+	for q: Array in staemme(rohre.get("abzweige", []).map(func(z: Dictionary) -> Array: return [z.m, z.von, z.zu, z.r, z.weg])):
+		var s := netz.strang(q[0], q[1], q[2], q[3])
+		var wege := plan.stuecke(q[4])
+		for k in wege.size(): # das letzte Stueck liegt schon im Raum des Geraets
+			var raum: String = raeume[q[2]] if k == wege.size() - 1 and raeume.get(q[2], "") != "" else zwischenraum((wege[k][0] + wege[k][1]) * 0.5)
+			s.wege.push_back(wege[k])
+			s.raeume.push_back(raum)
+			s.teile.push_back(leitung(wege[k][0], wege[k][1], q[3], q[0], false, raum))
+	for q: Array in rohre.get("durch", []):
+		stueck("wr_durchfuehrung", Transform3D([Basis(Vector3.UP, PI * 0.5), Basis(Vector3.RIGHT, PI * 0.5), Basis.IDENTITY][int(q[3])], plan.v(q)), Vector3.ONE, "zw")
 
 
 ## In welchem Zwischenraum liegt dieser Punkt? "" = draussen
@@ -282,7 +297,10 @@ func _netz() -> void:
 	for q: Dictionary in plan.d.geraete:
 		var g := netz.geraet(q.n, q.t)
 		for key: String in ["gibt", "braucht", "leitet"]:
-			g.set(key, q.get(key, {}))
+			g.set(key, (q.get(key, {}) as Dictionary).duplicate())
+		for z: Dictionary in rohre.get("abzweige", []): # haengt am Ende seines eigenen Rohrs, nicht mehr unsichtbar am Hauptstrang
+			if z.geraet == g.name:
+				(g.get(z.art) as Dictionary)[z.m] = z.zu
 		g.mit = q.get("mit", [])
 		g.steuert = q.get("steuert", [])
 		g.pult = q.get("pult", "")

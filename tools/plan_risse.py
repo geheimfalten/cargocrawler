@@ -36,7 +36,17 @@ class Schiff:
         s.p["technik"].append([id, x, y, sl, rx, ry, rz])
 
     def netz(s, quelle, quelle_id, hinten, pult_raum, pult_id, triebwerke, tw_id, hoehe, bahn, tank):
-        """Einfaches Bordnetz: eine Stromquelle, je Raum ein Verteiler, ein Tank mit Ventil, ein Pult fuer die Triebwerke."""
+        """Einfaches Bordnetz: eine Stromquelle, je Raum ein Verteiler, ein Tank mit Ventil, ein Pult fuer die Triebwerke.
+        hoehe: Zahl oder Stufen [(bis s, Hoehe), ...], damit der Strang ueber den Raeumen bleibt. Die Rohre zu den Geraeten plant plan_abzweige.py."""
+        stufen = hoehe if isinstance(hoehe, list) else [(999.0, hoehe)]
+
+        def strang(x, a, b):
+            y = lambda q: next(h for bis, h in stufen if q <= bis)
+            weg = [[x, y(a), a]]
+            for (bis, h), (_, h2) in zip(stufen, stufen[1:]):
+                if a < bis < b:
+                    weg += [[x, h, bis], [x, h2, bis]]
+            return weg + [[x, y(b), b]]
         g, l = s.p["geraete"], s.p["leitungen"]
         reihe = sorted(s.namen, key=lambda n: sum(s.namen[n][2]))
         ort = {n: sum(s.namen[n][2]) / 2 for n in reihe}
@@ -44,9 +54,9 @@ class Schiff:
         for m, dx, r in (("strom", 0.0, 0.06), ("daten", 0.22, 0.035), ("wasser", -0.24, 0.05)):
             for a, b in zip(reihe, reihe[1:]):
                 if ort[b] - ort[a] > 0.4:
-                    l.append([m, m[0] + "_" + a, m[0] + "_" + b, r, [[x + dx, hoehe, ort[a]], [x + dx, hoehe, ort[b]]]])
+                    l.append([m, m[0] + "_" + a, m[0] + "_" + b, r, strang(x + dx, ort[a], ort[b])])
                 else:
-                    l.append([m, m[0] + "_" + a, m[0] + "_" + b, r, [[x + dx, hoehe, ort[a]], [x + dx, hoehe, ort[a] + 0.5]]])
+                    l.append([m, m[0] + "_" + a, m[0] + "_" + b, r, strang(x + dx, ort[a], ort[a] + 0.5)])
         g.append({"n": "quelle", "t": "Akkubank" if quelle_id == "f_akkubank" else "Reaktor", "ding": [quelle_id, quelle], "gibt": {"strom": "s_" + quelle}, **({"faecher": {"id": "batteriekern", "p": [[-0.8, 0.15, -0.05], [0, 0.15, -0.05], [0.8, 0.15, -0.05]], "voll": 2}} if quelle_id == "f_akkubank" else {})})
         for n in reihe:
             g.append({"n": "v_" + n, "t": "Verteiler", "ding": ["f_verteiler", n], "braucht": {"strom": "s_" + n}, "licht": [n]})
@@ -133,7 +143,7 @@ def traeger():
         s.aussen("ct_steuerduese", x * 5.6, 1.6, 58.6, 0, 0, -90 * x)
     s.aussen("j_antenne", -2.4, 5.0, 56)
     s.aussen("dock_ring", 0, -0.4, 64.1)
-    s.netz("maschine", "reaktor", "maschine", "bruecke", "f_bruecke_pult", [(x, 0, -2.05) for x in (-2.0, 2.0)], "ct_triebwerk", 1.3, 0.3, (3.0, -3.65, 5.5))
+    s.netz("maschine", "reaktor", "maschine", "bruecke", "f_bruecke_pult", [(x, 0, -2.05) for x in (-2.0, 2.0)], "ct_triebwerk", [(10.7, 3.45), (50.7, 1.3), (999.0, 3.45)], 0.3, (3.0, -3.65, 5.5))
     s.p["start"] = [0, 0.2, 53.0]
     s.fertig()
     return s

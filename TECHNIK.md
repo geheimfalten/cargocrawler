@@ -31,6 +31,7 @@ Stellschrauben stehen oben in `player/player.gd`.
 - **Module** sitzen an orangen Halterungen. Sind alle durchtrennt, schwebt das Teil frei (`world/loot.gd`). Für das eigene Schiff zählt ein Modul nur, wenn mindestens drei Viertel davon heil sind.
 - **Sichtbarkeit** (`world/sight.gd`): Räume werden gezeichnet, wenn sie nah genug verbunden sind. Für draußen verfolgt das Spiel die Sichtlinie der Kamera durch Türen, Fenster und Schnittlöcher. Wände verdecken zusätzlich, was dahinter liegt.
 
+- **Rohre zu den Geräten** (`data/schiffe/NAME_rohre.json`, sieben Schiffe): plant `tools/plan_abzweige.py`. Es umgeht Räume, Türen, Spanten und Technik, wählt die Wand mit dem kürzesten Weg und lässt Strangstücke ohne Verbraucher weg. Im Spiel hängt jedes Gerät am Ende seines Rohrs (`_leitungen`, `_netz` in `world/baukasten.gd`).
 - **Leitungen mit gemeinsamem Anfang** werden beim Aufbau ein Stamm mit Abzweigen (`staemme` in `world/baukasten.gd`), damit nie zwei Rohre ineinander liegen.
 - **Rohrbündel in den Gängen** (`ROHRE` in `world/level.gd`, Modelle in `models/rohrbruecken.gd`): laufen lückenlos von Schott zu Schott. Ist etwas im Weg, tauchen sie mit `rohr_bogen` in die Wand ab, laufen im Hohlraum weiter (`rohr_innen`, `rohr_steig`) und kommen dahinter wieder heraus. Neue Stücke haben an beiden Enden den Flansch des Bündels, ihre Länge steht in `LAENGE`.
 - **Unterschlupf** (`world/hideout.gd`): Räume wie im Wrack, ringsum ein Fels, dessen Eingang der Schneider selbst ausgeschnitten hat (`tools/bake_fels.gd`). Die Hinterlassenschaften kommen aus `data/hinterlassenschaften.json`.
@@ -94,12 +95,15 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 
 `python tools/plan_risse.py` überschreibt die Baupläne, die Einrichtung bleibt.
 
+Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen: `tools/abzweige.gd -- ort=NAME messen`, dann `python tools/plan_abzweige.py NAME`, dann `tools/abzweige.gd -- ort=NAME anlegen`, zuletzt `tools/abzweigprobe.gd` und `tools/rohrprobe.gd`.
+
 ## Tests
 
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
 - `tools/schnittprobe.gd`: Härtetest für den Schneider. Jedes Modell auf neun Arten zerschneiden, ein Stück davon noch einmal, und nachmessen, ob die Stücke geschlossen sind und die Schnittflächen stimmen.
 - `tools/rohrprobe.gd -- [ort=NAME]`: Endet ein Rohr im Nichts? Prüft jedes Ende der Bordnetz-Leitungen und Rohrbündel.
+- `tools/abzweigprobe.gd -- ort=NAME`: Kappt jedes Rohr zu einem Gerät und flickt es wieder. Es darf nur das eine Gerät ausfallen.
 - `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/formschnitt.gd`: Rechteck, Kreis und Schwert mit dem echten Werkzeug quer über Tür und Wand, feste Fälle oder gewürfelt (`zufall 0 30` rund um die rostige Tür, `raum 0 30` irgendwo im Wrack). Prüft, ob die Form zu Ende gefahren wird und die Fläche danach frei ist.
 - `tools/freischnitt.gd`: freies Schneiden mit dem echten Marder an allen Luken und Türen (`versatz=0` bis `3` ergibt jede Schnittart an jeder Luke). Sucht zu große Bruchstücke, Reste ohne Halt und unsichtbare Wände.

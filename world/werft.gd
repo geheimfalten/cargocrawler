@@ -33,6 +33,9 @@ func _ready() -> void:
 	rumpfe.push_back(rumpf)
 	rumpf.bauen()
 	_geraete_teile()
+	var pfad := "res://data/schiffe/%s_rohre.json" % schiff
+	if FileAccess.file_exists(pfad):
+		rohre = JSON.parse_string(FileAccess.get_file_as_string(pfad))
 	_leitungen()
 	_moebel()
 	_junk()
