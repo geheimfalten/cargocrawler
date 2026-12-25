@@ -1,0 +1,57 @@
+Du modellierst den KOERPER der Spielfigur (Schiffsmarder) fuer Cargocrawler als Alternative neu: ein echtes Tier statt der heutigen Figur, die wie
+ein Android wirkt. Du arbeitest nur lesend. Deine Antwort ist genau EIN vollstaendiger ```gdscript Codeblock mit der ganzen Datei
+models/marder_tier.gd, danach hoechstens drei Saetze.
+
+Lies zuerst ganz: kit/mesh_kit.gd, kit/surface.gdshader, MODELL_VORGABEN.md, player/figure.gd, player/player_view.gd.
+Wenn du Bilder oeffnen kannst: .tmp/marder/ruhe.png, nah.png, stehen.png, gleiten.png zeigen die heutige Figur.
+Den Kopf baut ein anderer Auftrag (auftraege/marder_kopf_tier.txt, dort stehen Farben und Fellbauweise). Du baust ihn NICHT.
+
+## Was weg muss (Android-Eindruck)
+Weisse Panzerschalen, Kugelgelenke, Faltenbaelge an Taille, Knien und Ellbogen, orangefarbene Dichtungsringe, Halsring, Roehrenglieder mit
+gleichem Querschnitt, Menschenhaende an den Beinen, leuchtende Punkte.
+
+## Ziel
+Ein glaubwuerdiger Baummarder: durchgehend braunes Fell, Muskeln und Knochen unter der Oberflaeche, cremefarbener Kehl- und Brustfleck,
+dunkle Beine und Pfoten, hellere Bauchseite. Die PROPORTIONEN (Laengen, Dicken, Gelenke) sind vom Autor abgenommen und bleiben.
+Dazu nur schlichtes, abgenutztes Gepaeck: ein Geschirr aus Gurtband (dunkel 2b3036, Schnallen aus Stahl) mit zwei kleinen Schubtanks auf dem
+Ruecken, und am rechten Unterarm der Plasmaschneider an zwei Riemen. Beides braucht das Spiel. Kein weiterer Anzug.
+
+## Schnittstelle
+extends RefCounted, OHNE class_name. ids() -> PackedStringArray, build(id: String) -> MeshKit, KEIN recenter() (Urspruenge sind Gelenke).
+ids: "chest","waist","pelvis","neck","arm_l","arm_r","forearm_l","forearm_tool","thigh_l","thigh_r","shin_l","shin_r","hand_l","hand_r","foot_l","foot_r"
+
+## Feste Masse (Meter, +Y oben, -Z vorne, +X rechts, _l = -X)
+Rumpfteile sind starr und bewegen sich gegeneinander (Taille bis 60 Grad), Glieder drehen frei um ihr Gelenk. Jedes Teilende ist deshalb eine geschlossene,
+weich gerundete Kuppe, die tief ins Nachbarteil reicht; an der Ueberlappung haben beide Teile denselben Querschnitt und dieselbe Farbe, darueber
+liegen Fellbueschel, damit keine Naht sichtbar ist.
+- chest: Mitte im Ursprung, z -0.26 (Hals) bis 0.26 (Taille). Halbmesser etwa x 0.165, y 0.155, Brustkorb mit Brustbein, Schulterblaetter als weiche
+  Woelbungen. Schultergelenke bei (+-0.155, -0.03, -0.10): dort Schultermuskel, der den Oberarm (Radius 0.06) aufnimmt.
+  Schubtanks an den heutigen Plaetzen: Achse Z, Mitten (+-0.092, 0.178, 0), Radius 0.036, Duesenoeffnungen nach hinten bei (+-0.092, 0.178, 0.17).
+  Das Geschirr liegt auf dem Fell auf: Gurt um die Brust bei z etwa 0.10, zwei Gurte ueber die Schultern, Brustschnalle. Duennes, gewoelbtes Band
+  3 mm ueber der Flaeche, kein Ring.
+- waist: Mitte im Ursprung, z -0.16..0.16, Halbmesser 0.130 x 0.122, schlanke Flanke, reicht weit in chest und pelvis.
+- pelvis: Mitte im Ursprung, z -0.20..0.20, Halbmesser 0.143 x 0.135, Kruppe, Hueftmuskeln um die Gelenke (+-0.115, -0.03, 0.05), hinten Ansatz des Schwanzes:
+  Schwanzwurzel bei (0, 0.045, 0.17), Radius dort 0.045, nach hinten offen in Fellbueschel uebergehend.
+- neck: Mitte im Ursprung, Halbmesser 0.080 x 0.079 x 0.115, Fell, Kehle creme. Steckt vorne im Kopf und hinten in der Brust.
+- arm_l/r: Ursprung Schulter, Gelenk Ellbogen bei (0,-0.34,0). Radius oben 0.062, unten 0.044, Muskelbauch, vorne/hinten verschieden (+Z ist die Seite, zu der der
+  Ellbogen zeigt; Trizeps dort).
+- forearm_l / forearm_tool: Ursprung Ellbogen, Handgelenk (0,-0.34,0). Radius oben 0.046, unten 0.031, Ellbogenhoecker nach +Z. forearm_tool ist rechts und traegt den
+  Schneider: Kasten (0.046 x 0.16 x 0.03) auf der +Z-Seite, Mitte (0,-0.187,0.064), Farbe c8743a abgenutzt, Duese mit Spitze bei (0,-0.336,0.066), zwei Riemen.
+- thigh_l/r: Ursprung Huefte, Knie (0,-0.38,0). Kraeftiger Oberschenkel, Radius oben 0.080, unten 0.052, Knie zeigt nach +Z.
+- shin_l/r: Ursprung Knie, Knoechel (0,-0.38,0). Radius oben 0.053, unten 0.032, Wade auf der -Z-Seite, Achillessehne, Fell nach unten dunkel.
+- hand_l/r: Ursprung Handgelenk, Handflaeche nach -Y, Finger nach -Z. Tiefster Punkt der Ballen bei y -0.012. Echte Marderpfote: fuenf kurze Zehen, leicht gekruemmt,
+  Ballen (ein Hauptballen, Zehenballen) dunkel 2a2023, halb eingezogene Krallen, Fell zwischen den Zehen. Greiffaehig, aber keine Menschenhand. Laenge etwa 0.10.
+- foot_l/r: wie hand, aber Hinterpfote: laenger (0.125), schmaler, mit Ferse hinter dem Knoechel (bis z +0.03).
+
+## Bauweise
+1. Jedes Teil als EINE geschlossene Flaeche: Ringe mit weich interpolierten Halbmessern, darauf Gauss-Beulen fuer Muskeln und Knochen.
+   Rumpf 28 Ringe x 32 Punkte, Glieder 20 x 20. Eine gemeinsame Hilfsfunktion fuer alle Teile.
+2. Ausgabe mit MeshKit.raw(points, indices, 80.0, colors). ACHTUNG Drehsinn: raw() rechnet die Normale als (c-a) x (b-a), Dreiecke also im UHRZEIGERSINN von
+   aussen gesehen. Rechne ein Dreieck nach. Ringe mit Modulo schliessen, keine doppelten Punkte an der Naht.
+3. Farbe pro Punkt: FUR 7a4e31, Ruecken etwas dunkler, Beine und Pfoten 3d2a20, Kehle und Brustfleck e6cfa6, Bauch heller. Uebergaenge weich mit
+   smoothstep und Fransung, feine Straehnen in Haarrichtung (+-8 %).
+4. Fell immer mit mat(farbe, 0.0, 0.95, 0.011): das winzige Leuchten schaltet die weissen Kratzer im Shader aus, wichtig!
+5. Fellbueschel wie im Kopfauftrag: flache spitze Zipfel, je 2 bis 6 Dreiecke, liegen in Haarrichtung (Rumpf nach +Z, Glieder nach -Y) mit hoechstens 20 Grad
+   Abstand an. Dicht an Teilenden, Brust, Ellbogen, Hinterkante der Schenkel, Schwanzwurzel, sonst sparsam. Kein Igel. Feste Pseudozufallszahlen.
+6. Dreiecke: chest hoechstens 9000, pelvis 5000, waist und neck je 3000, Gliedteile je 2500, Pfoten je 2500.
+Statische Typen, keine Lambdas, keine Dateien, push/pop paarweise, "for s: float in [-1.0, 1.0]", keine Division durch 0 an den Polen.

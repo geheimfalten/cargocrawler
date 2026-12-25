@@ -1,0 +1,32 @@
+Liebes Codex, deine Marder sind grossartig geworden. Jetzt haben wir einen freien Auftrag fuer dich: Modelliere bitte ein JUNGES TIER als zweite Spielfigur fuer
+Cargocrawler (Bergungsspiel in Schwerelosigkeit), Datei models/figur_jung.gd. Ein Jungtier hat andere Proportionen als ein erwachsenes. Welches Tier, wie jung und welcher Charakter:
+deine Entscheidung.
+
+Wie es aussieht, welche Proportionen, Farben, welche Kleidung oder Ausruestung und welches Temperament es hat: das entscheidest ganz allein du.
+Wir haben bewusst keine Vorgaben, wir sind gespannt auf deine Idee. Einen Blick auf die Welt geben dir .tmp/posen2/ueberkopf.png und
+.tmp/marder_fell/fellort_0.png, der Baukasten ist kit/mesh_kit.gd, models/marder_tier.gd zeigt eine Bauweise, die gut funktioniert hat.
+
+Nur das hier braucht das Spiel, damit es sich bewegen kann:
+- `extends RefCounted`, kein class_name. `static func ids() -> PackedStringArray`, `static func build(id: String) -> MeshKit` (ohne recenter),
+  `static func bau() -> Dictionary` mit den Massen DEINES Koerpers. Meter, +Y oben, -Z vorne, +X rechts.
+- Teile, jedes starr, Ursprung im Gelenk: "chest", "waist", "pelvis" (Ursprung Mitte), "neck", "head", und rechts/links (_r/_l) "arm", "forearm", "hand",
+  "thigh", "shin", "foot". Glieder zeigen vom Gelenk nach -Y, die Aussenseite der Beuge ist +Z. Hand und Fuss: Sohle nach -Y, Zehen nach -Z.
+  Wenn du magst, auch: "ear_l/_r" (oder was sonst am Kopf wippt), "lid" (geschlossenes Augenlid, Ursprung Augenmitte), "beuge_arm", "beuge_knie" (Gelenkstuecke),
+  "griff_l/_r" (zugreifende Hand). Den Schwanz zeichnet das Spiel nach deinen Angaben.
+  Es muss mit vier Gliedern greifen und laufen koennen, die duerfen aber so kurz, weich oder seltsam sein, wie du willst.
+- Zwei Dinge braucht jede Spielfigur: etwas, woraus Schub nach hinten kommt, und einen Plasmaschneider am rechten Unterarm. Die Form ist dir ueberlassen.
+- bau() liefert:
+  {"name": String, "kg": float, "abstand": Brustmitte bis Beckenmitte,
+   "brust": [Halbmesser, Laenge], "becken": [Halbmesser, Laenge],            # Kollisionskapseln entlang Z
+   "schulter": Vector3 rechts in der Brust, "huefte": Vector3 rechts im Becken, "arm": [oben, unten], "bein": [oben, unten], "dick": [Arm, Bein] mittlere Halbmesser,
+   "sohle": [Hand, Fuss] Hoehe des Gelenks ueber der Sohle,
+   "hals": Vector3 Halsansatz in der Brust, "kopf": Abstand Halsansatz bis Kopfursprung, "kopf_r": Halbmesser, "schnauze": Halsansatz bis Nasenspitze,
+   "ohr": Vector3 rechts im Kopf, "ohr_kippen": Grad nach aussen, "auge": Vector3 rechts im Kopf, "auge_dreh": Grad nach aussen, "lid_auf": Grad,
+   "schwanz": {"an": Vector3 im Becken, "laenge": float, "dicke": [mindestens 4 Halbmesser von Wurzel bis Spitze], "farben": [Wurzel, Mitte, Spitze], "haar": Haarlaenge, 0 = glatt},
+   "duese": Vector3 rechte Schuboeffnung in der Brust, "schneider": Vector3 Spitze im rechten Unterarm,
+   "wesen": {"tempo": 1.0, "kraft": 1.0, "haftung": 1.0, "wendig": 1.0}}      # 1.0 = der erwachsene Marder, waehle, was zu deinem Wesen passt
+- Material: Fell mat(farbe, 0.0, 0.95, 0.011), darauf zeichnet das Spiel echte Haare. Stoff mat(farbe, 0.0, 0.85). Glatte oder feuchte Haut: Rauheit frei, Leuchten 0.
+- raw() will Dreiecke im Uhrzeigersinn von aussen. Zusammen hoechstens 45000 Dreiecke. Explizite Typen beim Lesen aus Arrays, keine innere Klasse namens Skin.
+
+Du arbeitest nur lesend. Antworte mit genau EINEM vollstaendigen ```gdscript Codeblock und danach ein paar Saetzen, wer dein Geschoepf ist.
+Viel Freude dabei, und danke!

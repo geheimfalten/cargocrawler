@@ -24,6 +24,14 @@ const LEG_BRACE := 26.0       ## m/s2: beim Abfangen
 const CLEAR := 0.4            ## Wunschabstand zur Wand
 const TAIL_N := 10
 const TAIL_SEG := 0.1
+## Weiche Grenzen der Taille in Grad: ab SOFT waechst der Widerstand sanft, bei HARD ist er stark und gedaempft.
+const REACH_SOFT := 0.8          ## Anteil der Armlaenge, ab dem die weiche Grenze der freien Pfoten greift
+const PLANT_RAMP := 0.07        ## s: Stuetzkraft wird nach dem Aufsetzen so lange eingeblendet und nach dem Loslassen ausgeblendet
+const WAIST_BEND := Vector2(35.0, 90.0)
+const WAIST_SIDE := Vector2(30.0, 80.0)
+const WAIST_TWIST := Vector2(25.0, 65.0)
+const WAIST_K := 90.0        ## N*m bei Erreichen von HARD, danach quadratisch weiter
+const WAIST_C := 10.0         ## N*m*s/rad Daempfung in der Grenzzone
 
 class Limb:
 	var id := 0
@@ -34,6 +42,7 @@ class Limb:
 	var l1 := 0.34
 	var l2 := 0.34
 	var reach := 0.7
+	var g := 1.0               ## Laenge gegen das Glied des Marders
 	var state := FREE
 	var foot := Vector3.ZERO
 	var foot_prev := Vector3.ZERO
@@ -49,6 +58,10 @@ class Limb:
 	var cool := 0.0
 	var item: RigidBody3D
 	var shove_dir := Vector3.ZERO
+	var fade := 0.0            ## Auslaufen der Stuetzkraft nach dem Loslassen, 1 -> 0
+	var fade_f := Vector3.ZERO
+	var fade_rb: RigidBody3D
+	var fade_at := Vector3.ZERO
 
 	func shoulder() -> Vector3:
 		return body.global_transform * anchor
@@ -64,6 +77,7 @@ var cutting := false
 var aim_point := Vector3.ZERO
 
 # --- Zustand -----------------------------------------------------------------------
+var bau := Koerperbau.new()    ## Masse des Koerpers, wechseln mit verwandeln()
 var chest: RigidBody3D
 var pelvis: RigidBody3D
 var limbs: Array[Limb] = []
@@ -103,8 +117,11 @@ var beam_body: Object
 var tail: PackedVector3Array = []
 var tail_prev: PackedVector3Array = []   # Verlet-Vorposition
 var tail_draw: PackedVector3Array = []   # fuer die Interpolation
+var gefuehl := Koerpergefuehl.new(self)   ## haelt Glieder, Kopf und Rumpf auseinander
 var _vel_last := Vector3.ZERO
 var _space: PhysicsDirectSpaceState3D
+var _pin: PinJoint3D
+var tail_seg := TAIL_SEG
 var _probe := PhysicsShapeQueryParameters3D.new()
 var _ray := PhysicsRayQueryParameters3D.new()
 
@@ -118,30 +135,18 @@ signal released(item: RigidBody3D)
 
 
 func _ready() -> void:
-	chest = _body(M_CHEST, 0.165, 0.5, Vector3.ZERO)
-	pelvis = _body(M_PELVIS, 0.145, 0.42, Vector3(0, 0, 0.47))
-	var hs := CollisionShape3D.new()
-	var sp := SphereShape3D.new()
-	sp.radius = 0.12
-	hs.shape = sp
-	hs.position = Vector3(0, 0.05, -0.4)
-	chest.add_child(hs)
-	var j := PinJoint3D.new()
-	add_child(j)
-	j.position = Vector3(0, 0, 0.245)
-	j.node_a = j.get_path_to(chest)
-	j.node_b = j.get_path_to(pelvis)
+	bau = Figure.bau_von(Figure.wahl())
+	chest = _body(bau.kg_brust, bau.brust.x, bau.brust.y, Vector3.ZERO)
+	pelvis = _body(bau.kg_becken, bau.becken.x, bau.becken.y, Vector3(0, 0, bau.abstand))
+	_kopf_dran()
 	for k in 4:
 		var l := Limb.new()
 		l.id = k
 		l.front = k < 2
 		l.side = -1.0 if k % 2 == 0 else 1.0
 		l.body = chest if l.front else pelvis
-		l.anchor = Vector3(l.side * 0.155, -0.03, -0.1) if l.front else Vector3(l.side * 0.115, -0.03, 0.05)
-		l.l1 = 0.34 if l.front else 0.38
-		l.l2 = l.l1
-		l.reach = l.l1 + l.l2 + 0.02
-		l.foot = global_transform * (l.body.position + l.anchor + Vector3(l.side * 0.1, -0.4, 0))
+		_glied_messen(l)
+		l.foot = global_transform * (l.body.position + l.anchor + Vector3(l.side * 0.1, -0.4, 0) * l.g)
 		l.foot_prev = l.foot
 		limbs.push_back(l)
 	var s := SphereShape3D.new()
@@ -149,10 +154,91 @@ func _ready() -> void:
 	_probe.shape = s
 	_probe.exclude = [chest.get_rid(), pelvis.get_rid()]
 	_ray.exclude = _probe.exclude
+	_schwanz_neu()
+
+
+func _kopf_dran() -> void:
+	var hs := CollisionShape3D.new()
+	var sp := SphereShape3D.new()
+	sp.radius = bau.kopf_r
+	hs.shape = sp
+	hs.position = bau.kopf_kugel
+	chest.add_child(hs)
+	if bau.buckel.size() == 2:
+		var hb := CollisionShape3D.new()
+		var kb := SphereShape3D.new()
+		kb.radius = bau.buckel[1]
+		hb.shape = kb
+		hb.position = bau.buckel[0]
+		chest.add_child(hb)
+	_pin = PinJoint3D.new()
+	add_child(_pin)
+	_pin.global_position = chest.global_transform * Vector3(0, 0, bau.gelenk)
+	_pin.node_a = _pin.get_path_to(chest)
+	_pin.node_b = _pin.get_path_to(pelvis)
+
+
+func _glied_messen(l: Limb) -> void:
+	var a := bau.schulter if l.front else bau.huefte
+	l.anchor = Vector3(l.side * a.x, a.y, a.z)
+	l.l1 = bau.arm.x if l.front else bau.bein.x
+	l.l2 = bau.arm.y if l.front else bau.bein.y
+	l.g = bau.g_arm if l.front else bau.g_bein
+	l.reach = l.l1 + l.l2 + 0.02 * l.g
+
+
+func _schwanz_neu() -> void:
+	tail_seg = bau.schwanz_laenge / TAIL_N
+	tail.clear()
 	for k in TAIL_N + 1:
-		tail.push_back(pelvis.global_transform * Vector3(0, 0.05, 0.2 + k * TAIL_SEG))
+		tail.push_back(pelvis.global_transform * (bau.schwanz_an + Vector3(0, 0, k * tail_seg)))
 	tail_prev = tail.duplicate()
 	tail_draw = tail.duplicate()
+
+
+## Wechselt den Koerper im laufenden Spiel. Ort, Blick und Tempo bleiben, Gehaltenes faellt aus der Hand.
+func verwandeln(neu: Koerperbau) -> void:
+	drop()
+	let_go()
+	bau = neu
+	remove_child(_pin)
+	_pin.free()
+	for q: Array in [[chest, bau.brust, bau.kg_brust], [pelvis, bau.becken, bau.kg_becken]]:
+		var b: RigidBody3D = q[0]
+		for c in b.get_children():
+			if c is CollisionShape3D:
+				b.remove_child(c)
+				c.free()
+		b.mass = q[2]
+		b.add_child(_kapsel(q[1]))
+	var v := vel
+	pelvis.global_transform = chest.global_transform * Transform3D(Basis.IDENTITY, Vector3(0, 0, bau.abstand))
+	for b: RigidBody3D in [chest, pelvis]:
+		b.linear_velocity = v
+		b.angular_velocity = Vector3.ZERO
+		b.reset_physics_interpolation()
+	_kopf_dran()
+	for l in limbs:
+		_glied_messen(l)
+		l.state = FREE
+		l.item = null
+		l.fade = 0.0
+		l.cool = 0.1
+		l.foot = l.shoulder() + chest.global_basis * Vector3(l.side * 0.1, -0.4, 0) * l.g
+		l.foot_prev = l.foot
+		l.foot_v = v
+	_schwanz_neu()
+	_vel_last = v
+
+
+static func _kapsel(m: Vector2) -> CollisionShape3D:
+	var c := CollisionShape3D.new()
+	var cs := CapsuleShape3D.new()
+	cs.radius = m.x
+	cs.height = m.y
+	c.shape = cs
+	c.rotation.x = PI * 0.5
+	return c
 
 
 func _body(m: float, r: float, len_: float, at: Vector3) -> RigidBody3D:
@@ -170,13 +256,7 @@ func _body(m: float, r: float, len_: float, at: Vector3) -> RigidBody3D:
 	pm.friction = 0.25
 	pm.bounce = 0.05
 	b.physics_material_override = pm
-	var c := CollisionShape3D.new()
-	var cs := CapsuleShape3D.new()
-	cs.radius = r
-	cs.height = len_
-	c.shape = cs
-	c.rotation.x = PI * 0.5
-	b.add_child(c)
+	b.add_child(_kapsel(Vector2(r, len_)))
 	add_child(b)
 	return b
 
@@ -186,7 +266,7 @@ func teleport(at: Vector3, facing: Basis, v := Vector3.ZERO) -> void:
 	var to := Transform3D(facing, at)
 	var d := to * from.affine_inverse()
 	for b: RigidBody3D in [chest, pelvis]:
-		b.global_transform = to * Transform3D(Basis.IDENTITY, Vector3.ZERO if b == chest else Vector3(0, 0, 0.47))
+		b.global_transform = to * Transform3D(Basis.IDENTITY, Vector3.ZERO if b == chest else Vector3(0, 0, bau.abstand))
 		b.linear_velocity = v
 		b.angular_velocity = Vector3.ZERO
 		b.reset_physics_interpolation()
@@ -195,10 +275,7 @@ func teleport(at: Vector3, facing: Basis, v := Vector3.ZERO) -> void:
 		l.foot_prev = l.foot
 		l.foot_v = v
 		l.state = FREE
-	for k in tail.size():
-		tail[k] = pelvis.global_transform * Vector3(0, 0.05, 0.2 + k * TAIL_SEG)
-	tail_prev = tail.duplicate()
-	tail_draw = tail.duplicate()
+	_schwanz_neu()
 	vel = v
 	_vel_last = v
 
@@ -208,8 +285,8 @@ func _physics_process(dt: float) -> void:
 	time += dt
 	tick += 1
 	_space = get_world_3d().direct_space_state
-	com = (chest.global_position * M_CHEST + pelvis.global_position * M_PELVIS) / M
-	vel = (chest.linear_velocity * M_CHEST + pelvis.linear_velocity * M_PELVIS) / M
+	com = (chest.global_position * bau.kg_brust + pelvis.global_position * bau.kg_becken) / bau.kg
+	vel = (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 	_feel_impact(dt)
 	field = Forces.accel_at(com)
 	_push_all(field)
@@ -217,19 +294,21 @@ func _physics_process(dt: float) -> void:
 	_sense()
 	_set_goal(dt)
 	_limbs(dt)
+	gefuehl.schritt(dt)
 	_jets(dt)
 	_orient(dt)
+	_waist()
 	_carry(dt)
 	_tug()
 	_beam()
 	_tail(dt)
-	_vel_last = (chest.linear_velocity * M_CHEST + pelvis.linear_velocity * M_PELVIS) / M
+	_vel_last = (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 
 
 ## Beschleunigung auf den ganzen Koerper.
 func _push_all(a: Vector3) -> void:
-	chest.apply_central_force(a * M_CHEST)
-	pelvis.apply_central_force(a * M_PELVIS)
+	chest.apply_central_force(a * bau.kg_brust)
+	pelvis.apply_central_force(a * bau.kg_becken)
 
 
 ## Harte Stoesse machen schlaff, danach kommt die Spannung zurueck.
@@ -275,8 +354,8 @@ func _sense() -> void:
 	var sp := vel.length()
 	var head := chest.global_position
 	if sp > 0.5:
-		var look := vel.normalized() * clampf(sp * 0.6, 0.6, 4.5)
-		var f := _sweep(head, look, 0.17)
+		var look := vel.normalized() * clampf(sp * 0.6, 0.6 * bau.rumpf, 4.5)
+		var f := _sweep(head, look, 0.17 * bau.dicke)
 		if f < 1.0:
 			var at := head + look * f
 			var h := _cast(at, at + vel.normalized() * 0.5)
@@ -287,7 +366,7 @@ func _sense() -> void:
 			if not h.is_empty():
 				threat_n = h.normal
 				threat_p = h.get("position", h.get("point", at))
-				threat_d = f * look.length() + 0.17
+				threat_d = f * look.length() + 0.17 * bau.dicke
 	if tick % 2 == 0:
 		_feel_walls()
 	if tick % 3 == 0:
@@ -303,6 +382,7 @@ func _feel_walls() -> void:
 	var rt := f.cross(up)
 	var dist := PackedFloat32Array()
 	near_d = 9.0
+	var weit := bau.stand       # Enge misst sich an den eigenen Beinen, Waende sieht er auch weiter weg
 	for k in 8:
 		var d := up.rotated(f, TAU * k / 8.0)
 		var h := _cast(com, com + d * 1.7)
@@ -315,7 +395,7 @@ func _feel_walls() -> void:
 				near_n = h.normal
 		dist.push_back(len_)
 	var fh := _cast(com, com + f * 1.5)
-	if not fh.is_empty() and com.distance_to(fh.position) < near_d - 0.35:
+	if not fh.is_empty() and com.distance_to(fh.position) < near_d - 0.35 * weit:
 		near_d = com.distance_to(fh.position)
 		near_n = fh.normal
 	if near_d > 1.7:
@@ -324,10 +404,10 @@ func _feel_walls() -> void:
 	var tight := 0.0
 	for k in 4:
 		var span := dist[k] + dist[k + 4]
-		if span < 2.0:
+		if span < 2.0 * weit:
 			var d := up.rotated(f, TAU * k / 8.0)
 			c += d * (dist[k] - dist[k + 4]) * 0.5
-			tight += 0.34 * smoothstep(2.0, 1.3, span)
+			tight += 0.34 * smoothstep(2.0 * weit, 1.3 * weit, span)
 	narrow = lerpf(narrow, minf(tight, 1.0), 0.25)
 	centre = c
 	if rt.is_zero_approx():
@@ -340,9 +420,9 @@ func _find_way() -> void:
 		steer = Vector3.ZERO
 		return
 	var d := wish.normalized()
-	var look := clampf(vel.length() * 0.55 + 0.7, 0.8, 2.6)
+	var look := clampf(vel.length() * 0.55 + 0.7 * bau.rumpf, 0.8 * bau.rumpf, 2.6)
 	var here := chest.global_position
-	var free0 := _sweep(here, d * look, 0.23)
+	var free0 := _sweep(here, d * look, 0.23 * bau.dicke)
 	if free0 >= 0.999:
 		steer = steer.lerp(d, 0.6).normalized()
 		return
@@ -354,7 +434,7 @@ func _find_way() -> void:
 		for k in 8:
 			var ax := u.rotated(d, TAU * (k + ring * 0.5) / 8.0)
 			var q := d.rotated(ax, ang)
-			var open_ := _sweep(here, q * look, 0.23)
+			var open_ := _sweep(here, q * look, 0.23 * bau.dicke)
 			if open_ < 0.85 and open_ < free0 + 0.45:
 				continue # keine echte Oeffnung, nur eine schraege Wand
 			var s := open_ * 1.15 + q.dot(d) * 0.62 + (q.dot(steer) * 0.22 if steer != Vector3.ZERO else 0.0)
@@ -379,7 +459,9 @@ func has_wish() -> bool:
 
 
 func _set_goal(_dt: float) -> void:
-	var v := SPEED_SPRINT if sprint else (SPEED_SLOW if slow else SPEED)
+	var v := (SPEED_SPRINT if sprint else (SPEED_SLOW if slow else SPEED)) * bau.tempo
+	var hoch := bau.stand
+	var sperrig := held_size * 0.8 if held and not bau.marder else 0.0 # Last mitdenken, sonst haengt sie fest
 	if has_wish():
 		var d := steer if steer != Vector3.ZERO else wish.normalized()
 		goal = d * v * minf(wish.length(), 1.0)
@@ -388,21 +470,23 @@ func _set_goal(_dt: float) -> void:
 			var along := 1.0 - absf(d.dot(near_n))
 			var away := d.dot(near_n)
 			if away < 0.55 and near_d < 1.6:
-				goal -= near_n * clampf((near_d - CLEAR) * 2.2, -1.6, 1.3) * along
+				goal -= near_n * clampf((near_d - CLEAR * hoch - sperrig) * 2.2 / hoch, -1.6, 1.3) * along
 		goal += centre * 4.0 * narrow
-		if near_n != Vector3.ZERO and near_d < 0.6:
+		if near_n != Vector3.ZERO and near_d < 0.6 * hoch:
 			goal -= near_n * minf(0.0, goal.dot(near_n))
 	elif brake or cutting:
 		goal = Vector3.ZERO
-	elif vel.length() < 1.3 and near_d < 1.0:
+	elif vel.length() < 1.3 and near_d < (1.0 if bau.marder else 0.8):
 		goal = Vector3.ZERO # sich festhalten
+		if not bau.marder and planted() < 2 and near_n != Vector3.ZERO and near_d > CLEAR * hoch * 0.7:
+			goal = -near_n * 0.5 # kurze Beine: erst noch heran
 	else:
 		goal = vel          # treiben lassen: der Impuls bleibt erhalten
 	# Vor einer Wand nur so schnell sein, wie Duesen und Beine noch abfangen koennen
 	var vn := -vel.dot(threat_n)
 	var land := 0.0
 	if threat_n != Vector3.ZERO and vn > 0.3:
-		var ok := sqrt(2.0 * RETRO * maxf(0.0, threat_d - lerpf(0.62, 0.82, narrow))) + lerpf(1.3, 0.9, narrow)
+		var ok := sqrt(2.0 * RETRO * bau.vorsicht * maxf(0.0, threat_d - lerpf(bau.bremsweg.x, bau.bremsweg.y, narrow))) + lerpf(1.3, 0.9, narrow) * sqrt(minf(hoch, 1.0))
 		var into := -goal.dot(threat_n)
 		if into > ok and (has_wish() or into > 4.0):
 			goal += threat_n * (into - ok)
@@ -428,7 +512,7 @@ func _limbs(dt: float) -> void:
 	var need := (goal - vel) * 9.0
 	if goal != vel:
 		need -= field
-	var cap := LEG * (1.35 if sprint else 1.0)
+	var cap := LEG * (1.35 if sprint else 1.0) * bau.kraft
 	need = need.limit_length(cap)
 	for l in limbs:
 		l.foot_prev = l.foot
@@ -438,6 +522,7 @@ func _limbs(dt: float) -> void:
 		if tension < 0.3 and l.state != FREE and l.state != WORK:
 			l.state = FREE
 			l.cool = 0.25
+		_fade_out(l, dt)
 		match l.state:
 			FREE:
 				_limb_float(l, dt)
@@ -457,6 +542,29 @@ func _limbs(dt: float) -> void:
 				pass # Hand wird von _carry() oder _beam() gefuehrt
 
 
+func _release_fade(l: Limb) -> void:
+	if l.fade_f.length() > 1.0:
+		l.fade = 1.0
+
+
+## Nach dem Loslassen laeuft die Stuetzkraft kurz aus, mit gleicher Gegenkraft auf das Gehaltene.
+func _fade_out(l: Limb, dt: float) -> void:
+	if l.fade <= 0.0:
+		return
+	if l.state == PLANT:
+		l.fade = 0.0
+		return
+	l.fade = maxf(0.0, l.fade - dt / PLANT_RAMP)
+	var f := l.fade_f * l.fade * l.fade
+	var share := 0.62 if l.front else 0.38
+	if is_instance_valid(l.fade_rb):
+		l.fade_rb.apply_force(-f, l.fade_at - l.fade_rb.global_position)
+	chest.apply_central_force(f * share)
+	pelvis.apply_central_force(f * (1.0 - share))
+	if l.fade <= 0.0:
+		l.fade_f = Vector3.ZERO
+
+
 func _rest_pose(l: Limb) -> Vector3:
 	var fast := smoothstep(0.6, 3.5, vel.length()) * (1.0 - narrow * 0.25)
 	var paddle := sin(time * 2.1 + l.id * 1.9) * 0.035
@@ -468,21 +576,29 @@ func _rest_pose(l: Limb) -> Vector3:
 	else:
 		a = Vector3(l.side * 0.12, -0.42 + paddle, 0.14)
 		b = Vector3(l.side * 0.05, -0.16 + paddle, 0.6 + l.side * 0.06)
-	return a.lerp(b, fast)
+	return gefuehl.fang(l, a.lerp(b, fast) * l.g)
 
 
 ## Freies Glied: federt weich zur Ruhehaltung und schleppt nach (schlaff bei wenig Spannung).
 func _limb_float(l: Limb, dt: float) -> void:
 	var s := l.shoulder()
-	var want := s + l.body.global_basis * _rest_pose(l)
+	var want := s + l.body.global_basis * _rest_pose(l) + gefuehl.weich[l.id]
 	var base := _vel_at(l.body, s)
 	var k := lerpf(3.0, 130.0, tension * tension)
 	var c := lerpf(1.6, 17.0, tension)
 	l.foot_v += ((want - l.foot) * k - (l.foot_v - base) * c + field * 0.6) * dt
+	# Weiche Reichweite: ab 80 % der Armlaenge zieht eine Feder zur Schulter und bremst das Hinausschwingen
+	var out := l.foot - s
+	var od := out.length()
+	if od > l.reach * REACH_SOFT:
+		var e := (od - l.reach * REACH_SOFT) / (l.reach * (1.0 - REACH_SOFT))
+		var dir := out / od
+		var vo := (l.foot_v - base).dot(dir)
+		l.foot_v -= dir * (e * e * 260.0 * dt + maxf(0.0, vo) * minf(e, 1.0) * 0.4)
 	var to := l.foot + l.foot_v * dt
 	var h := _cast(s, to + (to - s).normalized() * 0.05)
 	if not h.is_empty():
-		var p: Vector3 = h.position + h.normal * 0.035
+		var p: Vector3 = h.position + h.normal * 0.035 * l.g
 		l.foot_v = (l.foot_v - h.normal * minf(0.0, (l.foot_v - base).dot(h.normal)))
 		to = p
 	l.foot = s + (to - s).limit_length(l.reach)
@@ -499,7 +615,7 @@ func _find_hold(l: Limb) -> bool:
 	var danger := threat_d < maxf(1.0, vel.length() * 0.45) and vel.dot(threat_n) < -0.6
 	if not want_move and not danger and vel.length() > 1.6 and not brake:
 		return false
-	if near_d > 1.35 and not danger:
+	if near_d > 1.35 * bau.stand and not danger:
 		return false
 	var b := l.body.global_basis
 	var dur := lerpf(0.2, 0.11, clampf(vel.length() / 6.0, 0.0, 1.0))
@@ -514,6 +630,7 @@ func _find_hold(l: Limb) -> bool:
 	if danger:
 		dirs.push_back(-threat_n + b.x * l.side * 0.3 + b.y * (0.2 if l.front else -0.3))
 		dirs.push_back(-threat_n + vel.normalized() * 0.5)
+		dirs.push_back(-threat_n + b.x * l.side * 0.35 + b.z * (-0.45 if l.front else 0.45)) # jede Pfote in ihr Revier
 	if want_move and not l.front:
 		dirs.push_back(-trav + out * 0.6)
 	var best := 0.35
@@ -527,19 +644,21 @@ func _find_hold(l: Limb) -> bool:
 		var hn: Vector3 = h.normal
 		var r: Vector3 = h.position - s
 		var len_ := r.length()
-		if len_ < 0.14:
+		if len_ < 0.14 * l.g:
 			continue
 		var score := 0.7 - absf(len_ / l.reach - 0.72) * 0.8
 		score -= maxf(0.0, 0.45 - hn.dot(-r / len_)) * 1.2     # streifender Kontakt haelt schlecht
-		score -= maxf(0.0, -(b.inverse() * r).x * l.side - 0.06) * 2.6  # Beine nicht ueberkreuzen
+		score -= maxf(0.0, -(b.inverse() * r).x * l.side - 0.06 * l.g) * 2.6 / l.g  # Beine nicht ueberkreuzen
 		if want_move:
 			score += maxf(0.0, trav.dot(hn)) * 0.7             # Abstossen moeglich
 			score += clampf(r.dot(trav) / l.reach, -0.3, 0.7) * (0.8 if l.front else 0.5)
 		if danger:
 			score += maxf(0.0, -vel.normalized().dot(hn)) * 1.1
 		for o in limbs:
-			if o != l and (o.state == PLANT or o.state == SWING) and o.target.distance_to(h.position) < 0.16:
+			if o != l and (o.state == PLANT or o.state == SWING) and o.target.distance_to(h.position) < 0.16 * l.g:
 				score -= 0.5
+		if score > best:
+			score -= gefuehl.halt_abzug(l, s, h.position, danger)
 		if score > best:
 			best = score
 			hit = h
@@ -565,7 +684,7 @@ func _limb_swing(l: Limb, _dt: float) -> void:
 	var s := l.shoulder()
 	var u := clampf(l.t / l.dur, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
-	l.foot = (s + l.from_rel).lerp(l.target, e) + l.normal * sin(PI * u) * 0.07
+	l.foot = (s + l.from_rel).lerp(l.target, e) + (l.normal * 0.07 * l.g + gefuehl.weich[l.id] * 1.3) * sin(PI * u)
 	l.foot = s + (l.foot - s).limit_length(l.reach)
 	l.foot_v = vel
 	if u >= 1.0:
@@ -594,9 +713,10 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	var done := len_ > l.reach * 1.0
 	if has_wish():
 		done = done or (len_ > l.reach * 0.88 and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
-	elif len_ < 0.12:
+	elif len_ < 0.12 * l.g:
 		done = true
 	if done:
+		_release_fade(l)
 		l.state = FREE
 		l.cool = 0.02
 		return
@@ -609,21 +729,26 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	# Strebe: Abstand zur Flaeche halten und Aufprall ueber den ganzen Beinweg abbauen
 	var h := r.dot(nn)
 	var vn := v_rel.dot(nn)
-	if h < CLEAR:
-		a += nn * maxf(0.0, (CLEAR - h) * 55.0 - vn * 9.0) / maxf(n, 1.0)
+	var frei := CLEAR * minf(bau.stand, l.g * 1.35)
+	if h < frei:
+		a += nn * maxf(0.0, (frei - h) * 55.0 - vn * 9.0) / maxf(n, 1.0)
 	if vn < -0.7:
-		a += nn * minf(LEG_BRACE, vn * vn / (2.0 * maxf(h - 0.2, 0.06))) / maxf(n, 1.0)
+		a += nn * minf(LEG_BRACE, vn * vn / (2.0 * maxf(h - 0.2 * bau.stand, 0.06 * bau.stand))) / maxf(n, 1.0)
 	# Krallen und Haftpolster: ziehen geht, aber schwaecher als druecken
 	var an := a.dot(nn)
 	var at := a - nn * an
-	an = clampf(an, -LEG * 0.4, LEG_BRACE)
-	at = at.limit_length(LEG * 0.95)
-	var f := (nn * an + at) * M * tension * (1.15 if not l.front else 0.9)
+	an = clampf(an, -LEG * 0.4 * bau.haftung, LEG_BRACE * bau.kraft)
+	at = at.limit_length(LEG * 0.95 * minf(bau.haftung, bau.kraft * 1.2))
+	var f := (nn * an + at) * bau.kg * tension * (1.15 if not l.front else 0.9)
 	f = f.limit_length(1100.0)
+	f *= smoothstep(0.0, PLANT_RAMP, l.t) # sanft aufbauen, sonst schlaegt das Becken aus
 	if rb:
 		f = f.limit_length(rb.mass * 14.0)
 		rb.apply_force(-f, l.foot - rb.global_position)
 	l.load = f
+	l.fade_f = f
+	l.fade_rb = rb
+	l.fade_at = l.foot
 	var share := 0.62 if l.front else 0.38
 	chest.apply_force(f * share, (s - chest.global_position) * 0.22 if l.front else Vector3.ZERO)
 	pelvis.apply_force(f * (1.0 - share), (s - pelvis.global_position) * 0.22 if not l.front else Vector3.ZERO)
@@ -636,8 +761,8 @@ func _try_shove(l: Limb) -> bool:
 		return false
 	var d := (goal if goal.length() > 0.3 else vel).normalized()
 	var from := chest.global_position
-	var look := clampf(vel.length() * 0.45 + 0.75, 0.8, 1.9)
-	var f := _sweep(from, d * look, 0.26, LAYER_ITEM)
+	var look := clampf(vel.length() * 0.45 + 0.75 * bau.rumpf, 0.8 * bau.rumpf, 1.9)
+	var f := _sweep(from, d * look, 0.26 * bau.dicke, LAYER_ITEM)
 	if f >= 1.0:
 		return false
 	_probe.transform.origin = from + d * (look * f + 0.05)
@@ -733,7 +858,7 @@ func _orient(dt: float) -> void:
 	var want_u := cam_u
 	if ground_n.length() > 0.45:
 		want_u = cam_u.lerp(ground_n.normalized(), 0.82)
-	elif near_n != Vector3.ZERO and near_d < 1.0 and narrow < 0.5:
+	elif near_n != Vector3.ZERO and near_d < 1.0 * bau.stand and narrow < 0.5:
 		want_u = cam_u.lerp(near_n, 0.55)
 	if field.length() > 1.0:
 		want_u = want_u.lerp(-field.normalized(), 0.4)
@@ -750,13 +875,52 @@ func _orient(dt: float) -> void:
 	var tgt := Basis.looking_at(want_f, want_u)
 	# Der freie Schwanz hilft beim Drehen
 	var tail_help := lerpf(1.35, 1.0, narrow)
-	_turn(chest, tgt, 46.0, 11.5, 34.0 * tail_help, dt)
+	_turn(chest, tgt, 46.0 * bau.wendig, 11.5 * sqrt(bau.wendig), 34.0 * tail_help * bau.wendig, dt)
 	# Das Becken folgt der Wirbelsaeule
-	var spine := (chest.global_transform * Vector3(0, 0, 0.2) - pelvis.global_position)
+	var spine := (chest.global_transform * Vector3(0, 0, 0.2 * bau.rumpf) - pelvis.global_position)
 	var pf := (spine.normalized() * 0.6 - chest.global_basis.z).normalized()
 	var pu := chest.global_basis.y
 	pu -= pf * pu.dot(pf)
-	_turn(pelvis, Basis.looking_at(pf, pu.normalized()), 30.0, 9.0, 30.0, dt)
+	_turn(pelvis, Basis.looking_at(pf, pu.normalized()), 30.0 * bau.wendig, 9.0 * sqrt(bau.wendig), 30.0 * bau.wendig, dt)
+
+
+## Weiche Grenzen der Taille: Gegenmoment je Achse (Beugen, Seite, Verdrehen), gleich gross und entgegengesetzt auf Brust
+## und Becken, damit der Drehimpuls erhalten bleibt. Unabhaengig von der Spannung, es ist das Gerippe des Marders.
+func _waist() -> void:
+	var cb := chest.global_basis.orthonormalized()
+	var a := waist_angles((cb.inverse() * pelvis.global_basis.orthonormalized()).get_rotation_quaternion())
+	var w := cb.inverse() * (pelvis.angular_velocity - chest.angular_velocity)
+	var lim := [WAIST_BEND, WAIST_SIDE, WAIST_TWIST]
+	var tau := Vector3.ZERO
+	for k in 3:
+		var l: Vector2 = lim[k]
+		var soft := deg_to_rad(l.x)
+		var hard := deg_to_rad(l.y)
+		var e := (absf(a[k]) - soft) / (hard - soft)
+		if e <= 0.0:
+			continue
+		var mag := WAIST_K * e * e + WAIST_C * minf(e, 1.0) * absf(w[k]) * (1.0 if w[k] * a[k] > 0.0 else 0.35)
+		tau[k] = -signf(a[k]) * mag
+	if tau != Vector3.ZERO:
+		tau = tau.limit_length(700.0) * bau.traegheit
+		var tw := cb * tau
+		pelvis.apply_torque(tw)
+		chest.apply_torque(-tw)
+
+
+## Taille aus der Drehung Brust -> Becken (in Brustkoordinaten): x Beugen, y Seite, z Verdrehen, im Bogenmass.
+## Verdrehen ist die Drehung um die Wirbelsaeule (Z), Beugen und Seite der Rest (Schwenk).
+static func waist_angles(q: Quaternion) -> Vector3:
+	if q.w < 0.0:
+		q = -q
+	var tw := 2.0 * atan2(q.z, q.w)
+	var sw := q * Quaternion(Vector3.BACK, -tw)
+	if sw.w < 0.0:
+		sw = -sw
+	var sa := 2.0 * acos(clampf(sw.w, -1.0, 1.0))
+	var ax := Vector3(sw.x, sw.y, 0.0)
+	var v := ax.normalized() * sa if ax.length() > 1e-5 else Vector3.ZERO
+	return Vector3(v.x, v.y, tw)
 
 
 func _turn(b: RigidBody3D, tgt: Basis, kp: float, kd: float, cap: float, dt: float) -> void:
@@ -808,22 +972,34 @@ func throw_held(dir: Vector3) -> void:
 	if held == null:
 		return
 	var it := held
-	var v := minf(11.0, sqrt(2.0 * 260.0 / it.mass))
+	var v := minf(11.0, sqrt(2.0 * 260.0 * bau.kraft / it.mass))
 	drop()
 	it.apply_central_impulse(dir * v * it.mass)
 	_impulse(-dir * v * it.mass) # Rueckstoss: der Impuls bleibt erhalten
 
 
 func _impulse(p: Vector3) -> void:
-	chest.apply_central_impulse(p * M_CHEST / M)
-	pelvis.apply_central_impulse(p * M_PELVIS / M)
-	_vel_last += p / M
+	chest.apply_central_impulse(p * bau.kg_brust / bau.kg)
+	pelvis.apply_central_impulse(p * bau.kg_becken / bau.kg)
+	_vel_last += p / bau.kg
 
 
 func hands_needed() -> int:
 	if held == null:
 		return 0
 	return 1 if held.mass < 4.0 and held_size < 0.32 else 2
+
+
+## Wohin das Gehaltene gehoert: vor die Schultern, so weit die Arme reichen, und unter das Kinn.
+func _halt_ort(two: bool) -> Vector3:
+	var g := bau.g_arm
+	var z := bau.schulter.z
+	if two and not bau.marder: # grosser Kopf, kurze Arme: Oberkante unter das Kinn
+		var y := minf(bau.schulter.y - 0.17 * g - held_size * 0.25, bau.hals.y - bau.kopf_r * 0.9 - held_size * 0.5)
+		return Vector3(0, y, z - 0.2 * g - held_size * 0.5)
+	if two:
+		return Vector3(0, bau.schulter.y - 0.17 * g - held_size * 0.25, z - 0.32 * g - held_size * 0.5)
+	return Vector3(-bau.schulter.x - 0.015 * g, bau.schulter.y - 0.17 * g, z - 0.35 * g)
 
 
 func _carry(_dt: float) -> void:
@@ -836,16 +1012,16 @@ func _carry(_dt: float) -> void:
 		return
 	var two := hands_needed() == 2
 	var b := chest.global_transform
-	var hold := b * (Vector3(0, -0.2 - held_size * 0.25, -0.42 - held_size * 0.5) if two else Vector3(-0.17, -0.2, -0.45))
+	var hold := b * _halt_ort(two)
 	var err := hold - held.global_position
 	if err.length() > 2.2 and tension < 0.4 or err.length() > 4.0:
 		drop()
 		return
 	var vr := _vel_at(chest, hold) - held.linear_velocity
 	var f := (err * 60.0 + vr * 13.0) * held.mass
-	f = f.limit_length(620.0 * maxf(tension, 0.15))
+	f = f.limit_length(620.0 * bau.kraft * maxf(tension, 0.15))
 	held.apply_central_force(f)
-	_push_all(-f / M)
+	_push_all(-f / bau.kg)
 	held.angular_velocity = held.angular_velocity.lerp(chest.angular_velocity, 0.12)
 	for l in limbs:
 		if not l.front or (l.side > 0.0 and not two):
@@ -888,19 +1064,19 @@ func _tug() -> void:
 		let_go()
 		return
 	var at := grip.global_transform * grip_at
-	var err := at - chest.global_transform * Vector3(0, -0.12, -0.6)
+	var err := at - chest.global_transform * Vector3(0, bau.schulter.y - 0.09 * bau.g_arm, bau.schulter.z - 0.5 * bau.g_arm)
 	if err.length() > 2.2:
 		let_go()
 		return
-	var f := (err * 2600.0 - vel * 420.0).limit_length(1100.0)
-	_push_all(f / M)
+	var f := ((err * 2600.0 - vel * 420.0) * minf(1.0, bau.kg / 60.0)).limit_length(1100.0 * bau.kraft)
+	_push_all(f / bau.kg)
 	var along := maxf(0.0, f.dot((at - chest.global_position).normalized())) if has_wish() else 0.0
 	pull = lerpf(pull, along, 0.12)
 	for l in limbs:
 		if l.front:
 			l.state = WORK
 			var s := l.shoulder()
-			l.foot = l.foot.lerp(s + (at + chest.global_basis.x * l.side * 0.09 - s).limit_length(l.reach), 0.4)
+			l.foot = l.foot.lerp(s + (at + chest.global_basis.x * l.side * 0.09 * l.g - s).limit_length(l.reach), 0.4)
 			l.normal = chest.global_basis.y
 			l.foot_v = vel
 
@@ -919,11 +1095,12 @@ func _beam() -> void:
 	var s := l.shoulder()
 	var d := (aim_point - s).normalized()
 	var arm := reach_to(s, d)
-	l.foot = l.foot.lerp(s + d * (arm - 0.08), 0.4)
+	var spitze := 0.08 * l.g
+	l.foot = l.foot.lerp(s + d * (arm - spitze), 0.4)
 	l.normal = chest.global_basis.y
 	l.foot_v = vel
-	beam_from = l.foot + d * 0.08
-	beam_on = l.foot.distance_to(s) > (arm - 0.08) * 0.7 and l.foot.distance_to(s) < arm + 0.05
+	beam_from = l.foot + d * spitze
+	beam_on = l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05
 	# bis einen halben Meter hinter die getroffene Flaeche, hoechstens 2.6 m weit
 	var h := _cast(beam_from, beam_from + d * 2.4, LAYER_WORLD | LAYER_ITEM)
 	beam_hit = not h.is_empty()
@@ -939,8 +1116,9 @@ func _beam() -> void:
 ## So weit streckt der Marder den Arm mit dem Schneider. In engen Schaechten zieht er ihn ein, sonst laege die Spitze
 ## hinter der Wand, die er schneiden will.
 func reach_to(s: Vector3, d: Vector3) -> float:
-	var h := _cast(s, s + d * 0.85, LAYER_WORLD | LAYER_ITEM)
-	return 0.64 if h.is_empty() else clampf(s.distance_to(h.position) - 0.16, 0.12, 0.64)
+	var g := bau.g_arm
+	var h := _cast(s, s + d * 0.85 * g, LAYER_WORLD | LAYER_ITEM)
+	return 0.64 * g if h.is_empty() else clampf(s.distance_to(h.position) - 0.16 * g, 0.12 * g, 0.64 * g)
 
 
 # --- Schwanz ------------------------------------------------------------------------------------------
@@ -948,7 +1126,7 @@ func reach_to(s: Vector3, d: Vector3) -> float:
 func _tail(dt: float) -> void:
 	tail_draw = tail.duplicate()
 	var pb := pelvis.global_basis
-	var base := pelvis.global_transform * Vector3(0, 0.045, 0.2)
+	var base := pelvis.global_transform * bau.schwanz_an
 	var w := pb.inverse() * chest.angular_velocity
 	var lean := chest.global_basis.y.cross(view.y).dot(chest.global_basis.z) # Rollfehler: Schwanz haelt dagegen
 	var yaw := clampf(-w.y * 0.085 + lean * 0.1 + sin(time * 1.6) * 0.035, -0.34, 0.34)
@@ -961,13 +1139,13 @@ func _tail(dt: float) -> void:
 	for i in range(1, tail.size()):
 		var wave := sin(time * 2.6 - i * 0.7) * 0.045
 		dir = dir.rotated(pb.y, yaw + wave).rotated(pb.x, -pitch * 0.5)
-		tgt += dir * TAIL_SEG
+		tgt += dir * tail_seg
 		var p := tail[i]
 		var v := p - tail_prev[i]
 		tail_prev[i] = p
 		p += bv + (v - bv) * 0.93 + field * dt * dt * 0.6
 		p += (tgt - p) * (0.2 * (1.0 - 0.55 * i / tail.size())) * maxf(tension, 0.06)
-		p = tail[i - 1] + (p - tail[i - 1]).normalized() * TAIL_SEG
+		p = tail[i - 1] + (p - tail[i - 1]).normalized() * tail_seg
 		if i % 2 == tick % 2:
 			var h := _cast(tail[i - 1], p + (p - tail[i - 1]) * 0.4)
 			if not h.is_empty():

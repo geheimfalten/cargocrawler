@@ -1,0 +1,68 @@
+Du modellierst den KOPF der Spielfigur (Schiffsmarder) fuer Cargocrawler neu. Du arbeitest nur lesend. Deine Antwort ist
+genau EIN vollstaendiger ```gdscript Codeblock mit der ganzen Datei models/marder_kopf_tier.gd, danach hoechstens drei Saetze.
+
+Lies zuerst ganz: kit/mesh_kit.gd, kit/surface.gdshader, MODELL_VORGABEN.md, player/figure.gd (Funktionen _head, _ear, _lid, _neck)
+und player/player_view.gd (Funktion _head). Wenn du Bilder oeffnen kannst: .tmp/marder/nah.png und .tmp/marder/spiel_kopf.png
+zeigen den heutigen Kopf.
+
+## Was am heutigen Kopf falsch ist
+Er besteht aus ineinandergesteckten glatten Ellipsoiden: harte Farbkanten, Wangen und Schnauze wie angeklebte Eier, dunkle Augenkugeln
+wie eine Sonnenbrille, keine Augenhoehlen, kein Nasenruecken, kein Kiefer, kein Fell. Die PROPORTIONEN sind vom Autor abgenommen und bleiben.
+
+## Ziel
+Ein glaubwuerdiger Baummarder: keilfoermiger, flacher Schaedel, breite Jochbogen, klarer Uebergang (Stop) zur schmalen Schnauze,
+Nasenruecken, Lippenlinie mit Schnurrhaarpolstern, Kinn, Wangenfell, sanfte Brauenwuelste ueber echten Augenhoehlen. Freundlich und wach,
+wiedererkennbar derselbe Marder: braunes Fell, dunkle Augenmaske, cremefarbene Wangen, Unterkiefer und Kehle, bernsteinfarbene Augen,
+KEINE Technik. Kein Spielzeug, keine Karikatur, aber auch nicht gruselig. Muss aus 2,7 m und aus 0,5 m gut aussehen.
+
+## Schnittstelle
+extends RefCounted, OHNE class_name.
+static func ids() -> PackedStringArray: ["kopf", "ohr_l", "ohr_r", "lid"]
+static func build(id: String) -> MeshKit
+KEIN recenter(): die Urspruenge sind Gelenke.
+
+## Feste Masse (Meter, +Y oben, -Z vorne, +X rechts)
+- "kopf": Ursprung ist die heutige Kopfmitte. Gesamtmasse wie bisher (ohne Schnurrhaare): x -0.100..0.100, y -0.075..0.096,
+  Nasenspitze bei z -0.196, Hinterkopf bis z 0.098. Hinten steckt ein brauner Hals (Ellipsoid, Halbmesser etwa 0.079 x 0.078 x 0.095,
+  Mitte ungefaehr (0, -0.02, 0.12), beweglich). Der Hinterkopf laeuft weich ueber diesen Hals aus, ohne offenes Loch.
+- Augenmittelpunkt E = (+-0.050, 0.026, -0.094), Augapfelradius 0.0205, Blickachse -Z um 24 Grad nach aussen gedreht.
+  Der Augapfel schaut nur so weit aus der Hoehle, wie es natuerlich ist. Iris bernstein Color("ffb545") mit dunklerem Rand, runde dunkle
+  Pupille, dunkler Lidrand (mandelfoermig), kleiner Lichtpunkt. Iris und Pupille als flache Kappen AUF dem Augapfel, kein Flimmern.
+- "lid": Ursprung = Augenmittelpunkt E, gleiche Drehung wie das Auge, also vorne = -Z. Eine Kugelschale mit Radius 0.0222, die in
+  Grundstellung das GESCHLOSSENE Oberlid ist: sie deckt die ganze sichtbare Augenoeffnung ab. Das Spiel oeffnet es, indem es das Lid um
+  seine lokale X-Achse nach oben hinten dreht (75 Grad). Offen muss es unter Braue und Schaedel verschwinden, der Schaedel braucht dort
+  also Platz. Ein Lid fuer beide Seiten, spiegelsymmetrisch. Rueckseite muss nicht sichtbar sein, der Rand hat etwas Dicke.
+- "ohr_l"/"ohr_r": Ursprung = Ohrwurzel, das Spiel setzt sie an (+-0.063, 0.068, 0.012) und kippt sie seitlich um 24 Grad nach aussen.
+  Groesse wie bisher (etwa 0.07 breit, 0.067 hoch), aber als echte Ohrmuschel: gewoelbte Schale mit dickem Fellrand, Vertiefung nach
+  vorne (-Z), unten breiter Ansatz, der auch bei 30 Grad Drehung keine Luecke zum Kopf laesst. Aussen dunkelbraun, Rand creme, innen
+  creme mit etwas dunklerem Grund und kurzen Fellbuescheln.
+
+## Bauweise
+1. Schaedel als EINE geschlossene Flaeche: Ringe quer zu Z (mindestens 40 Ringe, 48 Punkte pro Ring) von Hinterkopf bis Nasenspitze, an beiden
+   Enden mit einem Punkt geschlossen. Eine Hilfsfunktion liefert je z Breite, Hoehe oben, Hoehe unten und Mittellinie, stuetzstellenweise mit weicher
+   Interpolation. Darauf addierst du weiche Gauss-Beulen und -Dellen: Jochbogen, Wangen, Brauen, Augenhoehlen, Stop, Schnurrhaarpolster,
+   Lippenfurche, Kinn. Alles spiegelsymmetrisch (Rechnen mit absf(x)). Ringe dort dichter, wo Augen und Schnauze liegen.
+2. Ausgabe mit MeshKit.raw(points, indices, 80.0, colors). ACHTUNG Drehsinn: raw() rechnet die Normale als (c-a) x (b-a) und erwartet
+   Dreiecke im UHRZEIGERSINN von aussen gesehen. Pruefe das an einem Dreieck rechnerisch, sonst ist der Kopf auf links gedreht.
+   raw() glaettet nur ueber gemeinsame Punkte: Ringe schliessen also mit Modulo, keine doppelten Punkte an der Naht.
+3. Farbe pro Punkt aus einer Funktion fellfarbe(p): FUR 7a4e31 oben, dunkler Aalstrich ueber Stirn und Nasenruecken, Maske 3d2a20 um die
+   Augen, die nach hinten auslaeuft, creme e6cfa6 an Wangen, Lippe, Kinn und Kehle. Uebergaenge weich mit smoothstep und einer leichten Fransung
+   durch Sinusrauschen, NIE harte Kanten. Dazu feine Helligkeitsstraehnen entlang der Haarrichtung (+-8 %).
+4. Fell: alle Fellteile mit mat(farbe, 0.0, 0.95, 0.011). Das winzige Leuchten 0.011 schaltet im Shader die weissen Kratzer aus, wichtig!
+5. Fellbueschel als flache, spitze, leicht gebogene Zipfel (Laenge 0.008 bis 0.022, je 2 bis 6 Dreiecke), die FLACH nach hinten anliegen, 
+   hoechstens 20 Grad abstehen und in der Farbe des Untergrunds beginnen: dicht am Wangenrand als Backenbart, am Hinterkopf ueber dem Hals, unter dem
+   Kinn, etwas auf dem Scheitel. Insgesamt 250 bis 450 Stueck, feste Pseudozufallszahlen (z. B. fposmod(sin(i*12.9898)*43758.5453, 1.0)),
+   gespiegelt. Beide Seiten sichtbar machen (die Dreiecke doppelt mit umgekehrter Normale) oder als schmale dreiseitige Spitze.
+   Kein Igel, keine Stacheln: Silhouette nur leicht aufgelockert.
+6. Nase: kleines Nasenleder mit zwei Nasenloechern und Mittelfurche, dunkel 1d1a1a, Rauheit 0.3. Lippenlinie als sehr duenne dunkle
+   Vertiefung oder schmaler tube, leicht freundlich, keine gezeichnete Katzenschnute.
+7. Schnurrhaare: je Seite 6, duenn (Wurzel 0.0008, Spitze 0.0002, tube mit radii), sanft geschwungen nach hinten, hell, aus den Polstern.
+8. REINER TIERKOPF: kein Funkbuegel, keine Ohrmuschelscheiben, kein Mikrofon, keine Leuchtpunkte, keine Paneelfugen, keine Schrauben, kein
+   Metall, keine leuchtenden Augen. Die Iris bekommt Leuchten 0.0 und wirkt durch Farbe, dunklen Rand und Glanz (Rauheit 0.1). Wo bisher
+   der Buegel sass, liegt durchgehendes Fell: Die Silhouette hinter den Wangen und zwischen den Ohren muss ohne ihn stimmen.
+   Diese Fassung ist eine Alternative zu einem Entwurf mit Funkbuegel; loese Schaedel, Augen und Fell eigenstaendig.
+
+Dreiecke: kopf hoechstens 11000, Ohr hoechstens 900, lid hoechstens 300. Statische Typen, keine Lambdas, keine Dateien.
+Typische Fehler vermeiden: ellipsoid/lathe/tube-Signaturen genau pruefen; "for s: float in [-1.0, 1.0]"; push/pop paarweise;
+Variablen aus Array brauchen explizite Typen (var a: Vector3 = arr[i]); keine Division durch 0 an den Polen.
+Rechne die Lage der Augen gegen die Schaedelflaeche an E nach: der Augapfel muss vorne sichtbar sein und darf seitlich nicht frei schweben.

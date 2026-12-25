@@ -206,9 +206,10 @@ func marten(xf: Transform3D, bend := 0.0) -> void:
 		var swing := (0.9 if s > 0.0 else -0.2) if fore else (0.7 if s < 0.0 else -0.5)
 		var b1 := Basis(Vector3.RIGHT, swing + bend)
 		var b2 := Basis(Vector3.RIGHT, swing + bend + (0.7 if fore else -0.9))
-		add.call("arm" if fore else "thigh", Transform3D(b1, a))
+		var r := "_l" if s < 0.0 else "_r"
+		add.call(("arm" if fore else "thigh") + r, Transform3D(b1, a))
 		var e := a + b1 * Vector3(0, -l, 0)
-		add.call("forearm" if fore else "shin", Transform3D(b2, e))
+		add.call(("forearm_l" if s < 0.0 else "forearm_r") if fore else "shin" + r, Transform3D(b2, e))
 		add.call(("hand_" if fore else "foot_") + ("l" if s < 0.0 else "r"), Transform3D(Basis(Vector3.RIGHT, -0.3), e + b2 * Vector3(0, -l, 0)))
 	var t := MeshKit.new()
 	t.mat(Figure.FUR).tube(MeshKit.smooth_points(PackedVector3Array([Vector3(0, 0.03, 0.4), Vector3(0, 0.1, 0.62), Vector3(0.03, 0.2, 0.86), Vector3(0.06, 0.2, 1.1), Vector3(0.05, 0.1, 1.3)]), 6), 0.075, 12)

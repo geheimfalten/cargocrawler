@@ -72,8 +72,8 @@ func _process(dt: float) -> void:
 	var mid := c.origin.lerp(h.origin, 0.35)
 	_pivot = _pivot.lerp(mid, 1.0 - exp(-16.0 * dt)) if _pivot.distance_to(mid) < 3.0 else mid
 	# In engen Roehren rueckt die Kamera heran und bleibt auf der Achse
-	var lift := lerpf(0.5, 0.12, p.narrow)
-	var want_d := lerpf(2.7, 1.55, p.narrow)
+	var lift := lerpf(0.5, 0.12, p.narrow) * p.bau.gross
+	var want_d := lerpf(2.7, 1.55, p.narrow) * lerpf(1.0, p.bau.gross, 0.7)
 	if p.cutting:
 		want_d *= 0.72
 	var sp := get_world_3d().direct_space_state

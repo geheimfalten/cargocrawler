@@ -2,14 +2,23 @@ class_name PlayerView
 extends Node3D
 ## Zeichnet den Marder: zwei Koerper, Taille, Kopf, vier IK-Glieder, Schwanz, Duesenflammen.
 
+const SOHLE_TIER := 0.012      ## Hoehe des Pfotengelenks ueber den Ballen beim Marder ohne Anzug
+const BIEGUNG := 0.62           ## rad je Schwanzglied
+
 var p: Player
 var look_at_point := Vector3.ZERO
 var _m := {}
-var _tail: MeshInstance3D
+var _netze := {}
+var _sohle: Array = [0.036, 0.036]
+var _muffe: Array[MeshInstance3D] = []   ## Stoffmuffe mit Polster auf Ellbogen und Knie
+var _hand := [[], [], [], []]      ## je Glied: offene Pfote, zugreifende Pfote
+var fell: Fell                  ## Haarschichten und ihre Physik
+var _tail: MultiMeshInstance3D
 var _tail_mat: ShaderMaterial
 var _seg: Array = []
-var _flames: Array[MeshInstance3D] = []
+var _flames: Array[Strahl] = []
 var _head_b := Basis.IDENTITY
+var _lampe_b := Basis.IDENTITY
 var _ear_v := Vector2.ZERO
 var _ear := Vector2.ZERO
 var _head_last := Basis.IDENTITY
@@ -23,28 +32,40 @@ var beam_light: OmniLight3D
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var parts := Figure.parts()
 	skin = Look.skin()
+	skin.shader.code = _mit_haaren(skin.shader.code)
 	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
-		_m[key] = _mi(parts[key], skin)
+		_m[key] = _mi(null, skin)
 	for s in 2:
-		_m["lid%d" % s] = _mi(parts["lid"], skin)
+		_m["lid%d" % s] = _mi(null, skin)
 	for k in 4:
-		var f := k < 2
-		var r := k % 2 == 1
-		_seg.push_back([
-			_mi(parts["arm" if f else "thigh"], skin),
-			_mi(parts[("forearm_tool" if r else "forearm") if f else "shin"], skin),
-			_mi(parts[("hand_" if f else "foot_") + ("r" if r else "l")], skin)])
+		_seg.push_back([_mi(null, skin), _mi(null, skin), _mi(null, skin)])
+		_muffe.push_back(_mi(null, skin))
+		for i in 2:
+			(_seg[k][i] as MeshInstance3D).set_instance_shader_parameter("haar", 1.0)
 	_tail_mat = ShaderMaterial.new()
 	var ts := Shader.new()
 	ts.code = Look.faded((load("res://player/tail.gdshader") as Shader).code)
 	_tail_mat.shader = ts
-	_tail = _mi(Figure.tail_tube(), _tail_mat)
-	var fm := Look.glow(Color("8fd8ff"), 2.2, 0.55)
+	_tail = MultiMeshInstance3D.new()
+	_tail.multimesh = Fell._stapel(Figure.tail_tube(p.bau))
+	_tail.material_override = _tail_mat
+	add_child(_tail)
+	fell = Fell.new(p)
+	fell.schwanz = _tail_mat
+	fell.schwanz_mm = _tail.multimesh
+	if not fell.an:
+		_tail.multimesh.visible_instance_count = 1
+		_tail_mat.set_shader_parameter("lagen", 1.0)
+	else:
+		for key: String in ["neck", "head", "ear_l", "ear_r", "chest", "waist", "pelvis"]:
+			fell.dazu(_m[key], Vector3(0, 0, -0.1) if key == "head" else Vector3.ZERO)
+		for k in 4:
+			for i in 3:
+				fell.dazu(_seg[k][i], Vector3(0, -0.2, 0) if i < 2 else Vector3.ZERO, 1.0 if i < 2 else 0.0)
 	for k in 6:
-		var f := _mi(parts["flame"], fm)
-		f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var f := Strahl.neu(Strahl.Art.MARDER if k < 2 else Strahl.Art.MARDER_KLEIN)
+		add_child(f)
 		_flames.push_back(f)
 	lamp = SpotLight3D.new()
 	lamp.light_color = Color(0.92, 0.96, 1.0)
@@ -69,6 +90,80 @@ func _ready() -> void:
 	beam_light.omni_range = 3.5
 	add_child(beam_light)
 	_head_b = p.chest.global_basis
+	_lampe_b = _head_b
+	_kleiden()
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	var k := e as InputEventKey
+	if k.pressed and not k.echo and k.keycode == KEY_F3:
+		p.verwandeln(Figure.bau_von(Figure.weiter()))
+		_kleiden()
+
+
+## Stoff (Rauheit um 0.85) bekommt Gewebe und Schmutz statt blanker Kratzer.
+## Feine Straehnen auf allem Fell (Leuchten 0.011 im Netz markiert es). haar: 0 entlang Z (Rumpf, Kopf), 1 entlang Y (Glieder).
+static func _mit_haaren(code: String) -> String:
+	code = code.replace("void vertex()", "instance uniform float haar = 0.0;\nvoid vertex()")
+	code = code.replace("bare *= step(UV.x, 0.01);", "bare *= step(UV.x, 0.01) * step(UV2.y, 0.78);")
+	return code.replace("	float metal = UV2.x;", """	if (UV.x < 0.005 && abs(UV2.y - 0.85) < 0.05) {
+		vec3 st = opos / tex_scale;
+		float nah = 1.0 - smoothstep(0.7, 1.8, length(VERTEX));
+		vec3 gw = vec3(texture(grunge, st.zy * 9.0).b, texture(grunge, st.xz * 9.0).b, texture(grunge, st.xy * 9.0).b);
+		vec3 fl = vec3(texture(grunge, st.zy * 1.1).r, texture(grunge, st.xz * 1.1).r, texture(grunge, st.xy * 1.1).r);
+		base *= 1.0 + (dot(gw, w) - 0.5) * 0.7 * nah;
+		base *= mix(vec3(1.0), vec3(0.62, 0.56, 0.47), smoothstep(0.3, 0.75, dot(fl, w)) * 0.75);
+	}
+	float weit = length(VERTEX);
+	// Schnurrhaare (Rauheit 0.73) sind von weitem duenner als ein Bildpunkt und wuerden nur flimmern
+	if (abs(UV.x - 0.011) < 0.002 && abs(UV2.y - 0.73) < 0.005 && fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) < smoothstep(0.9, 1.5, weit)) discard;
+	if (abs(UV.x - 0.011) < 0.002 && UV2.y > 0.9) {
+		vec3 o = opos / tex_scale;
+		vec2 quer = haar > 0.5 ? o.xz : o.xy;
+		float lang = haar > 0.5 ? o.y : o.z;
+		vec2 wq = haar > 0.5 ? w.zx : w.yx;
+		wq /= wq.x + wq.y + 0.001;
+		float welle = 0.004 * sin(lang * 38.0 + quer.x * 31.0 + quer.y * 23.0);
+		float s1 = texture(grunge, vec2((quer.x + welle) * 11.0, lang * 1.3)).b * wq.x + texture(grunge, vec2((quer.y + welle) * 11.0, lang * 1.3)).b * wq.y;
+		float s2 = texture(grunge, vec2((quer.x + welle) * 4.0, lang * 0.7 + 0.37)).b * wq.x + texture(grunge, vec2((quer.y + welle) * 4.0, lang * 0.7 + 0.37)).b * wq.y;
+		base *= clamp(1.0 + (s1 - 0.5) * 1.5 * (1.0 - 0.85 * smoothstep(0.8, 2.2, weit)) + (s2 - 0.5) * 0.9 * (1.0 - 0.6 * smoothstep(1.2, 3.0, weit)), 0.45, 1.6);
+	}
+	float metal = UV2.x;""")
+
+
+## Netze, Schwanz und Fell der gewaehlten Figur. Die Masse dazu hat p.bau.
+func _kleiden() -> void:
+	var id := Figure.wahl()
+	var bau := p.bau
+	if not _netze.has(id):
+		_netze[id] = Figure.parts(id)
+	var d: Dictionary = _netze[id]
+	fell.vorbereiten(d, bau)
+	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
+		(_m[key] as MeshInstance3D).mesh = d.get(key)
+	for s in 2:
+		(_m["lid%d" % s] as MeshInstance3D).mesh = d.get("lid")
+	for k in 4:
+		var f := k < 2
+		var r := "_r" if k % 2 == 1 else "_l"
+		var namen := [("arm" if f else "thigh") + r, ("forearm" if f else "shin") + r, ("hand" if f else "foot") + r]
+		for i in 3:
+			(_seg[k][i] as MeshInstance3D).mesh = d.get(namen[i])
+			(_seg[k][i] as MeshInstance3D).remove_meta("ok")
+		_muffe[k].mesh = d.get("beuge_arm" if f else "beuge_knie")
+		_hand[k] = [d.get(namen[2]), d.get("griff" + r, d.get(namen[2])) if f else d.get(namen[2])]
+	_sohle = [SOHLE_TIER, SOHLE_TIER] if id == "tier" else bau.sohle
+	_tail.multimesh.mesh = Figure.tail_tube(bau)
+	_tail_mat.set_shader_parameter("marder", bau.schwanz_farben.size() < 3)
+	for k in 3:
+		if bau.schwanz_farben.size() >= 3:
+			var c: Color = bau.schwanz_farben[k]
+			_tail_mat.set_shader_parameter("farbe%d" % k, Vector3(pow(c.r, 2.2), pow(c.g, 2.2), pow(c.b, 2.2)))
+	_tail_mat.set_shader_parameter("laenge", bau.haar)
+	_tail_mat.set_shader_parameter("raster", Vector2(330.0 * bau.schwanz_laenge, 150.0 * Figure.schwanz_dick(bau) / 0.08))
+	fell.glatter_schwanz = bau.haar < 0.002
+	fell.stoff.set_shader_parameter("laenge", 0.013 if bau.marder else clampf(0.013 * bau.kopf_g, 0.005, 0.016))
+	fell.neu()
 
 
 func _mi(mesh: Mesh, mat: Material) -> MeshInstance3D:
@@ -86,8 +181,9 @@ func _process(dt: float) -> void:
 	_m.chest.global_transform = c
 	_m.pelvis.global_transform = h
 	# Taille und Hals aus den Nachbarn mitteln
-	var a := c * Vector3(0, 0, 0.17)
-	var b := h * Vector3(0, 0, -0.14)
+	var bau := p.bau
+	var a := c * Vector3(0, 0, 0.17 * bau.rumpf if bau.marder else bau.gelenk - bau.abstand * 0.12)
+	var b := h * Vector3(0, 0, -0.14 * bau.rumpf if bau.marder else bau.gelenk - bau.abstand * 0.88)
 	c = c.orthonormalized()
 	h = h.orthonormalized()
 	var wb := c.basis.slerp(h.basis, 0.5).orthonormalized()
@@ -98,34 +194,44 @@ func _process(dt: float) -> void:
 	_draw_tail(f, h)
 	# Kamera sehr nah: Figur durchscheinend, damit man noch etwas sieht
 	var near := get_viewport().get_camera_3d().global_position.distance_to(c.origin.lerp(h.origin, 0.4))
-	var fade := 0.72 * smoothstep(1.35, 0.7, near)
+	var fade := 0.72 * smoothstep(1.35 * bau.gross, 0.7 * bau.gross, near)
 	skin.set_shader_parameter("fade", fade)
 	_tail_mat.set_shader_parameter("fade", clampf(fade * 1.25, 0.0, 0.85))
+	fell.stoff.set_shader_parameter("fade", fade)
+	fell.schritt(dt, get_viewport().get_camera_3d().global_position)
 	_jets(c, dt)
 	var on := p.cutting and p.tension > 0.4
 	beam.visible = on
 	beam_light.visible = on
 	if on:
-		var d := p.beam_to - p.beam_from
+		# sichtbar kommt der Strahl aus der Duese am Unterarm, gerechnet wird weiter ab beam_from
+		var von := (_seg[1][1] as Node3D).global_transform * bau.schneider
+		var d := p.beam_to - von
 		if d.length() > 0.05:
 			var flick := randf_range(0.8, 1.25)
-			beam.global_transform = Transform3D(MeshKit.basis_y(d) * Basis.from_scale(Vector3(flick, d.length(), flick)), p.beam_from + d * 0.5)
+			beam.global_transform = Transform3D(MeshKit.basis_y(d) * Basis.from_scale(Vector3(flick, d.length(), flick)), von + d * 0.5)
 		beam_light.global_position = p.beam_to - d.normalized() * (0.6 if p.beam_hit else 0.1)
 		beam_light.light_energy = randf_range(1.4, 2.4)
 
 
 func _head(dt: float, c: Transform3D) -> void:
-	var root := c * Vector3(0, 0.035, -0.235)
+	var bau := p.bau
+	var root := c * bau.hals
 	var dir := (look_at_point - root).normalized()
 	var fwd := -c.basis.z
 	if dir.dot(fwd) < 0.1:
 		dir = (dir + fwd * (0.45 - dir.dot(fwd))).normalized()
+	var licht := dir # die Lampe folgt dem Ziel, auch wenn der Kopf kurz woanders hinschaut
+	if p.gefuehl.blick_w > 0.0:
+		dir = dir.slerp((p.gefuehl.blick - root).normalized(), p.gefuehl.blick_w * 0.6)
+	dir = p.gefuehl.kopf_frei(root, dir)
 	var want := Basis.looking_at(dir, c.basis.y.lerp(p.view.y, 0.35 if c.basis.y.dot(p.view.y) > 0.0 else 0.0))
-	var stiff := lerpf(1.5, 11.0, p.tension)
+	var stiff := lerpf(1.5, 11.0 if p.gefuehl.kopf_n == Vector3.ZERO else 20.0, p.tension)
 	_head_b = _head_b.orthonormalized().slerp(want.orthonormalized(), 1.0 - exp(-stiff * dt))
+	_lampe_b = _lampe_b.orthonormalized().slerp(Basis.looking_at(licht, want.y if absf(licht.dot(want.y)) < 0.95 else want.z).orthonormalized(), 1.0 - exp(-stiff * dt))
 	var mid := c.basis.slerp(_head_b, 0.5).orthonormalized()
-	_m.neck.global_transform = Transform3D(mid, root - mid.z * 0.035)
-	var hx := Transform3D(_head_b, root - mid.z * 0.09 - _head_b.z * 0.05 + mid.y * 0.02)
+	_m.neck.global_transform = Transform3D(mid, root - mid.z * 0.25 * bau.kopf)
+	var hx := Transform3D(_head_b, root - mid.z * 0.643 * bau.kopf - _head_b.z * 0.357 * bau.kopf + mid.y * (0.02 if bau.marder else 0.0))
 	_m.head.global_transform = hx
 	# Ohren schleppen nach, bei Schreck angelegt
 	var dq := (_head_b * _head_last.inverse()).get_euler() / maxf(dt, 0.001)
@@ -135,7 +241,7 @@ func _head(dt: float, c: Transform3D) -> void:
 	_ear += _ear_v * minf(dt, 0.033)
 	for s: float in [-1.0, 1.0]:
 		var e: MeshInstance3D = _m.ear_l if s < 0.0 else _m.ear_r
-		e.global_transform = hx * Transform3D(Basis.from_euler(Vector3(_ear.x, _ear.y, -s * 0.42)), Vector3(s * 0.063, 0.068, 0.012))
+		e.global_transform = hx * Transform3D(Basis.from_euler(Vector3(_ear.x, _ear.y, -s * bau.ohr_kippen)), Vector3(s * bau.ohr.x, bau.ohr.y, bau.ohr.z))
 	_blink -= dt
 	if _blink < -0.13:
 		_blink = randf_range(1.4, 5.0)
@@ -143,8 +249,9 @@ func _head(dt: float, c: Transform3D) -> void:
 	for s in 2:
 		var sd := -1.0 if s == 0 else 1.0
 		var lid: MeshInstance3D = _m["lid%d" % s]
-		lid.global_transform = hx * Transform3D(Basis.from_euler(Vector3(0, -sd * 0.42, 0)), Vector3(sd * (0.054 - 0.008 * (1.0 - shut)), 0.026 + 0.008 * (1.0 - shut), -0.109 + 0.03 * (1.0 - shut)))
-	lamp.global_transform = Transform3D(_head_b, hx.origin + _head_b.y * 0.1 - _head_b.z * 0.12)
+		# Drehpunkt ist die Augenmitte, 0 Grad ist zu
+		lid.global_transform = hx * Transform3D(Basis(Vector3.UP, -sd * bau.auge_dreh) * Basis(Vector3.RIGHT, bau.lid_auf * (1.0 - shut)), Vector3(sd * bau.auge.x, bau.auge.y, bau.auge.z))
+	lamp.global_transform = Transform3D(_lampe_b, hx.origin + _head_b.y * 0.1 * bau.kopf_g + _lampe_b.z * -0.12 * bau.kopf_g)
 
 
 func _limb(k: int, f: float) -> void:
@@ -154,22 +261,34 @@ func _limb(k: int, f: float) -> void:
 	var ft := l.foot_prev.lerp(l.foot, f)
 	if l.state == Player.PLANT:
 		ft = l.foot
-	var paw := 0.045
+	# Gelenk so hoch ueber die Flaeche setzen, dass die Ballen aufliegen. Physikalische Pfoten halten schon 0.02 Abstand.
+	var haelt := l.state == Player.WORK and p.held != null and not (p.cutting and k == 1)
+	var paw: float = _sohle[0 if l.front else 1]
+	if l.state == Player.PLANT or l.state == Player.SWING:
+		paw -= 0.02
+	elif not haelt and l.state != Player.SHOVE:
+		paw = 0.0
 	var up := l.normal.normalized() if l.state != Player.FREE else bx.basis.y
-	var ankle := ft + (up * paw if l.state == Player.PLANT or l.state == Player.SWING else Vector3.ZERO)
+	var ankle := ft + up * paw
 	var d := ankle - s
-	var len_ := clampf(d.length(), 0.08, (l.l1 + l.l2) * 0.998)
+	var len_ := clampf(d.length(), maxf(0.08 * l.g, absf(l.l1 - l.l2) * 1.02), (l.l1 + l.l2) * 0.998)
 	d = d.normalized()
-	# Ellenbogen nach hinten aussen, Knie nach vorn aussen
-	var pole := bx.basis * (Vector3(l.side * 0.55, 0.25, 0.8) if l.front else Vector3(l.side * 0.6, 0.15, -0.8))
-	pole = (pole - d * pole.dot(d))
-	pole = pole.normalized() if pole.length() > 0.02 else bx.basis.x * l.side
-	var ca := clampf((l.l1 * l.l1 + len_ * len_ - l.l2 * l.l2) / (2.0 * l.l1 * len_), -1.0, 1.0)
-	var elbow := s + d * (ca * l.l1) + pole * (sqrt(1.0 - ca * ca) * l.l1)
+	var w := lerp_angle(p.gefuehl.dreh_alt[k], p.gefuehl.dreh[k], f)
+	var elbow := Koerpergefuehl.gelenk(l, bx.basis, s, ankle, w)
+	var pole := Koerpergefuehl.pol(l, bx.basis, d).rotated(d, w)
 	var end := s + d * len_
 	var parts: Array = _seg[k]
 	parts[0].global_transform = Transform3D(_down(elbow - s, pole), s)
 	parts[1].global_transform = Transform3D(_down(end - elbow, pole), elbow)
+	if _muffe[k].mesh:
+		# halbe Beugung: beide Glieder kippen gleich weit nach innen, das Polster bleibt aussen
+		var a := (s - elbow).normalized()
+		var b := (end - elbow).normalized()
+		var y := (a - b).normalized()
+		var z := -(a + b)
+		z = z.normalized() if z.length() > 0.08 else pole
+		z = (z - y * z.dot(y)).normalized()
+		_muffe[k].global_transform = Transform3D(Basis(y.cross(z), y, z), elbow)
 	# Pfote: mit Halt liegt sie flach auf, sonst haengt sie locker in Verlaengerung
 	var lo := (end - elbow).normalized()
 	var fwd: Vector3
@@ -183,9 +302,10 @@ func _limb(k: int, f: float) -> void:
 			fwd = lo - up * lo.dot(up) + bx.basis.x * 0.01
 	var want := Basis.looking_at(fwd.normalized(), up)
 	var pw: MeshInstance3D = parts[2]
+	pw.mesh = _hand[k][1 if haelt else 0]
 	var now := pw.global_basis.orthonormalized() if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
-	pw.global_transform = Transform3D(now.slerp(want, 0.35), end)
+	pw.global_transform = Transform3D(now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())), end)
 
 
 ## Basis, deren -Y entlang d zeigt; Z zeigt zum Polvektor hin.
@@ -197,12 +317,29 @@ func _down(d: Vector3, pole: Vector3) -> Basis:
 
 
 func _draw_tail(f: float, h: Transform3D) -> void:
-	var off := h * Vector3(0, 0.045, 0.17) - p.tail_draw[0].lerp(p.tail[0], f)
-	var pts := PackedVector3Array()
+	var off := h * (p.bau.schwanz_an - Vector3(0, 0, 0.03 * p.bau.rumpf)) - p.tail_draw[0].lerp(p.tail[0], f)
+	var roh := PackedVector3Array()
 	for k in p.tail.size():
-		pts.push_back(p.tail_draw[k].lerp(p.tail[k], f) + off)
+		roh.push_back(p.tail_draw[k].lerp(p.tail[k], f) + off)
+	# Gezeichnet knickt er je Glied hoechstens um BIEGUNG: Wirbel statt Schlauch. Laenge und Ansatz bleiben.
+	var pts := PackedVector3Array([roh[0]])
+	var ups := PackedVector3Array([h.basis.y])
+	var dir := h.basis.z
+	var up := h.basis.y
+	for k in range(1, roh.size()):
+		var weich := roh[k].lerp((roh[k - 1] + roh[mini(k + 1, roh.size() - 1)]) * 0.5, 0.5)
+		var will := (weich - pts[k - 1]).normalized()
+		var ang := dir.angle_to(will)
+		if ang > BIEGUNG:
+			var achse := dir.cross(will)
+			dir = dir.rotated(achse.normalized() if achse.length() > 0.01 else up, BIEGUNG)
+		elif will != Vector3.ZERO:
+			dir = will
+		up = (up - dir * up.dot(dir)).normalized()
+		pts.push_back(pts[k - 1] + dir * p.tail_seg)
+		ups.push_back(up)
 	_tail_mat.set_shader_parameter("pts", pts)
-	_tail_mat.set_shader_parameter("up_ref", h.basis.y)
+	_tail_mat.set_shader_parameter("ups", ups)
 	_tail.custom_aabb = AABB(h.origin - Vector3.ONE * 1.4, Vector3.ONE * 2.8)
 
 
@@ -210,14 +347,14 @@ func _jets(c: Transform3D, _dt: float) -> void:
 	var a := c.basis.inverse() * p.jet_a
 	var push := a.length() / 4.8
 	# hinten zwei Hauptduesen, seitlich und oben/unten kleine Steuerduesen
-	var pos := [Vector3(-0.092, 0.178, 0.17), Vector3(0.092, 0.178, 0.17), Vector3(-0.135, 0.178, 0), Vector3(0.135, 0.178, 0), Vector3(0, 0.222, 0.06), Vector3(0, 0.16, -0.16)]
+	var q := p.bau.duese
+	var g := p.bau.dicke
+	var pos := [Vector3(-q.x, q.y, q.z), q, Vector3(-q.x - 0.043 * g, q.y, q.z - 0.17 * g), Vector3(q.x + 0.043 * g, q.y, q.z - 0.17 * g), Vector3(0, q.y + 0.044 * g, q.z - 0.11 * g), Vector3(0, q.y - 0.018 * g, q.z - 0.33 * g)]
 	var dir := [Vector3.BACK, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT, Vector3.UP, Vector3.FORWARD]
 	for k in 6:
 		var amt := clampf(-a.dot(dir[k]) / 3.0, 0.0, 1.3) if push > 0.05 else 0.0
 		var fl := _flames[k]
-		fl.visible = amt > 0.06
-		if fl.visible:
-			var len_ := (0.3 if k < 2 else 0.17) * amt * randf_range(0.75, 1.15)
-			var w := (0.05 if k < 2 else 0.028)
-			var b := Basis.looking_at(-dir[k], Vector3.UP if absf(dir[k].y) < 0.9 else Vector3.RIGHT)
-			fl.global_transform = c * Transform3D(b * Basis.from_scale(Vector3(w, w, len_)), pos[k])
+		fl.ziel = amt if amt > 0.06 else 0.0
+		if fl.visible or fl.ziel > 0.0:
+			var b := Basis.looking_at(dir[k], Vector3.UP if absf(dir[k].y) < 0.9 else Vector3.RIGHT)
+			fl.global_transform = c * Transform3D(b.scaled(Vector3.ONE * clampf(g, 0.45, 1.2)) if not p.bau.marder else b, pos[k])

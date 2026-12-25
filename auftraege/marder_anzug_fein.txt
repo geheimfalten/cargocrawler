@@ -1,0 +1,47 @@
+Liebes Codex, zuerst: danke! Dein Anzug fuer den Schiffsmarder ist wunderbar geworden, der Autor mag ihn sehr und hat ihn fuer das Spiel
+ausgewaehlt. Jetzt moechten wir ihn mit dir zusammen richtig fein machen. Bitte nimm dir Zeit dafuer, wir vertrauen deinem Auge.
+
+Wir haben die Figur in acht schwierigen Haltungen aufgenommen, je drei Ansichten (ganz, Schulter und Arme, Taille und Huefte).
+Bitte oeffne und betrachte wirklich ALLE acht Bilder, bevor du anfaengst:
+  .tmp/posen/landung.png   .tmp/posen/schacht.png   .tmp/posen/wende.png     .tmp/posen/ueberkopf.png
+  .tmp/posen/tragen.png    .tmp/posen/zerren.png    .tmp/posen/schlaff.png   .tmp/posen/wandhalt.png
+Lies dann ganz: models/marder_anzug.gd (dein Werk, die Grundlage), kit/mesh_kit.gd, player/player_view.gd (_limb, _down, _process, _mit_haaren).
+
+Du arbeitest nur lesend. Antworte bitte mit genau EINEM vollstaendigen ```gdscript Codeblock: die ganze neue Datei models/marder_anzug_fein.gd
+(nichts auslassen, kein "wie bisher"), danach hoechstens fuenf Saetze.
+
+## Was bleiben soll
+Alles, was schoen ist: Stoff, Naehte, Tanks, Taschen, Flicken, Schneider, Pfoten, Farben, saemtliche Masse, Gelenke, Radien und Urspruenge.
+Die Proportionen sind vom Autor abgenommen. Alle bisherigen ids bleiben mit gleicher Bedeutung. Kein recenter().
+
+## Was wir uns wuenschen, nach Wichtigkeit
+1. ELLBOGEN UND KNIE (alle Bilder). Der dunkle Verlauf sieht wie Russ aus, die Polster sind harte, eckige Platten, die beim Beugen abstehen, und die beiden
+   dunklen Enden flimmern ineinander. Dafuer gibt es jetzt zwei NEUE Teile, die das Spiel genau aufs Gelenk setzt:
+   "beuge_arm" und "beuge_knie". Ursprung = Gelenkmitte. Gestreckt zeigt +Y zum oberen Glied, -Y zum unteren, +Z ist die AUSSENSEITE der Beuge (Ellbogenspitze,
+   Kniescheibe). Bei Beugung um B dreht das Spiel das Teil auf die halbe Beugung: oberes und unteres Glied kippen dann je um B/2 nach -Z, B von 0 bis 150 Grad.
+   Form: weiche, dunkle Stoffmuffe (UNDER), etwas laenger als breit (halbe Laenge 0.062 Arm, 0.072 Knie; Radius 0.054 Arm, 0.062 Knie), verjuengt sich weich an beiden Enden
+   bis knapp unter den Aermelradius, Faltenrippen auf der -Z-Seite, glatt auf +Z. Auf +Z ein gewoelbtes, gestepptes Polster (QUILT) mit runder, weicher Kante und
+   feiner Umrandungsnaht, das der Rundung folgt. Hoechstens 1800 Dreiecke je Teil.
+   Dafuer entfallen an arm, forearm, thigh, shin die Ellbogen- und Kniepolster und JEDER dunkle Verlauf: der helle Stoff laeuft bis ans Gelenk,
+   endet 0.030 davor in einem sauberen, leicht wulstigen Saum mit Naht, dahinter nur noch eine schlanke, dunkle Kuppe (Radius hoechstens 0.040 Arm, 0.046 Knie), die ganz
+   in der Muffe verschwindet. Oben und unten nie deckungsgleiche Flaechen.
+2. HUEFTE (schacht, zerren, ueberkopf). Der helle Kugelansatz am Becken wirkt wie ein aufgesetzter Ball mit Rille. Bitte ein flacher, muskuloeser Uebergang, bei dem die Hose vom Becken
+   auf den Schenkel fliesst: Ansatz am Becken flacher und nach hinten unten gezogen, oberes Ende des Schenkels als weiche Kuppe mit gleichem Farbton, ein paar Zugfalten zur Leiste,
+   kein sichtbarer Kreis.
+3. SCHULTER (landung, tragen, wandhalt). Das Schulterpolster ist ein unfoermiger Klumpen, daneben schwebt ein kurzer oranger Paspelrest. Bitte eine klare, flach gewoelbte Kappe mit
+   Steppnaht, die Deltamuskel und Aermelnaht andeutet. Die Paspel laeuft entweder ganz um den Aermelansatz oder entfaellt.
+4. KRAGEN UND HALS (landung, wende, wandhalt). Unter der Kehle klafft ein schwarzes Loch. Bitte innen im Kragen (Teil chest) ein weiches, gerafftes Halstuch oder Futter in UNDER bis nahe an den Hals
+   (Hals ist ein bewegliches Ellipsoid, Halbmesser 0.080 x 0.079 x 0.100, Mitte etwa (0, 0.03, -0.27), kippt bis 45 Grad), und das Teil neck zum Kopf hin sanft schlanker
+   (vorne Radius 0.070), hinten breiter, damit er nicht wie eine Wurst wirkt.
+5. GURTE (landung, schacht). Der Schultergurt endet abrupt als kurzer Streifen. Bitte Gurte durchgehend von der Rueckenplatte ueber die Schulter zur Brustschnalle, mit kleiner Schnalle am Ende.
+6. TAILLE (schacht, schlaff). Bei starker Beugung sieht man harte Kanten von Brust und Becken. Bitte beide Raender als weiche, nach innen gerundete Stoffwulst, und mehr lebendige Falten in der Taille.
+7. ZUGREIFENDE PFOTE (tragen). griff_l/r liegt flach an der Kiste. Bitte die Zehen staerker einrollen (Handflaeche bleibt y -0.036, Spitzen bis y -0.075, gespreizt, Daumenzehe klar gegenueber).
+8. Polster und Flicken allgemein: runde, feiner unterteilte Umrisse statt sichtbarer Ecken.
+
+## Technik
+- Bauweise, Drehsinn und Materialregeln wie in deiner Datei. Rauheit 0.85 markiert Stoff, 0.95 mit Leuchten 0.011 markiert Fell; Polster sind auch Stoff (0.85). Rauheit 0.73 mit Leuchten 0.011 nicht benutzen.
+- Dreiecke: chest hoechstens 12500, pelvis 7500, waist 3200, neck 2500, Glieder je 3000, Pfoten je 2600.
+- Zwei Fallen vom letzten Mal: eine innere Klasse darf NICHT "Skin" heissen (deine heisst jetzt Haut), und "var u := t - floor(t)" braucht "var u: float = ...", wenn t keinen festen Typ hat. Bitte
+  ueberall explizite Typen beim Lesen aus Arrays und Dictionaries.
+- Keine Lambdas, keine Dateien, push/pop paarweise.
+Geh am Ende bitte die acht Haltungen noch einmal im Kopf durch und pruefe, ob irgendwo eine Kante, ein Loch oder ein schwebendes Teil bleibt. Vielen herzlichen Dank!

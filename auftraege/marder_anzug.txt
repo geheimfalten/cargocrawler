@@ -1,0 +1,59 @@
+Du modellierst den ANZUG und die PFOTEN der Spielfigur (Schiffsmarder) fuer Cargocrawler neu. Du arbeitest nur lesend. Deine Antwort ist
+genau EIN vollstaendiger ```gdscript Codeblock mit der ganzen Datei models/marder_anzug.gd, danach hoechstens drei Saetze.
+
+Lies zuerst ganz: kit/mesh_kit.gd, kit/surface.gdshader, MODELL_VORGABEN.md, player/figure.gd, player/player_view.gd, models/marder_tier.gd
+(dort sind Hilfsfunktionen fuer glatte Ringflaechen, die funktionieren; uebernimm die Bauweise und kopiere, was du brauchst).
+Wenn du Bilder oeffnen kannst: .tmp/marder_neu/spiel_anzug.png und .tmp/marder/ruhe.png, nah.png, stehen.png zeigen die heutige Figur.
+Kopf und Schwanz sind fertig und NICHT Teil des Auftrags.
+
+## Was heute falsch ist
+Weisse Panzerschalen, Kugelgelenke und Faltenbaelge lassen ihn wie einen Roboter wirken. Teile stossen hart aneinander, Glieder sind Roehren mit
+gleichem Querschnitt, die Fuesse sind vergroesserte Menschenhaende.
+
+## Ziel
+Ein lebendiges Tier in einem gebrauchten, geschneiderten Arbeitsanzug fuer den Weltraum. Wiedererkennbar dieselbe Figur: heller Anzug cfcbbd,
+dunkler Unterstoff 2b3036, orange Akzente d0632f, zwei Schubtanks auf dem Ruecken, Tasche an der Huefte, Plasmaschneider am rechten Unterarm.
+Aber aus dickem, gestepptem STOFF mit Naehten, weichen Falten an den Beugen und aufgesetzten Schutzpolstern (Schulter, Ellbogen, Knie, Brust),
+unter dem man Brustkorb, Schulterblatt, Oberschenkel und Wade ahnt. Orange nur noch als Paspeln, Riemen und Reparaturflicken, keine dicken
+Dichtungsringe. Abgenutzt, gebrauchte Industrie-Science-Fiction, kein Ritter, kein Roboter. Die PROPORTIONEN (Laengen, Dicken, Gelenke) sind vom Autor
+abgenommen und bleiben.
+
+## Schnittstelle
+extends RefCounted, OHNE class_name. ids() -> PackedStringArray, build(id: String) -> MeshKit, KEIN recenter() (Urspruenge sind Gelenke).
+ids: "chest","waist","pelvis","neck","arm_l","arm_r","forearm_l","forearm_tool","thigh_l","thigh_r","shin_l","shin_r",
+"hand_l","hand_r","foot_l","foot_r","griff_l","griff_r"
+
+## Feste Masse (Meter, +Y oben, -Z vorne, +X rechts, _l = -X)
+Teile sind starr und bewegen sich gegeneinander (Taille bis 70 Grad), Glieder drehen frei um ihr Gelenk (Ellbogen und Knie bis 150 Grad gebeugt). Jedes Teilende ist eine
+geschlossene, weich gerundete Kuppe tief im Nachbarteil. An der Ueberlappung haben beide Teile denselben Querschnitt, dieselbe Farbe und dasselbe Material.
+- chest: z -0.26 (Hals) bis 0.26 (Taille), Halbmesser x 0.170, y 0.160, Brustkorb mit Kiel, Schulterblaetter unter dem Stoff. Schultergelenke (+-0.155,-0.03,-0.10):
+  weicher Aermelansatz, nimmt den Oberarm (Radius 0.062) auf, darauf ein flaches Schulterpolster. Vorne weicher Stehkragen um den Hals (Oeffnung Radius
+  0.088 bei z -0.215, y 0.012), gepolstert, innen dunkel. Frontreissverschluss oder Schnallenleiste auf der Bauchseite (-Y).
+  Rueckenschub wie heute: Tanks Achse Z, Mitten (+-0.092, 0.178, 0), Radius 0.038, Duesenoeffnung nach hinten bei (+-0.092, 0.178, 0.17), Mittelstueck mit Aufdruck
+  label("RS-0"), dazu Tragplatte und Riemen, die sichtbar um die Brust laufen. Schlaeuche von den Tanks unter den Kragen.
+- waist: z -0.16..0.16, Halbmesser 0.128 x 0.120, dunkler, dehnbarer Rippenstoff mit weichen, unregelmaessigen Laengs- und Querfalten, KEINE Ringe.
+- pelvis: z -0.20..0.20, Halbmesser 0.146 x 0.138, Hose mit Bund, Saeume, Hueftansatz an (+-0.115,-0.03,0.05), nimmt Oberschenkel (Radius 0.080) auf. Gurt mit Tasche links und
+  rechts (6b6f5e), Werkzeugschlaufe. Hinten Schwanzoeffnung bei (0, 0.045, 0.17), Radius 0.045, mit gepolstertem Saum und Fellansatz 7a4e31.
+- neck: Mitte im Ursprung, Halbmesser 0.080 x 0.079 x 0.100, Fell oben 7a4e31, Kehle e6cfa6, weicher Uebergang.
+- arm_l/r: Ursprung Schulter, Ellbogen (0,-0.34,0), Radius oben 0.062, unten 0.047, Trizeps auf +Z, Aermelnaht, unten Falten in der Beuge.
+- forearm_l / forearm_tool: Ursprung Ellbogen, Handgelenk (0,-0.34,0), Radius oben 0.047, unten 0.034, Ellbogenpolster auf +Z, unten Stoffbund, aus dem dunkles Fell kommt.
+  forearm_tool traegt den Schneider: Gehaeuse (0.05 x 0.17 x 0.034) auf +Z, Mitte (0,-0.187,0.066), c8743a, mit Griffmulde, Kabel zum Aermel, Duese mit Spitze bei (0,-0.336,0.066),
+  schmaler Leuchtstreifen 7fd3d0, zwei Riemen.
+- thigh_l/r: Ursprung Huefte, Knie (0,-0.38,0), Radius oben 0.080, unten 0.055, Muskelbauch, Seitennaht, eine aufgesetzte Tasche.
+- shin_l/r: Ursprung Knie, Knoechel (0,-0.38,0), Radius oben 0.055, unten 0.035, Wade auf -Z, Kniepolster auf +Z, Gamasche mit zwei Riemen, unten Fell.
+- PFOTEN: Ursprung ist Hand- bzw. Fussgelenk. Es liegt 0.036 UEBER der Sohle: die Ballen liegen flach auf der Ebene y = -0.036, nichts reicht tiefer. Finger nach -Z.
+  Echte Marderpfote, Fell 3d2a20, fuenf kurze gekruemmte Zehen, Ballen 2a2023, halb eingezogene Krallen. Wurzel um den Ursprung als runde Kuppe Radius 0.036, die im Aermel
+  steckt. hand: Laenge vor dem Gelenk 0.095, Breite 0.080. foot: Laenge 0.120 vor und 0.030 hinter dem Gelenk (Ferse), Breite 0.074.
+- griff_l/r: dieselbe Hand, aber ZUGREIFEND: Handflaeche gleich, Zehen gespreizt und um eine Kante nach unten (-Y) gebogen, Spitzen bis y -0.060, Daumenzehe gegenueber.
+
+## Bauweise
+1. Koerperformen als EINE geschlossene Ringflaeche je Teil mit weich interpolierten Halbmessern plus Gauss-Beulen (Muskeln) und feinen Falten (2 bis 5 mm tief, schraeg, unregelmaessig,
+   an Beugen dichter). chest 36 Ringe x 40 Punkte, pelvis und waist 28 x 36, Glieder 26 x 24.
+2. MeshKit.raw(points, indices, 80.0, colors). ACHTUNG Drehsinn: raw() rechnet die Normale als (c-a) x (b-a), Dreiecke im UHRZEIGERSINN von aussen. Ringe mit Modulo schliessen.
+3. Polster, Taschen, Riemen und Naehte folgen der Flaeche: aus derselben Hautfunktion mit Abstand gebaut (Polster 6 bis 10 mm dick mit runder Kante, Riemen 3 mm, Naht 1 mm),
+   nie als gerader Kasten, der absteht oder einsinkt.
+4. Material: Stoff mat(farbe, 0.0, 0.85), Polster Rauheit 0.6, Metall nur an Tanks, Duesen, Schnallen. Farbe pro Punkt: Schmutz an Knien, Ellbogen, Bauch und Saeumen, ausgebleichte Kuppen,
+   ein bis zwei Flicken. Fell IMMER mat(farbe, 0.0, 0.95, 0.011), das kleine Leuchten markiert Fell im Shader. Rauheit 0.73 zusammen mit Leuchten 0.011 NICHT benutzen.
+5. Keine deckungsgleichen Flaechen. Linke und rechte Teile gespiegelt, Flicken duerfen abweichen.
+6. Dreiecke: chest hoechstens 11000, pelvis 7000, waist 3000, neck 2500, Glieder je 3500, Pfoten je 2600.
+Statische Typen, keine Lambdas, keine Dateien, push/pop paarweise, "for s: float in [-1.0, 1.0]", explizite Typen beim Lesen aus Arrays, keine Division durch 0 an Polen.
