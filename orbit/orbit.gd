@@ -69,7 +69,7 @@ func _ready() -> void:
 	karte = preload("res://orbit/karte.gd").new()
 	karte.haupt = self
 	add_child(karte)
-	rucksack = preload("res://rucksack.gd").new()
+	rucksack = preload("res://orbit/beutel.gd").new()
 	rucksack.haupt = self
 	add_child(rucksack)
 	if a.korb.size.x > 0.0: # das Startschiff gehoert einem, auch wenn man noch nicht darin war

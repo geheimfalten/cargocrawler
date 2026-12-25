@@ -137,6 +137,7 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | `wracks.gd` | Bauplan der vier großen Wracks |
 | `system.gd` | Himmelskörper und Orte, hier kommen neue dazu |
 | `monde.gd`, `boden.gd` | kleine Monde: Bauplätze, was wo steht, Anziehung, Gelände in Schollen |
+| `beutel.gd` | Turnbeutel ohne das Bergenetz vom Wrack, verkauft wird im Bergekorb |
 | `anlagen.gd` | stillgelegte Anlagen, Leitungen, Ware |
 | `himmel.gd` und Shader | Planeten, Sonne, Schatten, Staub |
 | `karte.gd` | Sternenkarte |

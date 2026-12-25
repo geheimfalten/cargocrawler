@@ -703,6 +703,19 @@ func handel() -> bool:
 		print("handel: Haendler am Ort: %s" % [l.koerper.filter(func(r: Node3D) -> bool: return r.haendler != "").map(func(r: Node3D) -> String: return r.titel)])
 		var b: Array = l._quellen.keys().filter(func(q: String) -> bool: return is_instance_valid(l._quellen[q]))
 		d.b = b.size()
+		var tb: Loot = m.rucksack.beutel if is_instance_valid(m.rucksack.beutel) else Loot.all.filter(func(x: Variant) -> bool: return x.id == "h_turnbeutel")[0]
+		if tb != m.rucksack.beutel:
+			m.rucksack.aufsetzen(tb)
+		var ding := Loot.make(["h_tasse", "h_becher", "h_dose", "h_taschenlampe", "h_teddy", "schlauchkupplung"].filter(func(x: String) -> bool: return l.has_mesh(x))[0], "Testware", 0.5, 30)
+		l.add_child(ding)
+		var hinein: bool = m.rucksack.einstecken(ding)
+		var alt: int = m.hud.credits
+		m.rucksack.absetzen(false)
+		var im_beutel: int = m.rucksack.inhalt.size()
+		m.rucksack.beutel.global_position = a.global_transform * (a.korb.get_center() as Vector3)
+		m.rucksack.beutel.freeze = false
+		m._net()
+		print("handel: Beutel eingesteckt %s, %d drin, im Korb +%d Cr, danach %d drin" % [hinein, im_beutel, m.hud.credits - alt, m.rucksack.inhalt.size()])
 		var weg: Loot = l._quellen[b[0]]
 		weg.free()
 		l.einlagern(m.eigenes())
