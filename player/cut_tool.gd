@@ -1,7 +1,8 @@
 class_name CutTool
 extends RefCounted
 ## Schnittformen und Schnitthilfe. Frei zieht der Spieler den Strahl selbst; Schwert, Rechteck und Kreis zeichnet er vor,
-## beim Loslassen faehrt der Arm sie ab. Auf einem treibenden Koerper haengt die Form an ihm, sonst steht sie fest im Raum.
+## beim Loslassen faehrt der Arm sie ab. Der Strahl reicht dabei immer bis zur eingestellten Tiefe hinter die Zeichenebene und
+## schneidet alles, was bis dahin liegt, egal wie viele Teile es sind. Treiben sie auseinander, behaelt jedes seine eigene Linie.
 ## Faellt unterwegs schon ein Stueck ab, faehrt der Arm trotzdem bis zum Ende: die Form liegt oft ueber mehreren Teilen.
 
 enum { FREE, SWORD, RECT, CIRCLE }
@@ -31,15 +32,17 @@ var _has := false             ## Zeichenebene gefunden
 var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
 var _treibt := false
 var _v0 := Vector3.ZERO       ## Loot.versatz beim Ansetzen
-var _lage := Transform3D.IDENTITY ## letzte Lage von _on, falls es unterwegs verschwindet
 var _f := Transform3D.IDENTITY   ## Zeichenebene, bezogen auf _on
 var _a := Vector2.ZERO
 var _b := Vector2.ZERO
 var _angle := 0.0
 var _spent := false
-var _apex := Vector3.ZERO     ## fester Ausgangspunkt des Strahls, bezogen auf _on
-var _soll := PackedFloat32Array() ## Weg bis zur Flaeche beim Loslassen. Was unterwegs herausschwebt oder wegfaellt, aendert die Tiefe nicht mehr
-var _tiefe := 0.5             ## Schnitttiefe beim Loslassen: das Mausrad gilt unterwegs erst fuer den naechsten Schnitt
+# Die Bahn steht beim Loslassen fest, in Weltkoordinaten dieses Augenblicks. Wohin ein Teil seitdem getrieben ist, weiss der Cutter
+var _apex := Vector3.ZERO     ## fester Ausgangspunkt des Strahls
+var _ebene := PackedVector3Array() ## Punkte auf der Zeichenebene
+var _flaeche := PackedVector3Array() ## was der Strahl dort zuerst trifft, dahin zeigt die Pfote
+var _ende := PackedVector3Array() ## so weit reicht er
+var _wer: Array = []          ## getroffener Koerper oder null
 var _such := 0.6              ## so weit hinter der Zeichenebene wird noch Flaeche gesucht
 var _nah: Array[Wall] = []    ## Waende rund um die Form
 var _rahmen: Array[Wall] = [] ## Waende, die durch muessen, damit das Stueck frei ist
@@ -246,6 +249,29 @@ func _eye() -> Vector3:
 	return s + d * clampf(platz, 0.0, p.reach_to(s, d))
 
 
+## Weg je Meter Tiefe: schraeg zur Zeichenebene ist er laenger als die Tiefe. Ganz flach gilt eine Grenze.
+func _schraeg(x: Transform3D, eye: Vector3, at: Vector3) -> float:
+	return minf(eye.distance_to(at) / maxf(x.basis.z.dot(eye - at), 0.01), 2.5)
+
+
+## Wie weit vom Auge aus endet das Letzte, was der Strahl bis weit schneidet? Hintereinander liegende Teile zaehlen alle.
+func _reicht(eye: Vector3, d: Vector3, h: Dictionary, weit: float) -> float:
+	var bis := 0.0
+	var ohne: Array[RID] = []
+	for k in 3:
+		var dick := thick(h, d, _nah)
+		if dick >= DEEP:
+			return INF
+		bis = maxf(bis, eye.distance_to(h.position) + maxf(dick, _tief(eye, d, h)))
+		if bis >= weit or _wand(h, _nah): # die Waende eines Raums sind ein Koerper, _tief kennt sie alle
+			break
+		ohne.push_back(h.rid)
+		h = _ray(eye, d, weit, ohne)
+		if h.is_empty():
+			break
+	return bis
+
+
 ## Schnitthilfe: wo trifft die Form, und reicht die Tiefe? genau: alles auf einmal, sonst verteilt es sich auf mehrere Ticks
 func _look(genau := true) -> void:
 	preview = []
@@ -276,17 +302,19 @@ func _look(genau := true) -> void:
 		var far := at.distance_to(p.limbs[1].shoulder()) > REACH
 		too_far = too_far or far
 		near = near or not far
-		var h := _ray(eye, d, eye.distance_to(at) + _such)
+		var hin := eye.distance_to(at)
+		var schraeg := _schraeg(x, eye, at)
+		var h := _ray(eye, d, hin + maxf(_such, p.beam_depth * schraeg))
 		if h.is_empty():
 			leer += 1.0 / punkte.size()
 			preview.push_back([at, true])
 			continue
-		var t := maxf(thick(h, d, _nah), _tief(eye, d, h))
+		var t := maxf((_reicht(eye, d, h, hin + p.beam_depth * schraeg) - hin) / schraeg, 0.05)
 		if t > Ausruestung.schneidtiefe(): # tiefer stellt das Mausrad nicht
 			t = DEEP
 		need = maxf(need, t)
 		if danger == "":
-			danger = scanner.warn(h.position, h.position + d * p.beam_depth, h.collider)
+			danger = scanner.warn(h.position, at + d * p.beam_depth * schraeg, h.collider)
 		preview.push_back([h.position + h.normal * 0.004, t <= p.beam_depth])
 	if mode == SWORD: # Enden duerfen ins Leere gehen
 		too_far = not near
@@ -352,7 +380,7 @@ func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> 
 		var d := (at - eye).normalized()
 		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if not h.is_empty():
-			var t := _tief(eye, d, h)
+			var t := (_tief(eye, d, h) + eye.distance_to(h.position) - eye.distance_to(at)) / _schraeg(x, eye, at)
 			tief = maxf(tief, t if t <= Ausruestung.schneidtiefe() else DEEP)
 	return tief
 
@@ -389,8 +417,9 @@ func _probe_free(o: Vector3, d: Vector3) -> void:
 			danger = scanner.warn(h.position, h.position + d * p.beam_depth, h.collider)
 
 
-func _ray(from: Vector3, d: Vector3, far: float) -> Dictionary:
+func _ray(from: Vector3, d: Vector3, far: float, ohne: Array[RID] = []) -> Dictionary:
 	var ex: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
+	ex.append_array(ohne)
 	if p.held:
 		ex.push_back(p.held.get_rid())
 	return Strahlform.strahl(p.get_world_3d().direct_space_state, from, from + d * far, ex)
@@ -422,20 +451,27 @@ func _release() -> void:
 		return
 	if need > p.beam_depth + 0.01 and need < DEEP:
 		note = ("Geht nicht durch: %.1f m nötig, Mausrad stellt die Tiefe" % (ceilf(need * 10.0) / 10.0)).replace(".", ",")
-	elif mode != SWORD and leer > 0.5:
-		note = "Die Form geht größtenteils daneben: kleiner zeichnen"
+	elif mode != SWORD and leer > 0.85: # Luecken zwischen den Teilen sind erlaubt
+		note = "Die Form trifft fast nichts: anders ansetzen"
 	if mode == SWORD: # schnell, aber ungenau
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
-	_lage = _base()
-	_apex = _lage.affine_inverse() * _eye()
-	_tiefe = p.beam_depth
-	_soll.clear()
-	var von := _lage * _apex
+	var x := _base() * _f
+	_apex = _eye()
+	_ebene.clear()
+	_flaeche.clear()
+	_ende.clear()
+	_wer.clear()
 	for v in _path:
-		var at := _lage * _f * Vector3(v.x, v.y, 0)
-		var h := _ray(von, (at - von).normalized(), von.distance_to(at) + _such)
-		_soll.push_back(von.distance_to(h.position if not h.is_empty() else at))
+		var at := x * Vector3(v.x, v.y, 0)
+		var d := (at - _apex).normalized()
+		var ende := at + d * p.beam_depth * _schraeg(x, _apex, at)
+		var h := _ray(_apex, d, _apex.distance_to(ende))
+		_ebene.push_back(at)
+		_ende.push_back(ende)
+		_flaeche.push_back(h.position if not h.is_empty() else at)
+		_wer.push_back(h.get("collider"))
+	cutter.mitlaufen()
 	_k = -14 # der Arm geht erst in Stellung
 	drawing = false
 	running = true
@@ -445,28 +481,22 @@ func _run() -> void:
 	if p.tension < 0.4:
 		_end(true)
 		return
-	if not is_instance_valid(_on): # Welt, oder der Koerper ist weg: dann bleibt die Form dort stehen
-		_on = null
-		_f = _lage * _f
-		_apex = _lage * _apex
-		_lage = Transform3D.IDENTITY
-	else:
-		_lage = _base()
-	var x := _base() * _f
-	var v := _path[maxi(_k, 0)]
-	var at := x * Vector3(v.x, v.y, 0)
+	var i := maxi(_k, 0)
+	var x := _wohin(_wer[i])
+	if (x * _ebene[i]).distance_to(p.limbs[1].shoulder()) > REACH + 0.6 and mode != SWORD: # dieses Teil ist davongetrieben, die anderen nicht
+		x = _wohin(null)
+		if (x * _ebene[i]).distance_to(p.limbs[1].shoulder()) > REACH + 0.6:
+			_end(true)
+			return
 	p.cutting = true
 	p.brake = true
-	p.aim_point = at
+	p.aim_point = x * _flaeche[i]
 	p.aim_lock = false
-	if at.distance_to(p.limbs[1].shoulder()) > REACH + 0.6 and mode != SWORD:
-		_end(true)
-		return
 	if _k >= 0:
-		var from := _base() * _apex
-		var d := (at - from).normalized()
-		var h := _ray(from, d, from.distance_to(at) + _such)
-		cutter.beam(from, from + d * (_soll[_k] + _tiefe), _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
+		var von := x * _apex
+		var nach := x * _ende[i]
+		var h := _ray(von, (nach - von).normalized(), von.distance_to(nach))
+		cutter.beam(_apex, _ende[i], _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
 		if h.is_empty():
 			cutter.seam.lift()
 		else:
@@ -479,8 +509,16 @@ func _run() -> void:
 		_end(false)
 
 
+## So hat sich ein Teil seit dem Loslassen bewegt. Wo nichts getroffen wurde, gilt der Koerper, auf dem gezeichnet wurde.
+func _wohin(n: Variant) -> Transform3D:
+	if is_instance_valid(n):
+		return cutter.mitlauf(n)
+	return cutter.mitlauf(_on) if is_instance_valid(_on) else cutter.bezug()
+
+
 func _end(broken: bool) -> void:
 	running = false
+	cutter.mitlauf_ende()
 	_spent = true
 	_has = false
 	preview = []

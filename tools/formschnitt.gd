@@ -203,7 +203,7 @@ func _fall(q: Array) -> void:
 			var v := t._path[maxi(k0, 0)]
 			var at: Vector3 = t._base() * t._f * Vector3(v.x, v.y, 0)
 			ab = maxf(ab, at.distance_to(m.p.limbs[1].shoulder()))
-			if k0 >= 0 and t._ray(t._base() * t._apex, (at - t._base() * t._apex).normalized(), (t._base() * t._apex).distance_to(at) + t._such).is_empty(): leer += 1
+			if k0 >= 0 and not is_instance_valid(t._wer[k0]): leer += 1
 			if an and is_instance_valid(an) and not netze.has(an.mesh_i.mesh): netze.push_back(an.mesh_i.mesh)
 			await physics_frame
 			OS.delay_msec(12)

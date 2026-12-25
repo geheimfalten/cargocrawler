@@ -19,13 +19,6 @@ func _base() -> Transform3D:
 	return _rumpf.global_transform if _rumpf else Transform3D.IDENTITY
 
 
-## Das Werkzeug rechnet festes Material beim Abfahren in Weltkoordinaten um. Am Rumpf bleibt die Form in Rumpfkoordinaten.
-func _run() -> void:
-	if _on == null and _rumpf:
-		_lage = Transform3D.IDENTITY
-	super()
-
-
 ## Das Anlegen rechnet in der Welt, danach gehoert die Ebene wieder dem Rumpf.
 func _anlegen(o: Vector3, view: Basis) -> void:
 	if _rumpf == null:

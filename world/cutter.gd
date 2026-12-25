@@ -56,6 +56,10 @@ var seam: Seam
 var _stellen: Array = []      ## [Wand, Umriss, Tempo, bis Tick]: hier ging eben die Wand auf, was daran hing, kommt noch
 var _pairs: Array = []        ## frisch getrennte Haelften: erst nach kurzer Zeit wieder aneinander stossen lassen
 
+var _lauf := {}               ## Loot-Id -> Bahn einer Form, bezogen auf das Teil: jedes treibende Teil nimmt seine Schnittlinie mit
+var _laeuft := false
+var _bewegt := false          ## auch feste Teile fahren (Orbit)
+
 signal split(title: String, broken: bool)
 
 
@@ -94,24 +98,82 @@ func _register(n: Node3D, mi: MeshInstance3D) -> Solid:
 	return s
 
 
+## Ab jetzt gelten alle Strahlen fuer den Augenblick dieses Aufrufs: ein loses Teil, das seitdem weggetrieben ist, wird dort
+## geschnitten, wo die Form damals auf ihm lag.
+func mitlaufen() -> void:
+	_lauf.clear()
+	_laeuft = true
+	for l in Loot.all:
+		mitlauf(l)
+	if _bewegt:
+		for s in fixed:
+			mitlauf(s.node)
+
+
+func mitlauf_ende() -> void:
+	_lauf.clear()
+	_laeuft = false
+
+
+## So hat sich ein Teil seit dem Loslassen bewegt. Festes bewegt sich nur mit seinem Schiff.
+func mitlauf(n: Node3D) -> Transform3D:
+	if not _laeuft:
+		return Transform3D.IDENTITY
+	var k := n if n is Loot else _traeger(n)
+	if k == null or not k.is_inside_tree():
+		return Transform3D.IDENTITY
+	var id := k.get_instance_id()
+	if not _lauf.has(id): # eben erst aus einer Wand gefallen
+		_lauf[id] = k.global_transform.affine_inverse()
+	return k.global_transform * (_lauf[id] as Transform3D)
+
+
+## Neues Stueck eines Teils, das x weit mitgelaufen ist: es behaelt dessen Schnittlinie.
+func _erben(l: Loot, x: Transform3D) -> void:
+	if _laeuft:
+		_lauf[l.get_instance_id()] = l.global_transform.affine_inverse() * x
+
+
+## Bewegter Rumpf, an dem ein festes Teil sitzt. Im Wrack steht alles still, im Orbit nicht (orbit/schnitt.gd).
+func _traeger(_n: Node3D) -> Node3D:
+	return null
+
+
+## Wogegen Kabel, Halterungen und leere Stellen der Form ruhen.
+func bezug() -> Transform3D:
+	return Transform3D.IDENTITY
+
+
 ## Ein Tick Strahl von a nach b. joined: der Strahl lief schon im letzten Tick (dann zaehlt die ueberstrichene Flaeche).
 func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void:
 	if joined and (last_a.distance_to(a) > 1.2 or last_b.distance_to(b) > 3.5):
 		joined = false
-	var sw := Slicer.wedge(last_a, last_b, b, a) if joined else {}
-	_cables(a, b, sw, dt)
-	_brackets(a, b, sw, dt)
+	var ruht := bezug()
+	var sw := Slicer.wedge(ruht * last_a, ruht * last_b, ruht * b, ruht * a) if joined else {}
+	_cables(ruht * a, ruht * b, sw, dt)
+	_brackets(ruht * a, ruht * b, sw, dt)
 	var vor := [last_a, last_b] if joined else []
 	var fegt := AABB(a, Vector3.ZERO).expand(b).expand(last_a).expand(last_b) if joined else AABB()
+	var je := {} # Rumpf -> [a, b, vor, fegt] dort, wo er jetzt ist
 	for s in fixed:
-		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b) or joined and (s.last_tick == tick - 1 or s.box.intersects(fegt)):
-			_mark(s, a, b, vor)
+		var q := [a, b, vor, fegt]
+		if _bewegt and _laeuft:
+			var t := _traeger(s.node)
+			if not je.has(t):
+				var x := mitlauf(s.node)
+				je[t] = [x * a, x * b, [x * last_a, x * last_b] if joined else [], x * fegt]
+			q = je[t]
+		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(q[0], q[1]) or joined and (s.last_tick == tick - 1 or s.box.intersects(q[3])):
+			_mark(s, q[0], q[1], q[2])
 			if s.last_tick >= 0 and not hot.has(s):
 				hot.push_back(s)
 	var mid := (a + b) * 0.5
 	var half := a.distance_to(b) * 0.5
 	for l in Loot.all:
-		if l == skip or l.global_position.distance_to(mid) > half + l.size * 1.3 + 0.3:
+		if l == skip:
+			continue
+		var x := mitlauf(l)
+		if l.global_position.distance_to(x * mid) > half + l.size * 1.3 + 0.3:
 			continue
 		var s: Solid = live.get(l.get_instance_id())
 		if s == null:
@@ -121,7 +183,7 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 			s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
 			s.fine = clampf(s.size / 0.14, 24.0, 48.0)
 			live[l.get_instance_id()] = s
-		_mark(s, a, b, vor)
+		_mark(s, x * a, x * b, [x * last_a, x * last_b] if joined else [])
 	for w in level.walls:
 		var h := w.hit(a, b)
 		if joined and (h == Vector2.INF or w.last_tick != tick - 1) and w.quer(last_a, last_b, a, b):
@@ -663,6 +725,7 @@ func _split_loot(s: Solid) -> void:
 		total += p.vol
 	total = maxf(total, 1e-9)
 	var xf := l.global_transform
+	var bahn := mitlauf(l) # die Stuecke behalten die Schnittlinie des Ganzen
 	var com := xf.origin
 	var v := l.linear_velocity
 	var w := l.angular_velocity
@@ -710,6 +773,7 @@ func _split_loot(s: Solid) -> void:
 			Slicer.recentre(p)
 		var o := _piece(l.id, root + " (Teil)", kg * f, int(value * f * 0.6), p, Transform3D(xf.basis, c if frozen and free else (xf.origin if frozen else c)), l.mesh_i.material_override, mounts[k], [], l.luft)
 		o.share = share * f
+		_erben(o, bahn)
 		_carry_on(s, o, p, xf)
 		o.info = l.info
 		var away := push * signf(push.dot(c - main_c)) if absf(push.dot(c - main_c)) > 0.001 else push
@@ -742,6 +806,7 @@ func _split_loot(s: Solid) -> void:
 		l.versatz += xf.affine_inverse() * main_c
 		l.linear_velocity = v + w.cross(main_c - com) + recoil / l.mass
 		l.reset_physics_interpolation()
+	_erben(l, bahn)
 	_carry_on(s, l, mp, xf)
 	_system_fails(l, root)
 	split.emit(root, l.share < 0.75)
@@ -930,6 +995,7 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 		wert = maxi(1, int(brief[1] * anteil * WERT_BRUCH))
 	var o := _piece(was, _name(was), kg, wert, p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
 	o.share = anteil
+	_erben(o, mitlauf(s.node))
 	if p.has("g") and p.has("open"):
 		_mitnehmen(s, o, p)
 	o.linear_velocity = v + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.08
@@ -1180,6 +1246,7 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		whole.transform = s.mi.global_transform
 		whole.linear_velocity = v
 		level.add_child(whole)
+		_erben(whole, mitlauf(s.node))
 		if s.g.size():
 			_mitnehmen(s, whole)
 		out = whole

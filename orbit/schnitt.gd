@@ -5,6 +5,7 @@ var _rumpf: Node3D = null
 
 
 func setup() -> void:
+	_bewegt = true
 	seam = preload("res://orbit/spur.gd").new()
 	seam.level = level
 	level.add_child(seam)
@@ -75,6 +76,29 @@ func _split_fixed(s: Solid) -> void:
 	_rumpf = null
 
 
+func _traeger(n: Node3D) -> Node3D:
+	var eltern := n.get_parent()
+	if eltern == null or eltern == level:
+		return null
+	var r := eltern.get_parent()
+	return r as Node3D if r and r.has_method("uebernehmen") else null
+
+
+func bezug() -> Transform3D:
+	var r: Node3D = level.player.schiff
+	if not _laeuft or r == null:
+		return Transform3D.IDENTITY
+	var id := r.get_instance_id()
+	if not _lauf.has(id):
+		_lauf[id] = r.global_transform.affine_inverse()
+	return r.global_transform * (_lauf[id] as Transform3D)
+
+
+func mitlaufen() -> void:
+	super()
+	bezug()
+
+
 ## Der Strahl vom letzten Tick gilt am Rumpf, nicht in der Welt: er faehrt mit.
 var _mit: Node3D = null
 var _mit_xf := Transform3D.IDENTITY
@@ -82,7 +106,7 @@ var _mit_xf := Transform3D.IDENTITY
 
 func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void:
 	var r: Node3D = level.player.schiff
-	if joined and r and r == _mit:
+	if joined and r and r == _mit and not _laeuft: # eine Form rechnet das Mitfahren je Teil
 		var zug := r.global_transform * _mit_xf.affine_inverse()
 		last_a = zug * last_a
 		last_b = zug * last_b
