@@ -44,10 +44,16 @@ func _anker_setzen(s: Solid) -> void:
 
 
 func _split_fixed(s: Solid) -> void:
-	_rumpf = s.node.get_parent().get_parent()
+	var eltern := s.node.get_parent()
+	if eltern == level: # geflickte Leitungen stehen fuer sich im Level
+		_rumpf = null
+		super(s)
+		return
+	_rumpf = eltern.get_parent()
 	var alt := fixed.duplicate()
 	var stuecke := pieces.duplicate()
 	seam.clear_on(s.node)
+	var boden: bool = s.node.has_meta("scholle")
 	_anker_setzen(s)
 	var mit: Variant = s.node.get_meta("anker", null)
 	super(s)
@@ -55,11 +61,17 @@ func _split_fixed(s: Solid) -> void:
 		if not alt.has(q):
 			if mit != null:
 				q.node.set_meta("anker", mit)
+			if boden:
+				q.node.set_meta("scholle", [])
+				q.node.set_meta("innen", true)
+				q.mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_rumpf.uebernehmen(q)
 	for l in pieces:
 		if not stuecke.has(l):
 			l.linear_velocity += _rumpf.tempo(l.global_position)
 			l.angular_velocity += _rumpf.w
+			if boden:
+				l.title = "Gesteinsbrocken"
 	_rumpf = null
 
 

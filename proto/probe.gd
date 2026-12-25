@@ -149,8 +149,8 @@ func sprung() -> bool:
 		d.low = minf(d.get("low", 1.0), d.gas)
 		if arg.has("genau"):
 			print("sprung %d zu %s: %s, %.1f s, naechster Abstand %.1f m, gewartet %.0f s" % [d.n, r.titel, da, (t - d.los) / 60.0, d.min, (d.los - d.ab) / 60.0])
-		if d.n == 6:
-			print("sprung %s: %d von 6 angekommen, im Mittel %.1f s, Duese runter bis %d %%, laengstes Warten %.0f s, harte Stoesse %d" % [" ".join(arg.slice(1)), d.ok, d.zeit / maxi(d.ok, 1), d.low * 100, d.warten / 60.0, p.stats.hard_hits])
+		if d.n == 16:
+			print("sprung %s: %d von 16 angekommen, im Mittel %.1f s, Duese runter bis %d %%, laengstes Warten %.0f s, harte Stoesse %d" % [" ".join(arg.slice(1)), d.ok, d.zeit / maxi(d.ok, 1), d.low * 100, d.warten / 60.0, p.stats.hard_hits])
 			return true
 		d.los = 0
 		d.ab = t + 120
@@ -540,6 +540,174 @@ func mondbilder() -> bool:
 	if (t - 60) % 90 == 85:
 		_foto("mond_%s_%d" % [n.to_lower(), k])
 		print("mondbilder %s %d: %d fps" % [n, k, Performance.get_monitor(Performance.TIME_FPS)])
+	return false
+
+
+## Zehn Schnitte in den Mondboden an verschiedenen Stellen, die Haelfte genau auf einer Grenze zwischen zwei Schollen
+func graben() -> bool:
+	var o := _monddings()
+	if t == 5:
+		d = {"n": 0, "von": 6, "ok": 0, "zeit": 0.0, "lang": 0.0, "tick": 0.0}
+	if t < 6:
+		return false
+	var jetzt := Time.get_ticks_usec()
+	var k: int = t - int(d.von)
+	if k > 60:
+		d.tick = maxf(d.tick, (jetzt - uhr) / 1000.0)
+	uhr = jetzt
+	if k == 0:
+		var r: PackedVector3Array = Feld.Boden._richtungen()
+		var i: int = 3 + d.n * 7
+		var n := r[i]
+		if d.n % 2: # Mitte zwischen dieser und der naechsten Scholle
+			var nah := r[0]
+			for q in r:
+				if q != n and q.dot(n) > nah.dot(n) or nah == n:
+					nah = q
+			n = (n + nah).normalized()
+		var h := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o.global_position + n * 45.0, o.global_position, 1))
+		if h.is_empty() or not (h.collider as Node).has_meta("scholle"):
+			d.n += 1
+			d.von = t + 1
+			return d.n >= 10
+		d.wo = h.position
+		d.da = Loot.all.size()
+		var quer := n.cross(Vector3.RIGHT if absf(n.x) < 0.8 else Vector3.UP).normalized()
+		d.f = Basis.looking_at(-n, quer)
+		d.auf = (h.position as Vector3) + n * 1.15
+	p.cutting = false
+	p.brake = true
+	if k < 260:
+		p.teleport(d.auf, d.f)
+	if k == 0:
+		m.cam.rot = d.f
+	if k == 60:
+		m.tool.pick(CutTool.RECT)
+		m.cam.rot = d.f * Basis(Vector3.UP, 0.05) * Basis(Vector3.RIGHT, 0.05)
+	if k == 90:
+		m.cut_down = true
+	if k > 95 and k <= 115:
+		m.cam.rot = (d.f as Basis) * Basis(Vector3.UP, 0.05 - (k - 95) * 0.006) * Basis(Vector3.RIGHT, 0.05 - (k - 95) * 0.006)
+	if k == 122:
+		m.cut_down = false
+	var frei := Loot.all.filter(func(l: Variant) -> bool: return l.piece and l.global_position.distance_to(d.wo) < 2.0)
+	if k > 125 and frei.size() or k > 1500:
+		var da := frei.size() > 0
+		d.ok += int(da)
+		d.zeit += k / 60.0 - 2.0
+		print("graben %s: Stelle %d %s, %s nach %.1f s, %s, Hinweis '%s'" % [o.titel, d.n, "auf der Grenze" if d.n % 2 else "in der Mitte", "geloest" if da else "NICHT geloest", k / 60.0 - 2.0, frei.map(func(l: Variant) -> String: return "%s %s" % [l.title, (l.mesh_i.mesh.get_aabb().size as Vector3).snapped(Vector3.ONE * 0.01)]), m.tool.note])
+		m.tool.cancel()
+		for l: Loot in frei:
+			l.queue_free()
+		d.n += 1
+		d.von = t + 1
+		if d.n >= 10:
+			print("graben %s: %d von 10 geloest, langsamste Rechnung %s ms, laengster Ruck %.0f ms" % [o.titel, d.ok, m.level.cutter.stats.slowest, d.tick])
+			return true
+	return false
+
+
+## In jedes Haus an der Innenwand des Hohlmonds hineinfliegen, dazu ins Gewaechshaus
+func haeuser() -> bool:
+	var o := _monddings()
+	if t == 5:
+		d = {"k": 0, "von": t, "liste": o.teile_da.get_children().filter(func(n: Node) -> bool: return n.get_meta("was", "") in ["mt_haengehaus", "mb_gewaechshaus"]), "ok": 0}
+	if t < 6:
+		return false
+	var n: Node3D = d.liste[d.k]
+	var x := n.global_transform
+	var h: Vector3 = (n.get_child(1) as MeshInstance3D).mesh.get_aabb().size * 0.5
+	var k: int = t - int(d.von)
+	var tuer := Vector3(0, 1.45 - h.y, -h.z)
+	if k == 1:
+		var frei: bool = p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(x * (tuer + Vector3(0, 0, -3.0)), x * (tuer + Vector3(0, 0, 0.8)), 1)).is_empty()
+		d.frei = frei
+		p.teleport(x * (tuer + Vector3(0, 0, -2.2)), x.basis * Basis.IDENTITY.rotated(Vector3.UP, PI))
+	var z: Vector3 = x * (tuer + Vector3(0, 0, 2.0))
+	var hin := z - p.com
+	p.view = Basis.looking_at(hin.normalized(), x.basis.y)
+	p.slow = true
+	p.move = Vector3(0, 0, -1) if k > 5 else Vector3.ZERO
+	if hin.length() < 0.6 or k > 1200:
+		var da := hin.length() < 0.6
+		d.ok += int(da)
+		print("haeuser: %s %d %s nach %.1f s, Sichtlinie %s, zuletzt %s" % [n.get_meta("was"), d.k, "betreten" if da else "NICHT betreten", k / 60.0, "frei" if d.frei else "versperrt", (x.affine_inverse() * p.com).snapped(Vector3.ONE * 0.1)])
+		d.k += 1
+		d.von = t
+		if d.k >= (d.liste as Array).size():
+			print("haeuser: %d von %d betreten" % [d.ok, d.liste.size()])
+			return true
+	return false
+
+
+## Mondanlage in Gang setzen: Batteriekern ans Fach, Luecken flicken, Ware abwarten, verlassen und wiederkommen
+func aufgabe() -> bool:
+	var l: Node3D = m.level
+	if t == 180:
+		var netz: Netz = l.netz
+		print("aufgabe %s: %s" % [_monddings().titel, l.anlage.zeilen().map(func(q: Array) -> String: return q[0])])
+		for g: Netz.Geraet in netz.geraete.values():
+			for f: Steckfach in g.faecher:
+				var k := Loot.make("batteriekern", "Kern", 14.0, 90)
+				k.is_module = true
+				k.position = f.global_position + (f.global_position - _monddings().global_position).normalized() * 0.2
+				l.add_child(k)
+		for i in netz.straenge.size():
+			var s: Netz.Strang = netz.straenge[i]
+			for k: int in s.bruch.duplicate():
+				var at: Vector3 = (s.wege[k][0] + s.wege[k][1]) * 0.5
+				var hoch := at.distance_to(_monddings().global_position)
+				var ueber := p.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at + (at - _monddings().global_position).normalized() * 6.0, _monddings().global_position, 1))
+				var q := netz.bruchstelle(at + Vector3(0.3, 0, 0), {"strom": "r_drahtspule", "wasser": "schlauchkupplung"}[s.medium])
+				print("aufgabe: Luecke in %s, %d Stuecke, %.1f m lang, %.2f m ueber dem Boden, flickbar %s" % [s.medium, s.teile.size(), s.wege[k][0].distance_to(s.wege[k][1]), hoch - (ueber.position as Vector3).distance_to(_monddings().global_position) if ueber.size() else 9.0, q.size() > 0])
+				if q.size():
+					netz.flicken(q)
+	if t == 350:
+		print("aufgabe: danach %s" % [l.anlage.zeilen().map(func(q: Array) -> String: return q[0])])
+	if t == 350 + 60 * 110:
+		var w := Loot.all.filter(func(x: Variant) -> bool: return x.id in ["mk_erz", "mk_eiskern", "mk_topfpflanze"] and x.title in ["Erzbrocken", "Eiskern", "Frische Pflanze"])
+		print("aufgabe: nach 110 s liegt an Ware da: %s" % [w.map(func(x: Variant) -> String: return x.title)])
+		var s: Netz.Strang = l.netz.straenge[0] # Leitung durchtrennen
+		(s.teile[0] as Node).queue_free()
+	if t == 410 + 60 * 110:
+		print("aufgabe: Leitung durchtrennt, %s" % [l.anlage.zeilen().map(func(q: Array) -> String: return q[0])])
+		(l.anlage.stand as Dictionary).clear()
+		l.netz.flicken([l.netz.straenge[0], 0, Vector3.ZERO])
+	if t == 450 + 60 * 110:
+		var o := _monddings()
+		l.anlage.abbauen()
+		var alt: Dictionary = l.anlage.stand[l.anlage.art]
+		alt.uhr -= 400.0
+		l._anlage_bauen(o, l.System.ORTE[l.ort].mitte)
+	if t == 490 + 60 * 110:
+		print("aufgabe: nach 400 s Abwesenheit %s, liegt da: %d" % [l.anlage.zeilen().map(func(q: Array) -> String: return q[0]), Loot.all.filter(func(x: Variant) -> bool: return x.title in ["Erzbrocken", "Eiskern", "Frische Pflanze"]).size()])
+		return true
+	return false
+
+
+## Verkaufen im Bergekorb, Haendler betreten, Ladung und Beute merken
+func handel() -> bool:
+	var l: Node3D = m.level
+	if t == 5:
+		_setz(Vector3(0.6, 0, 1.6), Vector3(0, 0, -1))
+		d = {"geld": m.hud.credits}
+	p.brake = true
+	if t == 60:
+		var k := Loot.make("j_frachtkiste", "Testkiste", 6.0, 40)
+		k.position = a.global_transform * (a.korb.get_center() as Vector3)
+		l.add_child(k)
+		k.linear_velocity = a.tempo(k.global_position)
+		k.set_meta("gelegt", Engine.get_physics_frames())
+	if t == 120:
+		print("handel: Korb zahlt %d Cr, Beutel da %s" % [m.hud.credits - int(d.geld), Loot.all.any(func(x: Variant) -> bool: return x.id == "h_turnbeutel")])
+		print("handel: Haendler am Ort: %s" % [l.koerper.filter(func(r: Node3D) -> bool: return r.haendler != "").map(func(r: Node3D) -> String: return r.titel)])
+		var b: Array = l._quellen.keys().filter(func(q: String) -> bool: return is_instance_valid(l._quellen[q]))
+		d.b = b.size()
+		var weg: Loot = l._quellen[b[0]]
+		weg.free()
+		l.einlagern(m.eigenes())
+		print("handel: %d Beutestuecke am Ort, gemerkt als weg %d, Ladung im eigenen Schiff %d" % [d.b, l.fort.size(), l.fracht.size()])
+		return true
 	return false
 
 

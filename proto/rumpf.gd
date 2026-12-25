@@ -2,6 +2,7 @@ extends Node3D
 ## Bewegter Rumpf. Wohin er faehrt, bestimmt allein das Uhrwerk (uhrwerk.gd). Dieser Knoten traegt die genauen, schneidbaren
 ## Teile als bewegte Koerper. Er wird als Letztes im Tick gesetzt: Knoten, Kollision und Marder stimmen dann ueberein.
 
+const Boden := preload("res://proto/boden.gd")
 const DICKE := 0.14
 const NAH := 20.0             ## m bis zum Rumpf: ab hier ist er echt
 const FERN := 26.0
@@ -14,6 +15,9 @@ var halb := Vector3.ONE       ## halbe Aussenmasse ohne Puffer
 var bahn: RefCounted          ## Schiff im Uhrwerk
 var offen := false            ## Wrackstueck: Loses zwischen den Traegern faehrt mit
 var mond := {}                ## kleiner Mond: Radius und Anziehung, siehe monde.gd
+var schollen := {}            ## Mondboden, siehe boden.gd
+var korb := AABB()            ## Bergekorb in Rumpfkoordinaten
+var haendler := ""            ## Name des Haendlerschiffs, zu dem es hier an Bord geht
 var einzeln := false          ## ein einziges Teil: das groesste Stueck bleibt, der Rest faellt ab
 var teile: Array[Cutter.Solid] = []
 var v := Vector3.ZERO
@@ -25,6 +29,7 @@ var teile_da := Node3D.new()  ## traegt die echten Teile, bleibt in der Ferne ei
 var fern := Node3D.new()      ## Fernbild: alles in einem Netz
 var ladung: Array = []        ## [Loot, Lage im Rumpf] solange das Schiff fern ist
 var _fest := 0                ## Ticks, bis die Waende wieder anstossen
+var _neu_da := true           ## Suchkaesten neu setzen, auch wenn der Koerper steht
 var _neu := true              ## Fernbild muss neu gebaut werden
 
 static var vorrat := {}       ## Modell -> [Netz, Flaechen], im Hintergrund vorbereitet
@@ -77,6 +82,9 @@ func fahren(dt: float, abstand: float) -> void:
 		_fest -= 1
 		if _fest == 0:
 			_fest_werden()
+	if bahn.fest and v == Vector3.ZERO and Engine.get_physics_frames() % 20 != 0 and not _neu_da:
+		return
+	_neu_da = false
 	for k in range(teile.size() - 1, -1, -1):
 		var s := teile[k]
 		if is_instance_valid(s.node) and not s.node.is_queued_for_deletion():
@@ -108,6 +116,7 @@ func _wechseln(da: bool) -> void:
 	fern.visible = not da
 	teile_da.visible = da
 	_fest = 0
+	_neu_da = true
 	for n in teile_da.get_children():
 		if n is CollisionObject3D: # erst an den Platz ruecken, dann fest werden: sonst fegen die Waende alles weg
 			(n as CollisionObject3D).collision_layer = 0
@@ -140,7 +149,8 @@ func _fest_werden() -> void:
 func _fernbild() -> void:
 	_neu = false
 	for n in fern.get_children():
-		n.queue_free()
+		if not n.has_meta("bleibt"):
+			n.queue_free()
 	var nach := {}                # Material -> Werkzeug
 	for s in teile:
 		if not is_instance_valid(s.node) or s.node.is_queued_for_deletion() or s.node.has_meta("innen"):
@@ -227,7 +237,7 @@ func drin(p: Vector3) -> bool:
 
 
 ## Schneidbares Teil in Rumpfkoordinaten.
-func teil(k: MeshKit, at: Vector3, was: String) -> void:
+func teil(k: MeshKit, at: Vector3, was: String, genau := false) -> void:
 	var n := AnimatableBody3D.new()
 	n.sync_to_physics = false
 	n.collision_layer = Player.LAYER_WORLD
@@ -239,8 +249,8 @@ func teil(k: MeshKit, at: Vector3, was: String) -> void:
 	var q := BoxShape3D.new() # heile Teile sind massiv: nichts rutscht hindurch. Nach einem Schnitt gilt genau das Netz
 	var bx := m.mesh.get_aabb()
 	q.size = bx.size
-	f.shape = q
-	f.position = bx.get_center()
+	f.shape = Slicer.exact(m.mesh.get_faces()) if genau else q as Shape3D
+	f.position = Vector3.ZERO if genau else bx.get_center()
 	n.add_child(f)
 	n.add_child(m)
 	n.position = at
@@ -304,17 +314,27 @@ func mond_bauen(plan: Dictionary) -> void:
 	mond = plan.mond
 	einzeln = true
 	halb = Vector3.ONE * float(mond.r)
-	modell(mond.netz, Transform3D.IDENTITY, [], false, "")
-	if langsam:
-		await get_tree().process_frame
-	var boden := teile_da.get_child(teile_da.get_child_count() - 1)
-	var netz := boden.get_child(1) as MeshInstance3D
-	netz.material_override = Look.variant(0.35, 0.3, 0.0)
-	netz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF # den Schatten wirft eine grobe Fassung
-	var grob := MeshInstance3D.new()
+	schollen = plan.schollen
+	var grob := MeshInstance3D.new() # den Schatten wirft eine grobe Fassung
 	grob.mesh = load("res://assets/meshes/%s_schatten.res" % mond.netz)
 	grob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	boden.add_child(grob)
+	teile_da.add_child(grob)
+	var ganz := MeshInstance3D.new() # von weitem ist er ein einziges Netz mit Fernstufen
+	ganz.mesh = load("res://assets/meshes/%s.res" % mond.netz)
+	ganz.material_override = Look.variant(0.35, 0.3, 0.0)
+	ganz.set_meta("bleibt", true)
+	fern.add_child(ganz)
+	if mond.hohl == 0.0:
+		var kern: ArrayMesh = schollen.kern
+		var felder := kern.surface_get_arrays(0)
+		scholle([], felder, Boden.flaechen(felder)).remove_meta("heil")
+		if langsam:
+			await get_tree().process_frame
+	for k in (schollen.felder as Array).size():
+		if (schollen.felder[k] as Array).size():
+			scholle([k], schollen.felder[k], schollen.flaechen[k])
+			if langsam and k % 3 == 2:
+				await get_tree().process_frame
 	for q: Dictionary in plan.teile:
 		modell(q.id, q.lage, q.anker)
 		var teil_: Node3D = teile_da.get_child(teile_da.get_child_count() - 1)
@@ -340,6 +360,70 @@ func mond_bauen(plan: Dictionary) -> void:
 		teile_da.add_child(o)
 
 
+## Leitungsstueck in Rumpfkoordinaten, schneidbar.
+func rohr(a: Vector3, b: Vector3, r: float, medium: String, geflickt := false) -> AnimatableBody3D:
+	var l := a.distance_to(b)
+	var k := MeshKit.new()
+	k.mat((Bauplan.MEDIEN[medium][1] as Color).lightened(0.12 if geflickt else 0.0), 0.1, 0.65).push(Vector3.ZERO, Vector3(90, 0, 0)).cyl(r, l + r, 10).pop()
+	k.mat(Color("5d7480"), 0.6, 0.45)
+	for z: float in [-0.32, 0.32]:
+		k.push(Vector3(0, 0, z * l), Vector3(90, 0, 0)).cyl(r * 1.45, 0.07, 10).pop()
+	teil(k, (a + b) * 0.5, "leitung_" + medium)
+	var n: AnimatableBody3D = teile_da.get_child(teile_da.get_child_count() - 1)
+	var d := (b - a).normalized()
+	n.basis = Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.95 else Vector3.RIGHT)
+	n.set_meta("anker", [Vector3(0, 0, l * 0.45), Vector3(0, 0, -l * 0.45)])
+	n.set_meta("innen", true)
+	(n.get_child(1) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	teile.push_back(level.cutter._register(n, n.get_child(1)))
+	_neu_da = true
+	return n
+
+
+## Eine Scholle des Mondbodens. nummern: woraus sie besteht
+func scholle(nummern: Array, felder: Array, flaechen: PackedVector3Array) -> AnimatableBody3D:
+	var n := AnimatableBody3D.new()
+	n.sync_to_physics = false
+	n.collision_layer = Player.LAYER_WORLD
+	n.collision_mask = 0
+	var f := CollisionShape3D.new()
+	f.shape = Slicer.exact(flaechen)
+	n.add_child(f)
+	var m := MeshInstance3D.new()
+	m.mesh = Boden.netz(felder)
+	m.material_override = Look.variant(0.35, 0.3, 0.0)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(m)
+	n.set_meta("was", "")
+	n.set_meta("draussen", true)
+	n.set_meta("heil", true)
+	n.set_meta("innen", true) # im Fernbild steht schon der ganze Mond
+	n.set_meta("scholle", nummern)
+	teile_da.add_child(n)
+	return n
+
+
+## Liegt eine Schnittform ueber mehreren heilen Schollen, werden sie vorher eine. Sonst hielte das Stueck an der Grenze fest.
+func verschmelzen(knoten: Array) -> void:
+	var alt: Array = teile.filter(func(s: Cutter.Solid) -> bool: return is_instance_valid(s.node) and knoten.has(s.node))
+	if alt.size() < 2 or alt.any(func(s: Cutter.Solid) -> bool: return not s.node.has_meta("heil") or s.wedges.size() or s.fresh.size() or s.task >= 0):
+		return
+	var nummern := []
+	var dreiecke := PackedInt32Array()
+	for s: Cutter.Solid in alt:
+		for k: int in s.node.get_meta("scholle"):
+			nummern.push_back(k)
+			dreiecke.append_array(schollen.stuecke[k])
+	var felder := Boden.koerper(schollen, dreiecke)
+	var n := scholle(nummern, felder, Boden.flaechen(felder))
+	for s: Cutter.Solid in alt:
+		level.cutter.fixed.erase(s)
+		level.cutter.hot.erase(s)
+		teile.erase(s)
+		s.node.queue_free()
+	teile.push_back(level.cutter._register(n, n.get_child(1)))
+
+
 ## Nach einem Schnitt baut der Schneider starre Teile in die Welt: hier werden daraus wieder bewegte Teile des Rumpfs.
 func uebernehmen(s: Cutter.Solid) -> void:
 	var alt := s.node as StaticBody3D
@@ -361,6 +445,7 @@ func uebernehmen(s: Cutter.Solid) -> void:
 	alt.queue_free()
 	s.node = n
 	teile.push_back(s)
+	_neu_da = true
 
 
 ## Haelt diese Stelle noch am Gerippe? Kanten und Spanten tragen.
@@ -435,6 +520,37 @@ func huette(tuer: float) -> void:
 	teile_da.add_child(o)
 	teile_da.get_child(teile_da.get_child_count() - 2).set_meta("licht", o)
 	o.set_meta("e", 2.2)
+
+
+## Bergekorb im Heck: Was darin treibt, ist verkauft wie im Bergenetz am Wrack.
+func bergekorb() -> void:
+	var h := Vector3(0.75, 0.75, 0.62)
+	korb = AABB(Vector3(-h.x, -h.y, -innen.z + 0.06), h * 2.0)
+	var k := MeshKit.new()
+	k.mat(Color("d0632f"), 0.2, 0.5)
+	for ax in 3:
+		for e in 4:
+			var a := Vector3.ZERO
+			a[(ax + 1) % 3] = h[(ax + 1) % 3] * (1.0 if e & 1 else -1.0)
+			a[(ax + 2) % 3] = h[(ax + 2) % 3] * (1.0 if e & 2 else -1.0)
+			var b := a
+			a[ax] = -h[ax]
+			b[ax] = h[ax]
+			k.tube(PackedVector3Array([a, b]), 0.03, 8)
+	teil(k, korb.get_center(), "bergekorb", true)
+
+
+func im_korb(p: Vector3) -> bool:
+	return korb.size.x > 0.0 and korb.has_point(global_transform.affine_inverse() * p)
+
+
+## Schild an beiden Seiten und ueber der Luke.
+func schild(text: String) -> void:
+	for s: float in [-1.0, 1.0]:
+		var k := MeshKit.new()
+		k.mat(Color("24333a"), 0.3, 0.6).box(Vector3(0.07, 0.62, 0.42 * text.length() + 0.3), 0.01)
+		k.mat(Color("ffd9a0"), 0.0, 0.6, 1.0).push(Vector3(s * 0.045, 0, 0), Vector3(0, 90 * s, 0)).label(text, 0.42).pop()
+		teil(k, Vector3(s * (halb.x + 0.035), halb.y - 0.36, -innen.z * 0.42), "schild")
 
 
 ## Offene Platte als Trittstein.

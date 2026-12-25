@@ -272,8 +272,11 @@ func _malen() -> void:
 	_oben.draw_multiline_string(f, kasten.position + Vector2(20, 64), o.text, HORIZONTAL_ALIGNMENT_LEFT, 330, 15, 3, Color(0.8, 0.86, 0.88))
 	var wracks: int = (o.schiffe as Array).filter(func(q: Array) -> bool: return String(q[0]).begins_with("wrack")).size()
 	_oben.draw_string(f, kasten.position + Vector2(20, 136), ("Mond mit Basis, " if o.has("weite") else "") + "%d große Wracks, %d Schiffe" % [wracks, (o.schiffe as Array).filter(func(q: Array) -> bool: return System.SCHIFFE.has(q[0])).size()], HORIZONTAL_ALIGNMENT_LEFT, 330, 14, Color(1, 0.86, 0.6))
+	var hd: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return String(q[0]).begins_with("haendler"))
+	if hd.size():
+		_oben.draw_string(f, kasten.position + Vector2(20, 156), "Händler: " + System.HAENDLER[String(hd[0][0]).get_slice(":", 1)], HORIZONTAL_ALIGNMENT_LEFT, 330, 14, Color(1, 0.86, 0.6))
 	if _hinweis != "":
-		_oben.draw_multiline_string(f, kasten.position + Vector2(20, 162), _hinweis, HORIZONTAL_ALIGNMENT_LEFT, 330, 14, 2, Color(1, 0.55, 0.4))
+		_oben.draw_multiline_string(f, kasten.position + Vector2(20, 176), _hinweis, HORIZONTAL_ALIGNMENT_LEFT, 330, 14, 2, Color(1, 0.55, 0.4))
 	var b := _knopf()
 	_oben.draw_rect(b, Color(0.3, 0.75, 0.7, 0.35 if wahl != hier else 0.12))
 	_oben.draw_string(f, b.position + Vector2(0, 30), "Hinfliegen (Enter)" if wahl != hier else "Du bist hier", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 17, Color.WHITE)

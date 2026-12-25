@@ -5,6 +5,7 @@ extends RefCounted
 ## Ein Bauplatz ist eine Ebene am Mond: Richtung, Abstand vom Mittelpunkt, vorn. Module nennen Ort und Drehung auf dieser Ebene
 ## und versinken 0.4 m. "frei" steht irgendwo im Gelaende, die Hoehe kommt aus dem Netz.
 
+const Boden := preload("res://proto/boden.gd")
 const SOCKEL := 0.4
 const MONDE := {
 	"grube": {"name": "Grubenmond", "netz": "mo_grube", "r": 26.0, "zug": 0.9, "hohl": 0.0},
@@ -69,7 +70,7 @@ static func plan(n: String) -> Dictionary:
 	var m: Dictionary = MONDE[n]
 	var netz: ArrayMesh = load("res://assets/meshes/%s.res" % m.netz)
 	var form := _form(netz, m)
-	var out := {"teile": [], "licht": [], "kram": [], "mond": m}
+	var out := {"teile": [], "licht": [], "kram": [], "mond": m, "schollen": _schollen(netz, m), "form": form, "steg": Transform3D.IDENTITY}
 	for q: Array in BAU[n]:
 		_modul(out, q[1], platz(q[0]) * Transform3D(Basis(Vector3.UP, deg_to_rad(q[4])), Vector3(q[2], 0, q[3])))
 	for q: Array in KAPPEN[n]: # Mitte der Durchgaenge liegt 1.05 ueber dem Boden
@@ -83,7 +84,8 @@ static func plan(n: String) -> Dictionary:
 		var h := INF
 		for e: float in [-5.4, 5.4]:
 			h = minf(h, _hoehe(form, (d * 26.0 + z * e).normalized(), false, 26.0) * (d * 26.0 + z * e).normalized().dot(d))
-		_modul(out, "mt_bruecke", Transform3D(Basis(z.cross(-d).normalized(), d, z).orthonormalized(), d * (h + 0.35)))
+		out.steg = Transform3D(Basis(z.cross(-d).normalized(), d, z).orthonormalized(), d * (h + 0.35))
+		_modul(out, "mt_bruecke", out.steg)
 	if n == "hohl": # kuenstliche Sonne in der Mitte, von zwei Streben gehalten
 		out.teile.push_back({"id": "mt_kunstsonne", "lage": Transform3D.IDENTITY, "anker": [Vector3(0, -2.1, 0), Vector3(0, 0, -2.1)]})
 		for d: Vector3 in [Vector3.DOWN, Vector3.FORWARD]:
@@ -91,6 +93,19 @@ static func plan(n: String) -> Dictionary:
 			out.teile.push_back({"id": "mt_strebe", "lage": Transform3D(Basis(x, d.cross(x), d), d * 9.2), "anker": [Vector3(0, 0, 6.8), Vector3(0, 0, -6.8), Vector3(0.3, 0.3, 6.8), Vector3(-0.3, -0.3, -6.8)]})
 		out.licht.push_back([Vector3.ZERO, Color(1.0, 0.8, 0.52), 9.0, 27.0])
 	return out
+
+
+static func _schollen(netz: ArrayMesh, m: Dictionary) -> Dictionary:
+	var q := Boden.teilen(netz, m)
+	q["felder"] = []
+	q["flaechen"] = []
+	for t: PackedInt32Array in q.stuecke:
+		var f := Boden.koerper(q, t) if t.size() else []
+		q.felder.push_back(f)
+		q.flaechen.push_back(Boden.flaechen(f) if f.size() else PackedVector3Array())
+	if m.hohl == 0.0: # Kern unter den Schollen
+		q["kern"] = MeshKit.new().mat(Color("3a332d"), 0.0, 0.95).sphere(Boden.TIEF - 0.02, 28, 16).commit()
+	return q
 
 
 static func platz(n: String) -> Transform3D:

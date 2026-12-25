@@ -37,3 +37,19 @@ func _anlegen(o: Vector3, view: Basis) -> void:
 	super(o, view)
 	_rumpf = r
 	_f = _base().affine_inverse() * _f
+
+
+## Vor dem Abfahren: Schollen des Mondbodens unter der Form zusammenfuegen.
+func _release() -> void:
+	if _has and _rumpf and _on == null and _rumpf.mond.size():
+		var x := _base() * _f
+		var eye := _eye()
+		var da := {}
+		for v in _dense(outline(), 0.2):
+			var at := x * Vector3(v.x, v.y, 0)
+			var h := _ray(eye, (at - eye).normalized(), eye.distance_to(at) + 1.0)
+			if not h.is_empty() and (h.collider as Node).has_meta("scholle"):
+				da[h.collider] = true
+		if da.size() > 1:
+			_rumpf.verschmelzen(da.keys())
+	super()

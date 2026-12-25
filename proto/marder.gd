@@ -5,12 +5,14 @@ extends Player
 
 const Uhrwerk := preload("res://proto/uhrwerk.gd")
 const Monde := preload("res://proto/monde.gd")
+const SCHWACH := 0.5          ## Schub draussen gegenueber nahe an Waenden
 const VORRAT := 6.0           ## m/s, die eine volle Duese hergibt
 
 var ruempfe: Array = []
 var schiff: Node3D = null
 var bezug := Vector3.ZERO
 var gas := 1.0
+static var vorrat := VORRAT     ## waechst mit einer Aufruestung
 var schwere := Vector3.ZERO    ## Anziehung eines kleinen Mondes, zum Mittelpunkt hin
 var _welt_v := Vector3.ZERO
 var _steht := false
@@ -24,8 +26,8 @@ func _physics_process(dt: float) -> void:
 	time += dt
 	tick += 1
 	_space = get_world_3d().direct_space_state
-	com = (chest.global_position * M_CHEST + pelvis.global_position * M_PELVIS) / M
-	var v := (chest.linear_velocity * M_CHEST + pelvis.linear_velocity * M_PELVIS) / M
+	com = (chest.global_position * bau.kg_brust + pelvis.global_position * bau.kg_becken) / bau.kg
+	var v := (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 	_waehle()
 	bezug = schiff.tempo(com) if schiff else Uhrwerk.strom(com)
 	vel = v - bezug
@@ -77,7 +79,7 @@ func teleport(at: Vector3, facing: Basis, v := Vector3.ZERO) -> void:
 
 func _impulse(p: Vector3) -> void:
 	super(p)
-	_welt_v += p / M
+	_welt_v += p / bau.kg
 
 
 ## Bezug ist der Rumpf, an dem er haengt, sonst der naechste in Reichweite.
@@ -116,13 +118,15 @@ func _jets(dt: float) -> void:
 		cap *= 0.6
 	if threat_n != Vector3.ZERO and (goal - vel).dot(threat_n) > 0.5 and vel.dot(threat_n) < -1.0:
 		cap = maxf(cap, RETRO * tension)
+		if not bau.marder:
+			a *= 2.8
 	var leer := frei()
-	if leer:
-		cap = minf(cap, gas * VORRAT / dt)
+	if leer: # draussen korrigiert die Duese nur, der Sprung kommt aus den Beinen
+		cap = minf(cap * SCHWACH, gas * vorrat / dt)
 	jet_a = a.limit_length(cap)
 	_push_all(jet_a)
 	if leer:
-		gas -= jet_a.length() * dt / VORRAT
+		gas -= jet_a.length() * dt / vorrat
 		gas += dt * 0.04     # sickert nach: er kommt immer irgendwann zurueck
 	elif planted() > 0:
 		gas += dt / 2.0

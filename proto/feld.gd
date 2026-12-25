@@ -6,7 +6,10 @@ const Rumpf_ := preload("res://proto/rumpf.gd")
 const Uhrwerk := preload("res://proto/uhrwerk.gd")
 const Wracks := preload("res://proto/wracks.gd")
 const System := preload("res://proto/system.gd")
+const Boden := preload("res://proto/boden.gd")
 const Monde := preload("res://proto/monde.gd")
+const Anlagen := preload("res://proto/anlagen.gd")
+const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
 const MITTE := Vector3(2.4, 1.9, 6.0)
 const ABFLUG := 5.5             ## s
@@ -18,9 +21,13 @@ static var zu := false          ## Testlauf: Luke des Kahns verschlossen
 static var still := false       ## Testlauf: nichts bewegt sich
 static var samen := 1
 static var ort := 0
+static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
+static var fracht: Array = []   ## [Daten, Lage]: Ladung im eigenen Schiff, waehrend man beim Haendler oder im Wrack ist
 var koerper: Array = []
 var uhr: RefCounted
 var himmel: Node3D
+var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
+var _quellen := {}              ## Quelle -> Loot, alles was dieser Ort hergibt
 var reise := {}                 ## {t, ziel, dir, offen: [Bauliste], tempo}
 var _splitter: Array = []
 var _ruhe := {}                 ## Loot -> Ticks, die es schon still liegt
@@ -42,6 +49,8 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 	var puffer := Vector3.ONE * Rumpf_.FENDER
 	if art == "huette":
 		return u.dazu("Altes Wrack", MITTE + Vector3.ONE * Rumpf_.DICKE + puffer, 400.0, ring, winkel)
+	if art.begins_with("haendler:"):
+		return u.dazu(System.HAENDLER[art.get_slice(":", 1)], Vector3(2.2, 1.8, 4.2) + Vector3.ONE * Rumpf_.DICKE + puffer, 160.0, ring, winkel)
 	if System.SCHIFFE.has(art):
 		var q: Array = System.SCHIFFE[art]
 		return u.dazu(q[0], (q[1] as Vector3) + Vector3.ONE * Rumpf_.DICKE + puffer, q[2], ring, winkel)
@@ -124,8 +133,14 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		r.huette(1.4)
 		if zu and art == "kahn":
 			r.teil(MeshKit.new().box(Vector3(0.14, 1.5, 1.5)), Vector3(1.94, 0, 1.75), "huellenfeld")
+		r.bergekorb()
 	elif art == "platte":
 		r.platte(PLATTE)
+	elif art.begins_with("haendler:"):
+		r.innen = Vector3(2.2, 1.8, 4.2)
+		r.huette(1.4)
+		r.haendler = teil
+		r.schild((System.HAENDLER[teil] as String).to_upper().replace("Ä", "AE"))
 	elif art.begins_with("wrack:"):
 		if not _plaene.has(teil):
 			_plaene[teil] = Wracks.plan(teil)
@@ -149,12 +164,17 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		add_child(r)
 	koerper.push_back(r)
 	r.anmelden()
-	if r.innen != Vector3.ZERO:
+	_quelle = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size()]
+	if r.haendler != "":
+		pass
+	elif r.innen != Vector3.ZERO:
 		_kisten(r, 7)
 	elif r.offen:
 		_beute(r)
 	elif r.mond.size():
 		_kram(r, _plaene[art])
+		if not langsam: # unterwegs erst, wenn der Mond an seinem Platz steht
+			_anlage_bauen(r, art)
 	return r
 
 
@@ -224,6 +244,10 @@ func _reisen(dt: float) -> void:
 				l.linear_velocity -= dir * a * dt
 	elif not reise.weg:
 		reise.weg = true
+		abschied(reise.schiff)
+		if anlage:
+			anlage.abbauen()
+			anlage = null
 		_raeumen()
 		ort = reise.ziel
 		var o: Dictionary = System.ORTE[ort]
@@ -252,6 +276,10 @@ func _reisen(dt: float) -> void:
 		uhr.versatz = Vector3.ZERO
 		uhr.eigen = null
 		reise = {}
+		for r: Node3D in koerper:
+			if r.mond.size():
+				_quelle = "%d/anlage" % ort
+				_anlage_bauen(r, System.ORTE[ort].mitte)
 		angekommen.emit(ort)
 
 
@@ -283,8 +311,7 @@ func _vorrat_holen(ziel: int) -> void:
 			elif art.begins_with("mond:"):
 				neu[art] = plaene[art] if plaene.has(art) else Monde.plan(teil)
 				ids.append_array(neu[art].teile.map(func(q: Dictionary) -> String: return q.id))
-				ids.push_back(neu[art].mond.netz)
-			elif ":" in art:
+			elif art.begins_with("ding:") or art.begins_with("fels:"):
 				ids.push_back(teil)
 		_geholt = {"plaene": neu, "netze": Rumpf_.vorbereiten(ids)})
 
@@ -346,7 +373,7 @@ func _kisten(r: Node3D, n: int) -> void:
 	for k in n:
 		var id: String = ["j_frachtkiste", "j_munitionskiste"][k % 2]
 		if has_mesh(id):
-			_dazu(r, Loot.make(id, "Kiste", 6.0 + 3.0 * (k % 4), 5), Vector3(-0.9 + (k % 3) * 0.9, -0.7 + (k % 2) * 1.2, -r.innen.z + 0.8 + k * 0.6))
+			_dazu(r, Loot.make(id, "Kiste", 6.0 + 3.0 * (k % 4), 5), Vector3(-0.9 + (k % 3) * 0.9, -0.7 + (k % 2) * 1.2, -r.innen.z + 2.0 + k * 0.45))
 
 
 ## In jedem Wrack treibt etwas Lohnendes und ein wenig Ramsch.
@@ -376,7 +403,56 @@ func _kram(r: Node3D, plan: Dictionary) -> void:
 			_dazu(r, Loot.make(q[0], q[1], q[2], q[3], q[4]), plan.kram[k])
 
 
+var _quelle := ""               ## woher das Naechste stammt, das _dazu() hinlegt
+
+
+func _anlage_bauen(r: Node3D, art: String) -> void:
+	anlage = Anlagen.new()
+	anlage.aufbauen(self, r, art.get_slice(":", 1), _plaene[art])
+	for q: Array in Anlagen.PLAN[art.get_slice(":", 1)].kram: # Flickzeug liegt bereit
+		if has_mesh(q[0]):
+			_dazu(r, Loot.make(q[0], q[1], q[2], q[3], q[4]), Monde.platz(q[5]) * Vector3(q[6], 0.7, q[7]))
+
+
+## Merken, was hier noch liegt. Was mitgenommen oder verkauft ist, kommt nicht wieder.
+func abschied(mein: Node3D) -> void:
+	for q: String in _quellen:
+		var l: Variant = _quellen[q]
+		var da: bool = is_instance_valid(l) and l.is_inside_tree() and not l.is_queued_for_deletion() and l != player.held
+		if not da or mein and (mein.drin(l.global_position) or mein.ladung.any(func(x: Array) -> bool: return x[0] == l)):
+			fort[q] = true
+	_quellen.clear()
+	if anlage:
+		anlage.merken()
+
+
+## Vor dem Wechsel in eine andere Szene: Was im eigenen Schiff liegt, bleibt dort.
+func einlagern(mein: Node3D) -> void:
+	abschied(mein)
+	fracht = []
+	if mein:
+		for l: Loot in Loot.all:
+			if not l.freeze and l != player.held and mein.drin(l.global_position) and l.id != "h_turnbeutel":
+				fracht.push_back([Beutel.als_daten(l), mein.global_transform.affine_inverse() * l.global_transform])
+
+
+func auslagern(r: Node3D) -> void:
+	for q: Array in fracht:
+		var l: Loot = Beutel.aus_daten(q[0])
+		l.transform = r.global_transform * (q[1] as Transform3D)
+		add_child(l)
+		l.linear_velocity = r.tempo(l.global_position)
+		l.angular_velocity = r.w
+	fracht = []
+
+
 func _dazu(r: Node3D, l: Loot, at: Vector3) -> void:
+	var q := "%s/%d" % [_quelle, _quellen.size()]
+	if fort.has(q):
+		_quellen[q] = null
+		l.free()
+		return
+	_quellen[q] = l
 	l.transform = r.global_transform * Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * (TAU if r.offen else 0.0)), at)
 	add_child(l)
 	l.linear_velocity = r.tempo(l.global_position)
@@ -418,6 +494,8 @@ func _splitter_setzen(v: int) -> void:
 
 func _physics_process(dt: float) -> void:
 	Forces.clock += dt
+	if anlage:
+		anlage.schritt(dt)
 	for l in Loot.all:
 		if l.freeze:
 			continue

@@ -24,11 +24,11 @@ const ORTE := [
 	{"name": "Gürtel am Ringplaneten", "bei": "ringplanet", "text": "Hier hat alles angefangen. Dichtes Feld aus altem Frachtverkehr.",
 		"himmel": [["ringplanet", 19.0, Vector3(-0.72, -0.18, -0.62)], ["eis", 1.6, Vector3(0.5, 0.35, -0.75)], ["vulkan", 1.2, Vector3(-0.2, 0.12, -0.95)]],
 		"sonne": 0.9, "licht": 2.6, "farbe": Color(1.0, 0.94, 0.86), "schein": Color(0.85, 0.68, 0.5), "staub": Color(0.8, 0.75, 0.68), "dichte": 1.0,
-		"mitte": "huette", "schiffe": [["kahn", 0, -0.55], ["platte", 0, 1.6], ["wrack:tanks", 0, 3.6], ["schlepper", 1, -0.2], ["wrack:heck", 1, 1.7], ["tender", 1, 4.0], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 1, 5.3], ["platte", 2, 1.9], ["platte", 2, 5.0]]},
+		"mitte": "huette", "schiffe": [["kahn", 0, -0.55], ["platte", 0, 1.6], ["wrack:tanks", 0, 3.6], ["schlepper", 1, -0.2], ["wrack:heck", 1, 1.7], ["tender", 1, 4.0], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 1, 5.3], ["platte", 2, 1.9], ["platte", 2, 5.0], ["haendler:kontor", 1, 2.9]]},
 	{"name": "Orbit um den Eismond", "bei": "eis", "text": "Eisernte. Der Ringplanet geht hinter dem Mond auf und unter.",
 		"himmel": [["eis", 27.0, Vector3(0.1, -0.86, -0.5)], ["ringplanet", 7.0, Vector3(-0.85, 0.25, -0.45)]],
 		"sonne": 0.9, "licht": 2.5, "farbe": Color(0.95, 0.96, 1.0), "schein": Color(0.6, 0.78, 1.0), "staub": Color(0.85, 0.94, 1.0), "dichte": 1.6,
-		"mitte": "ding:od_eisfaenger", "schiffe": [["kahn", 0, 0.4], ["platte", 0, 2.4], ["platte", 0, 4.6], ["wrack:tanks", 1, 0.2], ["tender", 1, 2.9], ["wrack:wohnring", 2, 1.2], ["schlepper", 2, 4.4], ["platte", 1, 4.4], ["platte", 2, 2.8]]},
+		"mitte": "ding:od_eisfaenger", "schiffe": [["kahn", 0, 0.4], ["platte", 0, 2.4], ["platte", 0, 4.6], ["wrack:tanks", 1, 0.2], ["tender", 1, 2.9], ["wrack:wohnring", 2, 1.2], ["schlepper", 2, 4.4], ["platte", 1, 4.4], ["platte", 2, 2.8], ["haendler:kraemer", 1, 1.6]]},
 	{"name": "Orbit um den Vulkanmond", "bei": "vulkan", "text": "Schwefelpumpen über der Glut. Gelber Staub, schlechte Sicht.",
 		"himmel": [["vulkan", 25.0, Vector3(0.45, -0.72, -0.55)], ["ringplanet", 11.0, Vector3(-0.8, 0.3, -0.5)]],
 		"sonne": 0.9, "licht": 2.4, "farbe": Color(1.0, 0.92, 0.78), "schein": Color(0.95, 0.8, 0.35), "staub": Color(0.95, 0.82, 0.35), "dichte": 2.2,
@@ -40,7 +40,7 @@ const ORTE := [
 	{"name": "Asteroidengürtel", "bei": "zwerg", "text": "Fels statt Schrott. Viel Verkehr, wenig Platz.",
 		"himmel": [["zwerg", 9.0, Vector3(0.6, 0.1, -0.8)]],
 		"sonne": 1.3, "licht": 2.8, "farbe": Color(1.0, 0.95, 0.88), "schein": Color(0.5, 0.48, 0.45), "staub": Color(0.62, 0.56, 0.5), "dichte": 1.8,
-		"mitte": "ding:od_ringschuerfer", "schiffe": [["fels:asteroid_1", 0, 0.3], ["kahn", 0, 2.0], ["fels:asteroid_3", 0, 4.2], ["fels:asteroid_2", 1, 1.0], ["schlepper", 1, 2.7], ["fels:asteroid_5", 1, 4.6], ["wrack:heck", 2, 0.0], ["fels:asteroid_4", 2, 2.9], ["platte", 1, 0.0], ["platte", 2, 1.4], ["platte", 2, 4.4]]},
+		"mitte": "ding:od_ringschuerfer", "schiffe": [["fels:asteroid_1", 0, 0.3], ["kahn", 0, 2.0], ["fels:asteroid_3", 0, 4.2], ["fels:asteroid_2", 1, 1.0], ["schlepper", 1, 2.7], ["fels:asteroid_5", 1, 4.6], ["wrack:heck", 2, 0.0], ["fels:asteroid_4", 2, 2.9], ["platte", 1, 0.0], ["platte", 2, 1.4], ["platte", 2, 4.4], ["haendler:tauschhof", 1, 3.7]]},
 	{"name": "Relais am Rand", "bei": "eisriese", "text": "Die Sonne ist nur noch ein heller Stern. Ohne Lampe siehst du wenig.",
 		"himmel": [["eisriese", 23.0, Vector3(0.55, 0.3, -0.78)]],
 		"sonne": 0.35, "licht": 1.1, "farbe": Color(0.82, 0.9, 1.0), "schein": Color(0.35, 0.75, 0.85), "staub": Color(0.6, 0.8, 0.9), "dichte": 0.8,
@@ -58,4 +58,5 @@ const ORTE := [
 		"sonne": 1.4, "licht": 2.9, "farbe": Color(1.0, 0.95, 0.88), "schein": Color(0.45, 0.68, 1.0), "staub": Color(0.85, 0.85, 0.8), "dichte": 1.0,
 		"mitte": "mond:hohl", "schiffe": [["kahn", 0, 0.0], ["platte", 0, 2.0], ["platte", 0, 3.9], ["schlepper", 1, 0.9], ["platte", 1, 2.9], ["wrack:tanks", 1, 4.9], ["platte", 2, 1.6], ["tender", 2, 3.6]]}]
 
+const HAENDLER := {"kontor": "Kontor", "kraemer": "Krämer", "tauschhof": "Tauschhof"}
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}

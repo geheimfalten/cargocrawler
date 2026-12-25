@@ -8,6 +8,7 @@ var _basis_alt := Basis.IDENTITY
 var _schiff_alt: Node3D = null
 var _anzeige: Label
 var _warn := 0.0
+var _eigenes: Node3D = null
 var karte: CanvasLayer        ## Sternenkarte, Taste M
 
 
@@ -68,7 +69,18 @@ func _ready() -> void:
 	karte = preload("res://proto/karte.gd").new()
 	karte.haupt = self
 	add_child(karte)
-	level.angekommen.connect(func(nr: int) -> void: hud.say(level.System.ORTE[nr].name, 5.0))
+	rucksack = preload("res://rucksack.gd").new()
+	rucksack.haupt = self
+	add_child(rucksack)
+	level.auslagern(a)
+	if rucksack.gepaeck.is_empty() and level.has_mesh("h_turnbeutel"): # im ersten Schiff haengt einer, falls man noch keinen hat
+		var l := Loot.make("h_turnbeutel", "Turnbeutel", 0.4, 4)
+		l.position = a.global_transform * Vector3(-0.6, 0.2, a.innen.z * 0.5)
+		level.add_child(l)
+		l.linear_velocity = a.tempo(l.global_position)
+	p.released.connect(func(l: RigidBody3D) -> void: l.set_meta("gelegt", Engine.get_physics_frames()))
+	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
+	level.angekommen.connect(func(nr: int) -> void: hud.say(level.System.ORTE[nr].name + (". " + level.anlage.PLAN[level.anlage.art].auftrag if level.anlage else ""), 9.0))
 	_anzeige = Label.new()
 	_anzeige.position = Vector2(24, 24)
 	_anzeige.add_theme_font_size_override("font_size", 16)
@@ -114,8 +126,72 @@ func rammkurs(eile: float) -> String:
 	return best.name + " hält auf dich zu. Such dir ein Loch."
 
 
+## Der Bergekorb im Heck der Schiffe nimmt an wie das Bergenetz am Wrack: halber Wert, Schiffsteile werden behalten.
 func _net() -> void:
-	pass
+	for r: Node3D in level.koerper:
+		if not r.nah or r.korb.size.x == 0.0:
+			continue
+		for l: Loot in Loot.all.duplicate():
+			# nur was man selbst hineinlegt: Ladung, die beim Rempeln hineintreibt, ist nicht verkauft
+			if Engine.get_physics_frames() - int(l.get_meta("gelegt", -9999)) > 900 and l != rucksack.beutel:
+				continue
+			if l == p.held or l.freeze or l.has_meta("sold") or l.has_meta("behalten") or not r.im_korb(l.global_position):
+				continue
+			if l == rucksack.beutel:
+				_beutel_verkaufen()
+			elif l.id == "h_turnbeutel":
+				continue
+			elif l.note != "":
+				if not l.has_meta("abgelehnt"):
+					l.set_meta("abgelehnt", true)
+					hud.say("Erinnerungsstücke kauft der Korb nicht", 3.0)
+			elif l.is_module and Hud.NEEDS.has(l.id) and l.share >= 0.75 and not hud.done.has(l.id):
+				hud.done[l.id] = true
+				l.set_meta("behalten", true)
+				hud.say(l.title + " bleibt für dein Schiff")
+			else:
+				l.set_meta("sold", true)
+				hud.credits += netzpreis(l)
+				hud.say("%s: +%d Cr" % [l.title, netzpreis(l)], 2.0)
+				var tw := l.create_tween()
+				tw.tween_property(l.mesh_i, "scale", Vector3.ONE * 0.01, 0.35)
+				tw.tween_callback(l.queue_free)
+
+
+func _beutel_verkaufen() -> void:
+	var summe := [0]
+	rucksack.leeren(func(l: Loot) -> bool:
+		if l.note != "" or Netz.FLICKT.has(l.id) or Hud.NEEDS.has(l.id):
+			return false
+		summe[0] += netzpreis(l)
+		return true)
+	if summe[0]:
+		hud.credits += summe[0]
+		hud.say("Aus dem Beutel verkauft: +%d Cr" % summe[0], 4.0)
+
+
+## Das Schiff, dessen Ladung einem gehoert: das, in dem man ist, sonst das letzte.
+func eigenes() -> Node3D:
+	if p.schiff and p.schiff.korb.size.x > 0.0 and not p.schiff.bahn.fest:
+		_eigenes = p.schiff
+	return _eigenes if is_instance_valid(_eigenes) else null
+
+
+## B: im Haendlerschiff an Bord gehen, an einer Anlage nachsehen, was fehlt.
+func operate() -> void:
+	if p.schiff and p.schiff.haendler != "" and p.schiff.drin(p.com):
+		wechseln(p.schiff.haendler)
+		return
+	if desk.has("geraet") and level.anlage and level.netz.geraete.has((desk.geraet as Netz.Geraet).name) and not (p.held is Loot):
+		var g: Netz.Geraet = desk.geraet
+		hud.say("%s %s" % [g.titel, "läuft" if g.laeuft else "steht: " + ("Batteriekern davorhalten und loslassen" if g.grund == "Fach leer" else g.grund)], 4.0)
+		return
+	super()
+
+
+func wechseln(ziel: String) -> void:
+	level.einlagern(eigenes())
+	super(ziel)
 
 
 func flare(dir: Vector3) -> void:
@@ -150,6 +226,12 @@ func _melden(dt: float) -> void:
 	var z := "Düse %d %%" % roundi(p.gas * 100.0)
 	if p.schiff:
 		z += "\nHier: " + p.schiff.titel
+	eigenes()
+	if p.schiff and p.schiff.haendler != "":
+		z += "\nB: an Bord gehen" if p.schiff.drin(p.com) else "\nHändler, hinein durch die Luke"
+	if level.anlage:
+		for q: Array in level.anlage.zeilen():
+			z += "\n%s %s" % ["●" if q[1] else "○", q[0]]
 	if p.schwere != Vector3.ZERO:
 		z += "\nAnziehung %.2f m/s²" % p.schwere.length()
 	var nah := []

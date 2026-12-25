@@ -12,7 +12,7 @@ eins() {
 		timeout 1200 "$GODOT" --headless --fixed-fps 60 --path . -s proto/probe.gd -- $1 > ".tmp/orbit_$n.log" 2>&1
 	fi
 	echo "== $1"
-	grep -E "^(mond|basis|sprung|kisten|klemm|schnitt|halt|lauf|schaden|reise|Uhrwerk|   tiefstes|   warten)|SCRIPT ERROR|at: .*(proto|main|world|player)" ".tmp/orbit_$n.log" | awk '!s[$0]++' | head -${ZEILEN:-14}
+	grep -E "^(mond|basis|graben|haeuser|aufgabe|handel|sprung|kisten|klemm|schnitt|halt|lauf|schaden|reise|Uhrwerk|   tiefstes|   warten)|SCRIPT ERROR|at: .*(proto|main|world|player)" ".tmp/orbit_$n.log" | awk '!s[$0]++' | head -${ZEILEN:-14}
 }
 export -f eins
 # Laedt ueberhaupt alles? Sonst haengt jeder Lauf bis zu seinem Zeitlimit

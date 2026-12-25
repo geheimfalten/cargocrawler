@@ -47,7 +47,7 @@ class Schiff:
 	var eile := 0.0
 	var halten := 0.0           ## 0: Kurs bis zum Treffen, sonst Besuch bis auf diesen Abstand
 	var bis := 0.0
-	var hof := 8.0              ## so nah kommen Mitfahrgelegenheiten an dieses Schiff heran, Monde haben mehr
+	var hof := 10.0              ## so nah kommen Mitfahrgelegenheiten an dieses Schiff heran, Monde haben mehr
 	var pause := 0.0
 
 var schiffe: Array[Schiff] = []
@@ -293,7 +293,7 @@ func _nach(s: Schiff, dt: float) -> void:
 		var aus := (ort - s.ziel.lage.origin).normalized()
 		hin = (aus * (6.0 + s.ziel.hof) + ort - s.lage.origin) + Vector3.UP * signf(s.lage.origin.y - ort.y + 0.01) * 8.0
 	# Besucher bremsen vor dem Ziel ab, sonst rammen sie es
-	hin = hin.normalized() * (minf(s.eile, 0.25 + maxf(0.0, g - s.halten) * 0.09) if besuch else s.eile)
+	hin = hin.normalized() * (minf(s.eile, 0.6 + maxf(0.0, g - s.halten) * 0.09) if besuch else s.eile)
 	s.schub_v += (hin + s.ziel.v - s.v).limit_length(1.0) * 0.35 * dt
 
 
