@@ -45,12 +45,15 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 
 - **Strahlbahn** (`world/cutter.gd`): Gezählt wird die Fläche, die der gezogene Strahl überstreicht. Er reicht so weit hinter die getroffene Fläche, wie das Mausrad vorgibt (0,1 bis 2 m, Start 0,5 m).
 - **Körper** (`world/slicer.gd`): Ein feines Zellgitter merkt sich, was noch zusammenhängt. Was keine Verbindung mehr hat, wird ein eigenes Teil mit anteiliger Masse, Impuls und geschlossener, glühender Schnittfläche. Angefangene Schnitte bleiben erhalten.
-- **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
+- **Massive Kerne:** Ein Kreis, der nicht durchgeht, löst einen Pfropfen so tief wie der Strahl und hinterlässt einen Krater. Geht er durch, gehören Vorder- und Rückseite zum selben Kern (`_schliessen`, `_boeden`).
+- **Lupe:** Spürt das grobe Gitter am Ende eines Zugs nichts, schaut der Schneider rund um den Schnitt noch einmal mit feinem Gitter nach (`lupe`). So fallen auch kleine Kreise aus großen Teilen.
+- **Nachgezogene Linien** rasten in der alten Schnittebene ein, sonst entstünden doppelte Schnittflächen (`_einrasten`).
+- **Wände und Hülle** (`world/wall.gd`): Schließt sich die Schnittlinie, fällt die Platte heraus. Läuft sie um eine Raumecke, gehört zu jeder Wand ein Stück. Sie fallen zusammen, sobald keines mehr an einer Nachbarwand hängt (`_wandraender`). Kollision, Sonnenlicht und Durchblick passen sich an, und was an der Platte hing, kommt mit.
 - **Systeme** fallen beim Zerschneiden aus: Der Reaktor verliert Licht und Sog, der Tank bläst Gas ab, Lampen gehen aus.
 - **Schnittformen und Schnitthilfe** (`player/cut_tool.gd`): Die Form liegt auf einer Ebene am getroffenen Teil. Der Strahl geht beim Abfahren von einem festen Punkt aus, damit sich Rechteck und Kreis sauber schließen.
 - **Löcher zählen:** Ein durchlöchertes Teil bekommt viele kleine Kollisionsformen statt einer geschlossenen Hülle. Solange es noch hängt, gilt genau das Netz.
-- **Große Teile** haben ein feineres Gitter und feste Toleranzen, damit auch ein kleiner Kreis herausfällt.
-- **Grenzen:** Die Rechnung läuft im Hintergrund und braucht je nach Teil etwa 0,1 bis 2 Sekunden. Höchstens 110 lose Stücke, danach verschwinden die kleinsten. Der ferne Asteroidengürtel ist Kulisse.
+- **Enge:** Ist die Wand näher als der gestreckte Arm, zieht der Marder ihn ein (`reach_to` in `player/player.gd`).
+- **Grenzen:** Kreise unter 12 cm Durchmesser lösen sich in großen Teilen nicht. Die Rechnung läuft im Hintergrund und braucht je nach Teil etwa 0,1 bis 3 Sekunden. Höchstens 110 lose Stücke, danach verschwinden die kleinsten. Der ferne Asteroidengürtel ist Kulisse.
 
 ## Werkzeuge
 
@@ -66,7 +69,7 @@ Nach einer Änderung neu backen (in Git Bash, im Projektordner):
     . tools/env.sh
     "$GODOT" --headless --path . -s tools/bake.gd -- items_a
 
-Offene und stark gewölbte Teile (Cockpit, `truemmer_1` bis `5`, `schubduese`, `reaktor`) brauchen danach `tools/bake_open.gd`. Nach `werft_technik` folgt `tools/bake_werft.gd`.
+Offene und stark gewölbte Teile (Cockpit, `truemmer_1` bis `5`, `schubduese`, `reaktor`) brauchen danach `tools/bake_open.gd`. Nach `werft_technik` folgt `tools/bake_werft.gd`. Zum Schluss dreht `tools/bake_wenden.gd` umgestülpte Körper um, sonst bleiben sie beim Schnitt hohl.
 
 Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/NAME.txt`, speichert seine Antwort als Modelldatei und prüft sie.
 
@@ -84,6 +87,8 @@ Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/N
 
 - `bash tools/tests.sh`: zehn Bewegungstests (Gang, Schacht, Landung, Kisten, Impuls ...), wenige Sekunden.
 - `tools/play.gd`: Ein Bot fliegt den Rundkurs und den Weg zum Crewtrakt, birgt eine Batterie, zeichnet Schnittformen, reißt Teile ab und wirft Fackeln (`rundkurs`, `basis`, `bergen`, `formen`, `reissen`, `fackel` ...).
+- `tools/schnittprobe.gd`: Härtetest für den Schneider. Jedes Modell auf neun Arten zerschneiden und nachmessen, ob die Stücke geschlossen sind und die Schnittflächen stimmen.
+- `tools/schnittorte.gd`: schwierige Stellen im Wrack (`waende`, `huelle`, `technik`, `loses`) und Schnitte mit dem echten Marder (`marder`).
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.

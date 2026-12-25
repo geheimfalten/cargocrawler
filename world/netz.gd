@@ -92,6 +92,9 @@ func _physics_process(_dt: float) -> void:
 				neu = true
 	for g: Geraet in geraete.values():
 		for f: Steckfach in g.faecher:
+			if g.koerper and not heil(g.node): # das Gestell ist zerschnitten, sein Fach haelt nichts mehr
+				neu = f.freigeben() or neu
+				continue
 			neu = f.pruefen() or neu
 		if g.frist > 0.0:
 			g.frist -= 10.0 / Engine.physics_ticks_per_second

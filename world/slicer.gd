@@ -244,6 +244,19 @@ static func sever(g: Dictionary, ws: Array, pace: Pace = null) -> int:
 	return n
 
 
+## Liegt auf diesem Keil schon eine gekappte Verbindung? Dann hat eine fruehere Bahn sie erledigt, er gehoert trotzdem dazu.
+static func beteiligt(g: Dictionary, w: Dictionary) -> bool:
+	var ea: PackedInt32Array = g.ea
+	var eb: PackedInt32Array = g.eb
+	var p: PackedVector3Array = g.p
+	var off: PackedByteArray = g.off
+	var box := (w.box as AABB).grow((g.reach as float) * 1.05)
+	for k in ea.size():
+		if off[k] and box.has_point(p[ea[k]]) and crosses(w, p[ea[k]], p[eb[k]], (g.cell as float) * 0.1):
+			return true
+	return false
+
+
 ## Anteil der Verbindungen quer zur Ebene des Keils, die noch halten.
 static func hold(g: Dictionary, w: Dictionary) -> float:
 	var ea: PackedInt32Array = g.ea
@@ -358,6 +371,12 @@ static func _shatter(tri: Array, ws: Array, eps: float) -> Array:
 
 ## Trifft die Strecke a-b (auf der Ebene) das Viereck?
 static func _touches(w: Dictionary, a: Vector3, b: Vector3, eps: float) -> bool:
+	var t := _im_viereck(w, a, b, eps)
+	return t.x <= t.y
+
+
+## Welcher Teil der Strecke a-b liegt im Viereck? (von, bis), leer wenn von > bis
+static func _im_viereck(w: Dictionary, a: Vector3, b: Vector3, eps: float) -> Vector2:
 	var t0 := 0.0
 	var t1 := 1.0
 	var n: Vector3 = w.n
@@ -371,15 +390,16 @@ static func _touches(w: Dictionary, a: Vector3, b: Vector3, eps: float) -> bool:
 		var fa := m.dot(a - q) + eps
 		var fb := m.dot(b - q) + eps
 		if fa < 0.0 and fb < 0.0:
-			return false
+			return Vector2(1.0, 0.0)
 		if fa < 0.0:
 			t0 = maxf(t0, fa / (fa - fb))
 		elif fb < 0.0:
 			t1 = minf(t1, fa / (fa - fb))
-	return t0 <= t1
+	return Vector2(t0, t1)
 
 
-static func _node_comp(g: Dictionary, comp: PackedInt32Array, ws: Array, p: Vector3) -> int:
+## Zu welchem Stueck gehoert dieser Punkt? -1: kein Knoten ohne Schnitt dazwischen gefunden (raten nimmt trotzdem den naechsten).
+static func _node_comp(g: Dictionary, comp: PackedInt32Array, ws: Array, p: Vector3, raten := false) -> int:
 	var cell: float = g.cell
 	var c := Vector3i(((p - (g.o as Vector3)) / cell).floor())
 	var ids: Dictionary = g.ids
@@ -422,10 +442,12 @@ static func _node_comp(g: Dictionary, comp: PackedInt32Array, ws: Array, p: Vect
 						bi = i
 		if bi >= 0:
 			return comp[bi]
+	if not raten:
+		return -1
 	return comp[any] if any >= 0 else 0
 
 
-## Kompletter Schnitt eines Koerpers. parts leer: er haengt noch zusammen.
+## Kompletter Schnitt eines Koerpers. parts leer: er haengt noch zusammen. g.comp sagt danach, welche Zelle zu welchem Teil gehoert.
 static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf := 0.0, pace: Pace = null) -> Array:
 	var comp := flood(g)
 	var n := 0
@@ -435,7 +457,211 @@ static func cut_solid(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf 
 		return []
 	var pick := func(p: Vector3, near: Array) -> int:
 		return _node_comp(g, comp, near, p)
-	return await divide(s, ws, n, pick, now, (g.box as AABB).get_longest_axis_size() * 1e-5, g, comp, kerf, 0, pace)
+	g["comp"] = comp
+	var parts: Array = await divide(s, ws, n, pick, now, (g.box as AABB).get_longest_axis_size() * 1e-5, g, comp, kerf, 0, pace)
+	return parts if parts.size() > 1 else []
+
+
+# --- Lupe -------------------------------------------------------------------------------------
+
+## Dreieck auf einen Quader beschneiden.
+static func _im_kasten(a: Vector3, b: Vector3, c: Vector3, box: AABB) -> PackedVector3Array:
+	var p := PackedVector3Array([a, b, c])
+	if box.has_point(a) and box.has_point(b) and box.has_point(c):
+		return p
+	for ax in 3:
+		for s: float in [1.0, -1.0]:
+			var lim := box.position[ax] if s > 0.0 else -box.end[ax]
+			var out := PackedVector3Array()
+			for i in p.size():
+				var u := p[i]
+				var v := p[(i + 1) % p.size()]
+				var du := u[ax] * s - lim
+				var dv := v[ax] * s - lim
+				if du >= 0.0:
+					out.push_back(u)
+				if (du > 0.0 and dv < 0.0) or (du < 0.0 and dv > 0.0):
+					out.push_back(u.lerp(v, du / (du - dv)))
+			p = out
+			if p.size() < 3:
+				return PackedVector3Array()
+	return p
+
+
+## Wo die Keile die Oberflaeche wirklich treffen. Leerer Quader: nirgends.
+static func treffer(v: PackedVector3Array, ws: Array, pace: Pace = null) -> AABB:
+	var out := AABB()
+	var da := false
+	var zone := AABB()
+	for k in ws.size():
+		zone = ws[k].box if k == 0 else zone.merge(ws[k].box)
+	for t in range(0, v.size(), 3):
+		if pace and t % 96 == 0 and pace.due():
+			await pace.rest()
+		var tb := AABB(v[t], Vector3.ZERO).expand(v[t + 1]).expand(v[t + 2])
+		if not zone.intersects(tb.grow(0.0001)):
+			continue
+		for w: Dictionary in ws:
+			var n: Vector3 = w.n
+			var d: float = w.d
+			var s := [n.dot(v[t]) - d, n.dot(v[t + 1]) - d, n.dot(v[t + 2]) - d]
+			if (s[0] > 0.0) == (s[1] > 0.0) and (s[1] > 0.0) == (s[2] > 0.0):
+				continue
+			var p := []
+			for i in 3:
+				var j := (i + 1) % 3
+				if (s[i] > 0.0) != (s[j] > 0.0):
+					p.push_back(v[t + i].lerp(v[t + j], s[i] / (s[i] - s[j])))
+			if p.size() != 2:
+				continue
+			var im := _im_viereck(w, p[0], p[1], 0.0) # nur der Teil der Schnittlinie, den die Bahn erreicht
+			if im.x <= im.y:
+				for i: float in [im.x, im.y]:
+					var q: Vector3 = (p[0] as Vector3).lerp(p[1], i)
+					out = out.expand(q) if da else AABB(q, Vector3.ZERO)
+					da = true
+	return out
+
+
+## Kleine Kerne in grossen Teilen: rund um den Schnitt noch einmal mit feinem Gitter nachsehen. Was dort abgetrennt ist
+## und den Rand des Ausschnitts nicht beruehrt, faellt heraus. Teil 0 ist immer der Rest. Leer: es haengt noch alles.
+## Der Ausschnitt umfasst die neuen Keile und alles, was daran anschliesst, aber keine alten Schnitte anderswo.
+static func lupe(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf: float, pace: Pace = null) -> Array:
+	var v: PackedVector3Array = s.v
+	var ort := AABB()
+	var da := false
+	for w: Dictionary in ws:
+		if not w.has("ort"):
+			w["ort"] = await treffer(v, [w], pace)
+		if w.has("neu") and (w.ort as AABB).size != Vector3.ZERO:
+			ort = ort.merge(w.ort) if da else (w.ort as AABB)
+			da = true
+		w.erase("neu")
+	if not da:
+		return []
+	for runde in 6:
+		var vorher_ := ort
+		for w: Dictionary in ws:
+			if (w.ort as AABB).size != Vector3.ZERO and (w.ort as AABB).grow(0.006).intersects(ort):
+				ort = ort.merge(w.ort)
+		if ort == vorher_:
+			break
+	var lang := ort.size
+	var kurz := lang[lang.min_axis_index()]
+	var mitte := lang.x + lang.y + lang.z - kurz - lang[lang.max_axis_index()]
+	var grob: float = g.cell
+	if mitte < 0.01:
+		return []
+	var cell := clampf(mitte / 9.0, 0.004, grob * 0.7)
+	if ort.get_longest_axis_size() / cell > 90.0:
+		return []
+	var box := ort.grow(maxf(cell * 3.0, minf(mitte * 0.5, grob)))
+	var o := box.position - Vector3.ONE * cell * 0.5
+	var ids := {}
+	var sum := PackedVector3Array()
+	var cnt := PackedInt32Array()
+	for t in range(0, v.size(), 3):
+		if pace and t % 48 == 0 and pace.due():
+			await pace.rest()
+		if not box.intersects(AABB(v[t], Vector3.ZERO).expand(v[t + 1]).expand(v[t + 2]).grow(0.0001)):
+			continue
+		var poly := _im_kasten(v[t], v[t + 1], v[t + 2], box)
+		for i in range(1, poly.size() - 1):
+			for p in samples(poly[0], poly[i], poly[i + 1], cell * 0.7):
+				var c := Vector3i(((p - o) / cell).floor())
+				var id: int = ids.get(c, -1)
+				if id < 0:
+					ids[c] = sum.size()
+					sum.push_back(p)
+					cnt.push_back(1)
+				else:
+					sum[id] += p
+					cnt[id] += 1
+		if sum.size() > 60000:
+			return []
+	if sum.is_empty():
+		return []
+	var rand := PackedByteArray()
+	rand.resize(sum.size())
+	for i in sum.size():
+		sum[i] /= cnt[i]
+		rand[i] = int(not box.grow(-cell * 1.3).has_point(sum[i]))
+	var ea := PackedInt32Array()
+	var eb := PackedInt32Array()
+	for c: Vector3i in ids:
+		var i: int = ids[c]
+		for x in range(0, 2):
+			for y in range(-1 if x else 0, 2):
+				for z in range(-1 if x or y else 1, 2):
+					var j: int = ids.get(c + Vector3i(x, y, z), -1)
+					if j >= 0:
+						ea.push_back(i)
+						eb.push_back(j)
+	var f := {"cell": cell, "reach": cell * 2.6, "o": o, "ids": ids, "p": sum, "ea": ea, "eb": eb, "off": PackedByteArray(), "box": g.box, "haupt": 0}
+	f.off.resize(ea.size())
+	# Einzelteile, die schon vorher nirgends anliegen (Schrauben, Aufschriften), an den naechsten Nachbarn binden
+	var vorher := flood(f)
+	var fest := {}
+	var klein := {}
+	for i in sum.size():
+		if rand[i]:
+			fest[vorher[i]] = true
+	for i in sum.size():
+		if not fest.has(vorher[i]):
+			if not klein.has(vorher[i]):
+				klein[vorher[i]] = []
+			if klein[vorher[i]].size() < 12:
+				klein[vorher[i]].push_back(i)
+	for k: int in klein:
+		var bd := INF
+		var bi := -1
+		var bj := -1
+		for i: int in klein[k]:
+			for j in sum.size():
+				if vorher[j] != k and sum[i].distance_squared_to(sum[j]) < bd:
+					bd = sum[i].distance_squared_to(sum[j])
+					bi = i
+					bj = j
+		if bi >= 0:
+			f.ea.push_back(bi)
+			f.eb.push_back(bj)
+			f.off.push_back(0)
+			f.reach = maxf(f.reach, sqrt(bd))
+	await sever(f, ws, pace)
+	var comp := flood(f)
+	fest = {}
+	for i in sum.size():
+		if rand[i]:
+			fest[comp[i]] = true
+	var namen := {}
+	var zahl := {}
+	for c in comp:
+		zahl[c] = zahl.get(c, 0) + 1
+	for i in comp.size():
+		var c := comp[i]
+		if fest.has(c) or zahl[c] < 4:
+			comp[i] = 0
+			continue
+		if not namen.has(c):
+			namen[c] = namen.size() + 1
+		comp[i] = namen[c]
+	if namen.is_empty():
+		return []
+	var innen := box.grow(-cell)
+	var pick := func(p: Vector3, near: Array) -> int:
+		return _node_comp(f, comp, near, p) if innen.has_point(p) else 0
+	var parts: Array = await divide(s, ws, namen.size() + 1, pick, now, (g.box as AABB).get_longest_axis_size() * 1e-5, f, comp, kerf, 0, pace)
+	if parts.size() < 2 or (parts[0].v as PackedVector3Array).is_empty():
+		return []
+	# Bahnen, die nur diesen Kern umschliessen, sind erledigt
+	for k in range(1, parts.size()):
+		var kern := AABB((parts[k].v as PackedVector3Array)[0], Vector3.ZERO)
+		for p: Vector3 in parts[k].v:
+			kern = kern.expand(p)
+		for w: Dictionary in ws:
+			if (w.ort as AABB).size != Vector3.ZERO and kern.grow(cell * 2.0).encloses(w.ort):
+				w["fertig"] = true
+	return parts
 
 
 ## Verteilt alle Dreiecke auf n Teile und verschliesst die Schnittflaechen.
@@ -449,7 +675,14 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 	var wd := PackedFloat32Array()
 	var wb: Array[AABB] = []
 	var margin: float = g.cell * 1.9 if g.size() else eps * 40.0
+	var blatt := PackedInt32Array() # Keile in derselben Ebene teilen sich eine Schnittflaeche
 	for w: Dictionary in ws:
+		var gleich := -1
+		for k in blatt.size():
+			if blatt[k] == k and (ws[k].n as Vector3) == (w.n as Vector3) and ws[k].d == w.d:
+				gleich = k
+				break
+		blatt.push_back(gleich if gleich >= 0 else blatt.size())
 		edges.push_back([])
 		wn.push_back(w.n)
 		wd.push_back(w.d)
@@ -465,6 +698,7 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 	var back := {}           # [Teil, Ecke] -> Rueckzug fuer die Schnittfuge
 	var plain: Array[PackedInt32Array] = []
 	plain.resize(n)
+	var unklar := [] # [Ecken, Keile, Nummern der Keile, Nummer im Original oder -1]
 	for t in range(0, v.size(), 3):
 		if pace and t % 24 == 0 and pace.due():
 			await pace.rest()
@@ -486,7 +720,9 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 			if not wb[k].intersects(tb):
 				continue
 			if maxf(absf(sa), maxf(absf(sb), absf(sc))) < eps * 2.0:
-				continue # liegt schon in dieser Ebene (fertige Schnittflaeche)
+				for q: Array in [[a, b], [b, c], [c, a]]: # liegt schon in dieser Ebene: dort ist zu
+					edges[blatt[k]].push_back([-1, q[0], q[1], 0.0, Vector3.ZERO])
+				continue
 			near.push_back(ws[k])
 			ni.push_back(k)
 			if minf(sa, minf(sb, sc)) < eps * 2.0 and maxf(sa, maxf(sb, sc)) > -eps * 2.0:
@@ -500,32 +736,83 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 					q = comp[id]
 			if q < 0:
 				q = pick.call(m, near)
-			plain[q].push_back(t)
+			if q < 0:
+				unklar.push_back([[a, b, c], near, ni, t])
+			else:
+				plain[q].push_back(t)
 			continue
 		for f: Array in _shatter([_corner(s, t), _corner(s, t + 1), _corner(s, t + 2)], near, eps):
 			var m: Vector3 = (f[0][0] + f[1][0] + f[2][0]) / 3.0
 			var q: int = pick.call(m, near)
-			var o: Dictionary = parts[q]
-			for x: Array in f:
-				if kerf > 0.0:
-					rim[q].push_back((o.v as PackedVector3Array).size())
-				o.v.push_back(x[0])
-				o.n.push_back((x[1] as Vector3).normalized())
-				o.c.push_back(x[2])
-				o.uv.push_back(x[3])
-				o.uv2.push_back(x[4])
-			var fn: Vector3 = (f[2][0] - f[0][0]).cross(f[1][0] - f[0][0])
-			for k in near.size():
-				var nn := wn[ni[k]]
-				var dd := wd[ni[k]]
-				var side := nn.dot(m) - dd
-				if absf(side) < eps * 0.2:
-					continue
-				for i in 3:
-					var p0: Vector3 = f[i][0]
-					var p1: Vector3 = f[(i + 1) % 3][0]
-					if absf(nn.dot(p0) - dd) < eps * 2.0 and absf(nn.dot(p1) - dd) < eps * 2.0 and p0.distance_squared_to(p1) > eps * eps:
-						edges[ni[k]].push_back([q, p0, p1, 1.0 if side > 0.0 else -1.0, fn])
+			if q < 0:
+				unklar.push_back([f, near, ni, -1])
+				continue
+			_zuteilen(f, q, m, ni, blatt, wn, wd, parts, rim, edges, eps, kerf)
+	if unklar.size():
+		_klaeren(unklar, v, plain, parts, rim, edges, blatt, wn, wd, eps, kerf, g, comp)
+	var gruppen := [] # Keile je Ebene
+	for k in ws.size():
+		gruppen.push_back([])
+	for k in ws.size():
+		gruppen[blatt[k]].push_back(ws[k])
+	var linien := {}
+	var haupt := 0
+	if g.size():
+		var gross := PackedInt32Array()
+		gross.resize(n)
+		for q in comp:
+			gross[q] += 1
+		for k in n:
+			if gross[k] > gross[haupt]:
+				haupt = k
+		haupt = g.get("haupt", haupt)
+	if n > 2 and g.size(): # Vorder- und Rueckseite eines Kerns gehoeren zusammen, dazwischen ist Material
+		var paare := []
+		for k in ws.size():
+			await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, paare)
+		var neu := PackedInt32Array(range(n))
+		for q: Array in paare:
+			if q[0] == haupt or q[1] == haupt:
+				continue
+			var a := neu[q[0]]
+			var b := neu[q[1]]
+			for k in n:
+				if neu[k] == a:
+					neu[k] = b
+		var namen := {}
+		for k in n:
+			if not namen.has(neu[k]):
+				namen[neu[k]] = namen.size()
+		if namen.size() < n:
+			var zusammen := []
+			var rim2: Array[PackedInt32Array] = []
+			var plain2: Array[PackedInt32Array] = []
+			rim2.resize(namen.size())
+			plain2.resize(namen.size())
+			for k in namen.size():
+				zusammen.push_back({"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "uv2": PackedVector2Array()})
+			for k in n:
+				var z: int = namen[neu[k]]
+				for i in rim[k]:
+					rim2[z].push_back(i + (zusammen[z].v as PackedVector3Array).size())
+				plain2[z].append_array(plain[k])
+				for key: String in ["v", "n", "c", "uv", "uv2"]:
+					zusammen[z][key].append_array(parts[k][key])
+			for liste: Array in edges:
+				for e: Array in liste:
+					if e[0] >= 0:
+						e[0] = namen[neu[e[0]]]
+			for i in comp.size():
+				comp[i] = namen[neu[comp[i]]]
+			haupt = namen[neu[haupt]]
+			g["comp"] = comp
+			parts = zusammen
+			rim = rim2
+			plain = plain2
+			n = parts.size()
+			back.clear()
+			if n < 2:
+				return parts
 	# unberuehrte Dreiecke im Block kopieren
 	var sn: PackedVector3Array = s.n
 	var sc_: PackedColorArray = s.c
@@ -552,8 +839,10 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 		o.c.append_array(pc)
 		o.uv.append_array(pu)
 		o.uv2.append_array(pw)
+	var boden := []
 	for k in ws.size():
-		await _caps(parts, edges[k], ws[k], now, eps, kerf, back, kerf_from, pace)
+		await _caps(parts, edges[k], k, gruppen, linien, haupt, v, now, eps, kerf, back, kerf_from, pace, null, boden)
+	_boeden(parts, boden, now, eps, back)
 	# Schnittfuge: nur Ecken, an denen wirklich zwei Stuecke aneinandergrenzen, weichen zurueck
 	if back.size():
 		for k in n:
@@ -567,50 +856,158 @@ static func divide(s: Dictionary, ws: Array, n: int, pick: Callable, now: float,
 	return parts
 
 
-## Schnittflaechen: Randkanten beider Seiten einsammeln, orientieren und fuellen.
-static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0, pace: Pace = null) -> void:
+## Ein Dreieck in sein Stueck legen und merken, welche seiner Kanten auf einer Schnittebene liegen.
+static func _zuteilen(f: Array, q: int, m: Vector3, ni: PackedInt32Array, blatt: PackedInt32Array, wn: PackedVector3Array, wd: PackedFloat32Array, parts: Array, rim: Array[PackedInt32Array], edges: Array, eps: float, kerf: float) -> void:
+	var o: Dictionary = parts[q]
+	for x: Array in f:
+		if kerf > 0.0:
+			rim[q].push_back((o.v as PackedVector3Array).size())
+		o.v.push_back(x[0])
+		o.n.push_back((x[1] as Vector3).normalized())
+		o.c.push_back(x[2])
+		o.uv.push_back(x[3])
+		o.uv2.push_back(x[4])
+	var fn: Vector3 = (f[2][0] - f[0][0]).cross(f[1][0] - f[0][0])
+	var schon := PackedInt32Array()
+	for k in ni:
+		if schon.has(blatt[k]):
+			continue
+		schon.push_back(blatt[k])
+		var nn := wn[k]
+		var dd := wd[k]
+		var side := nn.dot(m) - dd
+		if absf(side) < eps * 0.2:
+			continue
+		for i in 3:
+			var p0: Vector3 = f[i][0]
+			var p1: Vector3 = f[(i + 1) % 3][0]
+			if absf(nn.dot(p0) - dd) < eps * 2.0 and absf(nn.dot(p1) - dd) < eps * 2.0 and p0.distance_squared_to(p1) > eps * eps:
+				edges[blatt[k]].push_back([q, p0, p1, 1.0 if side > 0.0 else -1.0, fn])
+
+
+static func _kante(a: Vector3, b: Vector3, snap: float) -> Array:
+	var u := Vector3i((a / snap).round())
+	var w := Vector3i((b / snap).round())
+	return [u, w] if u < w else [w, u]
+
+
+## Duenne Scheiben haben oft keine eigene Gitterzelle. Ihre Dreiecke uebernehmen das Stueck von dem Nachbarn, mit dem sie
+## eine Kante teilen, die nicht auf einem Schnitt liegt.
+static func _klaeren(unklar: Array, v: PackedVector3Array, plain: Array[PackedInt32Array], parts: Array, rim: Array[PackedInt32Array], edges: Array, blatt: PackedInt32Array, wn: PackedVector3Array, wd: PackedFloat32Array, eps: float, kerf: float, g: Dictionary, comp: PackedInt32Array) -> void:
+	var snap := eps * 6.0
+	var wer := {} # Kante -> unklare Dreiecke
+	var kanten := []
+	for i in unklar.size():
+		var f: Array = unklar[i][0]
+		var p := [f[0], f[1], f[2]] if unklar[i][3] >= 0 else [f[0][0], f[1][0], f[2][0]]
+		var hier := []
+		for j in 3:
+			var a: Vector3 = p[j]
+			var b: Vector3 = p[(j + 1) % 3]
+			var auf := false
+			for k: int in unklar[i][2]:
+				auf = auf or absf(wn[k].dot(a) - wd[k]) < eps * 2.0 and absf(wn[k].dot(b) - wd[k]) < eps * 2.0
+			if auf:
+				continue
+			var key := _kante(a, b, snap)
+			hier.push_back(key)
+			if not wer.has(key):
+				wer[key] = []
+			wer[key].push_back(i)
+		kanten.push_back(hier)
+	var teil := PackedInt32Array()
+	teil.resize(unklar.size())
+	teil.fill(-1)
+	var todo := PackedInt32Array()
+	for q in parts.size():
+		var pv: PackedVector3Array = parts[q].v
+		for quelle: Array in [[pv, range(0, pv.size(), 3)], [v, plain[q]]]:
+			var qv: PackedVector3Array = quelle[0]
+			for t: int in quelle[1]:
+				for j in 3:
+					var key := _kante(qv[t + j], qv[t + (j + 1) % 3], snap)
+					if wer.has(key):
+						for i: int in wer[key]:
+							if teil[i] < 0:
+								teil[i] = q
+								todo.push_back(i)
+	while todo.size():
+		var i := todo[todo.size() - 1]
+		todo.remove_at(todo.size() - 1)
+		for key: Array in kanten[i]:
+			for j: int in wer[key]:
+				if teil[j] < 0:
+					teil[j] = teil[i]
+					todo.push_back(j)
+	for i in unklar.size():
+		var u: Array = unklar[i]
+		var f: Array = u[0]
+		var m: Vector3 = (f[0] + f[1] + f[2]) / 3.0 if u[3] >= 0 else (f[0][0] + f[1][0] + f[2][0]) / 3.0
+		var q := teil[i]
+		if q < 0:
+			q = _node_comp(g, comp, u[1], m, true)
+		if u[3] >= 0:
+			plain[q].push_back(u[3])
+		else:
+			_zuteilen(f, q, m, u[2], blatt, wn, wd, parts, rim, edges, eps, kerf)
+
+
+## Schnittflaechen: Randkanten beider Seiten einsammeln, orientieren, an den Knicken schliessen und fuellen.
+## paare != null: nur nachsehen, welche Teile durch Material verbunden sind. boden sammelt die Kanten am Grund blinder Schnitte.
+static func _caps(parts: Array, edges: Array, k: int, gruppen: Array, linien: Dictionary, haupt: int, ganz: PackedVector3Array, now: float, eps: float, kerf := 0.0, back := {}, kerf_from := 0, pace: Pace = null, paare: Variant = null, boden: Array = []) -> void:
 	if edges.is_empty():
 		return
+	var w: Dictionary = gruppen[k][0]
 	var n: Vector3 = w.n
 	var ux := MeshKit.basis_y(n).x
 	var uy := n.cross(ux)
 	var snap := eps * 6.0
+	edges = _stossen(edges, snap)
 	# gleiche Kante auf beiden Seiten im selben Teil: dort ist nichts offen
 	var seen := {}
+	var zu := {} # Kanten fertiger Flaechen in dieser Ebene: innen zaehlen sie doppelt, nur ihr Umriss bleibt
 	for e: Array in edges:
 		var a := Vector3i((e[1] / snap).round())
 		var b := Vector3i((e[2] / snap).round())
+		if e[0] < 0:
+			var z := [a, b] if a < b else [b, a]
+			zu[z] = not zu.get(z, false)
+			continue
 		var key := [e[0], a, b] if a < b else [e[0], b, a]
 		var m: int = seen.get(key, 0)
 		seen[key] = m | (1 if e[3] > 0.0 else 2)
-	for part in parts.size():
-		for side: float in [1.0, -1.0]:
-			if pace and true and pace.due():
-				await pace.rest()
-			var seg := []
-			for e: Array in edges:
-				if e[0] != part or e[3] != side:
-					continue
-				var a := Vector3i((e[1] / snap).round())
-				var b := Vector3i((e[2] / snap).round())
-				if seen[[part, a, b] if a < b else [part, b, a]] == 3:
-					continue
-				var pa: Vector3 = e[1]
-				var pb: Vector3 = e[2]
-				if kerf > 0.0 and part >= kerf_from:
-					for key: Array in [[part, a], [part, b]]:
-						var had: Vector3 = back.get(key, Vector3.ZERO)
-						if had.dot(n * side) < kerf * 0.5:
-							back[key] = had + n * side * kerf
-				# Material liegt links der Kante
-				if n.cross(pb - pa).dot(e[4]) > 0.0:
-					var h := pa
-					pa = pb
-					pb = h
-				seg.push_back([Vector2(ux.dot(pa), uy.dot(pa)), Vector2(ux.dot(pb), uy.dot(pb))])
+	for side: float in [1.0, -1.0]:
+		if pace and pace.due():
+			await pace.rest()
+		var segs := {}
+		for e: Array in edges:
+			if e[3] != side:
+				continue
+			var part: int = e[0]
+			var a := Vector3i((e[1] / snap).round())
+			var b := Vector3i((e[2] / snap).round())
+			if seen[[part, a, b] if a < b else [part, b, a]] == 3 or zu.get([a, b] if a < b else [b, a], false):
+				continue
+			var pa: Vector3 = e[1]
+			var pb: Vector3 = e[2]
+			if paare == null and kerf > 0.0 and part >= kerf_from:
+				for key: Array in [[part, a], [part, b]]:
+					_weichen(back, key, n * side * kerf)
+			# Material liegt links der Kante
+			if n.cross(pb - pa).dot(e[4]) > 0.0:
+				var h := pa
+				pa = pb
+				pb = h
+			if not segs.has(part):
+				segs[part] = []
+			segs[part].push_back([Vector2(ux.dot(pa), uy.dot(pa)), Vector2(ux.dot(pb), uy.dot(pb))])
+		_schliessen(segs, k, side, gruppen, linien, haupt, ganz, ux, uy, snap, paare, boden)
+		if paare != null:
+			continue
+		for part: int in segs:
+			var seg: Array = segs[part]
 			if seg.size() < 2:
 				continue
-			_close(seg, snap)
 			var base := n * ((w.d as float) + (side * kerf if part >= kerf_from else 0.0))
 			var nn := -n * side
 			var o: Dictionary = parts[part]
@@ -619,6 +1016,398 @@ static func _caps(parts: Array, edges: Array, w: Dictionary, now: float, eps: fl
 					await pace.rest()
 				_cap_tri(o, base, ux, uy, z[0], z[1], z[2], nn, now)
 				_cap_tri(o, base, ux, uy, z[0], z[2], z[3], nn, now)
+
+
+## Auf einer Seite des Schnitts kann ein Dreieck ueber den Knick hinausreichen, auf der anderen ist es dort geteilt. Wo ein
+## Teil auf beiden Seiten liegt, werden die Kanten an den Ecken der Gegenseite geteilt: dann heben sie sich genau auf.
+static func _stossen(edges: Array, snap: float) -> Array:
+	for runde in 2:
+		var seen := {}
+		var keys := []
+		for e: Array in edges:
+			if e[0] < 0:
+				keys.push_back(null)
+				continue
+			var key := [e[0], _kante(e[1], e[2], snap)]
+			keys.push_back(key)
+			seen[key] = (seen.get(key, 0) as int) | (1 if e[3] > 0.0 else 2)
+		var seiten := {}
+		for i in edges.size():
+			if keys[i] != null and seen[keys[i]] != 3:
+				seiten[edges[i][0]] = (seiten.get(edges[i][0], 0) as int) | seen[keys[i]]
+		var ecken := {}
+		for i in edges.size():
+			if keys[i] != null and seen[keys[i]] != 3 and seiten[edges[i][0]] == 3:
+				for p: Vector3 in [edges[i][1], edges[i][2]]:
+					ecken[[edges[i][0], Vector3i((p / snap).round())]] = p
+		if ecken.is_empty() or ecken.size() > 500:
+			return edges
+		var je_teil := {}
+		for key: Array in ecken:
+			if not je_teil.has(key[0]):
+				je_teil[key[0]] = PackedVector3Array()
+			je_teil[key[0]].push_back(ecken[key])
+		var out := []
+		var geteilt := false
+		for i in edges.size():
+			var e: Array = edges[i]
+			if keys[i] == null or seen[keys[i]] == 3 or not je_teil.has(e[0]):
+				out.push_back(e)
+				continue
+			var a: Vector3 = e[1]
+			var b: Vector3 = e[2]
+			var l := a.distance_to(b)
+			var d := (b - a) / maxf(l, 1e-9)
+			var orte := []
+			for p: Vector3 in je_teil[e[0]]:
+				var t := d.dot(p - a)
+				if t > snap * 1.5 and t < l - snap * 1.5 and (a + d * t).distance_squared_to(p) < snap * snap * 4.0:
+					orte.push_back([t, p])
+			if orte.is_empty():
+				out.push_back(e)
+				continue
+			geteilt = true
+			orte.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+			orte.push_back([l, b])
+			for q: Array in orte:
+				if a.distance_to(q[1]) > snap:
+					out.push_back([e[0], a, q[1], e[3], e[4]])
+				a = q[1]
+		edges = out
+		if not geteilt:
+			break
+	return edges
+
+
+static func _weichen(back: Dictionary, key: Array, weg: Vector3) -> void:
+	var had: Vector3 = back.get(key, Vector3.ZERO)
+	if had.dot(weg) < weg.length_squared() * 0.5:
+		back[key] = had + weg
+
+
+## Schnittgerade zweier Schnittebenen und der Abschnitt, den beide Bahnen wirklich erreichen: [Punkt, Richtung, von, bis]
+static func _linie(a: Array, b: Array) -> Array:
+	var n1: Vector3 = a[0].n
+	var n2: Vector3 = b[0].n
+	var d := n1.cross(n2)
+	var l := d.length()
+	var p := Vector3.ZERO
+	var dir := Vector3.ZERO
+	if l > 0.002:
+		dir = d / l
+		p = (n2.cross(d) * (a[0].d as float) + d.cross(n1) * (b[0].d as float)) / (l * l)
+	else: # fast dieselbe Ebene: der Knick liegt am gemeinsamen Strahl
+		var bd := INF
+		for x: Dictionary in a:
+			for y: Dictionary in b:
+				for q: Array in [[x.q[0], x.q[1], y.q[3], y.q[2]], [x.q[3], x.q[2], y.q[0], y.q[1]]]:
+					var weit := (q[0] as Vector3).distance_to(q[2]) + (q[1] as Vector3).distance_to(q[3])
+					if weit < bd:
+						bd = weit
+						p = q[0]
+						dir = ((q[1] - q[0]) as Vector3).normalized()
+	var von := -INF
+	var bis := INF
+	for liste: Array in [a, b]:
+		var lo := INF
+		var hi := -INF
+		for x: Dictionary in liste:
+			var t0 := -INF
+			var t1 := INF
+			var gross := ((x.q[1] - x.q[0]) as Vector3).length()
+			for k in 4:
+				var q: Vector3 = x.q[k]
+				var e: Vector3 = (x.q[(k + 1) % 4] as Vector3) - q
+				if e.length() < 1e-7:
+					continue
+				var m := (x.n as Vector3).cross(e) / e.length()
+				var f := m.dot(p - q) + gross * 0.004
+				var s := m.dot(dir)
+				if absf(s) < 1e-6:
+					if f < 0.0:
+						t1 = -INF
+				elif s > 0.0:
+					t0 = maxf(t0, -f / s)
+				else:
+					t1 = minf(t1, -f / s)
+			if t0 < t1:
+				lo = minf(lo, t0)
+				hi = maxf(hi, t1)
+		if lo < hi:
+			von = maxf(von, lo)
+			bis = minf(bis, hi)
+	return [p, dir, von, bis] if von < bis and is_finite(von) and is_finite(bis) else []
+
+
+## Liegt gleich hinter p in Richtung d Material? Zaehlt, wie oft der Weg nach draussen Flaechen durchstoesst.
+static func _massiv(ganz: PackedVector3Array, p: Vector3, d: Vector3, eps: float) -> bool:
+	var dir := (d + Vector3(0.0013, 0.0021, -0.0017)).normalized()
+	var o := p + d * eps * 60.0
+	var wind := 0
+	for t in range(0, ganz.size(), 3):
+		if Geometry3D.ray_intersects_triangle(o, dir, ganz[t], ganz[t + 1], ganz[t + 2]) != null:
+			wind += 1 if (ganz[t + 2] - ganz[t]).cross(ganz[t + 1] - ganz[t]).dot(dir) > 0.0 else -1
+	return wind > 0
+
+
+## Der Umriss einer Schnittflaeche ist dort offen, wo die Bahn auf eine andere Ebene abknickt. Alle offenen Enden an einem
+## Knick liegen auf der Schnittgeraden beider Ebenen; an ihr entlang wechseln sich Eintritt und Austritt ab. Fehlt der
+## Austritt, reicht das Material tiefer als der Strahl: dann endet die Flaeche an der Strahlspitze.
+static func _schliessen(segs: Dictionary, k: int, side: float, gruppen: Array, linien: Dictionary, haupt: int, ganz: PackedVector3Array, ux: Vector3, uy: Vector3, snap: float, paare: Variant, boden: Array) -> void:
+	var n: Vector3 = gruppen[k][0].n
+	var fuss := n * (gruppen[k][0].d as float)
+	var rest := {}
+	var je_linie := {}
+	for part: int in segs:
+		rest[part] = []
+		var bal := {}
+		for s: Array in segs[part]:
+			for q: Array in [[s[0], -1, s[1]], [s[1], 1, s[0]]]:
+				var key := Vector2i((q[0] / snap).round())
+				var had: Array = bal.get(key, [0, q[0], q[2]])
+				bal[key] = [had[0] + q[1], q[0], q[2]]
+		for key: Vector2i in bal:
+			var q: Array = bal[key]
+			for i in absi(q[0]):
+				var p3 := ux * (q[1] as Vector2).x + uy * (q[1] as Vector2).y + fuss
+				var am := -1
+				var nah := snap * 1.5
+				for j in gruppen.size():
+					if j == k or gruppen[j].is_empty():
+						continue
+					var weit := absf((gruppen[j][0].n as Vector3).dot(p3) - (gruppen[j][0].d as float))
+					if weit < nah:
+						var g := [mini(j, k), maxi(j, k)]
+						if not linien.has(g):
+							linien[g] = _linie(gruppen[g[0]], gruppen[g[1]])
+						var l: Array = linien[g]
+						if l.is_empty():
+							continue
+						var wo := (l[1] as Vector3).dot(p3 - l[0])
+						if wo < l[2] - snap * 60.0 or wo > l[3] + snap * 60.0:
+							continue
+						nah = weit
+						am = j
+				var ev := [0.0, signi(q[0]), part, q[1], q[2], p3]
+				if am < 0:
+					rest[part].push_back(ev)
+					continue
+				var l: Array = linien[[mini(am, k), maxi(am, k)]]
+				ev[0] = (l[1] as Vector3).dot(p3 - l[0])
+				if not je_linie.has(am):
+					je_linie[am] = []
+				je_linie[am].push_back(ev)
+	var aus := {}
+	var ein := {}
+	var uebrig := [] # [Ereignis, Schnittgerade, Laufrichtung]
+	for j: int in je_linie:
+		var l: Array = linien[[mini(j, k), maxi(j, k)]]
+		var dir := Vector2(ux.dot(l[1]), uy.dot(l[1]))
+		var links := 0.0
+		for e: Array in je_linie[j]:
+			links += signf(dir.cross(e[4] - e[3]))
+		var lauf := 1.0 if links >= 0.0 else -1.0 # so herum liegt das Material links
+		var liste: Array = je_linie[j]
+		liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] * lauf < b[0] * lauf)
+		var stapel := []
+		var offen := []
+		for e: Array in liste:
+			if e[1] > 0:
+				stapel.push_back(e)
+				continue
+			var wer := stapel.size() - 1
+			for i in stapel.size():
+				if stapel[i][2] == e[2]:
+					wer = i
+			if wer < 0:
+				offen.push_back(e)
+				continue
+			var o: Array = stapel[wer]
+			stapel.remove_at(wer)
+			if o[2] == e[2]:
+				if (o[3] as Vector2).distance_squared_to(e[3]) > snap * snap:
+					segs[o[2]].push_back([o[3], e[3]])
+			elif paare != null:
+				(paare as Array).push_back([o[2], e[2]])
+			else: # die Rueckseite gehoert noch zum Rest: der Kern endet genau dort
+				segs[o[2]].push_back([o[3], e[3]])
+				_merken(aus, o[2], [e[3], e[5]])
+				_merken(ein, e[2], [e[3], e[5]])
+		for e: Array in stapel + offen:
+			uebrig.push_back([e, l, (l[1] as Vector3) * (lauf if e[1] > 0 else -lauf)])
+	# Dicht beieinander liegende Knicke: vorn endet der Umriss am einen, hinten am andern. Was sich in Strahlrichtung
+	# gegenueberliegt, gehoert zusammen.
+	for i in uebrig.size():
+		var e: Array = uebrig[i][0]
+		if e[1] <= 0:
+			continue
+		var best := -1
+		var bd := INF
+		for j in uebrig.size():
+			var f: Array = uebrig[j][0]
+			if f[1] >= 0 or f[2] != e[2] and paare == null:
+				continue
+			var weg: Vector3 = f[5] - e[5]
+			var weit := weg.length()
+			if weit < bd and weit > snap and weg.dot(uebrig[i][2]) > weit * 0.94:
+				bd = weit
+				best = j
+		if best >= 0:
+			var f: Array = uebrig[best][0]
+			if f[2] == e[2]:
+				segs[e[2]].push_back([e[3], f[3]])
+			elif paare != null:
+				(paare as Array).push_back([e[2], f[2]])
+			e[1] = 0
+			f[1] = 0
+	if paare != null:
+		return
+	for q: Array in uebrig:
+		var e: Array = q[0]
+		if e[1] == 0:
+			continue
+		var l: Array = q[1]
+		var d: Vector3 = q[2]
+		var ende: float = l[3] if d.dot(l[1]) > 0.0 else l[2]
+		var tief := (ende - (e[0] as float)) * signf(d.dot(l[1]))
+		var p3: Vector3 = (l[0] as Vector3) + (l[1] as Vector3) * ende
+		# nur wenn die Strahlspitze wirklich im Material steckt, endet der Schnitt dort blind
+		if tief < snap * 4.0 or not _massiv(ganz, e[5], d, snap / 6.0) or not _massiv(ganz, p3, d, 0.0) or not _massiv(ganz, p3, -d, 0.0):
+			rest[e[2]].push_back(e)
+			continue
+		var p2 := Vector2(ux.dot(p3), uy.dot(p3))
+		segs[e[2]].push_back([e[3], p2] if e[1] > 0 else [p2, e[3]])
+		_merken(aus if e[1] > 0 else ein, e[2], [p2, p3])
+	for part: int in segs:
+		var a: Array = aus.get(part, [])
+		var b: Array = ein.get(part, [])
+		while a.size() and b.size():
+			var q: Array = a.pop_back()
+			var bi := 0
+			for i in b.size():
+				if (q[0] as Vector2).distance_squared_to(b[i][0]) < (q[0] as Vector2).distance_squared_to(b[bi][0]):
+					bi = i
+			var z: Array = b[bi]
+			b.remove_at(bi)
+			segs[part].push_back([q[0], z[0]])
+			boden.push_back([part, q[1], z[1], n * side] if side > 0.0 else [part, z[1], q[1], n * side])
+		for q: Array in a:
+			rest[part].push_back([0.0, 1, part, q[0]])
+		for q: Array in b:
+			rest[part].push_back([0.0, -1, part, q[0]])
+		# uebrig bleibt, was an keinem Knick liegt: mit dem naechsten Punkt verbinden
+		var liste: Array = rest[part]
+		for e: Array in liste:
+			if e[1] <= 0:
+				continue
+			var bi := -1
+			var bd := INF
+			for i in liste.size():
+				if liste[i][1] < 0:
+					var d := (e[3] as Vector2).distance_squared_to(liste[i][3])
+					if d < bd:
+						bd = d
+						bi = i
+			if bi >= 0:
+				if bd > snap * snap:
+					segs[part].push_back([e[3], liste[bi][3]])
+				liste[bi][1] = 0
+
+
+static func _merken(in_: Dictionary, part: int, was: Array) -> void:
+	if not in_.has(part):
+		in_[part] = []
+	in_[part].push_back(was)
+
+
+## Grund eines Schnitts, der nicht durchgeht: die Kanten an der Strahlspitze zu Ringen legen und fuellen.
+static func _boeden(parts: Array, boden: Array, now: float, eps: float, back: Dictionary) -> void:
+	var snap := eps * 6.0
+	var fuge := {}
+	for e: Array in boden: # an jeder Ecke stossen zwei Schnittflaechen zusammen, beide weichen zurueck
+		for p: Vector3 in [e[1], e[2]]:
+			_weichen(fuge, [e[0], Vector3i((p / (snap * 20.0)).round())], e[3] * minf(0.006, eps * 1200.0) if back.size() else Vector3.ZERO)
+	# Kanten zu Ketten verbinden, offene Ketten desselben Teils mit dem naechsten Anfang schliessen
+	var offen := boden.duplicate()
+	var ketten := []
+	while offen.size():
+		var e: Array = offen.pop_back()
+		var kette := [e[1], e[2]]
+		var weiter := true
+		while weiter:
+			weiter = false
+			for i in offen.size():
+				if offen[i][0] != e[0]:
+					continue
+				if (offen[i][1] as Vector3).distance_to(kette[-1]) < snap * 20.0:
+					kette.push_back(offen[i][2])
+				elif (offen[i][2] as Vector3).distance_to(kette[0]) < snap * 20.0:
+					kette.push_front(offen[i][1])
+				else:
+					continue
+				offen.remove_at(i)
+				weiter = true
+				break
+		ketten.push_back([e[0], kette])
+	var ringe := []
+	while ketten.size():
+		var k: Array = ketten.pop_back()
+		while true:
+			var ende: Vector3 = k[1][-1]
+			var bd := ende.distance_to(k[1][0])
+			var bi := -1
+			for i in ketten.size():
+				if ketten[i][0] == k[0] and ende.distance_to(ketten[i][1][0]) < bd:
+					bd = ende.distance_to(ketten[i][1][0])
+					bi = i
+			if bi < 0:
+				break
+			(k[1] as Array).append_array(ketten[bi][1])
+			ketten.remove_at(bi)
+		ringe.push_back(k)
+	for e: Array in ringe:
+		var ring := PackedVector3Array()
+		for p: Vector3 in e[1]:
+			if ring.is_empty() or ring[-1].distance_to(p) > snap * 20.0:
+				ring.push_back(p)
+		if ring.size() > 1 and ring[0].distance_to(ring[-1]) < snap * 20.0:
+			ring.remove_at(ring.size() - 1)
+		if ring.size() < 3:
+			continue
+		var c := Vector3.ZERO
+		for i in ring.size():
+			ring[i] += fuge.get([e[0], Vector3i((ring[i] / (snap * 20.0)).round())], Vector3.ZERO)
+			c += ring[i] / ring.size()
+		var nn := Vector3.ZERO
+		for i in ring.size():
+			nn += (ring[i] - c).cross(ring[(i + 1) % ring.size()] - c)
+		if nn.length_squared() < 1e-14:
+			continue
+		nn = nn.normalized()
+		var ux := MeshKit.basis_y(nn).x
+		var uy := nn.cross(ux)
+		var flach := PackedVector2Array()
+		for p in ring:
+			flach.push_back(Vector2(ux.dot(p - c), uy.dot(p - c)))
+		var tri := Geometry2D.triangulate_polygon(flach)
+		var o: Dictionary = parts[e[0]]
+		if tri.is_empty(): # verschlungener Ring: Faecher um die Mitte
+			for i in ring.size():
+				_boden_tri(o, c, ring[i], ring[(i + 1) % ring.size()], nn, now)
+		for i in range(0, tri.size(), 3):
+			_boden_tri(o, ring[tri[i]], ring[tri[i + 1]], ring[tri[i + 2]], nn, now)
+
+
+static func _boden_tri(o: Dictionary, a: Vector3, b: Vector3, c: Vector3, nn: Vector3, now: float) -> void:
+	var g := (b - a).cross(c - a)
+	if g.length_squared() < 1e-20:
+		return
+	for q: Vector3 in ([a, c, b] if g.dot(nn) > 0.0 else [a, b, c]):
+		o.v.push_back(q)
+		o.n.push_back(nn)
+		o.c.push_back(Color(0.23, 0.24, 0.26))
+		o.uv.push_back(Vector2(CAP, 0))
+		o.uv2.push_back(Vector2(now, 0.6))
 
 
 static func _cap_tri(o: Dictionary, base: Vector3, ux: Vector3, uy: Vector3, a: Vector2, b: Vector2, c: Vector2, nn: Vector3, now: float) -> void:
@@ -634,33 +1423,6 @@ static func _cap_tri(o: Dictionary, base: Vector3, ux: Vector3, uy: Vector3, a: 
 		o.c.push_back(Color(0.23, 0.24, 0.26))
 		o.uv.push_back(Vector2(CAP, 0))
 		o.uv2.push_back(Vector2(now, 0.6))
-
-
-## Offene Enden (dort knickt der Schnitt auf den naechsten Keil) gerade verbinden.
-static func _close(seg: Array, snap: float) -> void:
-	var bal := {}
-	for s: Array in seg:
-		var a := Vector2i((s[0] / snap).round())
-		var b := Vector2i((s[1] / snap).round())
-		bal[a] = [bal.get(a, [0])[0] - 1, s[0]]
-		bal[b] = [bal.get(b, [0])[0] + 1, s[1]]
-	var ends := []
-	var starts := []
-	for k: Vector2i in bal:
-		for i in absi(bal[k][0]):
-			(ends if bal[k][0] > 0 else starts).push_back(bal[k][1])
-	for e: Vector2 in ends:
-		var bi := -1
-		var bd := INF
-		for i in starts.size():
-			var d := e.distance_squared_to(starts[i])
-			if d < bd:
-				bd = d
-				bi = i
-		if bi >= 0:
-			if bd > snap * snap:
-				seg.push_back([e, starts[bi]])
-			starts.remove_at(bi)
 
 
 ## Fuellt gerichtete Kanten streifenweise (Windungszahl), mit Loechern und ineinander steckenden Koerpern.
@@ -709,7 +1471,7 @@ static func fill(seg: Array, snap: float) -> Array:
 		var wind := 0
 		for i in hit.size() - 1:
 			wind += hit[i][3]
-			if wind != 0 and hit[i + 1][0] - hit[i][0] > snap * 0.2:
+			if wind > 0 and hit[i + 1][0] - hit[i][0] > snap * 0.2:
 				out.push_back([Vector2(hit[i][1], y0), Vector2(hit[i + 1][1], y0), Vector2(hit[i + 1][2], y1), Vector2(hit[i][2], y1)])
 		y0 = y1
 	return out
@@ -809,9 +1571,9 @@ static func moved(g: Dictionary, scl: float, shift: Vector3) -> Dictionary:
 
 ## Strahlstueck zwischen zwei Stellungen als Keil. c0/c1: Teil des Strahls nahe am Koerper, bestimmt die Ebene.
 static func sweep(a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3, c0: Array, c1: Array, more: float, plane := {}) -> Dictionary:
-	var m0: Vector3 = (c0[0] + c0[1]) * 0.5
-	var m1: Vector3 = (c1[0] + c1[1]) * 0.5
-	var n := ((c0[1] - c0[0]) as Vector3).normalized().cross(m1 - m0)
+	# Dreht sich das Teil im Strahl, laufen die Enden gegeneinander: dann zaehlt das Ende, das sich weiter bewegt
+	var weg := weite(c0, c1)
+	var n := ((c0[1] - c0[0]) as Vector3).normalized().cross(weg)
 	if n.length_squared() < 1e-14:
 		return {}
 	n = n.normalized()
@@ -819,15 +1581,53 @@ static func sweep(a0: Vector3, b0: Vector3, a1: Vector3, b1: Vector3, c0: Array,
 	if plane.size():
 		n = plane.n
 		d = plane.d
-	var dir := (m1 - m0).normalized() * more
+	var dir := weg.normalized() * more
+	return _viereck(n, d, [a0 - dir, b0 - dir, b1 + dir, a1 + dir])
+
+
+## Bewegung des Strahls am Koerper zwischen zwei Stellungen.
+static func weite(c0: Array, c1: Array) -> Vector3:
+	var u: Vector3 = c1[0] - c0[0]
+	var v: Vector3 = c1[1] - c0[1]
+	if u.dot(v) >= 0.0:
+		return (u + v) * 0.5
+	return u if u.length_squared() > v.length_squared() else v
+
+
+static func _viereck(n: Vector3, d: float, ecken: Array) -> Dictionary:
 	var q := []
-	for p: Vector3 in [a0 - dir, b0 - dir, b1 + dir, a1 + dir]:
+	for p: Vector3 in ecken:
 		q.push_back(p - n * (n.dot(p) - d))
 	var box := AABB(q[0], Vector3.ZERO).expand(q[1]).expand(q[2]).expand(q[3])
-	if n.cross(q[1] - q[0]).dot(((q[2] + q[3]) * 0.5) - q[0]) < 0.0:
+	var um := Vector3.ZERO # Umlaufsinn ueber die Flaeche, auch wenn zwei Ecken zusammenfallen
+	for k in 4:
+		um += (q[k] as Vector3 - q[0]).cross(q[(k + 1) % 4] - q[0])
+	if n.dot(um) < 0.0:
 		n = -n
 		d = -d
 	return {"n": n, "d": d, "q": q, "box": box}
+
+
+## Kreuzen sich Anfang und Ende der Bahn (das Teil dreht sich um einen Punkt auf dem Strahl), sind es zwei Dreiecke.
+static func teilen(w: Dictionary, more: float) -> Array:
+	var q: Array = w.q
+	var n: Vector3 = w.n
+	var e: Vector3 = q[1] - q[0]
+	var f: Vector3 = q[2] - q[3]
+	var nenner := n.dot(e.cross(f))
+	if absf(nenner) < 1e-9:
+		return [w]
+	var t := n.dot((q[3] - q[0] as Vector3).cross(f)) / nenner
+	var u := n.dot((q[3] - q[0] as Vector3).cross(e)) / nenner
+	if t < 0.02 or t > 0.98 or u < 0.02 or u > 0.98:
+		return [w]
+	var x: Vector3 = q[0] + e * t
+	var out := []
+	for h: Array in [[q[0], x, q[3]], [q[1], x, q[2]]]:
+		var weg := ((h[2] - h[0]) as Vector3).normalized() * more
+		var spitz := x + (x - (h[0] + h[2]) * 0.5 as Vector3).normalized() * more * 2.5 # ueber den Drehpunkt hinaus, sonst bleibt dort ein Zapfen
+		out.push_back(_viereck(n, w.d, [h[0] - weg, spitz - weg, spitz + weg, h[2] + weg]))
+	return out
 
 
 ## Macht aus rohen Teilen fertige Stuecke: skaliert, zentriert, mit Huelle, Volumen und Ausdehnung.

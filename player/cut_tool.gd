@@ -156,7 +156,11 @@ static func _dense(q: PackedVector2Array, gap: float) -> PackedVector2Array:
 func _eye() -> Vector3:
 	var s := p.limbs[1].shoulder()
 	var x := _base() * _f
-	return s + (x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0) - s).normalized() * 0.6
+	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
+	var d := (mitte - s).normalized()
+	# In der Enge zieht er den Arm ein. Dicht vor einer grossen Form traefe der Strahl die Raender sonst zu flach.
+	var platz := s.distance_to(mitte) - maxf(0.1, _a.distance_to(_b) * (0.8 if mode == CIRCLE else 0.45))
+	return s + d * clampf(platz, 0.0, p.reach_to(s, d))
 
 
 ## Schnitthilfe: wo trifft die Form, und reicht die Tiefe?

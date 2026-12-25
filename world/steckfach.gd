@@ -35,6 +35,21 @@ func setzen(l: Loot, sofort := false) -> void:
 		Fx.sparks(global_position, -global_basis.z)
 
 
+## Das Gestell ist zerschnitten: was im Fach steckt, kommt frei.
+func freigeben() -> bool:
+	if drin == null:
+		return false
+	var l := drin
+	drin = null
+	if is_instance_valid(l):
+		for m in l.mounts.duplicate():
+			for q: Dictionary in level.brackets.duplicate():
+				if q.node == m:
+					level.brackets.erase(q)
+			l.unmount(m)
+	return true
+
+
 ## true, wenn sich etwas geaendert hat.
 func pruefen() -> bool:
 	if drin and (not is_instance_valid(drin) or not drin.freeze or drin.share <= 0.75):

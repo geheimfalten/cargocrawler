@@ -918,11 +918,12 @@ func _beam() -> void:
 	l.state = WORK
 	var s := l.shoulder()
 	var d := (aim_point - s).normalized()
-	l.foot = l.foot.lerp(s + d * 0.56, 0.4)
+	var arm := reach_to(s, d)
+	l.foot = l.foot.lerp(s + d * (arm - 0.08), 0.4)
 	l.normal = chest.global_basis.y
 	l.foot_v = vel
 	beam_from = l.foot + d * 0.08
-	beam_on = l.foot.distance_to(s) > 0.4
+	beam_on = l.foot.distance_to(s) > (arm - 0.08) * 0.7 and l.foot.distance_to(s) < arm + 0.05
 	# bis einen halben Meter hinter die getroffene Flaeche, hoechstens 2.6 m weit
 	var h := _cast(beam_from, beam_from + d * 2.4, LAYER_WORLD | LAYER_ITEM)
 	beam_hit = not h.is_empty()
@@ -933,6 +934,13 @@ func _beam() -> void:
 	if aim_lock:
 		beam_to = aim_point + d * 0.08
 	_push_all(-d * 0.12)
+
+
+## So weit streckt der Marder den Arm mit dem Schneider. In engen Schaechten zieht er ihn ein, sonst laege die Spitze
+## hinter der Wand, die er schneiden will.
+func reach_to(s: Vector3, d: Vector3) -> float:
+	var h := _cast(s, s + d * 0.85, LAYER_WORLD | LAYER_ITEM)
+	return 0.64 if h.is_empty() else clampf(s.distance_to(h.position) - 0.16, 0.12, 0.64)
 
 
 # --- Schwanz ------------------------------------------------------------------------------------------

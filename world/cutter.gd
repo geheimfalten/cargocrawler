@@ -29,6 +29,8 @@ class Solid:
 	var grain := 0.1              ## Massstab fuer Toleranzen der Schnittbahn
 	var hold := 1.0
 	var ship: Ship                ## Teil eines Schiffs
+	var klein: Array = []         ## Schnitte, die das grobe Gitter nicht spuert: die Lupe schaut sie sich am Ende des Zugs an
+	var frisch := false           ## seit dem letzten Blick durch die Lupe kam etwas dazu
 	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
 
 const MAX_PIECES := 110
@@ -95,15 +97,17 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 	var sw := Slicer.wedge(last_a, last_b, b, a) if joined else {}
 	_cables(a, b, sw, dt)
 	_brackets(a, b, sw, dt)
+	var vor := [last_a, last_b] if joined else []
+	var fegt := AABB(a, Vector3.ZERO).expand(b).expand(last_a).expand(last_b) if joined else AABB()
 	for s in fixed:
-		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b):
-			_mark(s, a, b)
+		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b) or joined and (s.last_tick == tick - 1 or s.box.intersects(fegt)):
+			_mark(s, a, b, vor)
 			if s.last_tick >= 0 and not hot.has(s):
 				hot.push_back(s)
 	var mid := (a + b) * 0.5
 	var half := a.distance_to(b) * 0.5
 	for l in Loot.all:
-		if l == skip or l.global_position.distance_to(mid) > half + l.size * 1.3 + 0.15:
+		if l == skip or l.global_position.distance_to(mid) > half + l.size * 1.3 + 0.3:
 			continue
 		var s: Solid = live.get(l.get_instance_id())
 		if s == null:
@@ -113,21 +117,84 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 			s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
 			s.fine = clampf(s.size / 0.14, 24.0, 48.0)
 			live[l.get_instance_id()] = s
-		_mark(s, a, b)
+		_mark(s, a, b, vor)
 	for w in level.walls:
 		var h := w.hit(a, b)
 		if h == Vector2.INF:
+			if joined and w.last_tick == tick - 1:
+				w.raus()
 			continue
 		if w.last_tick == tick - 1 and joined:
 			w.draw(h)
 		else:
-			w.last = h
 			w.dir = w.inv.basis * (b - a).normalized()
+			if joined:
+				w.rein(h)
+			else:
+				w.last = h
+		if not w.am_rand and (w._rand(h)[0] as float) < 0.0:
+			w.am_rand = true
 		w.last_tick = tick
 		if not hot_walls.has(w):
 			hot_walls.push_back(w)
 	last_a = a
 	last_b = b
+
+
+## Ein Schnitt um eine Raumecke trifft mehrere Waende. Jedes Stueck reicht dort bis an den Wandrand und haengt an der
+## Nachbarwand, bis auch deren Seite getrennt ist. Dann fallen alle zusammen.
+func _wandraender() -> void:
+	var neu := false
+	for w in hot_walls:
+		if w.am_rand and (tick - w.last_tick == 2 or tick - w.last_tick < 2 and tick % 6 == 0):
+			w.pruefen = true
+		if w.pruefen:
+			w.zerfall()
+			neu = true
+	if not neu:
+		return
+	var stuecke := []
+	for w in hot_walls:
+		for i in w.offen.size():
+			stuecke.push_back([w, i, false, []]) # Wand, Nummer, haengt fest, verbunden mit
+	for s: Array in stuecke:
+		var w: Wall = s[0]
+		var n := w.xf.basis.z
+		var orte := w.kontakte(w.offen[s[1]])
+		var fest := 0
+		for q: Array in orte:
+			var hier := false
+			for o: Wall in level.walls:
+				if o == w or o.hull != w.hull or o.away:
+					continue
+				if absf((o.inv * (q[0] as Vector3)).z) > 0.1:
+					continue
+				for weg: Vector3 in [n * 0.04, -n * 0.04, (q[1] as Vector3) * 0.04]:
+					var was := o.stoff((q[0] as Vector3) + weg)
+					if was == 0:
+						hier = true
+					elif was > 0 and not (s[3] as Array).has([o, was - 1]):
+						s[3].push_back([o, was - 1])
+			fest += int(hier)
+		s[2] = fest > maxi(1, orte.size() / 5) # die Schnitte beider Waende treffen sich am Rand nie ganz genau
+	var weiter := true # was an etwas Festem haengt, haelt auch seine Nachbarn
+	while weiter:
+		weiter = false
+		for s: Array in stuecke:
+			if s[2]:
+				continue
+			for q: Array in s[3]:
+				for t: Array in stuecke:
+					if t[2] and is_same(t[0], q[0]) and t[1] == q[1]:
+						s[2] = true
+						weiter = true
+	for s: Array in stuecke:
+		if not s[2]:
+			var w: Wall = s[0]
+			var p := w.offen[s[1]]
+			w.queue.push_back(Wall._simple(p))
+			w.blobs.push_back(p)
+			w.pruefen = true
 
 
 ## Teil des Strahls, der nahe am Koerper verlaeuft.
@@ -149,41 +216,94 @@ static func _clip(box: AABB, a: Vector3, b: Vector3) -> Array:
 	return [a + d * t0, a + d * t1]
 
 
-func _mark(s: Solid, wa: Vector3, wb: Vector3) -> void:
+## vor: Strahl im letzten Tick, falls er schon lief. Ein schneller Hieb ist zwischen zwei Ticks weiter als ein kleines Teil
+## breit ist, deshalb beginnt und endet die Bahn nicht am ersten und letzten Treffer, sondern einen Strahl davor und danach.
+func _mark(s: Solid, wa: Vector3, wb: Vector3, vor := []) -> void:
 	if s.size * s.mi.global_basis.get_scale().x < 0.035:
 		return
-	s.grain = minf(s.size, 2.2 / s.mi.global_basis.get_scale().x) # auch an riesigen Teilen zaehlt ein kleiner Schnitt
+	s.grain = minf(s.size, 1.2 / s.mi.global_basis.get_scale().x) # auch an riesigen Teilen zaehlt ein kleiner Schnitt
 	var inv := s.mi.global_transform.affine_inverse()
 	var a := inv * wa
 	var b := inv * wb
-	var near := _clip(s.mi.mesh.get_aabb().grow(s.size * 0.06), a, b)
-	if near.is_empty():
-		_commit(s)
-		return
-	if s.last_tick != tick - 1 or s.c0.is_empty():
-		_commit(s)
-		s.a0 = a
-		s.b0 = b
-		s.c0 = near
-		s.trail = []
-		s.plane = {}
-		s.draft = {}
-		s.last_tick = tick
-		return
+	var box := s.mi.mesh.get_aabb().grow(s.size * 0.06)
+	var near := _clip(box, a, b)
+	var lief := s.last_tick == tick - 1 and not s.c0.is_empty()
+	if vor.is_empty():
+		if near.is_empty():
+			_commit(s)
+			return
+		if not lief:
+			_ansetzen(s, a, b, near)
+			return
+	else:
+		var pa := inv * (vor[0] as Vector3)
+		var pb := inv * (vor[1] as Vector3)
+		if near.is_empty() and lief: # eben hinausgefahren
+			var e: Array = s.trail[-1] if s.trail.size() else [s.a0, s.b0, s.c0]
+			_ziehen(s, a, b, _wie(e[0], e[1], e[2], a, b))
+			_absetzen(s)
+			return
+		if near.is_empty(): # ganz uebersprungen?
+			var schritt := maxf(pa.distance_to(a), pb.distance_to(b))
+			if schritt < s.size * 0.1:
+				return
+			var n := clampi(ceili(schritt / (s.size * 0.15)), 2, 12)
+			for k in range(1, n):
+				var qa := pa.lerp(a, float(k) / n)
+				var qb := pb.lerp(b, float(k) / n)
+				var q := _clip(box, qa, qb)
+				if q.is_empty():
+					continue
+				_ansetzen(s, pa, pb, _wie(qa, qb, q, pa, pb))
+				_ziehen(s, a, b, _wie(qa, qb, q, a, b))
+				_absetzen(s)
+				return
+			return
+		if not lief:
+			_ansetzen(s, pa, pb, _wie(a, b, near, pa, pb))
+	_ziehen(s, a, b, near)
+
+
+func _absetzen(s: Solid) -> void:
+	_commit(s)
+	s.c0 = []
+	s.trail = []
+	s.plane = {}
+	s.last_tick = tick
+
+
+## Derselbe Abschnitt auf einem anderen Strahl.
+static func _wie(a: Vector3, b: Vector3, near: Array, na: Vector3, nb: Vector3) -> Array:
+	var l := maxf(a.distance_to(b), 1e-6)
+	return [na.lerp(nb, a.distance_to(near[0]) / l), na.lerp(nb, a.distance_to(near[1]) / l)]
+
+
+func _ansetzen(s: Solid, a: Vector3, b: Vector3, near: Array) -> void:
+	_commit(s)
+	s.a0 = a
+	s.b0 = b
+	s.c0 = near
+	s.trail = []
+	s.plane = {}
+	s.draft = {}
+	s.last_tick = tick
+
+
+func _ziehen(s: Solid, a: Vector3, b: Vector3, near: Array) -> void:
 	s.last_tick = tick
 	# Eine Bahn behaelt ihre Schnittebene, solange der Strahl nahe daran bleibt. Kurven werden zu mehreren Ebenen.
 	var tol := s.grain * 0.01
 	if s.plane.is_empty() and s.trail.size():
 		var w := Slicer.sweep(s.a0, s.b0, a, b, s.c0, near, 0.0)
-		if w.size() and (((near[0] + near[1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5 > s.grain * 0.1:
+		if w.size() and Slicer.weite(s.c0, near).length() > s.grain * 0.1:
 			for q: Array in s.trail:
 				if _off(w, q[2]) > tol:
 					_commit(s)
 					break
 			if s.trail.size():
 				s.plane = {"n": w.n, "d": w.d}
-	elif s.plane.size() and _off(s.plane, near) > tol:
-		_commit(s)
+	elif s.plane.size() and (_off(s.plane, near) > tol or (s.b0 - s.a0).angle_to(b - a) > 0.6):
+		_commit(s) # Knick, oder das Teil hat sich im Strahl weit gedreht
 	s.trail.push_back([a, b, near])
 
 
@@ -197,16 +317,44 @@ func _commit(s: Solid) -> void:
 		return
 	var e: Array = s.trail[s.trail.size() - 1]
 	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.grain * 0.012, s.plane)
-	var moved := (((e[2][0] + e[2][1]) - (s.c0[0] + s.c0[1])) as Vector3).length() * 0.5
+	var moved := Slicer.weite(s.c0, e[2]).length()
 	if w.is_empty() or moved < s.grain * 0.004:
 		return
+	w = _einrasten(s, w, e[2])
 	s.draft = {}
 	s.plane = {}
-	s.fresh.push_back(w)
+	s.frisch = true
+	for x: Dictionary in Slicer.teilen(w, s.grain * 0.012):
+		x["neu"] = true
+		s.fresh.push_back(x)
 	s.a0 = e[0]
 	s.b0 = e[1]
 	s.c0 = e[2]
 	s.trail = []
+
+
+## Wer eine Linie nachzieht, trifft sie nie genau. Liegt die neue Bahn praktisch auf einer alten, gilt deren Ebene:
+## sonst entstuenden zwei fast gleiche Schnittflaechen und hauchduenne Splitter dazwischen.
+func _einrasten(s: Solid, w: Dictionary, zuletzt: Array) -> Dictionary:
+	var tol := s.grain * 0.012
+	for alt: Dictionary in s.wedges + s.fresh + s.klein:
+		var n: Vector3 = alt.n
+		var gleich := n.dot(w.n)
+		if absf(gleich) < 0.999:
+			continue
+		var weit := 0.0
+		for p: Vector3 in s.c0 + zuletzt:
+			weit = maxf(weit, absf(n.dot(p) - (alt.d as float)))
+		if weit > tol:
+			continue
+		var q := []
+		for p: Vector3 in w.q:
+			q.push_back(p - n * (n.dot(p) - (alt.d as float)))
+		if gleich < 0.0:
+			q = [q[3], q[2], q[1], q[0]]
+		var box := AABB(q[0], Vector3.ZERO).expand(q[1]).expand(q[2]).expand(q[3])
+		return {"n": n, "d": alt.d, "q": q, "box": box}
+	return w
 
 
 ## Zwischenstand der laufenden Bahn, ohne sie zu beenden: gerade Schnitte bleiben so ein einziges Stueck.
@@ -215,7 +363,8 @@ func _sketch(s: Solid) -> void:
 		return
 	var e: Array = s.trail[s.trail.size() - 1]
 	var w := Slicer.sweep(s.a0, s.b0, e[0], e[1], s.c0, e[2], s.grain * 0.012, s.plane)
-	if w.size():
+	if w.size() and Slicer.teilen(w, 0.0).size() == 1:
+		w = _einrasten(s, w, e[2])
 		w["draft"] = true
 		s.draft = w
 		s.dirty = true
@@ -229,14 +378,14 @@ static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl:
 	to.g = Slicer.moved(p.g, scl.x, shift)
 	p.erase("g")
 	var move := func(q: Vector3) -> Vector3: return q * scl - shift
-	for list: Array in [p.open, from.fresh]:
+	for list: Array in [p.open, from.fresh, from.klein]:
 		for w: Dictionary in list:
 			var q: Array = (w.q as Array).map(move)
-			var x := Slicer.wedge(q[0], q[1], q[2], q[3])
-			if x.size():
-				if w.has("draft"):
-					x["draft"] = true
-				(to.wedges if is_same(list, p.open) else to.fresh).push_back(x)
+			# Normale und Abstand uebernehmen statt neu rechnen: Bahnen in derselben Ebene muessen genau gleich bleiben
+			var x := {"n": w.n, "d": (w.d as float) * scl.x - (w.n as Vector3).dot(shift), "q": q, "box": AABB(q[0], Vector3.ZERO).expand(q[1]).expand(q[2]).expand(q[3])}
+			if w.has("draft"):
+				x["draft"] = true
+			(to.wedges if is_same(list, p.open) else (to.fresh if is_same(list, from.fresh) else to.klein)).push_back(x)
 	if from.c0.size():
 		to.a0 = move.call(from.a0)
 		to.b0 = move.call(from.b0)
@@ -311,8 +460,13 @@ func _physics_process(dt: float) -> void:
 			_commit(s)
 		elif tick % 9 == 0 and s.trail.size() > 3 and s.task < 0:
 			_sketch(s)
-		if (s.fresh.size() or s.dirty) and s.task < 0 and jobs.size() < 2:
+		if s.task >= 0 or jobs.size() >= 2:
+			continue
+		if s.fresh.size() or s.dirty:
 			_start(s)
+		elif s.frisch and tick - s.last_tick > 1: # Zug zu Ende
+			_start(s, true)
+	_wandraender()
 	for w in hot_walls:
 		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
 			var raw := [w.mi.mesh.surface_get_arrays(0)]
@@ -344,10 +498,12 @@ func _exit_tree() -> void:
 
 
 func busy() -> bool:
-	return jobs.size() > 0 or wall_jobs.size() > 0 or hot.any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or live.values().any(func(s: Solid) -> bool: return s.fresh.size() > 0 and is_instance_valid(s.node)) or hot_walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
+	return jobs.size() > 0 or wall_jobs.size() > 0 or hot.any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch) and is_instance_valid(s.node)) or live.values().any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch) and is_instance_valid(s.node)) or hot_walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
 
 
-func _start(s: Solid) -> void:
+func _start(s: Solid, lupe := false) -> void:
+	if lupe:
+		s.frisch = false
 	if s.g.is_empty() and s.raw.is_empty():
 		for k in s.mi.mesh.get_surface_count():
 			s.raw.push_back(s.mi.mesh.surface_get_arrays(k))
@@ -362,18 +518,18 @@ func _start(s: Solid) -> void:
 	jobs.push_back(s)
 	s.ready = false
 	if threads:
-		s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze))
+		s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, null, lupe))
 	else:
 		s.task = 0
-		_work(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, Pace.make(get_tree()))
+		_work(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, Pace.make(get_tree()), lupe)
 
 
-static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace = null) -> void:
-	await _calc(s, ws, every, now, scl, pinned, pace)
+static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace = null, lupe := false) -> void:
+	await _calc(s, ws, every, now, scl, pinned, pace, lupe)
 	s.ready = true
 
 
-static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace) -> void:
+static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace, lupe := false) -> void:
 	var t0 := Time.get_ticks_msec()
 	if s.g.is_empty():
 		s.soup = await Slicer.soup_of(s.raw, pace)
@@ -383,26 +539,46 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	for w: Dictionary in ws: # was nichts kappt, muss spaeter auch nicht zerteilen
 		var n: int = await Slicer.sever(s.g, [w], pace)
 		hits += n
-		if n == 0 and not is_same(w, every[every.size() - 1]):
+		if n == 0 and not w.has("draft") and not Slicer.beteiligt(s.g, w):
 			every.erase(w)
+			s.klein.push_back(w)
+	s.klein = s.klein.slice(-160)
 	s.wedges = every
-	if hits == 0:
-		return
-	s.comp = Slicer.flood(s.g)
-	var most := 0
-	for k in s.comp:
-		most = maxi(most, k + 1)
-	if most < 2:
-		s.hold = Slicer.hold(s.g, every[every.size() - 1])
-		return
+	var fuge := minf(0.006 / scl.x, s.size * 0.012)
+	var parts: Array = []
 	var t1 := Time.get_ticks_msec()
-	var parts: Array = await Slicer.cut_solid(s.soup, s.g, every, now, minf(0.006 / scl.x, s.size * 0.012), pace)
+	if hits > 0:
+		s.comp = Slicer.flood(s.g)
+		var most := 0
+		for k in s.comp:
+			most = maxi(most, k + 1)
+		if most > 1:
+			t1 = Time.get_ticks_msec()
+			parts = await Slicer.cut_solid(s.soup, s.g, every, now, fuge, pace)
+			if parts.size():
+				s.comp = s.g.comp
+	var nah := parts.is_empty() and lupe
+	if nah: # nichts Grosses ab: ist es etwas Kleines?
+		parts = await Slicer.lupe(s.soup, s.g, every + s.klein, now, fuge, pace)
+		if parts.size():
+			s.comp = PackedInt32Array()
+			s.comp.resize((s.g.p as PackedVector3Array).size())
+			s.klein = s.klein.filter(func(w: Dictionary) -> bool: return not w.has("fertig"))
+			every = every.filter(func(w: Dictionary) -> bool: return not w.has("fertig"))
+	if parts.is_empty():
+		if every.size():
+			s.hold = Slicer.hold(s.g, every[every.size() - 1])
+		return
 	var t2 := Time.get_ticks_msec()
 	var keep := []
 	for k in parts.size():
 		keep.push_back(not s.fixed and not pinned)
 		if _big(parts[k], (s.g.box as AABB).get_longest_axis_size(), true):
-			parts[k]["g"] = await Slicer.inherit(s.g, s.comp, k, parts[k], every, pace)
+			if nah and k > 0:
+				parts[k]["g"] = await Slicer.lattice(parts[k].v, pace)
+				parts[k]["open"] = []
+			else:
+				parts[k]["g"] = await Slicer.inherit(s.g, s.comp, k, parts[k], every, pace)
 	var t3 := Time.get_ticks_msec()
 	await Slicer.finish(parts, scl, keep, pace)
 	parts[0]["zeiten"] = "%d Dreiecke, %d Keile: Kappen %d, Teilen %d, Gitter %d, Abschluss %d ms" % [s.soup.v.size() / 3, every.size(), t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3]
@@ -443,7 +619,7 @@ func _collect() -> void:
 static func _big(p: Dictionary, whole: float, early := false) -> bool:
 	if early:
 		return (p.v as PackedVector3Array).size() >= 12
-	return (p.v as PackedVector3Array).size() >= 12 and p.has("g") and (p.g.p as PackedVector3Array).size() > 6 and (p.box as AABB).get_longest_axis_size() > whole * 0.06
+	return (p.v as PackedVector3Array).size() >= 12 and p.has("g") and (p.g.p as PackedVector3Array).size() > 6 and (p.box as AABB).get_longest_axis_size() > minf(whole * 0.06, 0.06)
 
 
 func _split_loot(s: Solid) -> void:
@@ -486,7 +662,7 @@ func _split_loot(s: Solid) -> void:
 	var share := l.share
 	var frozen := l.freeze
 	var root: String = l.title.trim_suffix(" (Teil)")
-	var push: Vector3 = xf.basis * (s.wedges[s.wedges.size() - 1].n as Vector3)
+	var push: Vector3 = xf.basis * (s.wedges[-1].n as Vector3 if s.wedges.size() else Vector3.UP)
 	var main_c: Vector3 = xf * (s.parts[main].center as Vector3 if not frozen else (s.parts[main].box as AABB).get_center())
 	var recoil := Vector3.ZERO
 	for k in s.parts.size():
@@ -494,7 +670,7 @@ func _split_loot(s: Solid) -> void:
 		if k == main:
 			continue
 		var c: Vector3 = xf * (p.center as Vector3 if not frozen else (p.box as AABB).get_center())
-		if not _big(p, whole) or (p.vol < total * 0.003 and (mounts[k] as Array).is_empty()):
+		if not _big(p, whole) or (p.vol < total * 0.003 and (p.box as AABB).get_longest_axis_size() < 0.08 and (mounts[k] as Array).is_empty()):
 			Fx.sparks(c, push)
 			continue
 		var f: float = p.vol / total
@@ -749,6 +925,11 @@ func _dark(n: Node3D) -> void:
 func _open_wall(w: Wall) -> void:
 	var poly: PackedVector2Array = w.out.poly
 	var sl: Vector2 = w.out.sl
+	for r in w.rects: # Stuecke vom Rand ragen etwas ueber die Wand hinaus
+		var innen := Geometry2D.intersect_polygons(poly, PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
+		if innen.size() == 1 and absf(Wall.area2(innen[0])) > absf(Wall.area2(poly)) * 0.6:
+			poly = innen[0]
+			break
 	var p: Dictionary = w.out.parts[1]
 	if (p.v as PackedVector3Array).is_empty():
 		return
