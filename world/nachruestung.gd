@@ -5,7 +5,7 @@ extends RefCounted
 ## Drei Aufrufe: vorher() nach dem Laden des Plans, moebel() vor cutter.setup(), nachher() nach _netz().
 
 const ARTEN := {"f_reaktor": "reaktor", "reaktor": "reaktor", "f_akkubank": "akkubank", "f_verteiler": "verteiler", "f_pumpe": "pumpe", "f_ventil": "ventil",
-	"f_wasseraufbereiter": "wasseraufbereiter", "f_luftaufbereiter": "luftaufbereiter", "f_tank": "tank", "tank": "reservetank", "tk_kugeltank": "tank", "schwerkraftplatte": "schwerkraftplatte",
+	"f_wasseraufbereiter": "wasseraufbereiter", "f_luftaufbereiter": "luftaufbereiter", "f_tank": "tank", "wr_wassertank": "wassertank", "tank": "reservetank", "tk_kugeltank": "tank", "schwerkraftplatte": "schwerkraftplatte",
 	"f_rechner": "speicher", "f_steckplatz": "kursrechner", "f_reaktorpult": "reaktorpult", "f_netzpult": "netzpult", "f_ladepult": "ladepult", "f_luftpult": "luftpult", "s_armsteuerung": "kranpult",
 	"f_bruecke_pult": "brueckenpult", "s_steuerpult": "brueckenpult", "g_funkgestell": "funkgeraet", "f_pflanzregal": "pflanzregal", "bs_flutlicht": "flutlicht"}
 const FLAMME := [Color("6f8cff"), Color("5aa8ff"), Color("ff8a3a")]
@@ -52,7 +52,12 @@ func moebel() -> void:
 		for q: Dictionary in level.plan.d.geraete:
 			if q.n == k and q.has("ding"):
 				ort = "%s|%s" % [q.ding[0], q.ding[1]]
+			elif q.n == k and q.has("ist"):
+				ort = "modul|" + String(q.ist)
 		var n: Node3D = level.dinge.get(ort)
+		if n is Loot: # vom Level selbst gesetzt, nicht aus dem Plan
+			_loot(n as Loot, _ausf((n as Loot).id, wahl[k]))
+			continue
 		var v := _ausf(ort.get_slice("|", 0), wahl[k])
 		if n == null or v.is_empty():
 			continue
@@ -63,6 +68,20 @@ func moebel() -> void:
 				(c as CollisionShape3D).shape = Slicer.exact(m.mesh.get_faces())
 				(c as CollisionShape3D).transform = m.transform
 		n.set_meta("was", v.modell)
+
+
+func _loot(l: Loot, v: Dictionary) -> void:
+	if v.is_empty():
+		return
+	l.id = v.modell
+	l.title = v.titel
+	l.info = v.info
+	l.kg = v.kg
+	l.mass = v.kg
+	l.value = int(v.wert)
+	l.mesh_i.mesh = load("res://assets/meshes/%s.res" % v.modell)
+	l.forms = Loot.shapes_of(v.modell)
+	l._shape()
 
 
 func nachher() -> void:
@@ -106,6 +125,8 @@ func nachher() -> void:
 					k["kw"] = [120.0, 200.0, 300.0]
 		a.kennwerte = k
 		werk.anlegen(g, name_, a)
+		if name_ == "schwerkraftplatte" and g.node is Loot and (g.node as Loot).field:
+			(g.node as Loot).field.set_meta("voll", (g.node as Loot).field.strength)
 		if g.node and g.pult == "" and werk.einstellungen(g).size():
 			level.pulte.push_back({"node": g.node, "geraet": g})
 			if g.node is Loot: # die Blickabfrage nimmt das letzte Kind als Netz
@@ -175,9 +196,7 @@ func _gestellt(g: Netz.Geraet) -> void:
 		"schwerkraftplatte":
 			if g.node is Loot and is_instance_valid((g.node as Loot).field):
 				var f := (g.node as Loot).field
-				if not f.has_meta("voll"):
-					f.set_meta("voll", f.strength)
-				f.strength = float(f.get_meta("voll")) * int(s.werte["Stärke"]) * 0.5 * float(s.kenn("kraft", 1.0))
+				f.strength = float(f.get_meta("voll", 0.0)) * int(s.werte["Stärke"]) * 0.5 * float(s.kenn("kraft", 1.0)) if g.laeuft else 0.0
 		"luftaufbereiter":
 			if not _zug.has(g.name):
 				var b := g.node.global_basis.orthonormalized()

@@ -607,6 +607,7 @@ func _waermen(s: Stellung, dt: float) -> void:
 			hitze = hitze * SCHUB[int(s.werte.Schub)] - 0.35
 			s.rate = hitze / 22.0 * float(s.kenn("waerme", 1.0)) if hitze > 0.0 else kalt
 	s.waerme = clampf(s.waerme + s.rate * dt, 0.0, 1.0)
+	s.g.frist = (1.0 - s.waerme) / s.rate if s.rate > 0.0 and s.g.laeuft else 0.0 # die Pulte zeigen "Abschaltung in ..."
 	if s.rate > 0.0 and war < 0.4 and s.waerme >= 0.4:
 		gemeldet.emit("%s wird heiß, Abschaltung in %d s" % [s.g.titel, ceili((1.0 - s.waerme) / s.rate)])
 	if s.waerme >= 1.0 and s.g.laeuft:

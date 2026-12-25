@@ -46,7 +46,7 @@ func _initialize() -> void:
 		else: say(false, "keine Flamme an " + t.g.name)
 	var ta := erste("tank")
 	if ta == null: ta = erste("reservetank")
-	if ta: say(ta.stand < 1.0, "Tank leert sich: %.1f %%" % (ta.stand * 100))
+	if ta and t: say(ta.stand < 1.0, "Tank leert sich: %.1f %%" % (ta.stand * 100))
 	var r := erste("reaktor")
 	if r:
 		k.stellen(r.g, "Kühlung", 0)
