@@ -81,7 +81,7 @@ Drei Schiffe mit je eigener Art einzukaufen. Alle sind begehbar, schneidbar und 
 
 - **Die Barschaft ist begrenzt.** Darüber hinaus gibt es Gutschrift, die beim Einkauf ein Zehntel mehr zählt. So entsteht Tauschhandel von selbst.
 - **Er merkt sich, was er schon hat:** Jedes weitere Stück derselben Warengruppe bringt 6 Prozent weniger. Mit jedem Umlauf (vier Minuten) erholt sich ein Viertel davon.
-- **Aufrüstungen gibt es nur einmal.** Düsenpatrone und Schneidkopf liegen erst im Kontor, wenn sie im Spiel wirken (`wirkt` in `data/handel.json`).
+- **Aufrüstungen gibt es nur einmal:** das Tragegestell beim Krämer, Düsenpatrone (600 Cr) und Schneidkopf (900 Cr) im Kontor.
 - **Verkaufte Ware fehlt im Regal,** zwölf Minuten lang. So lange dauert es ungefähr auch, bis die Kasse wieder voll ist.
 - **Keine Waffen, keine Medizin zum Benutzen:** Verkauft wird nur, was im Spiel etwas bewirkt oder sich weiterverkaufen lässt.
 - **Strom gehört dazu:** Kasse und Waage hängen am Kabelbaum. Wer ihn durchtrennt, macht den Laden zu, auch für sich selbst.

@@ -24,6 +24,9 @@ static func tabelle() -> Dictionary:
 		_werte[a.modell] = [int(a.wert), float(a.kg), "modul", String(a.titel)]
 		for v: Dictionary in (a.get("varianten", {}) as Dictionary).values():
 			_werte[v.modell] = [int(v.wert), float(v.kg), "modul", String(v.titel)]
+		for f: String in a.get("bauformen", {}): # groessere und kleinere Bauformen derselben Art
+			var x: Dictionary = a.bauformen[f]
+			_werte[f] = [int(x.get("wert", a.wert)), float(x.get("kg", a.kg)), "modul", String(x.get("titel", a.titel))]
 	for id: String in daten().werte:
 		_werte[id] = daten().werte[id]
 	return _werte
