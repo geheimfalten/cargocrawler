@@ -39,6 +39,7 @@ var _angle := 0.0
 var _spent := false
 var _apex := Vector3.ZERO     ## fester Ausgangspunkt des Strahls, bezogen auf _on
 var _soll := PackedFloat32Array() ## Weg bis zur Flaeche beim Loslassen. Was unterwegs herausschwebt oder wegfaellt, aendert die Tiefe nicht mehr
+var _tiefe := 0.5             ## Schnitttiefe beim Loslassen: das Mausrad gilt unterwegs erst fuer den naechsten Schnitt
 var _such := 0.6              ## so weit hinter der Zeichenebene wird noch Flaeche gesucht
 var _nah: Array[Wall] = []    ## Waende rund um die Form
 var _rahmen: Array[Wall] = [] ## Waende, die durch muessen, damit das Stueck frei ist
@@ -421,6 +422,7 @@ func _release() -> void:
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
 	_lage = _base()
 	_apex = _lage.affine_inverse() * _eye()
+	_tiefe = p.beam_depth
 	_soll.clear()
 	var von := _lage * _apex
 	for v in _path:
@@ -457,7 +459,7 @@ func _run() -> void:
 		var from := _base() * _apex
 		var d := (at - from).normalized()
 		var h := _ray(from, d, from.distance_to(at) + _such)
-		cutter.beam(from, from + d * (_soll[_k] + p.beam_depth), _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
+		cutter.beam(from, from + d * (_soll[_k] + _tiefe), _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
 		if h.is_empty():
 			cutter.seam.lift()
 		else:
