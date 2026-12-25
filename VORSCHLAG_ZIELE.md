@@ -1,27 +1,25 @@
 # Vorschlag: lohnende Ziele auf den sechs kleinen Schiffen
 
-Stand: 25.12.2026. Vorschlag, nichts davon ist gebaut. Maße, Gewichte und Werte stammen aus den Bauplänen und `data/module.json`.
+Stand: 25.12.2026. Vorschlag. Maße, Gewichte und Werte stammen aus den Bauplänen und `data/module.json`.
 
-## Zuerst: Eingebautes zahlt fast nichts
+## Was die Schiffe wert sind
 
-Wer ein fest eingebautes Gerät heil herausschneidet, bekommt dafür **4 Cr**, egal ob Lampe oder Reaktor. Der feste Wert steht in `world/cutter.gd`, Funktion `loosen`. Das Gewicht wird dort aus der Größe geschätzt.
+Eingebaute Geräte brachten bisher nur 4 Cr, egal ob Lampe oder Reaktor. Der Autor hat das als Fehler eingestuft, behoben ist es in `3d6f18c` (`world/cutter.gd`): Heil losgeschnitten zählt der volle Wert, ein Bruchstück 60 Prozent seines Anteils. Zu den 60 Prozent hat sich der Autor noch nicht geäußert.
 
-Deshalb wirken die sechs Schiffe arm. Nach ihren Datenblättern sind sie es nicht:
+Nachgezählt am 25.12.2026, lose Module und Eingebautes zusammen:
 
-| Schiff | Lose Module heute | Eingebaut, laut Datenblatt |
+| Schiff | Vorher gezählt | Jetzt |
 |---|---|---|
-| Tanker | 788 Cr | 13.400 Cr, davon 5.700 Cr Kugeltanks |
-| Bergungsschiff | 785 Cr | 5.500 Cr |
-| Containerträger | 788 Cr | 5.300 Cr |
-| Laborschiff | 968 Cr | 5.200 Cr |
-| Vermessungsboot | 923 Cr | 3.400 Cr |
-| Geologieschiff | 968 Cr | 2.300 Cr |
-
-**Vorschlag:** Heil herausgeschnitten zählen Wert und Gewicht vom Datenblatt, Bruchstücke 60 Prozent ihres Anteils. Das ist die Frage „Bergewert“ im Levelplan und wartet auf den Autor. Ohne diese Entscheidung lohnt keines der Ziele unten.
+| Tanker | 788 Cr | 14.230 Cr |
+| Bergungsschiff | 785 Cr | 6.458 Cr |
+| Laborschiff | 968 Cr | 6.431 Cr |
+| Containerträger | 788 Cr | 6.104 Cr |
+| Vermessungsboot | 923 Cr | 4.313 Cr |
+| Geologieschiff | 968 Cr | 3.288 Cr |
 
 ## Die Ziele
 
-Je Schiff eines. Fast alle sind schon eingebaut und brauchen nur den Wert.
+Je Schiff eines. Bis auf das Funkgerät sind alle schon eingebaut.
 
 | Schiff | Ziel | Wert | Hindernis | Lösung 1 | Lösung 2 |
 |---|---|---|---|---|---|
@@ -49,8 +47,7 @@ Der beste Käufer für Module ist das Kontor mit 82,5 Prozent vom Wert:
 
 Das Kontor hat 900 Cr in der Kasse. Was darüber liegt, wird Gutschrift. Ein großes Ziel bezahlt also ungefähr eine Aufrüstung (450, 600 oder 900 Cr).
 
-## Danach zu tun
+## Noch zu tun
 
-1. Wert und Gewicht in `loosen` aus `wert.gd` nehmen: `Wert.tabelle().get(was)` liefert `[Wert, kg, Gruppe, Name]`, jetzt auch für die Bauformen der älteren Schiffe.
-2. Das Ortsregister (`tools/ortsregister.gd`) zählt bisher nur lose Module. Es muss dann auch Eingebautes zählen.
-3. Wege im Spiel nachmessen: Die Maße oben sind aus den Plänen gerechnet, Möbel können im Weg stehen.
+1. Abreißen fester Teile soll zehn Prozent weniger bringen. Das fehlt noch, die Stelle liegt in `main.gd`.
+2. Wege im Spiel nachmessen: Die Maße oben sind aus den Plänen gerechnet, Möbel können im Weg stehen.

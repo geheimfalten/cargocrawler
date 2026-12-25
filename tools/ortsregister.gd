@@ -1,6 +1,7 @@
 extends SceneTree
 ## Zaehlt an einem Ort nach, was wirklich da ist, und schreibt es nach data/orte.json. Daraus zeichnet der Teilekatalog seine Ortsblaetter.
 ## Ein Ort je Aufruf: godot --headless --path . -s tools/ortsregister.gd -- ort=tanker [pruefen]   (alle: bash tools/ortsregister.sh)
+const Wert := preload("res://wert.gd")
 const DATEI := "res://data/orte.json"
 const WRACK := {"hangar": "Hangar", "gang_a": "Gang A", "lager": "Lager", "knoten": "Knoten", "gang_b": "Gang B", "crew": "Crewtrakt", "steig": "Aufstieg", "reaktor": "Reaktorraum"}
 
@@ -29,14 +30,19 @@ func _los() -> void:
 		if l.has_meta("ware") or l.id == "h_turnbeutel" or l.has_meta("papier") or l.note != "" or l.global_position.length() > 250.0: # weiter weg warten Schiffe auf ihren Auftritt
 			continue
 		if l.is_module and l.value > 0:
-			var wo := "außen"
-			for n: String in titel:
-				if level.rooms.has(n) and (level.rooms[n] as AABB).grow(0.3).has_point(l.global_position):
-					wo = titel[n]
-			q.module.push_back([l.id, l.title, l.value, _r(l.global_position), wo])
+			q.module.push_back([l.id, l.title, l.value, _r(l.global_position), _wo(level, titel, l.global_position)])
 		elif not l.piece:
 			q.lose[0] += 1
 			q.lose[1] += l.value
+	for s in level.cutter.fixed: # fest Eingebautes, das heil herausgeschnitten seinen vollen Wert bringt
+		if not is_instance_valid(s.node) or s.node is Loot or s.ship:
+			continue
+		var was := String(s.node.get_meta("was", ""))
+		var at: Vector3 = s.mi.global_transform * s.mi.mesh.get_aabb().get_center()
+		if not Wert.tabelle().has(was) or at.length() > 250.0 or not s.mi.global_basis.get_scale().is_equal_approx(Vector3.ONE):
+			continue
+		var w: Array = Wert.tabelle()[was]
+		q.module.push_back([was, w[3], int(w[0]), _r(at), _wo(level, titel, at)])
 	q.module.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2] or a[2] == b[2] and str(a) < str(b))
 	var alles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATEI)) if FileAccess.file_exists(DATEI) else {}
 	var geld := 0
@@ -55,6 +61,13 @@ func _los() -> void:
 	f.store_string("{\n" + ",\n".join(PackedStringArray(zeilen)) + "\n}\n")
 	f.close()
 	quit()
+
+
+func _wo(level: Level, titel: Dictionary, at: Vector3) -> String:
+	for n: String in titel:
+		if level.rooms.has(n) and (level.rooms[n] as AABB).grow(0.3).has_point(at):
+			return titel[n]
+	return "außen"
 
 
 func _r(v: Vector3) -> Array:
