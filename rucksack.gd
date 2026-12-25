@@ -5,14 +5,19 @@ extends CanvasLayer
 ## Er bleibt ein echter Koerper: Eine Feder haelt ihn auf dem Ruecken, sein Gewicht bremst, und er bleibt an engen Stellen haengen.
 
 const BEUTEL := "h_turnbeutel"
-const SPALTEN := 4
-const REIHEN := 3
 const LANG := 0.55                   ## laengere Teile passen nicht hinein
 const FELD := 0.16                   ## so gross ist ein Feld in Metern, fuer Teile ohne Angabe in items.json
 const RUECKEN := Vector3(0, 0.27, 0.1)
 const ZELLE := 0.105                 ## Feld in der Auslage
 
+static var gepaeck := {}             ## {beutel, inhalt, hand}: reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+
+static var gestell := false           ## Tragegestell gekauft: 24 statt 12 Felder
+
+var SPALTEN := 6 if gestell else 4
+var REIHEN := 4 if gestell else 3
 var haupt: Node
+var _angekommen := false
 var beutel: Loot                     ## null, solange keiner gefunden ist
 var _hat := false
 var auf := false                     ## sitzt auf dem Ruecken
@@ -42,10 +47,116 @@ func _ready() -> void:
 	_bild.draw.connect(_malen)
 	add_child(_bild)
 	(haupt.p as Player).impact.connect(_gestossen)
-	if haupt.level is Werft and haupt.level.has_mesh(BEUTEL): # der Unterschlupf ist weit weg, deshalb treibt hier einer am Start
+	if gepaeck.is_empty() and haupt.level is Werft and haupt.level.has_mesh(BEUTEL): # der Unterschlupf ist weit weg, deshalb treibt hier einer am Start
 		var l := Loot.make(BEUTEL, "Turnbeutel", 0.4, 4)
 		l.position = haupt.p.chest.global_position + Vector3(0.6, -0.2, -1.1)
 		haupt.level.add_child(l)
+
+
+# --- Reisen ----------------------------------------------------------------------------------------------
+
+## Ein Gegenstand als Daten: genug, um ihn woanders gleich wieder zu bauen.
+static func als_daten(l: Loot) -> Dictionary:
+	return {"id": l.id, "titel": l.title, "kg": l.kg, "wert": l.value, "info": l.info, "note": l.note, "von": l.owner_name, "modul": l.is_module,
+		"anteil": l.share, "stueck": l.piece, "netz": l.data, "luft": l.luft, "aussehen": l.look, "papier": l.get_meta("papier", "")}
+
+
+static func aus_daten(d: Dictionary) -> Loot:
+	var l := Loot.make(d.id, d.titel, d.kg, int(d.wert), d.info)
+	l.note = d.note
+	l.owner_name = d.von
+	l.is_module = d.modul
+	l.share = d.anteil
+	l.piece = d.stueck
+	l.luft = d.luft
+	l.look = d.aussehen
+	if not (d.netz as Dictionary).is_empty():
+		l.data = d.netz
+		if l.piece:
+			l._take(l.data)
+		else: # angeschnitten: erst bauen, dann das Netz tauschen
+			l.ready.connect(l.reshape.bind(l.data), CONNECT_ONE_SHOT)
+	if d.papier != "":
+		l.set_meta("papier", d.papier)
+	return l
+
+
+## An der Kasse bezahlt: Das Gestell kommt auf den Ruecken, der Beutel haengt darin.
+func gestell_nehmen(l: Loot) -> void:
+	gestell = true
+	SPALTEN = 6
+	REIHEN = 4
+	if haupt.p.held == l:
+		haupt.p.drop()
+	for q in inhalt.duplicate(): # wer es im Beutel zur Kasse getragen hat
+		(q.teile as Array).erase(l)
+		if (q.teile as Array).is_empty():
+			inhalt.erase(q)
+	l.queue_free()
+	_gestell_zeigen()
+	_wiegen()
+	_neu()
+	haupt.hud.say("Tragegestell: Dein Beutel fasst jetzt 24 Felder" if _hat else "Tragegestell gekauft. Es passt an deinen Beutel", 5.0)
+
+
+func _gestell_zeigen() -> void:
+	if not gestell or not is_instance_valid(beutel) or beutel.mesh_i.has_node("gestell") or not ResourceLoader.exists("res://assets/meshes/au_tragegestell.res"):
+		return
+	var m := MeshInstance3D.new()
+	m.name = "gestell"
+	m.mesh = load("res://assets/meshes/au_tragegestell.res")
+	m.material_override = beutel.mesh_i.material_override
+	m.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), beutel.mesh_i.mesh.get_aabb().get_center())
+	beutel.mesh_i.add_child(m)
+
+
+## Beim Verlassen eines Orts: Beutel samt Inhalt und das, was der Marder gerade traegt.
+func packen() -> void:
+	if haupt.laden: # Unbezahltes kommt vorher ins Buch
+		haupt.laden.verlassen()
+	var hand := {}
+	var h: Loot = haupt.p.held as Loot if is_instance_valid(haupt.p.held) else null
+	if h and h != beutel and not h.has_meta("behalten") and not h.has_meta("sold") and h.mounts.is_empty() and not h.freeze:
+		hand = als_daten(h)
+	var drin := inhalt.map(func(q: Dictionary) -> Dictionary: return {"platz": q.platz, "mass": q.mass, "teile": (q.teile as Array).map(func(l: Loot) -> Dictionary: return als_daten(l))})
+	gepaeck = {"beutel": _hat, "leer": _leer_kg, "inhalt": drin, "hand": hand} if _hat or hand.size() else {}
+
+
+func _auspacken() -> void:
+	if gepaeck.is_empty():
+		return
+	var g := gepaeck
+	if g.beutel:
+		for l: Loot in Loot.all.duplicate(): # der am Haken ist derselbe
+			if l.id == BEUTEL:
+				l.queue_free()
+				Loot.all.erase(l)
+		var b := Loot.make(BEUTEL, "Turnbeutel", g.leer, 4)
+		b.position = haupt.p.chest.global_position
+		haupt.level.add_child(b)
+		var still: String = haupt.hud.msg
+		var uhr: float = haupt.hud.msg_t
+		aufsetzen(b)
+		haupt.hud.say(still, uhr)
+		for q: Dictionary in g.inhalt:
+			var teile: Array = (q.teile as Array).map(func(d: Dictionary) -> Loot: return aus_daten(d))
+			for l: Loot in teile: # einmal in den Baum, damit Netz und Form entstehen
+				haupt.level.add_child(l)
+				Loot.all.erase(l)
+				l.collision_layer = 0
+				l.collision_mask = 0
+				l.freeze = true
+				l.set_meta("im_beutel", true)
+				haupt.level.remove_child(l)
+			inhalt.push_back({"teile": teile, "platz": q.platz, "mass": q.mass})
+		_wiegen()
+		_neu()
+	if (g.hand as Dictionary).size():
+		var l := aus_daten(g.hand)
+		l.position = haupt.p.chest.global_transform * Vector3(0, -0.15, -0.9)
+		haupt.level.add_child(l)
+		l.linear_velocity = haupt.p.vel
+		haupt.p.grab(l, l.size)
 
 
 # --- Platz -----------------------------------------------------------------------------------------------
@@ -292,6 +403,7 @@ func aufsetzen(l: Loot) -> void:
 	l.visible = true
 	l.mesh_i.visibility_range_end = 0.0
 	l.global_transform = _sitz()
+	_gestell_zeigen()
 	l.linear_velocity = haupt.p.vel
 	l.reset_physics_interpolation()
 	_neu()
@@ -323,6 +435,9 @@ func _sitz() -> Transform3D:
 
 
 func _physics_process(dt: float) -> void:
+	if not _angekommen:
+		_angekommen = true
+		_auspacken()
 	_tick += 1
 	if _hat and not is_instance_valid(beutel): # zerstoert: was darin war, treibt jetzt dort
 		beutel = null
@@ -627,6 +742,8 @@ func _marke(gr: Vector2) -> void:
 
 
 func _exit_tree() -> void:
+	if _angekommen:
+		packen()
 	for q in inhalt: # was im Beutel steckt, haengt nicht im Szenenbaum
 		for l: Loot in q.teile:
 			if is_instance_valid(l) and l.get_parent() == null:

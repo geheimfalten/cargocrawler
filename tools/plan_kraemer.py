@@ -31,7 +31,8 @@ for x, s in ((-1.9, 17.6), (-0.8, 17.6), (0.8, 17.0), (1.9, 17.0), (2.6, 19.6), 
     o = moebel("hl_korb", "halle", x, s, 0)
     for k, i in enumerate(("j_kaffeebecher", "j_konservendose_leer", "j_visier", "j_antenne")):
         ware(i, o, -0.22 + (k % 2) * 0.4, -0.27 + (k // 2) * 0.16, -0.08 + (k // 2) * 0.12, tag=(0, 0.1, -0.33) if k == 0 else None)
-wandmoebel("hl_netzwand", "halle", "backbord", 21.4, y=-1.3)
+netzwand = wandmoebel("hl_netzwand", "halle", "backbord", 21.4, y=-1.3)
+ware("au_tragegestell", netzwand, 0, -0.36, -0.2, tag=(0, -0.44, -0.12), art="gross")
 moebel("hl_haengeschiene", "halle", 0, 16.6, 0, an="decke")
 moebel("hl_lichterkette", "halle", 0, 18.6, 0, y=2.25, fest=False)
 moebel("hl_lichterkette", "halle", 0, 15.0, 0, y=2.25, fest=False)

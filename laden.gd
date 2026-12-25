@@ -7,9 +7,16 @@ extends Node3D
 
 const Bildschirm := preload("res://bildschirm.gd")
 const GLAS_KASSE := [Vector3(0, 0.16, -0.31), 0.0, Vector2(0.52, 0.30)]
+const Wert := preload("res://wert.gd")
+const AUFFUELLEN := 720.0             ## so viele Sekunden bleibt ein verkaufter Platz leer
 const HOLT := 0.45                   ## naeher am alten Platz gilt als zurueckgelegt
 
+static var buch := {}                ## Haendler -> {bar, gut, schulden, satt, zeit, weg}: gilt bis zum Beenden des Spiels
+
 var haupt: Node
+var schiff := ""
+var _weg := {}                       ## Platz im Bauplan -> Zeit des Verkaufs
+var _verlassen := false
 var level: Level
 var daten := {}
 var art := {}                        ## Zeile des Haendlers aus handel.json
@@ -36,15 +43,12 @@ var _alt := ""
 
 func _ready() -> void:
 	level = haupt.level
-	daten = JSON.parse_string(FileAccess.get_file_as_string("res://data/handel.json"))
-	art = daten.haendler.get((level as Werft).schiff, daten.haendler.kontor)
+	daten = Wert.daten()
+	_werte = Wert.tabelle()
+	schiff = (level as Werft).schiff
+	art = daten.haendler.get(schiff, daten.haendler.kontor)
 	barschaft = int(art.kasse)
-	for d: Dictionary in level._items:
-		_werte[d.id] = [int(d.wert), float(d.gewicht), String(d.kategorie), String(d.name)]
-	for a: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string("res://data/module.json")) as Dictionary).values():
-		_werte[a.modell] = [int(a.wert), float(a.kg), "modul", String(a.titel)]
-	for id: String in daten.werte:
-		_werte[id] = daten.werte[id]
+	_erinnern()
 	var l: Dictionary = level.plan.d.laden
 	kasse = level.netz.geraete.get(l.kasse)
 	waage = level.netz.geraete.get(l.waage)
@@ -64,13 +68,17 @@ func _schrift(dicke: int) -> SystemFont:
 # --- Auslage ---------------------------------------------------------------------------------------------
 
 func preis(id: String) -> int:
-	return ceili(float(_werte[id][0]) * float(daten.verkauf)) if _werte.has(id) else 1
+	return Wert.kaufpreis(id)
 
 
 func _auslegen() -> void:
 	_norm = _schrift(400)
 	_fett = _schrift(700)
-	for q: Dictionary in level.plan.d.get("ware", []):
+	var liste: Array = level.plan.d.get("ware", [])
+	for nr in liste.size():
+		var q: Dictionary = liste[nr]
+		if _weg.has(nr) or q.id == "au_tragegestell" and haupt.rucksack.gestell:
+			continue
 		if not level.has_mesh(q.id) or not _werte.has(q.id):
 			push_warning("Ware ohne Modell oder Wert: " + q.id)
 			continue
@@ -79,6 +87,7 @@ func _auslegen() -> void:
 		l.is_module = w[2] == "modul"
 		l.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.w)) * Basis.from_euler(Vector3(deg_to_rad(q.get("kipp", 0.0)), 0, 0)), level.plan.v(q.p))
 		l.set_meta("ware", l.transform)
+		l.set_meta("platz", nr)
 		level.add_child(l)
 		l.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 		l.freeze = true
@@ -183,10 +192,45 @@ func _aussenlicht() -> void:
 		_strahler.push_back(o)
 
 
+# --- Gedaechtnis -----------------------------------------------------------------------------------------
+
+func _erinnern() -> void:
+	if not buch.has(schiff):
+		return
+	var b: Dictionary = buch[schiff]
+	var her := (Time.get_ticks_msec() - int(b.zeit)) / 1000.0
+	barschaft = roundi(lerpf(float(b.bar), float(art.kasse), 1.0 - exp(-her / AUFFUELLEN))) # die Kasse gleicht sich wieder aus
+	gutschrift = b.gut
+	schulden = b.schulden
+	for g: String in b.satt:
+		satt[g] = float(b.satt[g]) * exp(-0.29 * her / float(daten.erholt_s))
+	for nr: int in b.weg:
+		if Time.get_ticks_msec() - int(b.weg[nr]) < AUFFUELLEN * 1000.0:
+			_weg[nr] = b.weg[nr]
+
+
+func _merken() -> void:
+	buch[schiff] = {"bar": barschaft, "gut": gutschrift, "schulden": schulden, "satt": satt.duplicate(), "zeit": Time.get_ticks_msec(), "weg": _weg.duplicate()}
+
+
+## Der Ort wechselt: Was man unbezahlt bei sich hat, steht im Buch.
+func verlassen() -> void:
+	if _verlassen:
+		return
+	_verlassen = true
+	var mit: Array[Loot] = []
+	for l in zettel():
+		if l == haupt.p.held or l.get_meta("im_beutel", false):
+			mit.push_back(l)
+	if mit.size():
+		_anschreiben(mit)
+	_merken()
+
+
 # --- Verkaufen -------------------------------------------------------------------------------------------
 
 func gruppe(l: Loot) -> String:
-	return String(_werte[l.id][2]) if _werte.has(l.id) else "schrott"
+	return Wert.gruppe(l.id, l.is_module)
 
 
 ## Was zahlt der Laden dafuer, und warum? [Betrag, Zeilen]
@@ -210,7 +254,7 @@ func schaetzen(l: Loot, schon := {}) -> Array:
 
 
 func _verkaeuflich(l: Loot) -> bool:
-	return l.note == "" and not l.has_meta("ware") and l.id != "verbraucht" and l.id != "h_turnbeutel"
+	return Wert.verkaeuflich(l)
 
 
 func _auflegen(l: Loot) -> void:
@@ -312,10 +356,15 @@ func bedienen(g: Netz.Geraet) -> void:
 	barschaft += s - gut
 	for l in z:
 		_gehoert_dir(l)
+	for l in z:
+		if l.id == "au_tragegestell":
+			haupt.rucksack.gestell_nehmen(l)
+			return
 	haupt.hud.say("Bezahlt: %d Cr%s" % [s, ", davon %d Cr Gutschrift" % gut if gut else ""], 4.0)
 
 
 func _gehoert_dir(l: Loot) -> void:
+	_weg[int(l.get_meta("platz", -1))] = Time.get_ticks_msec()
 	l.remove_meta("ware")
 	ware.erase(l)
 
@@ -487,4 +536,5 @@ func _malen() -> void:
 
 
 func _exit_tree() -> void:
+	verlassen()
 	ware.clear()

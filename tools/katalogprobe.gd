@@ -34,6 +34,18 @@ func _los() -> void:
 	_daten(kat)
 	kat.auf()
 	ok("Spiel steht, solange der Katalog offen ist", paused and kat.offen)
+	for id: String in kat._dinge: # alle Funde und Papiere einmal aufschlagen
+		kat._fund(id)
+	for id: String in kat._papier:
+		kat._fund(id)
+		var p: Dictionary = kat._papier[id]
+		if not (p.ziel == "orbit" or kat.orte.has(p.ziel)) or not kat.orte.has(p.ort):
+			ok("Papier %s führt an einen Ort, den es nicht gibt" % id, false)
+	kat._ordnen()
+	for l in Loot.all: # nennt das Blatt denselben Wert wie das Teil vor Ort?
+		var nr: int = kat.nummer(l.id)
+		if nr >= 0 and l.share == 1.0 and not l.piece and l.note == "" and kat.Wert.tabelle().has(l.id) and l.value > kat.Wert.tabelle()[l.id][0]:
+			print("  Hinweis %s ist vor Ort %d Cr wert, auf dem Blatt %d" % [l.title, l.value, kat.Wert.tabelle()[l.id][0]])
 	var lang := 0
 	for k in kat.module.size():
 		kat.wahl = k
@@ -314,7 +326,7 @@ func _daten(kat: Node) -> void:
 					if not l.has(medium) and not l.has(medium + "?"):
 						ok("Steckbrief %s %s %s, das fehlt auf dem Blatt" % [n, art, medium], false)
 	for q: Dictionary in kat.module:
-		if q.id != "greifarm" and not ResourceLoader.exists("res://assets/meshes/%s.res" % q.id):
+		if q.id != "greifarm" and not q.has("ort") and not q.has("papier") and not ResourceLoader.exists("res://assets/meshes/%s.res" % q.id):
 			ok("Modell %s fehlt" % q.id, false)
 		if not kat.daten.hersteller.has(q.hersteller):
 			ok("Hersteller %s fehlt" % q.hersteller, false)

@@ -1,6 +1,6 @@
 # Konzept: Handel, Geld und Rucksack
 
-Stand: 25.12.2026. Gebaut sind Stufe 1 (Turnbeutel, Bergenetz) und ein Versuch zu Stufe 2: drei begehbare Händlerschiffe mit offenen Warenhäusern. Der Rest ist Entwurf. Die Zahlen sind mit `python tools/handel_rechnen.py` durchgerechnet. Zeiten sind geschätzt und müssen im Spiel gemessen werden.
+Stand: 25.12.2026. Gebaut sind Stufe 1 (Turnbeutel, Bergenetz) und ein Versuch zu Stufe 2: drei begehbare Händlerschiffe mit offenen Warenhäusern. Dazu das Tragegestell, das Gepäck beim Ortswechsel und ein Buch je Händler. Der Rest ist Entwurf. Die Zahlen sind mit `python tools/handel_rechnen.py` durchgerechnet. Zeiten sind geschätzt und müssen im Spiel gemessen werden.
 
 ## Worum es geht
 
@@ -34,7 +34,7 @@ Er ist ein echter Gegenstand auf dem Rücken, kein Menü. Man kann ihn absetzen,
 |---|---|---|
 | Woher | hängt schon im Crewtrakt am Haken | kaufen, 450 Cr |
 | Platz | 12 Felder | 24 Felder |
-| Außen dran | nichts | ein Modul bis 40 kg, die Pfoten bleiben frei |
+| Außen dran | nichts | ein Modul bis 40 kg, die Pfoten bleiben frei (noch offen) |
 | Bringt je Gang | rund 10 Funde | rund 23 Funde |
 
 - **Felder:** Jeder Gegenstand hat in `data/items.json` schon eine Größe in Feldern und eine Stapelzahl. Beides wird endlich benutzt.
@@ -81,6 +81,7 @@ Drei Schiffe mit je eigener Art einzukaufen. Alle sind begehbar, schneidbar und 
 
 - **Die Barschaft ist begrenzt.** Darüber hinaus gibt es Gutschrift, die beim Einkauf ein Zehntel mehr zählt. So entsteht Tauschhandel von selbst.
 - **Er merkt sich, was er schon hat:** Jedes weitere Stück derselben Warengruppe bringt 6 Prozent weniger. Mit jedem Umlauf (vier Minuten) erholt sich ein Viertel davon.
+- **Verkaufte Ware fehlt im Regal,** zwölf Minuten lang. So lange dauert es ungefähr auch, bis die Kasse wieder voll ist.
 - **Keine Waffen, keine Medizin zum Benutzen:** Verkauft wird nur, was im Spiel etwas bewirkt oder sich weiterverkaufen lässt.
 - **Strom gehört dazu:** Kasse und Waage hängen am Kabelbaum. Wer ihn durchtrennt, macht den Laden zu, auch für sich selbst.
 

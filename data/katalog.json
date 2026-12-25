@@ -7,7 +7,12 @@
   "ostrava": {"name": "OSTRAVA", "zeile": "Bordbedarf", "spruch": "Für den Fall, dass.", "papier": "#e8dcc2", "tinte": "#7c3512", "klein": "Umtausch nur mit Kassenbeleg und Originalkarton."},
   "kalvari": {"name": "KALVARI", "zeile": "Medizin und Atemluft", "spruch": "Atmen Sie ruhig weiter.", "papier": "#e6e9e7", "tinte": "#8f2b2b", "klein": "Filter alle 90 Tage wechseln. Wir merken es, wenn nicht."},
   "tkm": {"name": "TKM", "zeile": "Hebezeug und Bergbau", "spruch": "Hebt auch montags.", "papier": "#b99a6e", "tinte": "#2a1d12", "klein": "Traglast gilt bei Union-Tempo, nicht bei Akkord."},
-  "Marke Eigenbau": {"name": "MARKE EIGENBAU", "zeile": "Werkstatt unbekannt", "spruch": "Hält. Meistens.", "papier": "#cbb692", "tinte": "#2c2a26", "klein": "Kein Prospekt, keine Garantie, keine Rückfragen."},
+  "nutripak": {"name": "NUTRIPAK", "zeile": "Verpflegung", "spruch": "Schmeckt überall gleich.", "papier": "#d9d3b0", "tinte": "#4a5a1e", "klein": "Abbildung zeigt Serviervorschlag."},
+    "grauwerk": {"name": "GRAUWERK", "zeile": "Werkzeug und Schutz", "spruch": "Liegt gut in der Pfote.", "papier": "#b7b9b8", "tinte": "#23282b", "klein": "Nicht als Hebel verwenden. Doch."},
+    "unmarkiert": {"name": "OHNE HERSTELLER", "zeile": "Aufdruck unleserlich", "spruch": "Irgendwer hat es gebaut.", "papier": "#cfcabd", "tinte": "#3b3833", "klein": "Angaben nachgemessen."},
+    "register": {"name": "ORTSREGISTER", "zeile": "Auszug, nachgezählt", "spruch": "Wer zählt, der findet.", "papier": "#dfe3da", "tinte": "#24443c", "klein": "Stand beim letzten Zählen. Was schon jemand mitgenommen hat, fehlt vor Ort trotzdem."},
+    "papier": {"name": "FRACHTPAPIER", "zeile": "Durchschlag", "spruch": "Bitte leserlich schreiben.", "papier": "#efe6cd", "tinte": "#2b3f63", "klein": "Weiß für den Empfänger, Rosa für die Akten."},
+    "Marke Eigenbau": {"name": "MARKE EIGENBAU", "zeile": "Werkstatt unbekannt", "spruch": "Hält. Meistens.", "papier": "#cbb692", "tinte": "#2c2a26", "klein": "Kein Prospekt, keine Garantie, keine Rückfragen."},
     "lumen": {"name": "LUMEN & SELBY", "zeile": "Licht und Optik", "spruch": "Sehen Sie selbst.", "papier": "#ece3a9", "tinte": "#3c3650", "klein": "Lichtfarbe kann vom Prospekt abweichen. Der Prospekt auch."}
  },
  "gruppen": ["Strom", "Treibstoff", "Antrieb", "Wasser und Luft", "Rechner", "Pulte", "Ladung und Rumpf", "Flickzeug"],
@@ -220,5 +225,18 @@
    "bedienung": "An die Bruchstelle halten, Taste B. Eine Kupplung je Bruch.", "ausfall": "Ohne Kupplung läuft es weiter aus, bis das Ventil zu ist.",
    "ausbau": ["Liegt lose in Werkstatt oder Lager."],
    "notiz": ["Vesely", "Vorläufig. Alle hier sind vorläufig."]}
- ]
+ ],
+  "orte": {"eigner": ["Eigenes Schiff", "Fünf Plätze für die fünf Teile aus dem Bergenetz."],
+    "wrack": ["Wrack", "Hangar, Gänge, Crewtrakt und Reaktor. Zerlegt sich nicht von selbst."],
+    "bauart_a": ["Frachter", "Gleiche Bauart wie das Wrack, aber am Stück. Acht große Tanks in der Mitte."],
+    "tanker": ["Tanker", "Drei Kugeltanks zwischen Maschine und Leitstand. Viel Rohr, wenig Wohnraum."],
+    "traeger": ["Containerträger", "Trägt seine Fracht außen am Rückgrat."],
+    "bergung": ["Bergungsschiff", "Mit offener Bucht zum Zerlegen und einer Werkstatt daneben."],
+    "vermesser": ["Vermessungsboot", "Klein und schmal, vorne eine Kanzel mit guter Sicht."],
+    "geologe": ["Forschungsschiff", "Bohrt Asteroiden an und untersucht, was herauskommt."],
+    "labor": ["Forschungsschiff", "Labor, Gewächshaus und Kühllager."],
+    "pruefschiff": ["Prüfschiff", "Jedes Modul einmal eingebaut und angeschlossen. Gut zum Ausprobieren."],
+    "kontor": ["Händler", "Verkauft geprüfte Maschinen vom Sockel."],
+    "kraemer": ["Händler", "Verkauft, was in einen Beutel passt, und das Tragegestell dazu."],
+    "tauschhof": ["Händler", "Schrott, Container und ein Kran. Man kann hindurchfliegen."]}
 }
