@@ -84,6 +84,7 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - **Händlerschiffe (F2: Kontor, Krämer, Tauschhof):** Nimm Ware aus dem Regal und bezahle an der Kasse mit B. Verkaufen geht auf der Schwingwaage. Wer ohne Zahlen hinausfliegt, lässt anschreiben.
 - **Automatikrechner (B davor):** sechs Regeln der Form „wenn ein Fühler meldet, dann stelle ein Gerät“. Fühler gibt es für Bewegung, Wärme und Lecks. Kabel durch heißt: Fühler schweigt, Regel ruht.
 - **Großanzeige und Laufschrift:** B wählt das Programm. Es geht auch am Zentralcomputer und durch eine Regel.
+- **Dein Schiff (F2, direkt nach dem Wrack):** Dort warten die Teile, die im Bergenetz lagen. Trag eines hin, sein Platz leuchtet, loslassen genügt. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Eingebautes bleibt beim Ortswechsel eingebaut.
 - **Module stecken:** Batteriekern oder Navigationscomputer vor dem leeren Fach loslassen, er rastet ein. Ohne Navigationscomputer zünden die Triebwerke nicht.
 - **Flicken:** Drahtspule (Strom, Daten) oder Schlauchkupplung (Treibstoff, Wasser) an die Bruchstelle halten und B drücken. Je drei Stück liegen in der Werkstatt des Frachters und im Lager des Wracks.
 

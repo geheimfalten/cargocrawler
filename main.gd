@@ -2,9 +2,9 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
-const NACH_RICHTLINIE := ["pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
+const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
+static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eingebaut": [], "flug": false} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
@@ -125,6 +125,8 @@ func _ready() -> void:
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.say("%s. F2: nächstes Schiff, F4: Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz. F4: Orbit.", 7.0)
+	if ort == "eigner":
+		_eigen_aufbauen()
 
 
 func _keys() -> void:
@@ -221,9 +223,61 @@ func _unhandled_input(e: InputEvent) -> void:
 func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort
+	if ort == "eigner":
+		_eigen_merken()
 	ort = ziel
 	_stand.geld = hud.credits
 	get_tree().change_scene_to_file("res://proto/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
+
+
+## Das eigene Schiff: Schiffsteil -> [Titel, kg, Wert, Platz (leer: Steckfach), Fach des Geraets, wo es lose wartet (Bauplan)]
+const EIGEN := {
+	"cockpit": ["Cockpitkanzel", 55.0, 620, "cockpit", "", [-1.6, 0.9, 9.6]],
+	"schubduese": ["HBS Schubdüse SD-10", 30.0, 480, "duese", "", [-1.7, 0.7, 6.4]],
+	"tank": ["Treibstofftank", 38.0, 260, "reserve", "", [0.9, 1.2, 6.2]],
+	"batteriekern": ["Asterion Batteriekern B-1", 14.0, 90, "", "akku", [-0.7, 0.5, 11.4]],
+	"navcomputer": ["Vektra Navigationscomputer NC-1", 9.0, 380, "", "kurs", [-0.8, 0.4, 16.8]]}
+
+
+func _eigen_platz(id: String) -> Einbau.Platz:
+	for q in (level as Pruefschiff).einbau.plaetze:
+		if q.q.name == EIGEN[id][3]:
+			return q
+	return null
+
+
+## Was im Bergenetz lag, wartet hier lose. Was beim letzten Besuch schon eingebaut war, sitzt wieder.
+func _eigen_aufbauen() -> void:
+	for id: String in EIGEN:
+		if not hud.done.has(id):
+			continue
+		var e: Array = EIGEN[id]
+		var l := Loot.make(id, e[0], e[1], e[2], "Gehört zu deinem Schiff.")
+		l.position = level.plan.v(e[5])
+		level.add_child(l)
+		if not id in _stand.eingebaut:
+			continue
+		if e[3] != "":
+			(level as Pruefschiff).einbau.einsetzen(_eigen_platz(id), l)
+		else:
+			(level.netz.geraete[e[4]] as Netz.Geraet).faecher[0].setzen(l)
+	level.netz.rechnen()
+	var da: int = hud.done.size()
+	hud.say("Dein Schiff. %s" % ("Setz die geborgenen Teile ein, die Plätze leuchten." if da == EIGEN.size() else "Geborgen sind %d von %d Teilen, der Rest wartet im Wrack." % [da, EIGEN.size()]), 8.0)
+
+
+func _eigen_merken() -> void:
+	_stand.eingebaut = EIGEN.keys().filter(func(id: String) -> bool:
+		var e: Array = EIGEN[id]
+		if e[3] != "":
+			return not (level as Pruefschiff).einbau.frei(_eigen_platz(id))
+		return (level.netz.geraete[e[4]] as Netz.Geraet).faecher.any(func(f: Steckfach) -> bool: return is_instance_valid(f.drin)))
+
+
+func _eigen_fliegt() -> void:
+	if not _stand.flug and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft:
+		_stand.flug = true
+		hud.say("Beide Triebwerke laufen. Dein Schiff ist flugbereit, F4 bringt dich in den Orbit.", 9.0)
 
 
 ## Geld, geborgene Schiffsteile und Funde vom vorigen Ort. Die beiden Verzeichnisse sind dieselben, nur das Geld ist eine Kopie.
@@ -558,6 +612,8 @@ func _aim() -> void:
 		_find_fix(o, d)
 		hud.fix = "" if fix == null else Cutter._name(fix.node.get_meta("was")).trim_suffix(" (Teil)")
 		hud.fix_need = strength(fix.node) if fix else 0.0
+	if ort == "eigner" and _t % 60 == 0:
+		_eigen_fliegt()
 	_story(best)
 	view.look_at_point = best.global_position if best and p.held == null else o + d * 9.0
 	if _marked != best:
@@ -636,7 +692,7 @@ func _net() -> void:
 				l.set_meta("behalten", true)
 				hud.say(l.title + " bleibt für dein Schiff")
 				if hud.done.size() == Hud.NEEDS.size():
-					hud.say("Alle Teile da. Als Nächstes wird daraus dein Schiff.", 8.0)
+					hud.say("Alle Teile da. F2 bringt dich zu deinem Schiff, dort setzt du sie ein.", 8.0)
 		elif not l.has_meta("sold"):
 			l.set_meta("sold", true)
 			hud.credits += netzpreis(l)

@@ -164,6 +164,7 @@ func sprit() -> void:
 
 ## Regel: Jede Leitung hat einen Zweck. Nimm sie einzeln heraus und sieh nach, was ausfaellt.
 func probeschnitt() -> void:
+	if n is Stellwerk: n.zeit = false # sonst wird der Reaktor waehrenddessen heiss
 	for g in ["reaktor"]: n.geraete[g].geduld = 0.0
 	n.geraete.akku.an = false # sonst faengt die Ersatzquelle vieles auf
 	n.rechnen()

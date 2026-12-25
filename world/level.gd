@@ -35,9 +35,11 @@ func _ready() -> void:
 	plan = Bauplan.lade("wrack")
 	trag = Tragwerk.new()
 	trag.level = self
-	netz = Netz.new()
+	netz = Stellwerk.new()
 	netz.level = self
 	add_child(netz)
+	var nach := Nachruestung.fuer(self, "wrack") # Einstellungen, Vorraete und Ausfuehrungen
+	nach.vorher()
 	_sektionen()
 	_cells()
 	base = Hideout.new()
@@ -67,6 +69,7 @@ func _ready() -> void:
 	_ships()
 	_wire_lamps()
 	_shadow_walls()
+	nach.moebel()
 	_zusammenfassen()
 	sight = Sight.new()
 	add_child(sight)
@@ -87,6 +90,7 @@ func _ready() -> void:
 	cutter.setup()
 	_netz()
 	_folgen()
+	nach.nachher()
 	for s in ships:
 		s.enlist()
 	build_ms = Time.get_ticks_msec() - t0
