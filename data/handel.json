@@ -1,0 +1,15 @@
+{
+ "hinweis": "Preise und Händler, siehe KONZEPT_HANDEL.md. Grundwerte stehen in data/items.json und data/module.json, hier nur, was keinen hat.",
+ "ankauf": 0.75,
+ "verkauf": 1.15,
+ "satt": 0.94,
+ "erholt_s": 240,
+ "gutschrift": 1.1,
+ "kredit": 300,
+ "werte": {"frachtcontainer": [60, 120, "container", "Frachtcontainer"], "schubduese": [480, 30, "modul", "Schubdüse SD-10"], "navcomputer": [380, 9, "modul", "Navigationscomputer NC-1"], "batteriekern": [90, 14, "modul", "Batteriekern B-1"], "cockpit": [620, 55, "modul", "Cockpitkanzel"], "r_drahtspule": [12, 1.2, "flickzeug", "Drahtspule"], "schlauchkupplung": [12, 1.6, "flickzeug", "Schlauchkupplung"], "hl_schrottwuerfel": [30, 90, "schrott", "Schrottwürfel"]},
+ "haendler": {
+  "kontor": {"kasse": 900, "kauft": {"modul": 1.1}, "sonst": 0.6},
+  "kraemer": {"kasse": 400, "kauft": {"persoenlich": 1.2, "elektronik": 1.1, "komponente": 1.1, "nahrung": 1.1}, "sonst": 0.8},
+  "tauschhof": {"kasse": 500, "kauft": {"schrott": 1.2, "mechanik": 1.2, "container": 1.2}, "sonst": 0.8}
+ }
+}
