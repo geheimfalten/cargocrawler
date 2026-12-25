@@ -22,6 +22,7 @@ var running := false
 var preview: Array = []       ## [Weltpunkt, geht durch]
 var need := 0.0               ## noetige Tiefe an der dicksten Stelle (0 = nichts getroffen)
 var too_far := false
+var leer := 0.0               ## Anteil der Form, der nichts trifft
 var note := ""                ## Meldung fuer die Anzeige, wird dort abgeholt
 var done := 0.0               ## Fortschritt 0..1
 
@@ -57,7 +58,11 @@ func pick(m: int) -> void:
 	mode = m
 
 
+## Auch mitten in der Fahrt. Was bis dahin geschnitten ist, bleibt geschnitten.
 func cancel() -> void:
+	if running:
+		_end(true)
+		return
 	_spent = drawing
 	drawing = false
 	_has = false
@@ -264,7 +269,9 @@ func _look(genau := true) -> void:
 		need = maxf(need, _rand_need[k])
 	for k in q.size() - 1:
 		sum += q[k].distance_to(q[k + 1])
-	for v in _dense(q, maxf(0.05, sum / 40.0)):
+	leer = 0.0
+	var punkte := _dense(q, maxf(0.05, sum / 40.0))
+	for v in punkte:
 		var at := x * Vector3(v.x, v.y, 0)
 		var d := (at - eye).normalized()
 		var far := at.distance_to(p.limbs[1].shoulder()) > REACH
@@ -272,6 +279,7 @@ func _look(genau := true) -> void:
 		near = near or not far
 		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if h.is_empty():
+			leer += 1.0 / punkte.size()
 			preview.push_back([at, true])
 			continue
 		var t := maxf(thick(h, d, _nah), _tief(eye, d, h))
@@ -417,6 +425,8 @@ func _release() -> void:
 		return
 	if need > p.beam_depth + 0.01 and need < DEEP:
 		note = ("Geht nicht durch: %.1f m nötig, Mausrad stellt die Tiefe" % (ceilf(need * 10.0) / 10.0)).replace(".", ",")
+	elif mode != SWORD and leer > 0.5:
+		note = "Die Form geht größtenteils daneben: kleiner zeichnen"
 	if mode == SWORD: # schnell, aber ungenau
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
