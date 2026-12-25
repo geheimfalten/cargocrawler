@@ -319,10 +319,14 @@ func _eigen_merken() -> void:
 			hud.done.erase(id)
 
 
+func _eigen_bereit() -> bool:
+	return ort == "eigner" and (level as Pruefschiff).einbau.vollstaendig() and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft
+
+
 func _eigen_fliegt() -> void:
-	if not _stand.flug and (level as Pruefschiff).einbau.vollstaendig() and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft:
+	if not _stand.flug and _eigen_bereit():
 		_stand.flug = true
-		hud.say("Beide Triebwerke laufen. Dein Schiff ist flugbereit, F4 bringt dich in den Orbit.", 9.0)
+		hud.say("Beide Triebwerke laufen. B am Brückenpult: ablegen und in den Orbit fliegen.", 9.0)
 
 
 ## Geld, geborgene Schiffsteile und Funde vom vorigen Ort. Die beiden Verzeichnisse sind dieselben, nur das Geld ist eine Kopie.
@@ -361,6 +365,9 @@ func operate() -> void:
 			laden.bedienen(g)
 		elif g.pult == "automatik":
 			automat.auf(g)
+		elif g.name == "p_bruecke" and _eigen_bereit(): # beide Triebwerke laufen: ablegen
+			_stand.flug = true
+			wechseln("orbit")
 		elif g.pult != "arm":
 			hud.say(level.netz.bedienen(g), 4.0)
 		elif not g.laeuft or not (level.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:

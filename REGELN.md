@@ -90,7 +90,7 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - **Frachtpapiere:** An jedem Ort schwebt mindestens eines. Tab liest es, und es nennt den nächsten Ort.
 - **Automatikrechner (B davor):** sechs Regeln der Form „wenn ein Fühler meldet, dann stelle ein Gerät“. Fühler gibt es für Bewegung, Wärme und Lecks. Kabel durch heißt: Fühler schweigt, Regel ruht.
 - **Großanzeige und Laufschrift:** B wählt das Programm. Es geht auch am Zentralcomputer und durch eine Regel.
-- **Dein Schiff (F2, direkt nach dem Wrack):** Dort warten die Teile, die im Bergenetz lagen. Trag eines hin, sein Platz leuchtet, loslassen genügt. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Eingebautes bleibt beim Ortswechsel eingebaut.
+- **Dein Schiff (F2, direkt nach dem Wrack):** Dort warten die Teile, die im Bergenetz lagen. Trag eines hin, sein Platz leuchtet, loslassen genügt. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Eingebautes bleibt beim Ortswechsel eingebaut. Laufen beide Triebwerke, legst du mit B am Brückenpult ab und kommst im eigenen Schiff im Orbit an.
 - **Module stecken:** Batteriekern oder Navigationscomputer vor dem leeren Fach loslassen, er rastet ein. Ohne Navigationscomputer zünden die Triebwerke nicht.
 - **Flicken:** Drahtspule (Strom, Daten) oder Schlauchkupplung (Treibstoff, Wasser) an die Bruchstelle halten und B drücken. Je drei Stück liegen in der Werkstatt des Frachters und im Lager des Wracks.
 

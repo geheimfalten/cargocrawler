@@ -10,8 +10,8 @@ Stand: 25.12.2026. Auftrag des Autors: das Level ausbauen und dabei alles nutzen
 | Bergen | Schneiden, Abreißen, Turnbeutel, Bergenetz | Außerhalb des alten Wracks bringt ein ausgebautes Gerät nicht überall seinen vollen Wert |
 | Verkaufen | Netz zahlt halb, Händler zahlen besser | keine mehr, Geld und Beutel reisen mit |
 | Aufrüsten | Händler verkaufen Module, Flickzeug und Vorräte | keine mehr: Tragegestell beim Krämer, Düsenpatrone und Schneidkopf beim Kontor |
-| Eigenes Schiff | fünf Teile sammeln | Mit F2 zu erreichen, Einbauen geht. **Fliegen führt noch nirgendwohin,** in den Orbit kommt man nur mit F4 |
-| Nächster Ort | F2 und F4 springen, im Orbit fliegt man mit der Sternenkarte | Kein Weg innerhalb der Spielwelt vom Wrack in den Orbit |
+| Eigenes Schiff | fünf Teile sammeln | Mit F2 zu erreichen, Einbauen geht. Vom Brückenpult legt man in den Orbit ab. Das Schiff liegt noch nicht am Dock des Unterschlupfs |
+| Nächster Ort | F2 und F4 springen, im Orbit fliegt man mit der Sternenkarte | Mit dem eigenen Schiff geht es in den Orbit, vom Wrack zum eigenen Schiff nur mit F2 |
 | Rückkehr | Ort wird neu gebaut | Geholtes bleibt weg, aber Schnitte in Wänden sind verschwunden |
 
 ## Geschichte
@@ -71,7 +71,7 @@ Jeder Schritt ist für sich spielbar und wird einzeln committet. „Eingebaut“
 | Schiffsdatenbank | Schuldenbuch und Gutschrift je Händler merken, Beutel als Daten speichern und laden, Aufrüstungen im Laden, Automatik für E |
 | Marder | Düsenvorrat und Tragegestell am Körper, Mindestmaße der Wege für alle drei Figuren |
 | Schnittwerkzeug | Schnitt beginnt am Fadenkreuz, laufende Form abbrechen, einstellbare größte Schnitttiefe |
-| Orbit | führt `orbit/` weiter. Beutel, Bergekorb und Händler im Orbit sind eingebaut, offen ist die Ankunft mit dem selbst gebauten Schiff |
+| Orbit | führt `orbit/` weiter. Beutel, Bergekorb und Händler im Orbit und die Ankunft mit dem eigenen Schiff sind eingebaut |
 
 ## Entscheidet der Autor
 
