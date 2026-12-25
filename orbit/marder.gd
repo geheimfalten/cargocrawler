@@ -6,13 +6,11 @@ extends Player
 const Uhrwerk := preload("res://orbit/uhrwerk.gd")
 const Monde := preload("res://orbit/monde.gd")
 const SCHWACH := 0.5          ## Schub draussen gegenueber nahe an Waenden
-const VORRAT := 6.0           ## m/s, die eine volle Duese hergibt
 
 var ruempfe: Array = []
 var schiff: Node3D = null
 var bezug := Vector3.ZERO
 var gas := 1.0
-static var vorrat := VORRAT     ## waechst mit einer Aufruestung
 var schwere := Vector3.ZERO    ## Anziehung eines kleinen Mondes, zum Mittelpunkt hin
 var _welt_v := Vector3.ZERO
 var _steht := false
@@ -110,7 +108,7 @@ func _jets(dt: float) -> void:
 	var a := (goal - vel) * 3.2
 	if (brake and not _steht) or cutting:
 		a -= field
-	var cap := JET * (1.5 if sprint else 1.0) * (1.0 - support * 0.75) * tension
+	var cap := JET * (1.5 if sprint else 1.0) * (1.0 - support * 0.75) * tension * (1.0 + 0.6 * _last())
 	if goal == vel:
 		a = -vel * 0.02
 		cap = 0.1
@@ -120,6 +118,7 @@ func _jets(dt: float) -> void:
 		cap = maxf(cap, RETRO * tension)
 		if not bau.marder:
 			a *= 2.8
+	var vorrat := Ausruestung.duesenvorrat() # m/s, die eine volle Duese hergibt
 	var leer := frei()
 	if leer: # draussen korrigiert die Duese nur, der Sprung kommt aus den Beinen
 		cap = minf(cap * SCHWACH, gas * vorrat / dt)

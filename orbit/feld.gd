@@ -431,6 +431,9 @@ func einlagern(mein: Node3D) -> void:
 	abschied(mein)
 	fracht = []
 	if mein:
+		for q: Array in mein.ladung: # fernes Schiff: die Ladung liegt eingefroren darin
+			if is_instance_valid(q[0]) and q[0].id != "h_turnbeutel":
+				fracht.push_back([Beutel.als_daten(q[0]), q[1]])
 		for l: Loot in Loot.all:
 			if not l.freeze and l != player.held and mein.drin(l.global_position) and l.id != "h_turnbeutel":
 				fracht.push_back([Beutel.als_daten(l), mein.global_transform.affine_inverse() * l.global_transform])
@@ -439,7 +442,10 @@ func einlagern(mein: Node3D) -> void:
 func auslagern(r: Node3D) -> void:
 	for q: Array in fracht:
 		var l: Loot = Beutel.aus_daten(q[0])
-		l.transform = r.global_transform * (q[1] as Transform3D)
+		var lage: Transform3D = q[1]
+		var platz: Vector3 = (r.innen - Vector3.ONE * 0.4).max(Vector3.ZERO) # hier kann ein kleineres Schiff warten
+		lage.origin = lage.origin.clamp(-platz, platz)
+		l.transform = r.global_transform * lage
 		add_child(l)
 		l.linear_velocity = r.tempo(l.global_position)
 		l.angular_velocity = r.w

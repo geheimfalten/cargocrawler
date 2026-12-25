@@ -52,7 +52,7 @@ Die Stärke folgt aus dem Tempo beim Treffen, die Folge aus der Regel.
 ## Übersetzen
 
 - Eine Marke zeigt den Vorhaltepunkt für einen Sprung mit normalem Tempo.
-- Die **Düse** hat draußen einen kleinen Vorrat (6 m/s). Er füllt sich beim Festhalten in zwei Sekunden, beim Treiben sehr langsam. Draußen schiebt sie nur halb so stark: Der Sprung kommt aus den Beinen, die Düse korrigiert.
+- Die **Düse** hat draußen einen kleinen Vorrat (6 m/s). Er füllt sich beim Festhalten in zwei Sekunden, beim Treiben sehr langsam. Draußen schiebt sie nur halb so stark: Der Sprung kommt aus den Beinen, die Düse korrigiert. Die Aufrüstung „Größerer Düsenvorrat“ gilt auch hier.
 - Wer danebenspringt, verliert Zeit, stirbt aber nicht.
 
 ## Große Wracks
@@ -124,7 +124,7 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 **Händler:** Kontor am Ringplaneten, Krämer am Eismond, Tauschhof im Asteroidengürtel. Sie ziehen als Schiff mit auf den Ringen. Wer durch die Luke fliegt und B drückt, ist an Bord. F4 führt zurück ins Feld.
 
-**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht.
+**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht. Als eigenes Schiff gilt das, in dem man zuletzt war, am Anfang das Startschiff.
 
 ## Technische Umsetzung
 
@@ -170,7 +170,7 @@ Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`,
 | Auf dem Mond stehen | in zehn Sekunden höchstens 18 cm Bewegung |
 | Weg durch Schleuse und Knoten in die Räume | auf Gruben- und Frostmond frei, auf dem Hohlmond bis in den Knoten |
 | Schnitt in den Mondboden | 30 von 30 Brocken lösen sich, nach 2 bis 5 Sekunden, auch auf Schollengrenzen |
-| Anflug auf einen Mond | längster Ruck auf dem Server 0,06 bis 0,2 s, mitten im Flug |
+| Anflug auf einen Mond | längster Ruck auf dem Server zwischen 0,05 und 0,26 s, mitten im Flug |
 
 ## Stufen bis ins Spiel
 

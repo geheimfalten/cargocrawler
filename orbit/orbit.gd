@@ -72,6 +72,8 @@ func _ready() -> void:
 	rucksack = preload("res://rucksack.gd").new()
 	rucksack.haupt = self
 	add_child(rucksack)
+	if a.korb.size.x > 0.0: # das Startschiff gehoert einem, auch wenn man noch nicht darin war
+		_eigenes = a
 	level.auslagern(a)
 	if rucksack.gepaeck.is_empty() and level.has_mesh("h_turnbeutel"): # im ersten Schiff haengt einer, falls man noch keinen hat
 		var l := Loot.make("h_turnbeutel", "Turnbeutel", 0.4, 4)
@@ -172,7 +174,7 @@ func _beutel_verkaufen() -> void:
 
 ## Das Schiff, dessen Ladung einem gehoert: das, in dem man ist, sonst das letzte.
 func eigenes() -> Node3D:
-	if p.schiff and p.schiff.korb.size.x > 0.0 and not p.schiff.bahn.fest:
+	if p.schiff and p.schiff.korb.size.x > 0.0 and not p.schiff.bahn.fest and p.schiff.drin(p.com):
 		_eigenes = p.schiff
 	return _eigenes if is_instance_valid(_eigenes) else null
 
