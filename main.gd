@@ -271,7 +271,7 @@ func _beute_merken() -> void:
 		return
 	var da := {}
 	for l: Loot in Loot.all:
-		if l != p.held and l.has_meta("beute") and not l.has_meta("sold") and not l.has_meta("behalten") and not l.is_queued_for_deletion() and not l.piece and l.share > 0.75:
+		if l != p.held and l != p.traglast.teil and l.has_meta("beute") and not l.has_meta("sold") and not l.has_meta("behalten") and not l.is_queued_for_deletion() and not l.piece and l.share > 0.75:
 			da[l.get_meta("beute")] = true
 	var fort: Dictionary = _stand.fort.get(ort, {})
 	for k: String in _beute_alle:
@@ -315,7 +315,7 @@ func _eigen_merken() -> void:
 		var e: Array = EIGEN[id]
 		if s.plaetze.get(e[3]) != null or (s.faecher.get(e[4], []) as Array).any(func(x: Variant) -> bool: return x != null):
 			hud.done[id] = true
-		elif not Loot.all.any(func(l: Loot) -> bool: return l.id == id and l != p.held and not l.piece and l.share > 0.75):
+		elif not Loot.all.any(func(l: Loot) -> bool: return l.id == id and l != p.held and l != p.traglast.teil and not l.piece and l.share > 0.75):
 			hud.done.erase(id)
 
 

@@ -84,7 +84,9 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - **Händlerschiffe (F2: Kontor, Krämer, Tauschhof):** Nimm Ware aus dem Regal und bezahle an der Kasse mit B. Verkaufen geht auf der Schwingwaage. Wer ohne Zahlen hinausfliegt, lässt anschreiben.
 - **Mitnehmen:** Beim Ortswechsel kommen der Turnbeutel samt Inhalt und das Teil in deinen Pfoten mit. Jeder Händler merkt sich dein Buch, deine Gutschrift und was er schon gekauft hat.
 - **Geholt ist geholt:** Was du an einem Ort mitgenommen, verkauft oder zerschnitten hast, liegt beim nächsten Besuch nicht wieder da. Löcher und Schnitte in den Wänden sind dagegen verschwunden. Das gilt, bis du das Spiel beendest.
-- **Tragegestell (Krämer, 450 Cr):** Der Beutel fasst damit 24 statt 12 Felder.
+- **Tragegestell (Krämer, 450 Cr):** Der Beutel fasst damit 24 statt 12 Felder. T hängt ein großes Modul bis 40 kg ans Gestell und nimmt es mit leeren Pfoten wieder ab. Pip trägt so 14 kg, Mokka 27 kg.
+- **Düsenpatrone (Kontor, 600 Cr):** Im Orbit reicht eine Düsenladung für 9 statt 6 m/s.
+- **Schneidkopf (Kontor, 900 Cr):** Der Strahl schneidet bis 3 statt 2 m tief, einzustellen mit dem Mausrad.
 - **Frachtpapiere:** An jedem Ort schwebt mindestens eines. Tab liest es, und es nennt den nächsten Ort.
 - **Automatikrechner (B davor):** sechs Regeln der Form „wenn ein Fühler meldet, dann stelle ein Gerät“. Fühler gibt es für Bewegung, Wärme und Lecks. Kabel durch heißt: Fühler schweigt, Regel ruht.
 - **Großanzeige und Laufschrift:** B wählt das Programm. Es geht auch am Zentralcomputer und durch eine Regel.

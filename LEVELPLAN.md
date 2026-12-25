@@ -9,7 +9,7 @@ Stand: 25.12.2026. Auftrag des Autors: das Level ausbauen und dabei alles nutzen
 | Start | Hangar im Wrack, erstes Hindernis ist die zugerostete Tür | keine |
 | Bergen | Schneiden, Abreißen, Turnbeutel, Bergenetz | Außerhalb des alten Wracks bringt ein ausgebautes Gerät nicht überall seinen vollen Wert |
 | Verkaufen | Netz zahlt halb, Händler zahlen besser | keine mehr, Geld und Beutel reisen mit |
-| Aufrüsten | Händler verkaufen Module, Flickzeug und Vorräte | Das Tragegestell gibt es beim Krämer. Größerer Düsenvorrat und tieferer Schneider fehlen noch |
+| Aufrüsten | Händler verkaufen Module, Flickzeug und Vorräte | keine mehr: Tragegestell beim Krämer, Düsenpatrone und Schneidkopf beim Kontor |
 | Eigenes Schiff | fünf Teile sammeln | Mit F2 zu erreichen, Einbauen geht. **Fliegen führt noch nirgendwohin,** in den Orbit kommt man nur mit F4 |
 | Nächster Ort | F2 und F4 springen, im Orbit fliegt man mit der Sternenkarte | Kein Weg innerhalb der Spielwelt vom Wrack in den Orbit |
 | Rückkehr | Ort wird neu gebaut | Geholtes bleibt weg, aber Schnitte in Wänden sind verschwunden |
@@ -54,7 +54,7 @@ Jeder Schritt ist für sich spielbar und wird einzeln committet. „Eingebaut“
 |---|---|---|
 | 1, eingebaut | Geld, Schiffsteile und Funde reisen mit | man mit Geld aus dem Wrack beim Händler einkaufen kann |
 | 2, eingebaut | Beutel und Beute merken | der Inhalt des Beutels mitkommt und Verkauftes nicht neu daliegt |
-| 3, begonnen | Aufrüsten | Tragegestell, Düsenvorrat und Schneidtiefe zu kaufen sind |
+| 3, eingebaut | Aufrüsten | Tragegestell, Düsenvorrat und Schneidtiefe zu kaufen sind |
 | 4 | Heck mit Lüfterschacht (B) | alle drei Lösungen funktionieren |
 | 5, begonnen | Eigenes Schiff am Dock | die fünf Teile sichtbar eingebaut sind und die Sternenkarte von dort in den Orbit und zu den Händlern führt |
 | 6 | Frachtraum (C) | ein ganzer Container verkauft werden kann |
