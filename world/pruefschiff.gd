@@ -15,6 +15,7 @@ const FARBE := {"kabel": Color("d9a92e"), "sprit": Color("c03a30"), "wasser": Co
 var arten := {}
 var werk: Stellwerk
 var einbau: Einbau
+var dauer: Array = []          ## [Abschnitt, Millisekunden seit Programmstart bei seinem Ende]
 var _feld := {}               ## Schwerkraft, Luftzug und Lampen, die eine Einstellung veraendert: Name -> Knoten
 var _modul := {}              ## Name -> Knoten
 var _enden: Array = []        ## [Strang, Stueck, Modulname]: offene Rohrenden nach dem Ausbau
@@ -27,6 +28,7 @@ var _buendel_teile := {}      ## Raum -> Teile, die gemeinsam gezeichnet werden
 
 func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
+	_dauer("Beginn")
 	rng.seed = 73
 	seed(73)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
@@ -46,6 +48,7 @@ func _ready() -> void:
 	add_child(werk.pultbild)
 	start = plan.v(plan.d.start)
 	Builder.attrappen = false
+	_roh_sammeln = true
 	for d: Dictionary in plan.d.sektionen:
 		var r := Rumpf.new()
 		r.level = self
@@ -55,41 +58,55 @@ func _ready() -> void:
 		r.lage = Transform3D(_basis(d.basis), plan.v(d.ort))
 		rumpfe.push_back(r)
 	rumpf = rumpfe[0]
+	_dauer("Plan")
 	_cells()
 	_kaesten()
+	_dauer("Raumkästen")
 	for r in rumpfe:
 		r.bauen()
+	_dauer("Rumpf")
 	_verbinden()
 	for q: Dictionary in plan.d.balken:
 		_balken(q)
 	for q: Array in plan.d.boecke:
 		var n := stueck("wr_tankbock", Transform3D(Basis.IDENTITY, plan.v(q)), Vector3.ONE, "")
 		trag.tie(n, _spant(plan.v(q)), n.position - Vector3(0, 0.44, 0))
+	_dauer("Balken")
 	for q: Dictionary in plan.d.module:
 		_modul_bauen(q)
 	for q: Dictionary in plan.d.get("ausstellung", []):
 		_ausstellen(q)
+	_dauer("Module")
 	for q: Dictionary in plan.d.rohre:
 		_rohr(q)
+	_dauer("Rohre")
 	for q: Dictionary in plan.d.stuetzen:
 		_stuetze(q)
 	for q: Array in plan.d.durchfuehrungen:
 		_durchfuehrung(q)
 	for q: Array in plan.d.get("kappen", []):
 		_blindkappe(q)
+	_dauer("Schellen")
 	for q: Dictionary in plan.d.kabel:
 		_kabelbaum(q)
 	for q: Dictionary in plan.d.paneele:
 		_paneel(q)
+	_dauer("Kabel")
 	_einrichten()
 	_lights()
+	_dauer("Einrichtung")
 	_umgebung()
 	_shadow_walls()
+	_dauer("Umgebung")
 	var zusatz: RefCounted = null # eigene Einbauten eines Plans, etwa world/raetselbau.gd: vorher() stellt, nachher() schliesst an
 	if plan.d.has("zusatz"):
 		zusatz = (load("res://world/%s.gd" % plan.d.zusatz) as GDScript).new()
 		zusatz.vorher(self)
+	_dauer("Zusatzbau")
 	_zusammen()
+	_roh_sammeln = false
+	_roh.clear()
+	_dauer("Bündeln")
 	sight = Sight.new()
 	add_child(sight)
 	sight.setup(self)
@@ -102,19 +119,27 @@ func _ready() -> void:
 	for q: Array in _kabel: # Kabel laufen durch mehrere Raeume und schalten sich selbst, siehe _process
 		for r: String in sight.things:
 			(sight.things[r] as Array).erase(q[0])
+	_dauer("Sicht")
 	cutter = Cutter.new()
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	_dauer("Schneiden")
 	_netz()
 	if zusatz:
 		zusatz.nachher()
 	if kran:
 		kran.arm.enlist()
+	_dauer("Netz")
 	_sitze()
 	_leicht()
+	_dauer("Halterungen")
 	Builder.attrappen = true
 	build_ms = Time.get_ticks_msec() - t0
+
+## Wie lange jeder Abschnitt des Aufbaus dauert, gelesen von tools/raetselbild.gd.
+func _dauer(was: String) -> void:
+	dauer.push_back([was, Time.get_ticks_msec()])
 
 
 ## Truemmerfeld ohne Teile, die im Schiff stecken.
@@ -795,8 +820,12 @@ func _einrichten() -> void:
 
 ## Viele kleine Teile gemeinsam zeichnen, siehe Baukasten.buendeln.
 func _zusammen() -> void:
+	var schon := {}
+	for a: Array in _buendel_teile.values():
+		for n: Node3D in a:
+			schon[n] = true
 	for n in get_children():
-		if n is StaticBody3D and n.get_meta("was", "") in ["spant", "decktraeger", "raumhalter"] or n is StaticBody3D and n.get_meta("was", "") == "laengstraeger" and not _buendel_teile.values().any(func(a: Array) -> bool: return a.has(n)):
+		if n is StaticBody3D and n.get_meta("was", "") in ["spant", "decktraeger", "raumhalter"] or n is StaticBody3D and n.get_meta("was", "") == "laengstraeger" and not schon.has(n):
 			_merken(n, n.get_meta("raum", ""))
 	for r: String in _buendel_teile:
 		buendeln(_buendel_teile[r], r, r == "")

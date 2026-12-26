@@ -45,7 +45,28 @@ func _exit_tree() -> void:
 		_f.queue_free()
 
 
+## Grosse Brocken: Ihre Mitte liegt meist neben dem Strahl, das Kraftfeld erreicht sie nicht. Sie bekommen den Druck dort, wo er
+## sie trifft, und drehen sich dabei.
+const WEIT := 3.5                     ## so weit reicht der Druck
+const DRUCK := {"sprit": 350.0, "wasser": 180.0}   ## Newton an der Oeffnung
+
+
+func _schieben(dt: float) -> void:
+	var hin := global_basis.y.normalized()
+	for l in Loot.all:
+		if l.freeze or l.size < 1.2 or l.global_position.distance_to(global_position) > WEIT + l.size * 2.0:
+			continue
+		var hinein := l.global_transform.affine_inverse()
+		var kiste := l.mesh_i.mesh.get_aabb().grow(0.6)
+		for weg: float in [0.2, 0.9, 1.7, 2.6, WEIT]:
+			var at := global_position + hin * weg
+			if kiste.has_point(hinein * at):
+				l.apply_impulse(hin * float(DRUCK.get(medium, 0.0)) * (2.5 if brennt else 1.0) * (1.0 - weg / (WEIT + 0.5)) * dt, at - l.global_position)
+				break
+
+
 func _physics_process(dt: float) -> void:
+	_schieben(dt)
 	if medium != "sprit":
 		return
 	_tropft -= dt

@@ -53,6 +53,7 @@ var druck := {}                       ## Anschluss -> bar
 var zeit := true                      ## false: Waerme, Vorrat und Lastgrenzen ruhen (fuer Proben)
 var offen := false                    ## das Einstellpult ist aufgeschlagen
 var pultbild: CanvasLayer
+var kaltstart := {}                   ## Name -> true: dieser Reaktor startet auch ohne Kuehlwasser und haelt dann, bis er zu heiss ist
 var _key := ""
 var _uhr := 0
 var _wackel := {}                     ## [Strang, Stueck] als Text -> Sekunden unter zu hohem Druck
@@ -380,7 +381,7 @@ func _stand(g: Netz.Geraet) -> void:
 	super(g)
 	if s == null:
 		return
-	if s.artname == "reaktor" and zeit and war and g.grund == "kein Wasser" and s.waerme < 1.0:
+	if s.artname == "reaktor" and zeit and (war or kaltstart.has(g.name)) and g.grund == "kein Wasser" and s.waerme < 1.0:
 		g.laeuft = true # laeuft ohne Kuehlung weiter, bis er zu heiss ist
 	if s.heiss:
 		g.laeuft = false
@@ -612,7 +613,7 @@ func _waermen(s: Stellung, dt: float) -> void:
 		gemeldet.emit("%s wird heiß, Abschaltung in %d s" % [s.g.titel, ceili((1.0 - s.waerme) / s.rate)])
 	if s.waerme >= 1.0 and s.g.laeuft:
 		s.heiss = true
-		if s.artname == "triebwerk": # zuendet nicht von selbst wieder
+		if s.artname == "triebwerk" or kaltstart.has(s.g.name): # zuendet nicht von selbst wieder
 			s.g.an = false
 	elif s.heiss and s.waerme < 0.4:
 		s.heiss = false

@@ -181,7 +181,7 @@ func vollstaendig() -> bool:
 
 ## Was auf welchem Platz sitzt, nur einfache Werte: laesst sich speichern.
 func stand() -> Dictionary:
-	var out := {"plaetze": {}, "faecher": {}}
+	var out := {"plaetze": {}, "faecher": {}, "lose": _lose_merken()}
 	for p in plaetze:
 		if frei(p):
 			out.plaetze[p.q.name] = null
@@ -226,7 +226,46 @@ func setzen(s: Dictionary) -> void:
 				f.drin = null
 			else:
 				f.setzen(_bauen(soll, f.global_transform))
+	for q: Dictionary in s.get("lose", []):
+		var r: Array = q.dreh
+		var o: Array = q.ort
+		_bauen(q, Transform3D(Basis(Quaternion(r[0], r[1], r[2], r[3]).normalized()), Vector3(o[0], o[1], o[2])))
 	level.netz.rechnen()
+
+
+## Lose Module im Schiff samt Lage. Die Teile der Bergeliste stellt main.gd selbst wieder hin, je eines, solange es nicht
+## eingebaut ist: Davon wird hier nur gemerkt, was darueber hinausgeht.
+func _lose_merken() -> Array:
+	var ohne := {}
+	var liste: Dictionary = (load("res://main.gd") as GDScript).get_script_constant_map().get("EIGEN", {})
+	for id: String in liste:
+		var platz: String = liste[id][3]
+		var fach: String = liste[id][4]
+		var sitzt := plaetze.any(func(p: Platz) -> bool: return p.q.name == platz and not frei(p))
+		if fach != "" and level.netz.geraete.has(fach):
+			sitzt = sitzt or (level.netz.geraete[fach] as Netz.Geraet).faecher.any(func(f: Steckfach) -> bool: return f.drin != null)
+		if not sitzt:
+			ohne[id] = true
+	var out := []
+	for l in Loot.all:
+		if not _ist_lose(l, liste):
+			continue
+		if ohne.erase(l.id):
+			continue
+		var r := l.global_basis.get_rotation_quaternion()
+		var o := l.global_position
+		out.push_back({"modell": l.id, "titel": l.title, "kg": l.kg, "wert": l.value, "ort": [o.x, o.y, o.z], "dreh": [r.x, r.y, r.z, r.w]})
+	return out
+
+
+## Heiles Modul, das nirgends sitzt. Was man in der Hand oder auf dem Ruecken hat, geht mit.
+func _ist_lose(l: Loot, liste: Dictionary) -> bool:
+	if l.freeze or l.is_queued_for_deletion() or l.piece or l.share <= 0.75 or l.has_meta("sold"):
+		return false
+	if level.player and (l == level.player.held or l == level.player.traglast.teil):
+		return false
+	var a := art_von(l)
+	return liste.has(l.id) or a != "" and level.arten[a].bau == "modul"
 
 
 func _bauen(q: Dictionary, xf: Transform3D) -> Loot:

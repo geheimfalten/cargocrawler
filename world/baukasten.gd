@@ -36,7 +36,9 @@ func teil(k: MeshKit, at: Vector3, was: String, raum: String, form: Shape3D = nu
 	m.mesh = k.commit()
 	m.material_override = mat if mat else Look.variant(0.3, 0.5, 0.6)
 	var c := CollisionShape3D.new()
-	c.shape = form if form else Slicer.exact(m.mesh.get_faces())
+	c.shape = form if form else Slicer.exact(k.flaechen())
+	if _roh_sammeln:
+		_roh[m.mesh] = k.felder()
 	_sparen(m, raum)
 	b.add_child(c)
 	b.add_child(m)
@@ -97,6 +99,8 @@ func stueck(id: String, xf: Transform3D, scl := Vector3.ONE, raum := "", was := 
 # Hunderte einzeln schneidbarer Platten und Traeger waeren einzeln gezeichnet zu teuer. Deshalb zeichnet ein gemeinsames
 # Netz sie zusammen. Wird ein Teil zerschnitten oder geloest, verschwindet es aus dem Buendel und seine Stuecke zeichnen sich selbst.
 
+var _roh_sammeln := false     ## waehrend des Aufbaus: Netze fuer buendeln() aufheben, Zuruecklesen von der Grafikkarte ist teuer
+var _roh := {}                ## Netz -> seine Felder
 var _buendel := {}            ## Knoten-Id -> [Buendel, erster Punkt, Anzahl]
 
 
@@ -121,7 +125,9 @@ func buendeln(teile: Array, raum: String, schatten: bool) -> void:
 		for q: Array in nach_stoff[stoff]:
 			var n: Node3D = q[0]
 			var mi: MeshInstance3D = q[1]
-			var a := mi.mesh.surface_get_arrays(0)
+			if not _roh.has(mi.mesh):
+				_roh[mi.mesh] = mi.mesh.surface_get_arrays(0)
+			var a: Array = _roh[mi.mesh]
 			var xf := n.transform * mi.transform
 			var o := v.size()
 			_buendel[n.get_instance_id()] = [b, o, (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()]
@@ -130,8 +136,11 @@ func buendeln(teile: Array, raum: String, schatten: bool) -> void:
 			c.append_array(a[Mesh.ARRAY_COLOR])
 			u.append_array(a[Mesh.ARRAY_TEX_UV])
 			u2.append_array(a[Mesh.ARRAY_TEX_UV2])
-			for i: int in a[Mesh.ARRAY_INDEX]:
-				ix.push_back(i + o)
+			var dazu: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+			var at := ix.size()
+			ix.resize(at + dazu.size())
+			for i in dazu.size():
+				ix[at + i] = dazu[i] + o
 			mi.visible = false
 		var arr := []
 		arr.resize(Mesh.ARRAY_MAX)
@@ -149,6 +158,8 @@ func buendeln(teile: Array, raum: String, schatten: bool) -> void:
 		m.set_meta("raum", raum)
 		m.set_meta("buendel", true)
 		add_child(m)
+	if not _roh_sammeln:
+		_roh.clear()
 
 
 ## Dieses Teil wird gerade zerschnitten oder geloest.

@@ -56,9 +56,9 @@ Ansehen, in PowerShell im Projektordner:
 **Abweichungen von den Rissen**
 
 - Raum 3: Zwei Container übereinander sind 5,20 m hoch, der Raum nur 5 m. Der rote steht deshalb daneben.
-- Raum 7: Der Reaktor steht in Raum 1 und läuft dort schon. „Reaktor auf Zeit“ (Weg D) bringt deshalb noch nichts.
+- Raum 7: Der große Reaktor steht in Raum 1. Für „Reaktor auf Zeit“ (Weg D) steht vor der Brücke ein Notreaktor ohne Kühlwasser. Das Pult ist anfangs tot, weil dem Zentralcomputer Strom fehlt: Eingeschaltet wird direkt am Reaktor. Danach laufen Pult, Rechner und Schleuse, bis er überhitzt (gedrosselt 80, normal 40, volle Last 27 Sekunden). Er startet nicht von selbst neu. Eine einmal offene Schleuse bleibt offen, der Weg ist deshalb leichter als die 4 im Riss.
 - Raum 7 und 8 sind gegenüber dem Riss gespiegelt, weil sie über dem Bug zum Heck zurücklaufen.
-- Raum 8: Die Treibstoffleitung hat einen endlosen Vorrat und schiebt den abgetrennten Ausleger noch nicht an.
+- Raum 8: In der Druckleitung sind noch 40 kg, ein Leck braucht sie in gut 30 Sekunden auf. Reißt der Ausleger ab, reißt die Leitung mit, und der Strahl schiebt die losen Felder davon. Die Felder lösen sich dabei einzeln, nicht als ganzer Ausleger.
 
 ## Was laut Entwurf noch zu bauen war
 

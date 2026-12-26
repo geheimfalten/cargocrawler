@@ -287,8 +287,16 @@ def schleuse():
     an_wand(
         "p_reaktor", "reaktorpult", "schleuse",
         "steuerbord", 89.98,
-        steuert=["reaktor"], titel="Reaktorpult",
+        steuert=["notreaktor"], titel="Reaktorpult",
     )
+    # Notreaktor ohne Kühlwasser, zu Beginn aus. Er steht vor dem
+    # Wärmetauscher und lässt Pult, Rechner und Tür frei.
+    modul(
+        "notreaktor", "reaktor", (1.6, 7.11, 88.42),
+        raum="schleuse", titel="Notreaktor",
+    )
+    P["geraete"][-1]["aus"] = True
+    gestell("notreaktor")
     an_wand(
         "steuer_7", "steuercomputer", "schleuse",
         "steuerbord", 91.65, titel="Zentralcomputer",
@@ -541,6 +549,7 @@ verlege("v7.u2", "steuer_7.netz")
 
 verlege("v7.u4", "d_mitte7.u")
 verlege("d_mitte7.r", "d_bruecke.u")
+verlege("notreaktor.netz", "d_mitte7.l")
 
 verlege("v7.u3", "d_pult7.u")
 # Strom und Daten gemeinsam am Boden entlangführen.
@@ -715,6 +724,8 @@ def mit_zusatz():
             "d_licht5 bekommt kein strom an d_licht5.r",
             "d9 ist nirgends angeschlossen",
             "pumpe.aus bleibt offen",
+            "notreaktor bekommt kein wasser an notreaktor.kuehlung",
+            "notreaktor.kuehlung bleibt offen",
         }
 
         bau.fehler[:] = [

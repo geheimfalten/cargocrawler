@@ -10,7 +10,11 @@ var _c := PackedColorArray()
 var _uv := PackedVector2Array()
 var _uv2 := PackedVector2Array()
 var _i := PackedInt32Array()
-var _x := Transform3D.IDENTITY
+var _x := Transform3D.IDENTITY:
+	set(t):
+		_x = t
+		_nb = t.basis.inverse().transposed()
+var _nb := Basis.IDENTITY      ## dreht Normalen mit, gehoert immer zu _x
 var _stack: Array[Transform3D] = []
 var _col := Color(0.6, 0.62, 0.64)
 var _metal := 0.0
@@ -64,7 +68,7 @@ static func basis_y(dir: Vector3) -> Basis:
 
 func vert(p: Vector3, n: Vector3, edge := 0.0) -> int:
 	_v.push_back(_x * p)
-	_n.push_back((_x.basis.inverse().transposed() * n).normalized())
+	_n.push_back((_nb * n).normalized())
 	_c.push_back(_col)
 	_uv.push_back(Vector2(_emis, edge))
 	_uv2.push_back(Vector2(_metal, _rough))
@@ -117,10 +121,71 @@ func raw(points: PackedVector3Array, indices: PackedInt32Array, smooth_deg := 40
 	return self
 
 
+# --- Vorlagen --------------------------------------------------------------------
+# Schrauben, Platten und Leisten kommen in einem Schiff tausendfach gleich vor. Jede Form wird einmal Punkt fuer Punkt gerechnet
+# und danach als Ganzes gesetzt.
+
+const VORLAGEN_MAX := 3000
+static var _vorlagen := {}     ## Masse -> [Punkte, Normalen, (0, Kantenabrieb), Dreiecke]
+
+
+## Setzt eine schon gerechnete Form. Falsch: Es gibt sie noch nicht, oder sie waere hier gespiegelt oder verzerrt.
+func _setzen(key: Variant, um := Vector3.ZERO) -> bool:
+	var q: Variant = _vorlagen.get(key)
+	if q == null or not _gerade():
+		return false
+	var o := _v.size()
+	_v.append_array(_x.translated_local(um) * (q[0] as PackedVector3Array))
+	_n.append_array(Transform3D(_x.basis, Vector3.ZERO) * (q[1] as PackedVector3Array))
+	_uv.append_array(Transform2D(0.0, Vector2(_emis, 0.0)) * (q[2] as PackedVector2Array))
+	var zahl := (q[0] as PackedVector3Array).size()
+	var c := PackedColorArray()
+	c.resize(zahl)
+	c.fill(_col)
+	_c.append_array(c)
+	var w := PackedVector2Array()
+	w.resize(zahl)
+	w.fill(Vector2(_metal, _rough))
+	_uv2.append_array(w)
+	var ix: PackedInt32Array = q[3]
+	var at := _i.size()
+	_i.resize(at + ix.size())
+	for i in ix.size():
+		_i[at + i] = ix[i] + o
+	return true
+
+
+func _gerade() -> bool:
+	return _x.basis.is_conformal() and is_equal_approx(_x.basis.determinant(), 1.0)
+
+
+## Liefert die leere Vorlage, in die die Form gerechnet wird, oder null: Dann baut sie der Aufrufer hier an Ort und Stelle.
+func _vorlage() -> MeshKit:
+	return MeshKit.new() if _gerade() and OS.get_thread_caller_id() == OS.get_main_thread_id() else null
+
+
+func _ablegen(key: Variant, k: MeshKit) -> void:
+	if _vorlagen.size() >= VORLAGEN_MAX:
+		_vorlagen.clear()
+	_vorlagen[key] = [k._v, k._n, k._uv, k._i]
+
+
 # --- Grundformen -----------------------------------------------------------------
 
 ## Quader mit gefasten Kanten. Die Fasen bekommen automatisch Kantenabrieb.
 func box(size: Vector3, bevel := 0.004, center := Vector3.ZERO) -> MeshKit:
+	var key := Vector4(size.x, size.y, size.z, bevel)
+	if _setzen(key, center):
+		return self
+	var k := _vorlage()
+	if k == null:
+		return _box(size, bevel, center)
+	_ablegen(key, k._box(size, bevel, Vector3.ZERO))
+	_setzen(key, center)
+	return self
+
+
+func _box(size: Vector3, bevel: float, center: Vector3) -> MeshKit:
 	var h := size * 0.5
 	var b := minf(bevel, minf(h.x, minf(h.y, h.z)) * 0.95)
 	for a in 3:
@@ -183,6 +248,18 @@ func _strip(r0: float, y0: float, n0: Vector2, r1: float, y1: float, n1: Vector2
 
 ## Zylinder oder Kegelstumpf entlang Y, mittig. radius_top < 0 bedeutet: gleicher Radius.
 func cyl(radius: float, height: float, sides := 16, bevel := 0.003, radius_top := -1.0) -> MeshKit:
+	var key := PackedFloat32Array([radius, height, sides, bevel, radius_top])
+	if _setzen(key):
+		return self
+	var k := _vorlage()
+	if k == null:
+		return _cyl(radius, height, sides, bevel, radius_top)
+	_ablegen(key, k._cyl(radius, height, sides, bevel, radius_top))
+	_setzen(key)
+	return self
+
+
+func _cyl(radius: float, height: float, sides: int, bevel: float, radius_top: float) -> MeshKit:
 	var rt := radius if radius_top < 0.0 else radius_top
 	var h := height * 0.5
 	var b := minf(bevel, minf(h, maxf(minf(radius, rt), 0.0001)) * 0.9)
@@ -200,6 +277,18 @@ func cyl(radius: float, height: float, sides := 16, bevel := 0.003, radius_top :
 ## Drehkoerper um Y. profile = (Radius, Hoehe) von unten nach oben, Aussenseite zuerst.
 ## Fuer hohle Teile laeuft das Profil aussen hoch und innen wieder herunter.
 func lathe(profile: PackedVector2Array, sides := 24, smooth_deg := 38.0, sweep_deg := 360.0) -> MeshKit:
+	var key := [profile, sides, smooth_deg, sweep_deg]
+	if _setzen(key):
+		return self
+	var k := _vorlage()
+	if k == null:
+		return _lathe(profile, sides, smooth_deg, sweep_deg)
+	_ablegen(key, k._lathe(profile, sides, smooth_deg, sweep_deg))
+	_setzen(key)
+	return self
+
+
+func _lathe(profile: PackedVector2Array, sides: int, smooth_deg: float, sweep_deg: float) -> MeshKit:
 	var m := profile.size() - 1
 	var sn: Array[Vector2] = []
 	for k in m:
@@ -488,10 +577,25 @@ func recenter() -> MeshKit:
 	return self
 
 
+## Alle Dreiecke einzeln, wie Mesh.get_faces(), aber ohne sie von der Grafikkarte zurueckzulesen.
+func flaechen() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	out.resize(_i.size())
+	for i in _i.size():
+		out[i] = _v[_i[i]]
+	return out
+
+
 func commit(into: ArrayMesh = null) -> ArrayMesh:
 	var m := into if into else ArrayMesh.new()
 	if _v.is_empty():
 		return m
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, felder())
+	return m
+
+
+## Punkte, Normalen, Farben und Dreiecke in der Ordnung von Mesh.ARRAY_*.
+func felder() -> Array:
 	var a := []
 	a.resize(Mesh.ARRAY_MAX)
 	a[Mesh.ARRAY_VERTEX] = _v
@@ -500,5 +604,4 @@ func commit(into: ArrayMesh = null) -> ArrayMesh:
 	a[Mesh.ARRAY_TEX_UV] = _uv
 	a[Mesh.ARRAY_TEX_UV2] = _uv2
 	a[Mesh.ARRAY_INDEX] = _i
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
-	return m
+	return a

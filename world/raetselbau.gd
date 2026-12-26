@@ -48,6 +48,16 @@ func nachher() -> void:
 		var g: Netz.Geraet = werk.geraete[name_]
 		werk.stellen(g, "Durchfluss", 2)
 
+	# Der Notreaktor hat kein Kühlwasser. Er startet trotzdem und hält
+	# gedrosselt 80, normal 40, unter voller Last 27 Sekunden.
+	werk.kaltstart["notreaktor"] = true
+
+	# In der Druckleitung am Ausleger ist nur noch ein Rest.
+	# Ein offenes Leck braucht ihn in gut 30 Sekunden auf.
+	werk.anlegen(werk.geraete["rr_sprit8"], "restdruck", {
+		"vorrat": 40.0, "einstellungen": {},
+	})
+
 	werk._alt = ""
 	werk.rechnen()
 
@@ -839,6 +849,20 @@ func _ausleger_leitung(felder: Array[Node3D]) -> void:
 		],
 		0.10, "sprit"
 	)
+
+	# Das erste Stück gehört zum Rumpf, der Rest hängt an den Feldern.
+	# Treibt der Ausleger davon, reißt die Leitung und drückt ihn weg.
+	var strang: Netz.Strang = _l.netz.straenge[-1]
+	for k in strang.teile.size():
+		var a: Vector3 = strang.wege[k][0]
+		if k == 0:
+			_l.trag.tie(strang.teile[k], null, a)
+			continue
+		var mitte: Vector3 = (a + strang.wege[k][1]) * 0.5
+		var i := int((80.9 - (_l.plan.mitte - mitte.z)) / 3.0)
+		_l.trag.tie(
+			strang.teile[k], felder[clampi(i, 0, 3)], mitte
+		)
 
 	for i in 4:
 		var s := 79.8 - i * 2.7

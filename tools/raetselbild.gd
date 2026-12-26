@@ -22,6 +22,8 @@ func _initialize() -> void:
 	for k in 6:
 		await process_frame
 	print("Aufbau %d ms" % m.level.build_ms)
+	for k in range(1, m.level.dauer.size()):
+		print("  %-14s %6d ms" % [m.level.dauer[k][0], m.level.dauer[k][1] - m.level.dauer[k - 1][1]])
 	for n: Node in m.level.find_children("*", "Node3D", true, false):
 		if absf((n as Node3D).basis.determinant()) < 0.000001:
 			print("GROESSE NULL: %s raum %s bei %s" % [n.get_meta("was", n.name), n.get_meta("raum", ""), m.level.plan.mitte - (n as Node3D).position.z if n.get_parent() == m.level else -1.0], (n as Node3D).position)
