@@ -1,6 +1,6 @@
 # Playtest
 
-**Noch unvollständig.** Die Etappen zu Modulen und Figuren kommen dazu, sobald sie fertig sind.
+**Noch unvollständig.** Die Aufgaben für Rätselschiff und Abbaustation kommen dazu, sobald sie fertig sind.
 
 Doppelklick auf `Playtest starten.cmd`, dann die Nummer drücken. Der Playtest hat einen eigenen Spielstand, dein richtiger bleibt unberührt. Beim ersten Aufbau eines Orts dauert es etwa 15 bis 25 Sekunden.
 
@@ -8,17 +8,32 @@ Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was si
 
 | Nummer | Ort | Kurz |
 |---|---|---|
-| 1 | Wrack der Anselm Frey | alle Schnittarten ausprobieren |
-| 2 | Krämer | Papier lesen, das richtige Teil verkaufen |
-| 3 | Asteroidengürtel, Containerzug | Container freischneiden und verkaufen |
-| 4 | Anselm Frey und Kontor | einen Auftrag erfüllen |
-| 5 | Rätselschiff | Aufgabe folgt |
-| 6 | Abbaustation | Aufgabe folgt |
-| 7 | wo du zuletzt warst | weiterspielen |
+| 1 | Bewegungsparcours | mit jeder Figur einmal ins Ziel |
+| 2 | Wrack der Anselm Frey | alle Schnittarten ausprobieren |
+| 3 | Krämer | Papier lesen, das richtige Teil verkaufen |
+| 4 | Asteroidengürtel, Containerzug | Container freischneiden und verkaufen |
+| 5 | Anselm Frey und Kontor | einen Auftrag erfüllen |
+| 6 | Rätselschiff | Aufgabe folgt |
+| 7 | Abbaustation | Aufgabe folgt |
+| 8 | wo du zuletzt warst | weiterspielen |
 
-Die Nummern 1 bis 6 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
+Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 7 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
 
-### 1 Schneidprüfstand
+### 1 Bewegungsparcours
+
+Lauf mit jeder Figur einmal ins grüne Ziel. F3 wechselt die Figur und setzt dich an den Start.
+
+- **Marder, linker Gang:** die schwere Kiste sanft anschieben, in der Kammer dahinter links weiter
+- **Pip, mittlerer Gang:** durch die engen Rohre, das nächste liegt versetzt
+- **Mokka, rechter Gang:** dicht an der Wand gegen den Sturm
+
+Danach springen alle über drei Inseln durchs Freie. Ein harter Stoß kostet 2 Sekunden. Rücktaste beginnt neu, zweimal Esc beendet.
+
+**Geschafft, wenn** „Im Ziel“ mit deiner Zeit erscheint.
+
+**Achte auf:** Sieht der Gang nach Säugetier aus? Passt er zum Wesen der Figur? Wehrt sie sich irgendwo gegen eine Öffnung oder wird beim Wenden unsicher?
+
+### 2 Schneidprüfstand
 
 Dreh dich im Hangar um. An der Rückwand stehen sechs Stationen, die Zahl auf dem Schild ist die Taste. Geh sie von links nach rechts durch:
 
@@ -31,13 +46,13 @@ Dreh dich im Hangar um. An der Rückwand stehen sechs Stationen, die Zahl auf de
 
 **Geschafft, wenn** über jeder Station eine Lampe leuchtet. Grün heißt wie gedacht, gelb heißt auf deine Art, beides zählt. Am Ende gibt es einmal 150 Cr.
 
-### 2 Krämer
+### 3 Krämer
 
 Sieh dir ein schwebendes Papier an und drück Tab. Verkauf dann das Teil, das der Preiszettel als gut bezahlt nennt.
 
 **Geschafft, wenn** das Geld auf deinem Konto ist.
 
-### 3 Container bergen
+### 4 Container bergen
 
 Du beginnst direkt am Containerzug. Der blaue Container hängt an zwei orangen Konsolen am Träger. Trenn jede Konsole links und rechts durch, am besten von innen aus dem Träger heraus. Geh dann nah an den Container, schau vom Zug weg und drück B: Eine Boje zieht ihn davon. Zeigt sie in die falsche Richtung, drück noch einmal B.
 
@@ -45,7 +60,7 @@ Du beginnst direkt am Containerzug. Der blaue Container hängt an zwei orangen K
 
 **Wenn du noch Lust hast:** Hol das Beiboot durch die offene Rückseite aus dem Hangar am selben Ort (520 Cr).
 
-### 4 Auftrag eines Händlers
+### 5 Auftrag eines Händlers
 
 Du beginnst im Wrack. Drück Tab und lies unter Markt das Blatt mit den Aufträgen. Sammle im Wrack, was das Kontor sucht, und flieg damit hinüber, es kreist im selben Gürtel. Leg dort alles in den Korb der Waage und drück B. Was gesucht wird, ist bei jedem neuen Spiel anders. Steht dort „Bauteile“, fang lieber neu an, davon gibt es im Wrack kaum welche.
 
@@ -74,3 +89,4 @@ Zurück in den Orbit: 30 Meter vom Schiff wegfliegen.
 - Schneidprüfstand: Er steht nach normalem Start da, die Kiste füllt auf, die 150 Cr kommen an und bleiben nach einem Neustart (`tools/etappenprobe.gd`). Offen: Bedienung mit der Maus, Lesbarkeit der Schilder, Ruckeln.
 - Container bergen: Start, B-Taste, Bezahlung und Neustart sind geprüft. Die Konsolen selbst mit der Maus durchzuschneiden nicht, das Beiboot auch nicht.
 - Auftrag eines Händlers: Die Regeln, die Waage und das Speichern mit offenem Auftrag sind geprüft. Sammeln und Hinfliegen nicht. Die Sätze der Händler sind Platzhalter.
+- Bewegungsparcours: Alle drei Figuren kamen im automatischen Lauf ins Ziel. Maus und Tastatur, F3, Rücktaste und Bestzeit nicht geprüft.
