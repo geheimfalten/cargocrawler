@@ -33,6 +33,8 @@ class Solid:
 	var zug := 0                  ## zaehlt die Zuege: wartende werden einzeln abgearbeitet, damit jeder auf fertige Flaechen trifft
 	var ebenen: Array = []        ## [Normale, Abstand] der bisherigen Schnitte. Eigene Liste: die Keile selbst aendert der Hintergrundauftrag
 	var frisch := false           ## seit dem letzten Blick durch die Lupe kam etwas dazu
+	var stanzen: Array = []       ## geschlossene Formen, die noch zu schneiden sind, in Koordinaten des Teils (Slicer.im_kegel)
+	var schub := Vector3.ZERO     ## dahin treibt ein ausgestanzter Kern: zum Schneider hin oder von ihm weg, nicht gegen den Lochrand
 	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
 
 const MAX_PIECES := 110
@@ -155,40 +157,8 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 	var sw := Slicer.wedge(ruht * last_a, ruht * last_b, ruht * b, ruht * a) if joined else {}
 	_cables(ruht * a, ruht * b, sw, dt)
 	_brackets(ruht * a, ruht * b, sw, dt)
-	var vor := [last_a, last_b] if joined else []
-	var fegt := AABB(a, Vector3.ZERO).expand(b).expand(last_a).expand(last_b) if joined else AABB()
-	var je := {} # Rumpf -> [a, b, vor, fegt] dort, wo er jetzt ist
-	for s in fixed:
-		var q := [a, b, vor, fegt]
-		if _bewegt and _laeuft:
-			var t := _traeger(s.node)
-			if not je.has(t):
-				var x := mitlauf(s.node)
-				je[t] = [x * a, x * b, [x * last_a, x * last_b] if joined else [], x * fegt]
-			q = je[t]
-		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(q[0], q[1]) or joined and (s.last_tick == tick - 1 or s.box.intersects(q[3])):
-			_mark(s, q[0], q[1], q[2])
-			if s.last_tick >= 0 and not hot.has(s):
-				hot.push_back(s)
-	var mid := (a + b) * 0.5
-	var half := a.distance_to(b) * 0.5
-	for l in Loot.all:
-		if l == skip:
-			continue
-		var x := mitlauf(l)
-		var kiste := l.mesh_i.mesh.get_aabb() # manches Modell liegt weit neben seinem Ursprung
-		var kern := l.mesh_i.global_transform * kiste.get_center()
-		if Geometry3D.get_closest_point_to_segment(kern, x * a, x * b).distance_to(kern) > kiste.size.length() * 0.5 + 0.3 and not joined or kern.distance_to(x * mid) > half + kiste.size.length() * 0.5 + 1.5:
-			continue
-		var s: Solid = live.get(l.get_instance_id())
-		if s == null:
-			s = Solid.new()
-			s.node = l
-			s.mi = l.mesh_i
-			s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
-			s.fine = clampf(s.size / 0.14, 24.0, 48.0)
-			live[l.get_instance_id()] = s
-		_mark(s, x * a, x * b, [x * last_a, x * last_b] if joined else [])
+	if not _laeuft: # eine Form bekommen die Teile am Ende in einem Stueck, siehe schneiden()
+		_teile_streifen(a, b, joined, skip)
 	for w in level.walls:
 		var h := w.hit(a, b)
 		if joined and (h == Vector2.INF or w.last_tick != tick - 1) and w.quer(last_a, last_b, a, b):
@@ -219,6 +189,118 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 			hot_walls.push_back(w)
 	last_a = a
 	last_b = b
+
+
+## Der freie Strahl an allen Teilen, die er beruehrt.
+func _teile_streifen(a: Vector3, b: Vector3, joined: bool, skip: Node3D) -> void:
+	var vor := [last_a, last_b] if joined else []
+	var fegt := AABB(a, Vector3.ZERO).expand(b).expand(last_a).expand(last_b) if joined else AABB()
+	for s in fixed:
+		if s.box.grow(0.12 + s.size * 0.05).intersects_segment(a, b) or joined and (s.last_tick == tick - 1 or s.box.intersects(fegt)):
+			_mark(s, a, b, vor)
+			if s.last_tick >= 0 and not hot.has(s):
+				hot.push_back(s)
+	var mid := (a + b) * 0.5
+	var half := a.distance_to(b) * 0.5
+	for l in Loot.all:
+		if l == skip:
+			continue
+		var kiste := l.mesh_i.mesh.get_aabb() # manches Modell liegt weit neben seinem Ursprung
+		var kern := l.mesh_i.global_transform * kiste.get_center()
+		if kern.distance_to(mid) <= half + kiste.size.length() * 0.5 + (1.5 if joined else 0.3):
+			_mark(_lebend(l), a, b, vor)
+
+
+func _lebend(l: Loot) -> Solid:
+	var s: Solid = live.get(l.get_instance_id())
+	if s == null:
+		s = Solid.new()
+		s.node = l
+		s.mi = l.mesh_i
+		s.size = l.mesh_i.mesh.get_aabb().get_longest_axis_size()
+		s.fine = clampf(s.size / 0.14, 24.0, 48.0)
+		live[l.get_instance_id()] = s
+	return s
+
+
+## Eine gezeichnete Linie durch alle Teile, die der Schnittkoerper k beruehrt (CutTool._schnittkoerper).
+## zu: geschlossen, das Innere wird ausgestanzt. Sonst ist es ein offener Schnitt: je gerades Stueck der Linie eine Schnittflaeche.
+## Gerechnet wird in den Koordinaten jedes Teils, dort, wo die Form beim Loslassen auf ihm lag. Danach ist es gleich, wohin es treibt.
+func schneiden(k: Dictionary, linie: PackedVector2Array, zu: bool, skip: Node3D) -> void:
+	var zug: PackedVector2Array = linie if zu else Wall._dp(linie)
+	var rahmen := Wall._box(zug)
+	var teile: Array[Solid] = []
+	var grob := AABB((k.form as Transform3D) * _im_kegel(k, zug[0], k.z0), Vector3.ZERO) # grob aussortieren, fest sind es Tausende
+	for v in zug:
+		grob = grob.expand((k.form as Transform3D) * _im_kegel(k, v, k.z0)).expand((k.form as Transform3D) * _im_kegel(k, v, k.z1))
+	var je := {} # fahrender Rumpf -> Kasten dort, wo er jetzt ist
+	for s in fixed:
+		if not is_instance_valid(s.node) or s.node.is_queued_for_deletion():
+			continue
+		var hier := grob
+		if _bewegt:
+			var t := _traeger(s.node)
+			if not je.has(t):
+				je[t] = mitlauf(s.node) * grob
+			hier = je[t]
+		if hier.intersects(s.box):
+			teile.push_back(s)
+	for l in Loot.all:
+		if l == skip or not l.is_inside_tree() or l.is_queued_for_deletion():
+			continue
+		var kiste := l.mesh_i.mesh.get_aabb()
+		if (mitlauf(l) * grob).grow(kiste.size.length() * 0.5).has_point(l.mesh_i.global_transform * kiste.get_center()):
+			teile.push_back(_lebend(l))
+	for s in teile:
+		var lage := _lage_in(k, s.node, s.mi)
+		if s.size * s.mi.global_basis.get_scale().x < 0.02 or not _trifft(k, rahmen, lage, s.mi.mesh.get_aabb()):
+			continue
+		var keile := []
+		var zurueck := lage.affine_inverse()
+		for i in zug.size() if zu else zug.size() - 1:
+			var a := zug[i]
+			var b := zug[(i + 1) % zug.size()]
+			var w := Slicer.wedge(zurueck * _im_kegel(k, a, k.z0), zurueck * _im_kegel(k, a, k.z1), zurueck * _im_kegel(k, b, k.z1), zurueck * _im_kegel(k, b, k.z0))
+			if w.size():
+				w["neu"] = true
+				keile.push_back(w)
+		_commit(s) # eine freie Bahn, die gerade noch lief
+		s.trail = []
+		s.c0 = []
+		if zu:
+			s.stanzen.push_back({"lage": lage, "auge": k.auge, "z0": k.z0, "z1": k.z1, "poly": zug, "rahmen": rahmen, "keile": keile})
+		else:
+			s.zug += 1
+			for w: Dictionary in keile:
+				w["zug"] = s.zug
+				s.fresh.push_back(w)
+			s.frisch = true
+		s.last_tick = tick
+		if s.fixed and not hot.has(s):
+			hot.push_back(s)
+
+
+## Vom Netz eines Teils auf die Zeichenebene der Form, so wie es beim Loslassen lag.
+func _lage_in(k: Dictionary, n: Node3D, mi: MeshInstance3D) -> Transform3D:
+	return (k.form as Transform3D).affine_inverse() * mitlauf(n).affine_inverse() * mi.global_transform
+
+
+## Punkt der Zeichenebene, entlang der Sicht in die Tiefe z geschoben
+static func _im_kegel(k: Dictionary, v: Vector2, z: float) -> Vector3:
+	var e: Vector3 = k.auge
+	return e + (Vector3(v.x, v.y, 0) - e) * ((e.z - z) / e.z)
+
+
+## Kann der Schnittkoerper den Kasten beruehren? Lieber einmal zu oft ja.
+static func _trifft(k: Dictionary, rahmen: Rect2, lage: Transform3D, kiste: AABB) -> bool:
+	var ecken := [rahmen.position, rahmen.end, Vector2(rahmen.position.x, rahmen.end.y), Vector2(rahmen.end.x, rahmen.position.y)]
+	var form := AABB(_im_kegel(k, ecken[0], k.z0), Vector3.ZERO)
+	for v: Vector2 in ecken:
+		form = form.expand(_im_kegel(k, v, k.z0)).expand(_im_kegel(k, v, k.z1))
+	form = form.grow(0.01)
+	if not form.intersects(lage * kiste):
+		return false
+	return (lage.affine_inverse() * form).intersects(kiste)
 
 
 ## Ein Schnitt um eine Raumecke trifft mehrere Waende. Jedes Stueck reicht dort bis an den Wandrand und haengt an der
@@ -460,6 +542,19 @@ func _sketch(s: Solid) -> void:
 
 ## Angefangene Schnitte gelten auf den neuen Stuecken weiter (shift: neuer Mittelpunkt im alten Koerper).
 static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl: Vector3) -> void:
+	for k: Dictionary in from.stanzen: # noch nicht gerechnete Formen gehen auf das Stueck ueber
+		var x := k.duplicate()
+		x.lage = (k.lage as Transform3D) * Transform3D(Basis.from_scale(Vector3.ONE / scl), shift / scl)
+		var nach := (x.lage as Transform3D).affine_inverse()
+		x.keile = []
+		for w: Dictionary in k.keile:
+			var e: Array = (w.q as Array).map(func(q: Vector3) -> Vector3: return nach * ((k.lage as Transform3D) * q))
+			var y := Slicer.wedge(e[0], e[1], e[2], e[3])
+			if y.size():
+				y["neu"] = true
+				x.keile.push_back(y)
+		to.stanzen.push_back(x)
+		to.last_tick = maxi(to.last_tick, 0)
 	if not scl.is_equal_approx(Vector3.ONE * scl.x) or not p.has("g"):
 		return
 	to.soup = p
@@ -560,7 +655,7 @@ func _physics_process(dt: float) -> void:
 			_sketch(s)
 		if s.task >= 0 or jobs.size() >= 2:
 			continue
-		if s.fresh.size() or s.dirty:
+		if s.fresh.size() or s.dirty or s.stanzen.size():
 			_start(s)
 		elif s.frisch and tick - s.last_tick > 1: # Zug zu Ende
 			_start(s, true)
@@ -619,6 +714,10 @@ func _start(s: Solid, lupe := false) -> void:
 			s.raw.push_back(s.mi.mesh.surface_get_arrays(k))
 	var ws := s.fresh.filter(func(w: Dictionary) -> bool: return w.zug == s.fresh[0].zug)
 	s.fresh = s.fresh.slice(ws.size())
+	var st := s.stanzen
+	s.stanzen = []
+	s.schub = ((st[-1].lage as Transform3D).affine_inverse().basis * Vector3.BACK).normalized() if st.size() else Vector3.ZERO
+	lupe = lupe or st.size() > 0 # ein kleiner Kern soll nicht auf den naechsten Durchgang warten
 	var every := s.wedges.filter(func(w: Dictionary) -> bool: return not w.has("draft")) + ws
 	if s.draft.size() and s.fresh.is_empty():
 		ws.push_back(s.draft)
@@ -628,18 +727,18 @@ func _start(s: Solid, lupe := false) -> void:
 	jobs.push_back(s)
 	s.ready = false
 	if threads:
-		s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, null, lupe))
+		s.task = WorkerThreadPool.add_task(_work.bind(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, null, lupe, st))
 	else:
 		s.task = 0
-		_work(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, Pace.make(get_tree()), lupe)
+		_work(s, ws, every, clock, s.mi.global_basis.get_scale(), s.node is Loot and (s.node as Loot).freeze, Pace.make(get_tree()), lupe, st)
 
 
-static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace = null, lupe := false) -> void:
-	await _calc(s, ws, every, now, scl, pinned, pace, lupe)
+static func _work(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace = null, lupe := false, st := []) -> void:
+	await _calc(s, ws, every, now, scl, pinned, pace, lupe, st)
 	s.ready = true
 
 
-static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace, lupe := false) -> void:
+static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, pinned: bool, pace: Pace, lupe := false, st := []) -> void:
 	var t0 := Time.get_ticks_msec()
 	if s.g.is_empty():
 		s.soup = await Slicer.soup_of(s.raw, pace)
@@ -656,6 +755,12 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 		if n == 0 and not w.has("draft") and not Slicer.beteiligt(s.g, w):
 			every.erase(w)
 			s.klein.push_back(w)
+	for k: Dictionary in st:
+		for w: Dictionary in k.keile:
+			await Slicer.ruecken(s.soup, w, s.wedges + s.klein + ws + k.keile, lang, pace)
+		var n: int = await Slicer.stanzen(s.g, k, pace)
+		hits += n
+		(every if n > 0 else s.klein).append_array(k.keile)
 	s.klein = s.klein.slice(-160)
 	s.wedges = every
 	var fuge := minf(0.006 / scl.x, s.size * 0.012)
@@ -676,14 +781,14 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 				s.comp = s.g.comp
 	var nah := parts.is_empty() and lupe
 	if nah: # nichts Grosses ab: ist es etwas Kleines?
-		parts = await Slicer.lupe(s.soup, s.g, every + s.klein, now, fuge, pace)
+		parts = await Slicer.lupe(s.soup, s.g, every + s.klein, now, fuge, pace, st)
 		if parts.size():
 			s.comp = PackedInt32Array()
 			s.comp.resize((s.g.p as PackedVector3Array).size())
 			s.klein = s.klein.filter(func(w: Dictionary) -> bool: return not w.has("fertig"))
 			every = every.filter(func(w: Dictionary) -> bool: return not w.has("fertig"))
 	if parts.is_empty():
-		if every.size():
+		if every.size() and st.is_empty(): # ein Kern, der noch am Grund haengt, schwaecht das Teil selbst nicht
 			s.hold = Slicer.hold(s.g, every[every.size() - 1])
 		return
 	var t2 := Time.get_ticks_msec()
@@ -780,7 +885,7 @@ func _split_loot(s: Solid) -> void:
 	var share := l.share
 	var frozen := l.freeze
 	var root: String = l.title.trim_suffix(" (Teil)")
-	var push: Vector3 = xf.basis * (s.wedges[-1].n as Vector3 if s.wedges.size() else Vector3.UP)
+	var push: Vector3 = xf.basis * (s.schub if s.schub != Vector3.ZERO else (s.wedges[-1].n as Vector3 if s.wedges.size() else Vector3.UP))
 	var main_c: Vector3 = xf * (s.parts[main].center as Vector3 if not frozen else (s.parts[main].box as AABB).get_center())
 	var recoil := Vector3.ZERO
 	for k in s.parts.size():
@@ -1020,7 +1125,7 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 	var o := _piece(was, _name(was), kg, wert, p, Transform3D(rot.basis, rot * (p.center as Vector3)), mat, [])
 	o.share = anteil
 	_erben(o, mitlauf(s.node))
-	if p.has("g") and p.has("open"):
+	if p.has("g") and p.has("open") or s.stanzen.size():
 		_mitnehmen(s, o, p)
 	o.linear_velocity = v + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.08
 	o.angular_velocity = Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.15
@@ -1143,7 +1248,7 @@ func _open_wall(w: Wall) -> void:
 	# was an diesem Wandstueck hing, kommt mit frei
 	_stellen.push_back([w, poly, o.linear_velocity, tick + 900])
 	for s: Solid in fixed.duplicate():
-		if s.task < 0 and _hing_an(s, w, poly):
+		if s.task < 0 and s.stanzen.is_empty() and s.fresh.is_empty() and _hing_an(s, w, poly): # wird es noch geschnitten, kommt es danach dran
 			await loosen(s, o.linear_velocity)
 	for q: Dictionary in level.brackets.duplicate():
 		if inside.call((q.node as Node3D).global_position):
@@ -1226,7 +1331,7 @@ func _hing_an(s: Solid, w: Wall, poly: PackedVector2Array) -> bool:
 func _nachzuegler() -> void:
 	_stellen = _stellen.filter(func(q: Array) -> bool: return q[3] > tick)
 	for s: Solid in hot.duplicate():
-		if s.task >= 0 or s.fresh.size() or not fixed.has(s):
+		if s.task >= 0 or s.fresh.size() or s.stanzen.size() or not fixed.has(s):
 			continue
 		for q: Array in _stellen:
 			if _hing_an(s, q[0], q[1]):
@@ -1242,7 +1347,7 @@ func _mitnehmen(s: Solid, o: Loot, p := {}) -> void:
 	n.size = o.mesh_i.mesh.get_aabb().get_longest_axis_size()
 	n.fine = s.fine
 	if p.is_empty(): # dasselbe Netz am selben Ort
-		for key: String in ["soup", "g", "wedges", "fresh", "klein", "ebenen", "zug", "frisch"]:
+		for key: String in ["soup", "g", "wedges", "fresh", "klein", "ebenen", "zug", "frisch", "stanzen"]:
 			n.set(key, s.get(key))
 		n.last_tick = 0
 	else:
@@ -1271,7 +1376,7 @@ func loosen(s: Solid, v: Vector3) -> Loot:
 		whole.linear_velocity = v
 		level.add_child(whole)
 		_erben(whole, mitlauf(s.node))
-		if s.g.size():
+		if s.g.size() or s.stanzen.size():
 			_mitnehmen(s, whole)
 		out = whole
 	else:

@@ -244,6 +244,51 @@ static func sever(g: Dictionary, ws: Array, pace: Pace = null) -> int:
 	return n
 
 
+## Schnittkoerper einer geschlossenen Form in Koordinaten eines Teils. lage: vom Teil auf die Zeichenebene. Darin ist er eine
+## Pyramide mit der Spitze im Auge ueber dem Umriss poly, abgeschnitten bei z0 (vorn) und z1 (Ende des Strahls).
+## Liefert [liegt p in der Pyramide, Tiefe z].
+static func im_kegel(k: Dictionary, p: Vector3) -> Array:
+	var q: Vector3 = (k.lage as Transform3D) * p
+	var e: Vector3 = k.auge
+	if q.z > e.z - 0.001:
+		return [false, q.z]
+	var u := Vector2(e.x, e.y) + Vector2(q.x - e.x, q.y - e.y) * (e.z / (e.z - q.z))
+	return [(k.rahmen as Rect2).has_point(u) and Geometry2D.is_point_in_polygon(u, k.poly), q.z]
+
+
+## Ausstanzen: Fuer jeden Knoten steht rechnerisch fest, ob er innen liegt. Jede Verbindung von innen nach aussen, die der Strahl
+## ueberstreicht, wird gekappt, eine Luecke kann dabei nicht bleiben. Hinter dem Strahlende haelt das Stueck noch am Grund.
+## Liefert, wie viele neu gekappt sind.
+static func stanzen(g: Dictionary, k: Dictionary, pace: Pace = null) -> int:
+	var ea: PackedInt32Array = g.ea
+	var eb: PackedInt32Array = g.eb
+	var p: PackedVector3Array = g.p
+	var off: PackedByteArray = g.off
+	var drin := PackedByteArray()
+	var z := PackedFloat32Array()
+	drin.resize(p.size())
+	z.resize(p.size())
+	for i in p.size():
+		if pace and i % 256 == 0 and pace.due():
+			await pace.rest()
+		var q := im_kegel(k, p[i])
+		z[i] = q[1]
+		drin[i] = int(q[0] and z[i] <= k.z0 and z[i] >= k.z1)
+	var neu := 0
+	for j in ea.size():
+		var a := ea[j]
+		var b := eb[j]
+		if off[j] or drin[a] == drin[b]:
+			continue
+		var aussen := z[b] if drin[a] else z[a]
+		if aussen > k.z0 or aussen < k.z1: # nach vorn hinaus zum Marder oder nach hinten ueber das Strahlende
+			continue
+		off[j] = 1
+		neu += 1
+	g.off = off
+	return neu
+
+
 ## Liegt auf diesem Keil schon eine gekappte Verbindung? Dann hat eine fruehere Bahn sie erledigt, er gehoert trotzdem dazu.
 static func beteiligt(g: Dictionary, w: Dictionary) -> bool:
 	var ea: PackedInt32Array = g.ea
@@ -593,7 +638,7 @@ static func treffer(v: PackedVector3Array, ws: Array, pace: Pace = null) -> AABB
 ## Kleine Kerne in grossen Teilen: rund um den Schnitt noch einmal mit feinem Gitter nachsehen. Was dort abgetrennt ist
 ## und den Rand des Ausschnitts nicht beruehrt, faellt heraus. Teil 0 ist immer der Rest. Leer: es haengt noch alles.
 ## Der Ausschnitt umfasst die neuen Keile und alles, was daran anschliesst, aber keine alten Schnitte anderswo.
-static func lupe(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf: float, pace: Pace = null) -> Array:
+static func lupe(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf: float, pace: Pace = null, stanzen_ := []) -> Array:
 	var v: PackedVector3Array = s.v
 	var ort := AABB()
 	var da := false
@@ -695,6 +740,8 @@ static func lupe(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf: floa
 			f.off.push_back(0)
 			f.reach = maxf(f.reach, sqrt(bd))
 	await sever(f, ws, pace)
+	for k: Dictionary in stanzen_:
+		await stanzen(f, k, pace)
 	var comp := flood(f)
 	fest = {}
 	for i in sum.size():

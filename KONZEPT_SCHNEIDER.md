@@ -1,10 +1,10 @@
 # Konzept: Schneider
 
-Stand: 26.12.2026. Vorschlag, noch nichts davon ist gebaut. Es geht vor allem um den Freischnitt und den Formschnitt. Zahlen sind Startwerte zum Ausprobieren.
+Stand: 26.12.2026. Gebaut, aber im Spiel noch nicht bestätigt: fester Strahl, Ausstanzen und Schwert (Schritte 1, 2 zum Teil und 4). Der Rest ist Vorschlag. Es geht vor allem um den Freischnitt und den Formschnitt. Zahlen sind Startwerte zum Ausprobieren.
 
 ## Die Idee in einem Satz
 
-**Was die Linie auf dem Bildschirm umschließt, ist danach ab, und zwar alles bis zur eingestellten Tiefe.**
+**Der Strahl ist genau so lang wie eingestellt und zerschneidet alles, was er berührt, dort, wo er es berührt.** Er macht keinen Unterschied, ob er etwas trifft oder nicht (vom Autor entschieden, 26.12.2026). Umschließt eine Linie ein Stück und der Strahl reicht hindurch, ist es ab.
 
 Bekannt bleibt:
 - Alles ist schneidbar, in jedem Winkel. Nichts ist verboten, jeder Schnitt hat Folgen.
@@ -26,11 +26,9 @@ Jede Linie wird zu einem Körper im Raum. Er entsteht aus vier Angaben:
 | **Linie** | was du auf dem Bildschirm ziehst |
 | **Blickpunkt** | die Kamera. Der Körper verläuft genau entlang deiner Sicht, auch schräg und von hinten |
 | **Vorderseite** | kurz vor dem Marder. Was zwischen ihm und der Kamera schwebt, bleibt heil |
-| **Rückseite** | hinterste sichtbare Fläche unter der Linie, plus eingestellte Tiefe |
+| **Rückseite** | das Ende des Strahls: Marder plus eingestellte Strahllänge |
 
-Die Rückseite gilt für die ganze Form gemeinsam. So bekommt jede Fläche, die du überdeckst, mindestens die volle Tiefe. An schrägen Wänden bleibt kein Rest stehen, und mehrere Teile hintereinander werden zusammen durchtrennt.
-
-Eine ferne Wand in einer Lücke soll die Form nicht endlos lang machen. Deshalb zählen nur Flächen, die der Arm erreicht (rund 3 m) und die höchstens 1 m hinter der vordersten liegen. Was weiter hinten liegt, wird erst mit mehr Tiefe geschnitten.
+Die Strahllänge ist für die ganze Form gleich und hängt nicht davon ab, was im Weg ist. Wer weiter weg steht, braucht einen längeren Strahl. Was hinter dem Ziel liegt und erreicht wird, wird mitgeschnitten.
 
 ### Zwei Arten zu schneiden
 
@@ -133,7 +131,7 @@ Jeder Schritt ist für sich spielbar und ein eigener Commit.
 | | Schritt | Fertig, wenn | Aufwand |
 |---|---|---|---|
 | 1 | **Ausstanzen für Rechteck und Kreis** | ein durchgehender Kreis an Wand, Tank, Tür und zwei schwebenden Teilen das Innere immer löst, von vorn, schräg und von hinten | groß |
-| 2 | **Gemeinsame Rückseite und klare Meldung** | jeder Schnitt entweder löst oder sagt, woran es hängt | klein |
+| 2 | **Feste Strahllänge und klare Meldung** | jeder Schnitt entweder löst oder sagt, woran es hängt | klein |
 | 3 | **Freischnitt als Linie** | schnelles Reißen keine Lücken lässt und Ringe sich schließen | mittel |
 | 4 | **Schwert als Trennebene** | ein Hieb, der ein Teil ganz überdeckt, es immer zerteilt | mittel |
 | 5 | **Vorschau mit leuchtenden Teilen** | man vor dem Loslassen sieht, was herausfällt | mittel |
@@ -143,10 +141,10 @@ Jeder Schritt ist für sich spielbar und ein eigener Commit.
 
 **Featurelock:** `MEILENSTEINE.md` führt den Schnitt als fertig. Schritt 1 bis 4 beheben Fehler am Bestehenden, Schritt 5 und 6 gehen darüber hinaus.
 
-**Größtes Risiko:** Schritt 1 ändert den Kern des Schneiders. Der alte Weg bleibt deshalb per Schalter erreichbar, bis der neue sich im Spiel bewährt hat. Ohne Ausprobieren lässt sich „immer“ nicht zusagen: Schritt 1 braucht entweder deine Spielprobe oder erlaubte Testläufe.
+**Größtes Risiko:** Schritt 1 ändert den Kern des Schneiders. Einen Schalter zurück gibt es nicht, die Commits lassen sich einzeln zurücknehmen. „Immer“ bestätigt erst deine Spielprobe.
 
 ## Entscheidet der Autor
 
-1. **Tiefe:** Zählt sie ab der hintersten Fläche unter der Linie? Vorschlag: ja, dann bleibt an schrägen Flächen nichts stehen. Nachteil: Vorn liegende Teile werden tiefer geschnitten als angezeigt.
+1. **Tiefe:** entschieden, siehe oben. Der Strahl selbst ist die Schnitttiefe.
 2. **Freischnitt schließen:** Soll Loslassen nahe der Startmarke den Ring schließen? Vorschlag: ja, auf 8 cm.
 3. **Kreis kleiner:** Radius 0,8 statt 1,6 m? Vorschlag: ja, größere Kreise reichen ohnehin über den Arm hinaus.

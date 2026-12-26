@@ -217,7 +217,7 @@ func _process(dt: float) -> void:
 		if d.length() > 0.05:
 			var flick := randf_range(0.8, 1.25)
 			beam.global_transform = Transform3D(MeshKit.basis_y(d) * Basis.from_scale(Vector3(flick, d.length(), flick)), von + d * 0.5)
-		beam_light.global_position = p.beam_to - d.normalized() * (0.6 if p.beam_hit else 0.1)
+		beam_light.global_position = p.beam_at - d.normalized() * 0.1
 		beam_light.light_energy = randf_range(1.4, 2.4)
 
 

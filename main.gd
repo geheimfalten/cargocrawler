@@ -192,7 +192,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
 			p.beam_depth = minf(Ausruestung.schneidtiefe(), p.beam_depth + 0.1)
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			p.beam_depth = maxf(0.1, p.beam_depth - 0.1)
+			p.beam_depth = maxf(0.3, p.beam_depth - 0.1)
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.is_action("bedienen"):
 			operate()
@@ -601,13 +601,13 @@ func _physics_process(dt: float) -> void:
 		if p.beam_on:
 			level.cutter.beam(p.beam_from, p.beam_to, _was_cutting and not _snapped and not _was_snapped, p.held, dt)
 			if p.beam_hit and is_instance_valid(p.beam_body):
-				level.cutter.seam.trace(p.beam_to - (p.beam_to - p.beam_from).normalized() * p.beam_depth, p.beam_n, p.beam_body)
+				level.cutter.seam.trace(p.beam_at, p.beam_n, p.beam_body)
 			else:
 				level.cutter.seam.lift()
 		_was_cutting = p.beam_on
 		_was_snapped = _snapped
 		if p.beam_hit and _t % 4 == 0:
-			Fx.sparks(p.beam_to - (p.beam_to - p.beam_from).normalized() * p.beam_depth, p.beam_from - p.beam_to)
+			Fx.sparks(p.beam_at, p.beam_from - p.beam_to)
 	else:
 		_was_cutting = false
 		level.cutter.seam.lift()
@@ -649,7 +649,6 @@ func _aim() -> void:
 		var at := _cut_help(o, d, p.aim_point) if _still > 4.0 and not _zug and not tool.running else p.aim_point
 		_snapped = at != p.aim_point
 		p.aim_point = at
-		p.aim_lock = _snapped
 	_last_dir = d
 	var best: Loot = null
 	var bs := 0.32

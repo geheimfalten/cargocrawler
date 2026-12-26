@@ -169,7 +169,7 @@ func _draw() -> void:
 	if msg_t > 0.0:
 		_text(Vector2(c.x, 258 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "T: einstecken oder Beutel ab- und aufsetzen, C: Beutel öffnen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen, Linksklick bricht ab", "Mausrad: Schnitttiefe, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe, Tab: Teilekatalog", "F1: Hilfe, F2: Ort, F3: Figur, F4: Orbit, F11: Vollbild, Esc: Maus"]
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "T: einstecken oder Beutel ab- und aufsetzen, C: Beutel öffnen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen, Linksklick bricht ab", "Mausrad: Strahllänge, Q und E drehen das Rechteck", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe, Tab: Teilekatalog", "F1: Hilfe, F2: Ort, F3: Figur, F4: Orbit, F11: Vollbild, Esc: Maus"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
@@ -217,7 +217,7 @@ func _rig_view(size: Vector2, c: Vector2, teal: Color) -> void:
 		_text(Vector2(c.x, 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
 
 
-## Schnitthilfe: Vorschau der Form (durchgezogen: geht durch, gestrichelt: zu flach) und die noetige Tiefe.
+## Schnitthilfe: Vorschau der Form (durchgezogen: geht durch, gestrichelt: Strahl zu kurz) und die noetige Laenge.
 func _cut_help(c: Vector2, teal: Color) -> void:
 	var amber := Color(1, 0.66, 0.3)
 	var cam := get_viewport().get_camera_3d()
@@ -241,7 +241,7 @@ func _cut_help(c: Vector2, teal: Color) -> void:
 		_text(c + Vector2(26, -16), "Dahinter: " + tool.danger, 15, Color(1, 0.42, 0.35))
 	if not (p.cutting or tool.drawing):
 		return
-	var t := ("%.1f m tief" % p.beam_depth).replace(".", ",")
+	var t := ("Strahl %.1f m" % p.beam_depth).replace(".", ",")
 	var ok := true
 	if tool.need >= CutTool.DEEP:
 		t += ", zu dick für einen Schnitt"

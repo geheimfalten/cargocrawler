@@ -159,7 +159,7 @@ func _fall(q: Array) -> void:
 		if l.id == ("tank" if (q[0] as String).begins_with("Tank") else "rosttuer") and l.global_position.distance_to(q[3]) < 2.5: an = l
 	var haengt: Loot = t._on
 	var weit := t.too_far
-	var eye := t._eye()
+	var eye: Vector3 = m.cam.global_position
 	var innen := _innen(m, t, eye) if t._has else []
 	var noetig := t.need
 	if tief == 0.0: # wie ein Spieler: das Mausrad auf den angezeigten Wert stellen
@@ -174,15 +174,15 @@ func _fall(q: Array) -> void:
 		dauer = maxi(dauer, Time.get_ticks_usec() - us)
 	if genau:
 		var ein := {}
-		for w: Wall in t._rahmen: ein[w] = [0.0, 0]
+		for w: Wall in ([] as Array): ein[w] = [0.0, 0]
 		for v in CutTool._dense(t.outline(), 0.05):
 			var d: Vector3 = ((t._base() * t._f) * Vector3(v.x, v.y, 0) - eye).normalized()
 			var h := t._ray(eye, d, 4.0)
 			if h:
-				for w: Wall in t._rahmen:
+				for w: Wall in ([] as Array):
 					var bis := w.durch(eye, d)
 					if bis > 0.0: ein[w] = [maxf(ein[w][0], bis - eye.distance_to(h.position)), ein[w][1] + 1]
-		print("     Ebene %s, Ort %s, sucht %.1f, a %s b %s, Winkel %.2f, Blick %s, Umriss %s" % [t._f.basis.z, t._f.origin, t._such, t._a, t._b, t._angle, -m.cam.global_basis.z, Array(t.outline()).map(func(v: Vector2) -> Vector3: return (t._base() * t._f * Vector3(v.x, v.y, 0)).snapped(Vector3.ONE * 0.01))])
+		print("     Ebene %s, Ort %s, a %s b %s, Winkel %.2f, Blick %s, Umriss %s" % [t._f.basis.z, t._f.origin, t._a, t._b, t._angle, -m.cam.global_basis.z, Array(t.outline()).map(func(v: Vector2) -> Vector3: return (t._base() * t._f * Vector3(v.x, v.y, 0)).snapped(Vector3.ONE * 0.01))])
 		print("     Rahmen: ", ein.keys().map(func(w: Wall) -> String: return "%s %s %.2f (%d)" % [w.cell, w.xf.basis.z.snapped(Vector3.ONE * 0.1), ein[w][0], ein[w][1]]))
 	m.cut_down = false
 	await physics_frame

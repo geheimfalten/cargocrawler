@@ -115,8 +115,8 @@ var pull := 0.0                ## Zugkraft in N, geglaettet
 var beam_from := Vector3.ZERO
 var beam_to := Vector3.ZERO
 var beam_hit := false
-var beam_depth := 0.5         ## so weit schneidet der Strahl hinter der getroffenen Flaeche weiter
-var aim_lock := false         ## auf eine Halterung gerastet: Strahl endet knapp dahinter
+var beam_at := Vector3.ZERO   ## was er zuerst beruehrt, sonst sein Ende. Nur fuer Funken, Licht und Gluehspur
+var beam_depth := 1.5         ## Laenge des Strahls ab der Duese. Er ist immer so lang, egal was im Weg ist, und schneidet alles darauf
 var beam_on := false
 var beam_ziel := Vector3.INF  ## eine Schnittform faehrt: genau bis hierhin reicht der Strahl
 var beam_n := Vector3.UP
@@ -1231,18 +1231,16 @@ func _beam() -> void:
 	# er zuendet erst, wenn die Pfote auf der Linie zum Ziel liegt: sonst brennt er beim Heben eine Spur neben das Fadenkreuz
 	var liegt := beam_on or l.foot.distance_to(s + d * (arm - spitze)) < 0.03
 	beam_on = liegt and l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05
-	# bis einen halben Meter hinter die getroffene Flaeche, hoechstens 2.6 m weit
-	var h := Strahlform.strahl(_space, beam_from, beam_from + d * 2.4, _ray.exclude)
-	beam_hit = not h.is_empty()
-	if beam_hit:
-		beam_n = h.normal
-		beam_body = h.collider
-	beam_to = h.position + d * beam_depth if beam_hit else beam_from + d * 2.0
-	if aim_lock:
-		beam_to = aim_point + d * 0.08
+	beam_to = beam_from + d * beam_depth
 	if form: # brennt, solange die Form faehrt, auch wenn die Pfote dem schnellen Hieb kaum nachkommt
 		beam_on = true
 		beam_to = beam_ziel
+	var h := Strahlform.strahl(_space, beam_from, beam_to, _ray.exclude)
+	beam_hit = not h.is_empty()
+	beam_at = h.position if beam_hit else beam_to
+	if beam_hit:
+		beam_n = h.normal
+		beam_body = h.collider
 	_push_all(-d * 0.12)
 
 

@@ -89,7 +89,7 @@ func unterwegs() -> void:
 		if k == 40: m.p.beam_depth = 0.1 # Mausrad mitten im Schnitt
 		await physics_frame
 		if m.tool._k > 0 and m.tool._k < m.tool._ende.size():
-			tiefen[snappedf(absf((m.tool._base() * m.tool._f).basis.z.dot(w.cutter.last_b - m.tool._ebene[m.tool._k - 1])), 0.01)] = true
+			tiefen[snappedf(w.cutter.last_b.distance_to(m.tool._ende[m.tool._k - 1]), 0.01)] = true # 0: der Strahl behaelt seine Laenge
 	print("   Tiefen waehrend derselben Form: %s" % str(tiefen.keys()))
 	m.p.beam_depth = 0.5
 
