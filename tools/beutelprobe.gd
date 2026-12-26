@@ -118,7 +118,7 @@ func _los() -> void:
 			l.owner_name = "S. Falk"
 		await warte(2)
 		ok("steckt %s ein" % l.title, r.einstecken(l))
-	await warte(20)
+	await warte(110)
 	ok("die Teile sind aus der Welt verschwunden", Loot.all.size() == n0 and r.inhalt.all(func(x: Dictionary) -> bool: return x.teile[0].get_parent() == null))
 	var f0: int = r.felder()
 	for k in 3:

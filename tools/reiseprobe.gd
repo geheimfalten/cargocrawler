@@ -113,7 +113,7 @@ func _los() -> void:
 	await nach("tauschhof")
 	ok("Unbezahltes steht im Buch vom Krämer: %d Cr" % m.laden.buch.kraemer.schulden, m.laden.buch.kraemer.schulden == preis)
 	ok("der Tauschhof hat ein eigenes, leeres Buch", m.laden.schulden == 0)
-	ok("Gestell bleibt", m.rucksack.SPALTEN == 6 and m.rucksack.beutel.mesh_i.has_node("gestell"))
+	ok("Gestell bleibt", m.rucksack.SPALTEN == 6 and m.rucksack.sack._teil.has("gestell"))
 	ok("die Drahtspule gehört jetzt dir", m.rucksack.inhalt.any(func(q: Dictionary) -> bool: return q.teile[0].id == "r_drahtspule" and not q.teile[0].has_meta("ware")))
 
 	await nach("kraemer")

@@ -10,6 +10,10 @@ var look_at_point := Vector3.ZERO
 var _m := {}
 var buehne := false              ## Vorschaubild in der Auswahl: keine eigenen Tasten
 var _auswahl: Auswahl
+var geste_k := -1               ## diese Pfote fuehrt gerade der Rucksack (tragesack.gd), -1: keine
+var geste_p := Vector3.ZERO
+var geste_w := 0.0
+var geste_greift := false
 var _sohle: Array = [0.036, 0.036]
 var _muffe: Array[MeshInstance3D] = []   ## Stoffmuffe mit Polster auf Ellbogen und Knie
 var _hand := [[], [], [], []]      ## je Glied: offene Pfote, zugreifende Pfote
@@ -268,14 +272,20 @@ func _limb(k: int, f: float) -> void:
 	var ft := l.foot_prev.lerp(l.foot, f)
 	if l.state == Player.PLANT:
 		ft = l.foot
+	var lage := l.state
+	var geste := geste_w if k == geste_k else 0.0
+	if geste > 0.0:
+		ft = ft.lerp(geste_p, geste)
+		if geste > 0.3:
+			lage = Player.FREE
 	# Gelenk so hoch ueber die Flaeche setzen, dass die Ballen aufliegen. Physikalische Pfoten halten schon 0.02 Abstand.
-	var haelt := l.state == Player.WORK and p.held != null and not (p.cutting and k == 1)
+	var haelt := lage == Player.WORK and p.held != null and not (p.cutting and k == 1)
 	var paw: float = _sohle[0 if l.front else 1]
-	if l.state == Player.PLANT or l.state == Player.SWING:
+	if lage == Player.PLANT or lage == Player.SWING:
 		paw -= 0.02
-	elif not haelt and l.state != Player.SHOVE:
+	elif not haelt and lage != Player.SHOVE:
 		paw = 0.0
-	var up := l.normal.normalized() if l.state != Player.FREE else bx.basis.y
+	var up := l.normal.normalized() if lage != Player.FREE else bx.basis.y
 	var ankle := ft + up * paw
 	var d := ankle - s
 	var len_ := clampf(d.length(), maxf(0.08 * l.g, absf(l.l1 - l.l2) * 1.02), (l.l1 + l.l2) * 0.998)
@@ -299,7 +309,7 @@ func _limb(k: int, f: float) -> void:
 	# Pfote: mit Halt liegt sie flach auf, sonst haengt sie locker in Verlaengerung
 	var lo := (end - elbow).normalized()
 	var fwd: Vector3
-	if l.state == Player.FREE:
+	if lage == Player.FREE:
 		fwd = (lo - bx.basis.z * 0.25).normalized()
 		up = bx.basis.y if absf(fwd.dot(bx.basis.y)) < 0.95 else -bx.basis.z
 	else:
@@ -311,7 +321,7 @@ func _limb(k: int, f: float) -> void:
 		fwd = l.griff_um
 	var want := Basis.looking_at(fwd.normalized(), up)
 	var pw: MeshInstance3D = parts[2]
-	pw.mesh = _hand[k][1 if haelt and l.griff_um != Vector3.ZERO else 0]
+	pw.mesh = _hand[k][1 if haelt and l.griff_um != Vector3.ZERO or geste > 0.3 and geste_greift else 0]
 	var now := pw.global_basis.orthonormalized() if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
 	pw.global_transform = Transform3D(now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())), end)

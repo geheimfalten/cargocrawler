@@ -4,7 +4,11 @@ extends CanvasLayer
 ## C  oeffnet ihn: Der Inhalt schwebt vor der Kamera, Mausrad waehlt, Linksklick nimmt heraus. Die Welt laeuft weiter.
 ## Er bleibt ein echter Koerper: Eine Feder haelt ihn auf dem Ruecken, sein Gewicht bremst, und er bleibt an engen Stellen haengen.
 
+const Tragesack := preload("res://player/tragesack.gd")
 const BEUTEL := "h_turnbeutel"
+const GESTELL_KG := 3.5
+## Ab diesem Anteil am eigenen Gewicht wird es spuerbar. Was das heisst, steht in Player.beladen()
+const STUFEN := [[0.12, "leicht"], [0.3, "spürbar"], [0.6, "schwer"], [INF, "sehr schwer"]]
 const LANG := 0.55                   ## laengere Teile passen nicht hinein
 const FELD := 0.16                   ## so gross ist ein Feld in Metern, fuer Teile ohne Angabe in items.json
 const ZELLE := 0.105                 ## Feld in der Auslage
@@ -20,6 +24,9 @@ var REIHEN: int:
 		return 4 if gestell() else 3
 var haupt: Node
 var _angekommen := false
+var sack: Tragesack                  ## was man sieht: Netze, Schwingen, Einstecken
+var _wild: Loot                      ## liegt hier und hat noch keinen Besitzer
+var _stufe := 0
 var beutel: Loot                     ## null, solange keiner gefunden ist
 var _hat := false
 var auf := false                     ## sitzt auf dem Ruecken
@@ -40,6 +47,7 @@ var _erloes := 0
 
 func _ready() -> void:
 	layer = 2
+	process_priority = -1 # Rucksack und Pfote stehen, bevor die Figur gezeichnet wird
 	_f = ThemeDB.fallback_font
 	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")):
 		_masse[d.id] = [Vector2i(int(d.groesse.b), int(d.groesse.h)), int(d.stapel)]
@@ -49,6 +57,9 @@ func _ready() -> void:
 	_bild.draw.connect(_malen)
 	add_child(_bild)
 	(haupt.p as Player).impact.connect(_gestossen)
+	if Tragesack.da():
+		sack = Tragesack.new(haupt.p, haupt.view)
+		haupt.add_child.call_deferred(sack)
 	if gepaeck.is_empty() and haupt.level is Werft and haupt.level.has_mesh(BEUTEL): # der Unterschlupf ist weit weg, deshalb treibt hier einer am Start
 		var l := Loot.make(BEUTEL, "Turnbeutel", 0.4, 4)
 		l.position = haupt.p.chest.global_position + Vector3(0.6, -0.2, -1.1)
@@ -97,21 +108,9 @@ func gestell_nehmen(l: Loot) -> void:
 		if (q.teile as Array).is_empty():
 			inhalt.erase(q)
 	l.queue_free()
-	_gestell_zeigen()
 	_wiegen()
 	_neu()
 	haupt.hud.say("Tragegestell: 24 Felder, und ein Modul passt außen dran" if _hat else "Tragegestell gekauft. Es passt an deinen Beutel", 5.0)
-
-
-func _gestell_zeigen() -> void:
-	if not gestell() or not is_instance_valid(beutel) or beutel.mesh_i.has_node("gestell") or not ResourceLoader.exists("res://assets/meshes/au_tragegestell.res"):
-		return
-	var m := MeshInstance3D.new()
-	m.name = "gestell"
-	m.mesh = load("res://assets/meshes/au_tragegestell.res")
-	m.material_override = beutel.mesh_i.material_override
-	m.transform = Transform3D(Basis(Vector3.RIGHT, PI * 0.5), beutel.mesh_i.mesh.get_aabb().get_center())
-	beutel.mesh_i.add_child(m)
 
 
 ## Beim Verlassen eines Orts: Beutel samt Inhalt und das, was der Marder gerade traegt.
@@ -295,10 +294,10 @@ func einstecken(l: Loot) -> bool:
 	l.collision_mask = 0
 	l.freeze = true
 	l.set_meta("im_beutel", true)
-	var tw := l.create_tween()
-	tw.tween_property(l.mesh_i, "scale", Vector3.ONE * 0.05, 0.18)
-	tw.parallel().tween_property(l, "global_position", beutel.global_position, 0.18)
-	tw.tween_callback(_verstauen.bind(l))
+	if sack and sack.is_inside_tree():
+		sack.stopfen(l, _verstauen)
+	else:
+		_verstauen(l)
 	_neu()
 	return true
 
@@ -337,6 +336,10 @@ func herausnehmen(i := wahl) -> Loot:
 	var l: Loot = (q.teile as Array).pop_back()
 	if (q.teile as Array).is_empty():
 		inhalt.remove_at(i)
+	if sack:
+		if sack.bewegt(): # es war noch unterwegs hinein
+			sack._weg()
+		sack.herausholen()
 	wahl = clampi(wahl, 0, maxi(0, inhalt.size() - 1))
 	_wiegen()
 	var c: Transform3D = haupt.p.chest.global_transform
@@ -377,7 +380,7 @@ func leeren(fort: Callable) -> void:
 func _wiegen() -> void:
 	if not is_instance_valid(beutel):
 		return
-	beutel.kg = _leer_kg + ladung()
+	beutel.kg = _leer_kg + ladung() + (GESTELL_KG if gestell() else 0.0)
 	beutel.mass = beutel.kg
 
 
@@ -415,7 +418,6 @@ func aufsetzen(l: Loot) -> void:
 	l.visible = true
 	l.mesh_i.visibility_range_end = 0.0
 	l.global_transform = _sitz()
-	_gestell_zeigen()
 	l.linear_velocity = haupt.p.vel
 	l.reset_physics_interpolation()
 	_neu()
@@ -451,6 +453,13 @@ func _physics_process(dt: float) -> void:
 		_angekommen = true
 		_auspacken()
 	_tick += 1
+	if _tick % 30 == 1 and beutel == null:
+		_wild = null
+		for l in Loot.all:
+			if l.id == BEUTEL and not l.piece:
+				_wild = l
+	if beutel == null:
+		(haupt.p as Player).ruecken_kg = 0.0
 	if _hat and not is_instance_valid(beutel): # zerstoert: was darin war, treibt jetzt dort
 		beutel = null
 		_hat = false
@@ -461,6 +470,8 @@ func _physics_process(dt: float) -> void:
 	if beutel == null:
 		return
 	_ort = beutel.global_position
+	(haupt.p as Player).ruecken_kg = beutel.mass if auf else 0.0
+	_belasten()
 	if auf:
 		_tragen(dt)
 	else:
@@ -468,6 +479,33 @@ func _physics_process(dt: float) -> void:
 			ausschuetten(beutel.global_position, beutel.linear_velocity)
 			haupt.hud.say("Der Beutel ist aufgeschnitten", 3.0)
 		_ins_netz()
+
+
+func _belasten() -> void:
+	var a: float = (haupt.p as Player).beladen()
+	var s := 0
+	while a >= STUFEN[s][0]:
+		s += 1
+	if s > _stufe and s >= 2 and auf:
+		haupt.hud.say("Der Rucksack wird schwer: langsamer, längerer Bremsweg" if s == 2 else "Der Rucksack ist sehr schwer: Rennen geht damit nicht mehr", 4.0)
+	_stufe = s
+
+
+## Das Bild folgt dem Koerper. Ein angeschnittener Beutel zeigt wieder sein eigenes Netz.
+func _zeigen(dt: float) -> void:
+	if sack == null or not sack.is_inside_tree():
+		return
+	var b: Loot = beutel if is_instance_valid(beutel) else (_wild if is_instance_valid(_wild) else null)
+	var an := b != null and b.share > 0.95 and not b.piece and b.is_visible_in_tree()
+	sack.zeigen(an)
+	if b:
+		b.mesh_i.visible = not an
+	if not an:
+		return
+	var voll := float(felder()) / (SPALTEN * REIHEN) if b == beutel else 0.15
+	sack.stand(auf and b == beutel, voll, b.mass / haupt.p.bau.kg if b == beutel else 0.0, offen, b.mesh_i.material_overlay)
+	sack.folgen(b.get_global_transform_interpolated(), dt)
+	sack.fuehren(dt)
 
 
 ## Feder wie beim Tragen in den Pfoten, mit Gegenkraft: Der Marder spuert jedes Kilo.
@@ -719,7 +757,8 @@ func _stueck(q: Dictionary, an: bool) -> void:
 	_auslage.add_child(n)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_zeigen(dt)
 	_bild.visible = haupt.hud.visible
 	if _bild.visible and _tick % 2 == 0:
 		_bild.queue_redraw()
@@ -744,7 +783,10 @@ func _malen() -> void:
 	var ziel := hand if hand else _heil(haupt.hud.target)
 	if beutel and is_instance_valid(beutel):
 		if auf:
-			_wort(Vector2(134, gr.y - 38), "Beutel: %d von %d Feldern, %s" % [felder(), SPALTEN * REIHEN, _kg(beutel.kg)], 14, matt)
+			var last: float = (haupt.p as Player).beladen()
+			var c: Color = [matt, Color(0.95, 0.88, 0.6), Color(1.0, 0.68, 0.36), Color(1.0, 0.45, 0.35)][_stufe]
+			var langsamer := roundi(100.0 - 100.0 / (1.0 + 0.45 * last))
+			_wort(Vector2(134, gr.y - 38), "Rucksack: %d von %d Feldern, %s, %s%s" % [felder(), SPALTEN * REIHEN, _kg(beutel.kg), STUFEN[_stufe][1], ", %d %% langsamer" % langsamer if langsamer >= 3 else ""], 14, c)
 		elif haupt.p.held != beutel:
 			_marke(gr)
 	if offen:

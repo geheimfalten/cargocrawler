@@ -38,7 +38,7 @@ Er ist ein echter Gegenstand auf dem Rücken, kein Menü. Man kann ihn absetzen,
 | Bringt je Gang | rund 10 Funde | rund 23 Funde |
 
 - **Felder:** Jeder Gegenstand hat in `data/items.json` schon eine Größe in Feldern und eine Stapelzahl. Beides wird endlich benutzt.
-- **Gewicht:** Es gibt keine Obergrenze. Die Masse zählt einfach mit: Mit vollem Tragegestell und einem kleinen Tank beschleunigt der Marder nur noch gut halb so stark.
+- **Gewicht:** Es gibt keine Obergrenze. Die Masse zählt einfach mit: Gerechnet wird gegen das eigene Gewicht: Bei drei Vierteln davon ist man rund ein Viertel langsamer und kann nicht mehr rennen.
 - **Enge Stellen:** Mit Rucksack ist man höher. Bleibt er hängen, rutscht er ab, sein Inhalt bleibt drin. Vor einem kleinen Schnittloch setzt man ihn besser ab und schiebt ihn voraus.
 - **Zu groß** ist alles über 55 cm, zum Beispiel ein Batteriekern.
 - **Stöße:** Ist er offen, während es kracht, fliegt der Inhalt durch den Raum.

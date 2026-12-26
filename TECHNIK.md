@@ -115,6 +115,8 @@ Prüfen: `tools/zentralprobe.gd -- ort=pruefschiff [plan=kutter] [bilder=ORDNER]
 
 - **Schiffe:** `tools/plan_kontor.py`, `plan_kraemer.py` und `plan_tauschhof.py`, gemeinsame Bauweisen in `tools/schiffbau_handel.py` (`regal`, `vitrine`, `sockel`, `ware`, `regel`). Leitungen umgehen Möbel von selbst.
 - **Laden:** `laden.gd`, Preise in `data/handel.json`. `buch` merkt sich je Händler Schulden, Gutschrift, Barschaft und verkaufte Plätze.
+- **Rucksack sehen:** `player/tragesack.gd` zeichnet je Figur einen eigenen (`models/rucksack.gd`, fünf Teile mit Drehpunkt am Ursprung) und lässt Sack, Deckel, Riemen und Anhänger nachschwingen. `stopfen()` führt die Pfote über `geste_*` in `player/player_view.gd`. Eine neue Figur braucht einen Eintrag in `SATZ`, `MASSE` und `OFFEN`.
+- **Rucksack spüren:** `Player.beladen()` ist das Gewicht gegen das eigene. Tempo, Sprint, Drehen und Bremsweg hängen daran. Prüfen mit Bildern: `tools/rucksackprobe.gd -- [jung|schneckenkatze] bilder=ORDNER`.
 - **Reisen:** `rucksack.gd` packt beim Verlassen eines Orts Beutel und getragenes Teil als Daten in `gepaeck` (`als_daten`, `aus_daten`) und baut sie am Ziel wieder auf. Prüfen: `tools/reiseprobe.gd`.
 - **Automatik:** `automat.gd` kommt auf jedes Schiff mit Automatikrechner, Anzeige, Laufschrift oder Warnleuchte. Ein neuer Fühler ist ein Steckbrief mit `fuehler="..."` und ein Zweig in `messen()`, ein neues Bildschirmprogramm eine Stufe im Steckbrief und ein Zweig in `_malen()`.
 - **Prüfen:** `tools/handelprobe.gd -- ort=kontor`, Bilder mit `tools/handelbild.gd`.

@@ -74,6 +74,7 @@ class Limb:
 var move := Vector3.ZERO       ## x rechts, y hoch, z hinten, bezogen auf die Blickrichtung
 var view := Basis.IDENTITY     ## Blickrichtung der Kamera
 var sprint := false
+var ruecken_kg := 0.0            ## Rucksack samt Inhalt, 0: keiner auf dem Ruecken
 var slow := false
 var brake := false
 var relax := false
@@ -522,6 +523,12 @@ func has_wish() -> bool:
 	return wish.length() > 0.08
 
 
+## Rucksack gegen das eigene Gewicht, 0 ohne. rucksack.gd setzt ruecken_kg. Die Traegheit selbst kommt aus der Feder am
+## Beutel, hier steht nur, wie er sich darauf einstellt: langsamer, traeger beim Drehen, frueher bremsen, kaum Sprint.
+func beladen() -> float:
+	return minf(ruecken_kg / bau.kg, 2.0)
+
+
 ## Wie schwer traegt er gegen sein eigenes Gewicht? Kleine werden mit Last langsamer und stemmen sich staerker dagegen,
 ## sonst schleudert die Ladung sie im Kreis. Der Marder bleibt, wie er ist.
 func _last() -> float:
@@ -529,8 +536,10 @@ func _last() -> float:
 
 
 func _set_goal(_dt: float) -> void:
-	var v := (SPEED_SPRINT if sprint else (SPEED_SLOW if slow else SPEED)) * bau.tempo
-	v /= 1.0 + 0.5 * _last()
+	var schwer := beladen()
+	var renn := lerpf(SPEED_SPRINT, SPEED, smoothstep(0.25, 0.8, schwer)) # mit vollem Rucksack rennt niemand
+	var v := (renn if sprint else (SPEED_SLOW if slow else SPEED)) * bau.tempo
+	v /= 1.0 + 0.5 * _last() + 0.45 * schwer
 	var hoch := bau.stand
 	var sperrig := held_size * 0.8 if held and not bau.marder else 0.0 # Last mitdenken, sonst haengt sie fest
 	if has_wish():
@@ -557,7 +566,7 @@ func _set_goal(_dt: float) -> void:
 	var vn := -vel.dot(threat_n)
 	var land := 0.0
 	if threat_n != Vector3.ZERO and vn > 0.3:
-		var ok := sqrt(2.0 * RETRO * bau.vorsicht * maxf(0.0, threat_d - lerpf(bau.bremsweg.x, bau.bremsweg.y, narrow))) + lerpf(1.3, 0.9, narrow) * sqrt(minf(hoch, 1.0))
+		var ok := sqrt(2.0 * RETRO * bau.vorsicht / (1.0 + schwer) * maxf(0.0, threat_d - lerpf(bau.bremsweg.x, bau.bremsweg.y, narrow))) + lerpf(1.3, 0.9, narrow) * sqrt(minf(hoch, 1.0))
 		var into := -goal.dot(threat_n)
 		if into > ok and (has_wish() or into > 4.0):
 			goal += threat_n * (into - ok)
@@ -948,7 +957,8 @@ func _orient(dt: float) -> void:
 	var tgt := Basis.looking_at(want_f, want_u)
 	# Der freie Schwanz hilft beim Drehen
 	var tail_help := lerpf(1.35, 1.0, narrow)
-	_turn(chest, tgt, 46.0 * bau.wendig, 11.5 * sqrt(bau.wendig), 34.0 * tail_help * bau.wendig, dt)
+	var zaeh := bau.wendig / (1.0 + 0.7 * beladen())
+	_turn(chest, tgt, 46.0 * zaeh, 11.5 * sqrt(zaeh), 34.0 * tail_help * zaeh, dt)
 	# Das Becken folgt der Wirbelsaeule
 	var spine := (chest.global_transform * Vector3(0, 0, 0.2 * bau.rumpf) - pelvis.global_position)
 	var pf := (spine.normalized() * 0.6 - chest.global_basis.z).normalized()
