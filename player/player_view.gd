@@ -17,6 +17,10 @@ var geste_greift := false
 var _sohle: Array = [0.036, 0.036]
 var _muffe: Array[MeshInstance3D] = []   ## Stoffmuffe mit Polster auf Ellbogen und Knie
 var _hand := [[], [], [], []]      ## je Glied: offene Pfote, zugreifende Pfote
+var regung: Regung              ## Zehen, Schultern, Taille
+var _flach: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY]  ## Pfoten ohne Abrollen
+var _zeh_alt: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+var _h_weg := Vector3.ZERO      ## so weit ist das Becken gezeichnet verschoben
 var fell: Fell                  ## Haarschichten und ihre Physik
 var _tail: MultiMeshInstance3D
 var _tail_mat: ShaderMaterial
@@ -38,7 +42,8 @@ var beam_light: OmniLight3D
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	skin = Look.skin()
-	skin.shader.code = _mit_haaren(skin.shader.code)
+	skin.shader.code = Regung.im_shader(_mit_haaren(skin.shader.code), "onor = NORMAL;")
+	regung = Regung.new(p)
 	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
 		_m[key] = _mi(null, skin)
 	for s in 2:
@@ -163,7 +168,12 @@ func _kleiden() -> void:
 			(_seg[k][i] as MeshInstance3D).remove_meta("ok")
 		_muffe[k].mesh = d.get("beuge_arm" if f else "beuge_knie")
 		_hand[k] = [d.get(namen[2]), d.get("griff" + r, d.get(namen[2])) if f else d.get(namen[2])]
+	regung.neu(id)
 	_sohle = [SOHLE_TIER, SOHLE_TIER] if id == "tier" else bau.sohle
+	for k in 4:
+		_zehen(k, &"zeh_ort", Vector2(regung.gelenk(k < 2), -float(_sohle[0 if k < 2 else 1])))
+		_zehen(k, &"zehen", Vector3.ZERO)
+		_zeh_alt[k] = Vector3.ZERO
 	_tail.multimesh.mesh = Figure.tail_tube(bau)
 	_tail_mat.set_shader_parameter("marder", bau.schwanz_farben.size() < 3)
 	for k in 3:
@@ -175,6 +185,14 @@ func _kleiden() -> void:
 	fell.glatter_schwanz = bau.haar < 0.002
 	fell.stoff.set_shader_parameter("laenge", 0.013 if bau.marder else clampf(0.013 * bau.kopf_g, 0.005, 0.016))
 	fell.neu()
+
+
+## Wert fuer Pfote und Fell darauf
+func _zehen(k: int, name_: StringName, wert: Variant) -> void:
+	var pw: MeshInstance3D = _seg[k][2]
+	pw.set_instance_shader_parameter(name_, wert)
+	for q in pw.get_children():
+		(q as GeometryInstance3D).set_instance_shader_parameter(name_, wert)
 
 
 func _mi(mesh: Mesh, mat: Material) -> MeshInstance3D:
@@ -189,19 +207,29 @@ func _process(dt: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	var c := p.chest.get_global_transform_interpolated()
 	var h := p.pelvis.get_global_transform_interpolated()
+	regung.schritt(dt)
+	_h_weg = h.basis.z.normalized() * regung.streck * 0.04 * p.bau.abstand
+	var lang := 1.0 # Taille: so viel laenger als in Ruhe
 	_m.chest.global_transform = c
-	_m.pelvis.global_transform = h
 	# Taille und Hals aus den Nachbarn mitteln
 	var bau := p.bau
 	var a := c * Vector3(0, 0, 0.17 * bau.rumpf if bau.marder else bau.gelenk - bau.abstand * 0.12)
 	var b := h * Vector3(0, 0, -0.14 * bau.rumpf if bau.marder else bau.gelenk - bau.abstand * 0.88)
+	lang = 1.0 + _h_weg.dot((b - a).normalized()) / maxf(a.distance_to(b), 0.08 * bau.rumpf)
+	b += _h_weg
+	h.origin += _h_weg
+	_m.pelvis.global_transform = h
 	c = c.orthonormalized()
 	h = h.orthonormalized()
 	var wb := c.basis.slerp(h.basis, 0.5).orthonormalized()
-	_m.waist.global_transform = Transform3D(Basis.looking_at((a - b).normalized(), wb.y) if a.distance_to(b) > 0.02 else wb, (a + b) * 0.5)
+	_m.waist.global_transform = Transform3D(Basis.looking_at((a - b).normalized(), wb.y) if a.distance_to(b) > 0.02 else wb, (a + b) * 0.5 - c.basis.y * regung.streck * 0.012 * bau.dicke)
+	if regung.streck != 0.0:
+		lang = clampf(lang, 0.9, 1.1)
+		var quer := 1.0 / sqrt(lang)
+		_m.waist.global_basis = (_m.waist.global_basis as Basis) * Basis.from_scale(Vector3(quer, quer, lang))
 	_head(dt, c)
 	for k in 4:
-		_limb(k, f)
+		_limb(k, f, dt)
 	_draw_tail(f, h)
 	# Kamera sehr nah: Figur durchscheinend, damit man noch etwas sieht
 	var near := get_viewport().get_camera_3d().global_position.distance_to(c.origin.lerp(h.origin, 0.4))
@@ -265,10 +293,12 @@ func _head(dt: float, c: Transform3D) -> void:
 	lamp.global_transform = Transform3D(_lampe_b, hx.origin + _head_b.y * 0.1 * bau.kopf_g + _lampe_b.z * -0.12 * bau.kopf_g)
 
 
-func _limb(k: int, f: float) -> void:
+func _limb(k: int, f: float, dt: float) -> void:
 	var l := p.limbs[k]
 	var bx := (p.chest if l.front else p.pelvis).get_global_transform_interpolated()
 	var s := bx * l.anchor
+	if not l.front:
+		s += _h_weg
 	var ft := l.foot_prev.lerp(l.foot, f)
 	if l.state == Player.PLANT:
 		ft = l.foot
@@ -286,7 +316,29 @@ func _limb(k: int, f: float) -> void:
 	elif not haelt and lage != Player.SHOVE:
 		paw = 0.0
 	var up := l.normal.normalized() if lage != Player.FREE else bx.basis.y
-	var ankle := ft + up * paw
+	# Freie Pfote dicht ueber einer Flaeche: sie liegt an, statt mit Sohle und Zehen hineinzutauchen
+	var hoch := 1.0
+	var nah := Vector3.ZERO
+	if lage == Player.FREE and regung.an and p.near_n != Vector3.ZERO:
+		var h := p._cast(s, ft + (ft - s).normalized() * 0.11 * l.g)
+		if not h.is_empty():
+			nah = h.normal
+			hoch = (ft - h.position).dot(nah) - _sohle[0 if l.front else 1]
+	var ankle := ft + up * paw - nah * minf(hoch, 0.0)
+	var greift := haelt and l.griff_um != Vector3.ZERO or geste > 0.3 and geste_greift
+	var roll := 0.0
+	if regung.an:
+		regung.glied(k, l, lage, greift, bx.basis, s, ft, hoch, dt)
+		s += bx.basis * regung.schulter(k)
+		greift = regung.greift(k)
+		roll = regung.roll(k)
+		var zeh := regung.zehen(k)
+		if (zeh - _zeh_alt[k]).abs().dot(Vector3(1, 1, 20)) > 0.004:
+			_zeh_alt[k] = zeh
+			_zehen(k, &"zehen", zeh)
+		# um den Ballen abrollen: der Kontakt bleibt, das Gelenk hebt sich
+		var hebel := Vector3(0, _sohle[0 if l.front else 1], -regung.gelenk(l.front))
+		ankle += _flach[k] * (hebel.rotated(Vector3.RIGHT, -roll) - hebel)
 	var d := ankle - s
 	var len_ := clampf(d.length(), maxf(0.08 * l.g, absf(l.l1 - l.l2) * 1.02), (l.l1 + l.l2) * 0.998)
 	d = d.normalized()
@@ -311,6 +363,13 @@ func _limb(k: int, f: float) -> void:
 	var fwd: Vector3
 	if lage == Player.FREE:
 		fwd = (lo - bx.basis.z * 0.25).normalized()
+		if nah != Vector3.ZERO:
+			var darf := clampf(hoch / (0.09 * l.g), 0.0, 1.0)
+			var flach := fwd - nah * fwd.dot(nah)
+			if flach.length() < 0.15:
+				flach = nah * bx.basis.z.dot(nah) - bx.basis.z
+			if -fwd.dot(nah) > darf and flach.length() > 0.05:
+				fwd = (flach.normalized() * sqrt(1.0 - darf * darf) - nah * darf).normalized()
 		up = bx.basis.y if absf(fwd.dot(bx.basis.y)) < 0.95 else -bx.basis.z
 	else:
 		fwd = -bx.basis.z + lo * 0.3
@@ -321,10 +380,11 @@ func _limb(k: int, f: float) -> void:
 		fwd = l.griff_um
 	var want := Basis.looking_at(fwd.normalized(), up)
 	var pw: MeshInstance3D = parts[2]
-	pw.mesh = _hand[k][1 if haelt and l.griff_um != Vector3.ZERO or geste > 0.3 and geste_greift else 0]
-	var now := pw.global_basis.orthonormalized() if pw.has_meta("ok") else want
+	pw.mesh = _hand[k][1 if greift else 0]
+	var now := _flach[k] if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
-	pw.global_transform = Transform3D(now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())), end)
+	_flach[k] = now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())).orthonormalized()
+	pw.global_transform = Transform3D(_flach[k].rotated(_flach[k].x, -roll), end)
 
 
 ## Basis, deren -Y entlang d zeigt; Z zeigt zum Polvektor hin.

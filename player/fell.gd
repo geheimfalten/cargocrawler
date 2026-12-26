@@ -46,7 +46,7 @@ func _init(player: Player) -> void:
 	an = not OS.get_cmdline_user_args().has("ohnefell")
 	stoff = ShaderMaterial.new()
 	var s := Shader.new()
-	s.code = Look.faded((load("res://player/fell.gdshader") as Shader).code)
+	s.code = Regung.im_shader(Look.faded((load("res://player/fell.gdshader") as Shader).code), "* laenge * (1.0 + 1.3 * ladung);")
 	stoff.shader = s
 
 
