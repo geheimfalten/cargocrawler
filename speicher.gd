@@ -8,7 +8,7 @@ extends RefCounted
 const FORM := 1                  ## hochzaehlen, wenn alte Dateien nicht mehr passen
 const Datei := preload("res://spielstand.gd")
 const HAUPT := "res://main.gd"
-const FELDER := [["geld", HAUPT, "_stand"], ["davor", HAUPT, "_davor"], ["ort", HAUPT, "ort"], ["buch", "res://laden.gd", "buch"],
+const FELDER := [["geld", HAUPT, "_stand"], ["davor", HAUPT, "_davor"], ["ort", HAUPT, "ort"], ["buch", "res://laden.gd", "buch"], ["markt", "res://markt.gd", "stand"],
 	["gepaeck", "res://rucksack.gd", "gepaeck"], ["gefunden", "res://katalog.gd", "gefunden"], ["papiere", "res://katalog.gd", "papiere"],
 	["programme", "res://zentrale.gd", "gemerkt"], ["automatik", "res://automat.gd", "gemerkt"],
 	["aufruestung", "res://player/ausruestung.gd", "hat"], ["figur", "res://player/figure.gd", "_wahl"]]
