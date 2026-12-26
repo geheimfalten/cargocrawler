@@ -57,7 +57,15 @@ Die Stärke folgt aus dem Tempo beim Treffen, die Folge aus der Regel.
 
 ## Große Wracks
 
-Zehn Stück, gebaut aus 63 Teilen von Codex, etwa 9 bis 26 m groß: Triebwerkssektion, Tankgestell, Rumpfsegment, Wohnring, Kommandobrücke, Landekapsel, Treibhausröhre, Reaktorturm, Hangar mit Beiboot, Containerzug. In die neuen sechs kommt man auf mehreren Wegen hinein, durch Luke, Riss oder offenes Ende. Am Containerzug hängt jeder Container an zwei Konsolen: Wer beide durchschneidet, hat ihn frei. Jedes Teil ist einzeln schneidbar und hat Anker, an denen es am Nachbarn hängt. Was beim Schneiden keinen Anker mehr hat, treibt davon. In jedem Wrack schwebt mindestens ein wertvolles Modul.
+Zehn Stück, gebaut aus 63 Teilen von Codex, etwa 9 bis 26 m groß: Triebwerkssektion, Tankgestell, Rumpfsegment, Wohnring, Kommandobrücke, Landekapsel, Treibhausröhre, Reaktorturm, Hangar mit Beiboot, Containerzug. In die neuen sechs kommt man auf mehreren Wegen hinein, durch Luke, Riss oder offenes Ende. Am Containerzug hängt jeder Container an zwei Konsolen des Trägers: Wer beide abtrennt, hat ihn frei. Jedes Teil ist einzeln schneidbar und hat Anker, an denen es am Nachbarn hängt. Was beim Schneiden keinen Anker mehr hat, treibt davon. In jedem Wrack schwebt mindestens ein wertvolles Modul.
+
+**Bergen:** An jedem großen Wrack sitzen ein bis fünf Teile, die ein Schlepper kauft (`bergung.gd`, 45 bis 520 Cr). Die Liste steht links oben, sobald man am Wrack ist.
+
+1. **Frei machen:** den Halt am Nachbarn wegschneiden, das Teil selbst abschneiden oder es bei einem harten Zusammenstoß abreißen lassen.
+2. **Boje setzen:** nah am Teil B drücken. Sie zieht in Blickrichtung. Zeigt sie ins Wrack, bleibt das Teil hängen, noch einmal B richtet sie neu aus.
+3. **Verkauft** ist es, wenn seine Mitte 8 m Luft zum Wrack hat.
+
+Bezahlt wird der Anteil, der noch dran ist. Unter 40 % nimmt der Schlepper nichts. Verkauftes fehlt beim nächsten Besuch, nur Gelöstes hängt dann wieder am Wrack. Prüfen: `orbit/bergeprobe.gd`. Direkt am Wrack beginnen: `-- ort=4 bei=zug`.
 
 ## Himmel
 
@@ -153,6 +161,7 @@ Zurück geht es durch Wegfliegen: Wer sich 30 m von der Hülle entfernt, ist wie
 | `marder.gd` | Tempo gegenüber dem Schiff statt gegenüber der Welt, Düsenvorrat |
 | `schnitt.gd`, `werkzeug.gd`, `spur.gd` | Schneiden an fahrenden Schiffen |
 | `wracks.gd` | Bauplan der zehn großen Wracks |
+| `bergung.gd` | Teile, die ein Schlepper kauft, und die Bojen, die sie wegziehen |
 | `system.gd` | Himmelskörper und Orte, hier kommen neue dazu |
 | `monde.gd`, `boden.gd` | kleine Monde: Bauplätze, was wo steht, Anziehung, Gelände in Schollen |
 | `beutel.gd` | Turnbeutel ohne das Bergenetz vom Wrack, verkauft wird im Bergekorb |

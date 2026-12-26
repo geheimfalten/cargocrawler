@@ -72,8 +72,17 @@ func _ready() -> void:
 	elif a.innen == Vector3.ZERO: # nicht ueberall steht etwas Begehbares in der Mitte: dann beginnt es im ersten Schiff
 		a = level.koerper.filter(func(r: Node3D) -> bool: return r.innen != Vector3.ZERO)[0]
 	_reise = false
+	var bei: Node3D = null # bei=zug: zum Testen gleich neben diesem Wrack beginnen, einmal je Programmstart
+	for q in OS.get_cmdline_user_args():
+		if q.begins_with("bei=") and not _bei:
+			var da: Array = level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:" + q.trim_prefix("bei="))
+			bei = da[0] if da.size() else null
+	_bei = true
 	var at: Vector3 = a.global_transform * Vector3(0.9, 0, a.innen.z * 0.5)
-	if a == level.anselm:
+	if bei:
+		at = bei.global_transform * Vector3(0, bei.halb.y + 1.5, 0)
+		p.teleport(at, bei.global_basis, bei.tempo(at))
+	elif a == level.anselm:
 		p.teleport(Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
 	else:
 		p.teleport(at, a.global_basis * Basis(Vector3.UP, -PI * 0.5), a.tempo(at))
@@ -133,6 +142,9 @@ func _ready() -> void:
 	level.uebersetzen.connect(_uebersetzen)
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	level.angekommen.connect(func(nr: int) -> void: hud.say(level.System.ORTE[nr].name + (". " + level.anlage.PLAN[level.anlage.art].auftrag if level.anlage else ""), 9.0))
+	level.bergung.geborgen.connect(func(was: String, cr: int, anteil: float) -> void:
+		hud.credits += cr
+		hud.say("%s verkauft: +%d Cr%s" % [was, cr, " (%d %% heil)" % roundi(anteil * 100.0) if anteil < 0.95 else ""], 5.0))
 	_anzeige = Label.new()
 	_anzeige.position = Vector2(24, 24)
 	_anzeige.add_theme_font_size_override("font_size", 16)
@@ -256,6 +268,10 @@ func operate() -> void:
 			return
 		wechseln(p.schiff.bord)
 		return
+	var boje: String = level.bergung.boje(p.com, -cam.global_basis.z)
+	if boje != "":
+		hud.say(boje, 4.0)
+		return
 	if desk.has("geraet") and level.anlage and level.netz.geraete.has((desk.geraet as Netz.Geraet).name) and not (p.held is Loot):
 		var g: Netz.Geraet = desk.geraet
 		hud.say("%s %s" % [g.titel, "läuft" if g.laeuft else "steht: " + ("Batteriekern davorhalten und loslassen" if g.grund == "Fach leer" else g.grund)], 4.0)
@@ -308,6 +324,7 @@ func _uebersetzen(ziel: int) -> void:
 
 
 static var _reise_eigen := false
+static var _bei := false
 
 
 ## Fenster zu: alles merken und beim naechsten Start hier weitermachen.
@@ -374,6 +391,8 @@ func _melden(dt: float) -> void:
 	if level.anlage:
 		for q: Array in level.anlage.zeilen():
 			z += "\n%s %s" % ["●" if q[1] else "○", q[0]]
+	if level.bergung.griffbereit(p.com):
+		z += "\nB: Boje setzen, sie zieht in Blickrichtung"
 	if p.schwere != Vector3.ZERO:
 		z += "\nAnziehung %.2f m/s²" % p.schwere.length()
 	var nah := []
@@ -384,6 +403,14 @@ func _melden(dt: float) -> void:
 	for q: Array in nah.slice(3): # was man betreten kann, sieht man von ueberall
 		if q[1].bord != "":
 			hud.places.push_back([q[1].titel, q[1].global_position, 9.0])
+	var bei: Node3D = p.schiff if p.schiff else nah[0][1]
+	if bei.beute.size() and bei.luecke(p.com) < 15.0:
+		z += "\nZu holen:"
+		for q: Array in level.bergung.zeilen(bei):
+			z += "\n%s %s" % q
+	for q: Array in level.bergung.lose(p.com):
+		if q[1] < 40.0:
+			hud.places.push_back([level.bergung.WERT[q[0].id][0] + " frei", level.bergung.mitte(q[0]), 3.0])
 	var blick := -cam.global_basis.z
 	var ziel: Node3D = null
 	var bw := 0.8

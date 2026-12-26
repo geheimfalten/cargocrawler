@@ -3,6 +3,7 @@ extends Node3D
 ## Teile als bewegte Koerper. Er wird als Letztes im Tick gesetzt: Knoten, Kollision und Marder stimmen dann ueberein.
 
 const Boden := preload("res://orbit/boden.gd")
+const Bergung := preload("res://orbit/bergung.gd")
 const DICKE := 0.14
 const NAH := 20.0             ## m bis zum Rumpf: ab hier ist er echt
 const FERN := 26.0
@@ -19,6 +20,8 @@ var mond := {}                ## kleiner Mond: Radius und Anziehung, siehe monde
 var schollen := {}            ## Mondboden, siehe boden.gd
 var korb := AABB()            ## Bergekorb in Rumpfkoordinaten
 var bord := ""                ## Ort, zu dem es hier an Bord geht (system.gd BORD)
+var stamm := ""               ## Wrack: fester Name dieses Stuecks an diesem Ort, fuer feld.fort
+var beute := {}               ## Wrack: Schluessel -> Modell, wofuer der Schlepper zahlt (bergung.gd)
 var einzeln := false          ## ein einziges Teil: das groesste Stueck bleibt, der Rest faellt ab
 var teile: Array[Cutter.Solid] = []
 var v := Vector3.ZERO
@@ -83,6 +86,10 @@ func fahren(dt: float, abstand: float) -> void:
 		_fest -= 1
 		if _fest == 0:
 			_fest_werden()
+	elif _halt > 0:
+		_halt -= 1
+		if _halt == 0:
+			_halt_pruefen()
 	if bahn.fest and v == Vector3.ZERO and Engine.get_physics_frames() % 20 != 0 and not _neu_da:
 		return
 	_neu_da = false
@@ -93,6 +100,42 @@ func fahren(dt: float, abstand: float) -> void:
 		elif s.task < 0:
 			teile.remove_at(k)
 			_neu = true
+			_halt = 5
+
+
+var _halt := 0                 ## Ticks, bis nachgesehen wird, was seinen Halt verloren hat
+
+
+## Bergeteile haengen am Nachbarn. Ist der an allen Ankern weggeschnitten, etwa die Konsole unter einem Container, kommen sie frei.
+func _halt_pruefen() -> void:
+	if beute.is_empty():
+		return
+	var raum := get_world_3d().direct_space_state
+	var kugel := SphereShape3D.new()
+	var frage := PhysicsShapeQueryParameters3D.new()
+	frage.shape = kugel
+	frage.collision_mask = Player.LAYER_WORLD
+	for s: Cutter.Solid in teile.duplicate():
+		if not is_instance_valid(s.node) or s.node.is_queued_for_deletion() or not s.node.has_meta("bergung") or not s.node is CollisionObject3D:
+			continue
+		if s.task >= 0: # wird gerade geschnitten
+			_halt = 10
+			continue
+		var koerper: RID = (s.node as CollisionObject3D).get_rid()
+		var lage: Transform3D = PhysicsServer3D.body_get_state(koerper, PhysicsServer3D.BODY_STATE_TRANSFORM) # wo die Physik es sieht, wie die Nachbarn
+		kugel.radius = Bergung.NAH.get(s.node.get_meta("was"), 0.15)
+		frage.exclude = [koerper]
+		var haelt_ := false
+		for a: Vector3 in s.node.get_meta("anker"):
+			frage.transform = Transform3D(Basis.IDENTITY, lage * a)
+			if raum.intersect_shape(frage, 8).any(func(q: Dictionary) -> bool: return (q.collider as Node).get_parent() == teile_da and not (q.collider as Node).is_queued_for_deletion()):
+				haelt_ = true
+				break
+		if not haelt_:
+			var at := s.mi.global_transform * s.mi.mesh.get_aabb().get_center()
+			var l: Loot = await level.cutter.loosen(s, tempo(at))
+			if l:
+				l.angular_velocity = w
 
 
 ## Zwischen echtem Rumpf und Fernbild wechseln. Loses an Bord wird solange verstaut.
@@ -304,8 +347,16 @@ func modell(id: String, lage: Transform3D, anker := [], lose := false, was := "?
 func wrack(plan: Dictionary) -> void:
 	offen = true
 	halb = bahn.halb
-	for q: Dictionary in plan.teile:
+	for k in (plan.teile as Array).size():
+		var q: Dictionary = plan.teile[k]
+		var key := "%s/teil%d" % [stamm, k]
+		if Bergung.WERT.has(q.id):
+			beute[key] = q.id
+			if level.fort.has(key): # schon verkauft
+				continue
 		modell(q.id, q.lage, q.anker, q.lose)
+		if beute.has(key):
+			teile_da.get_child(-1).set_meta("bergung", key)
 		if langsam:
 			await get_tree().process_frame
 
@@ -447,6 +498,7 @@ func uebernehmen(s: Cutter.Solid) -> void:
 	s.node = n
 	teile.push_back(s)
 	_neu_da = true
+	_halt = 5
 
 
 ## Haelt diese Stelle noch am Gerippe? Kanten und Spanten tragen.

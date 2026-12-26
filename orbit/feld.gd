@@ -10,6 +10,7 @@ const Boden := preload("res://orbit/boden.gd")
 const Monde := preload("res://orbit/monde.gd")
 const Anlagen := preload("res://orbit/anlagen.gd")
 const Anselm := preload("res://orbit/anselm.gd")
+const Bergung := preload("res://orbit/bergung.gd")
 const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
 const ABFLUG := 5.5             ## s
@@ -33,6 +34,7 @@ var eigen: Node3D               ## das selbst gebaute Schiff, null solange es ni
 var uhr: RefCounted
 var himmel: Node3D
 var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
+var bergung := Bergung.new()     ## Teile der grossen Wracks, die ein Schlepper kauft
 var _quellen := {}              ## Quelle -> Loot, alles was dieser Ort hergibt
 var reise := {}                 ## {t, ziel, dir, offen: [Bauliste], tempo}
 var _splitter: Array = []
@@ -138,6 +140,7 @@ func _ready() -> void:
 		_leer_bauen()
 	rng.seed = 5
 	seed(5)
+	bergung.feld = self
 	uhr = Uhrwerk.new()
 	uhr.rng.seed = samen
 	Uhrwerk.weite = System.ORTE[ort].get("weite", 0.0)
@@ -265,6 +268,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	elif art.begins_with("wrack:"):
 		if not _plaene.has(teil):
 			_plaene[teil] = Wracks.plan(teil)
+		r.stamm = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size() + 1]
 		await r.wrack(_plaene[teil])
 	elif art.begins_with("mond:"):
 		if not _plaene.has(art):
@@ -700,6 +704,7 @@ func _physics_process(dt: float) -> void:
 	Forces.clock += dt
 	if anlage:
 		anlage.schritt(dt)
+	bergung.schritt(dt)
 	_nahe = koerper.filter(func(r: Node3D) -> bool: return r.nah and r != anselm)
 	for l in Loot.all:
 		if l.freeze:

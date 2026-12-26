@@ -1,6 +1,7 @@
 extends Cutter
 ## Schneider fuer bewegte Ruempfe. Schnittbahnen liegen schon in Koerperkoordinaten, hier kommen nur Halt, Tempo und Zugehoerigkeit dazu.
 
+const Bergung := preload("res://orbit/bergung.gd")
 var _rumpf: Node3D = null
 
 
@@ -57,12 +58,15 @@ func _split_fixed(s: Solid) -> void:
 	seam.clear_on(s.node)
 	var boden: bool = s.node.has_meta("scholle")
 	_anker_setzen(s)
+	var berge := String(s.node.get_meta("bergung", ""))
 	var mit: Variant = s.node.get_meta("anker") if s.node.has_meta("anker") else null
 	super(s)
 	for q in fixed:
 		if not alt.has(q):
 			if mit != null:
 				q.node.set_meta("anker", mit)
+			if berge != "":
+				q.node.set_meta("bergung", berge)
 			if boden:
 				q.node.set_meta("scholle", [])
 				q.node.set_meta("innen", true)
@@ -72,9 +76,32 @@ func _split_fixed(s: Solid) -> void:
 		if not stuecke.has(l):
 			l.linear_velocity += _rumpf.tempo(l.global_position)
 			l.angular_velocity += _rumpf.w
+			if berge != "":
+				l.set_meta("bergung", berge)
+				l.title = Bergung.WERT[l.id][0] + " (Teil)"
 			if boden:
 				l.title = "Gesteinsbrocken"
 	_rumpf = null
+
+
+## Was abreisst oder weiter zerteilt wird, bleibt das Teil, fuer das der Schlepper zahlt (siehe bergung.gd).
+func loosen(s: Solid, v: Vector3) -> Loot:
+	var berge := String(s.node.get_meta("bergung", ""))
+	var l: Loot = await super(s, v)
+	if l and berge != "":
+		l.set_meta("bergung", berge)
+		l.title = Bergung.WERT[l.id][0]
+	return l
+
+
+func _split_loot(s: Solid) -> void:
+	var berge := String(s.node.get_meta("bergung", ""))
+	var alt := pieces.duplicate()
+	super(s)
+	if berge != "":
+		for l in pieces:
+			if not alt.has(l):
+				l.set_meta("bergung", berge)
 
 
 func _traeger(n: Node3D) -> Node3D:
