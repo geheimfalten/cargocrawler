@@ -44,11 +44,11 @@ const ORTE := [
 	{"name": "Relais am Rand", "bei": "eisriese", "text": "Die Sonne ist nur noch ein heller Stern. Ohne Lampe siehst du wenig.",
 		"himmel": [["eisriese", 23.0, Vector3(0.55, 0.3, -0.78)]],
 		"sonne": 0.35, "licht": 1.1, "farbe": Color(0.82, 0.9, 1.0), "schein": Color(0.35, 0.75, 0.85), "staub": Color(0.6, 0.8, 0.9), "dichte": 0.8,
-		"mitte": "ding:od_relais", "schiffe": [["tender", 0, 0.2], ["platte", 0, 2.6], ["wrack:wohnring", 1, 1.2], ["kahn", 1, 3.7], ["wrack:tanks", 2, 5.0], ["platte", 0, 4.6], ["platte", 1, 5.4], ["platte", 2, 1.5], ["platte", 2, 3.2], ["bord:vermesser", 1, 2.45], ["wrack:bruecke", 2, 4.1], ["wrack:kapsel", 2, 0.4]]},
+		"mitte": "ding:od_relais", "schiffe": [["tender", 0, 0.2], ["platte", 0, 2.6], ["wrack:wohnring", 1, 1.2], ["kahn", 1, 3.7], ["wrack:tanks", 2, 5.0], ["platte", 0, 4.6], ["platte", 1, 5.4], ["platte", 2, 1.5], ["platte", 2, 3.2], ["bord:vermesser", 1, 2.45], ["wrack:bruecke", 2, 4.1], ["wrack:kapsel", 2, 0.4], ["bord:raetsel", 2, 2.35]]},
 	{"name": "Grubenmond", "bei": "grube", "weite": 22.0, "text": "Ein Brocken von 50 Metern mit Tagebau, Bohrturm und Wohnkuppel. Du kannst darauf landen.",
 		"himmel": [["wueste", 18.0, Vector3(-0.75, 0.12, -0.65)]],
 		"sonne": 1.0, "licht": 2.7, "farbe": Color(1.0, 0.94, 0.85), "schein": Color(1.0, 0.55, 0.35), "staub": Color(0.85, 0.7, 0.55), "dichte": 1.0,
-		"mitte": "mond:grube", "schiffe": [["kahn", 0, 0.3], ["platte", 0, 1.8], ["platte", 0, 4.4], ["schlepper", 1, 1.0], ["wrack:heck", 1, 3.6], ["platte", 1, 5.4], ["platte", 2, 2.2], ["wrack:zug", 2, 4.6], ["bord:geologe", 2, 0.25], ["wrack:hangar", 2, 3.4], ["wrack:reaktor", 1, 2.3]]},
+		"mitte": "mond:grube", "schiffe": [["kahn", 0, 0.3], ["platte", 0, 1.8], ["platte", 0, 4.4], ["schlepper", 1, 1.0], ["wrack:heck", 1, 3.6], ["platte", 1, 5.4], ["platte", 2, 2.2], ["wrack:zug", 2, 4.6], ["bord:geologe", 2, 0.25], ["wrack:hangar", 2, 3.4], ["wrack:reaktor", 1, 2.3], ["bord:abbau", 2, 5.55]]},
 	{"name": "Frostmond", "bei": "frost", "weite": 22.0, "text": "Eisbohrung und Gewächshaus, dazwischen eine tiefe Spalte mit einem Steg.",
 		"himmel": [["eisriese", 21.0, Vector3(0.7, 0.2, -0.68)]],
 		"sonne": 0.4, "licht": 1.5, "farbe": Color(0.86, 0.93, 1.0), "schein": Color(0.4, 0.8, 0.9), "staub": Color(0.8, 0.93, 1.0), "dichte": 1.3,
@@ -73,7 +73,9 @@ const BORD := {
 	"vermesser": {"name": "Vermessungsboot", "schild": "VERMESSUNG", "auf": [["vm_parabol", "v", 0.0, 0.0], ["vm_solarfluegel", "o", 0.0, 1.5]]},
 	"geologe": {"name": "Geologieschiff", "schild": "GEOLOGIE", "auf": [["ge_bohrturm", "o", 0.0, -1.0]]},
 	"labor": {"name": "Laborschiff", "schild": "LABOR", "auf": [["lb_gewaechskuppel", "o", 0.0, 0.0]]},
-	"pruefschiff": {"name": "Prüfschiff", "schild": "PRUEFSCHIFF", "auf": [["c_antennenreihe", "o", 0.0, -2.0], ["c_antennenreihe", "o", 0.0, 2.0]]}}
+	"pruefschiff": {"name": "Prüfschiff", "schild": "PRUEFSCHIFF", "auf": [["c_antennenreihe", "o", 0.0, -2.0], ["c_antennenreihe", "o", 0.0, 2.0]]},
+	"raetsel": {"name": "Rätselschiff", "schild": "RAETSELSCHIFF", "auf": [["ct_container_rot", "o", 0.0, 0.0]]},
+	"abbau": {"name": "Abbaustation", "schild": "ABBAU", "auf": [["ge_bohrturm", "o", 0.0, 1.0]]}}
 const BORD_INNEN := Vector3(2.2, 1.8, 4.2)
 const EIGEN := Vector3(2.0, 1.8, 4.5)   ## Innenmass des eigenen Schiffs, halbe Kanten
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}

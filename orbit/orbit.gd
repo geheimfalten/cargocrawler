@@ -26,6 +26,7 @@ func _ready() -> void:
 				f.call(false)
 			get_tree().change_scene_to_file.call_deferred("res://main.tscn")
 			return
+	var erst := _t0
 	_t0 = false
 	_keys()
 	_environment()
@@ -42,7 +43,7 @@ func _ready() -> void:
 	if wo >= 0 and not _reise: # man kommt dort heraus, wo man von Bord gegangen ist
 		Feld.ort = wo
 	for q in OS.get_cmdline_user_args(): # ort=6 beginnt gleich dort
-		if q.begins_with("ort=") and q.trim_prefix("ort=").is_valid_int():
+		if erst and q.begins_with("ort=") and q.trim_prefix("ort=").is_valid_int():
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
 	level = Feld.new()
 	ort = "wrack" if Feld.ort == 0 else "orbit" # am Ringplaneten ist man im Wrack oder daneben: Beute, Papiere und Bilder wie dort

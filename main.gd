@@ -2,9 +2,10 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
-const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
+const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "raetsel", "abbau", "kontor", "kraemer", "tauschhof", "orbit"]
+const NACH_RICHTLINIE := ["eigner", "pruefschiff", "raetsel", "abbau", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
 static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, speicher.gd legt es auf die Festplatte
+static var _befehl := true              ## ort=NAME auf der Befehlszeile gilt nur fuer den ersten Ort
 static var _davor := "wrack"            ## von diesem Ort kommt man in den Orbit und steht dann bei seinem Schiff
 
 var level: Level
@@ -51,8 +52,9 @@ func _ready() -> void:
 	_environment()
 	add_child(Fx.new())
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("ort="):
+		if _befehl and a.begins_with("ort=") and not a.trim_prefix("ort=").is_valid_int():
 			ort = a.trim_prefix("ort=")
+	_befehl = false
 	if ort == "wrack":
 		level = Level.new()
 	else:

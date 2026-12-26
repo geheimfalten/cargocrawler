@@ -34,7 +34,7 @@ func _ready() -> void:
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
 	arten = JSON.parse_string(FileAccess.get_file_as_string("res://data/module.json"))
 	for a in OS.get_cmdline_user_args(): # anderes Schiff nach derselben Bauweise ansehen: ort=pruefschiff plan=NAME
-		if a.begins_with("plan="):
+		if schiff == "pruefschiff" and a.begins_with("plan="):
 			schiff = a.trim_prefix("plan=")
 	plan = Bauplan.lade(schiff)
 	trag = Tragwerk.new()
