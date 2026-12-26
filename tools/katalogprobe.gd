@@ -32,6 +32,12 @@ func _los() -> void:
 		quit(1 if fehler else 0)
 		return
 	_daten(kat)
+	var alt: Array = preload("res://tools/ortsregister.gd").veraltet()
+	if alt.size(): # kein Fehler im Katalog, nur eine Erinnerung
+		print("  Hinweis Ortsregister veraltet (%s): bash tools/ortsregister.sh" % ", ".join(PackedStringArray(alt)))
+	for o: String in m.ORTE:
+		if o != "orbit":
+			ok("Ort %s hat Text, Zählung und Ziel" % o, kat.daten.orte.has(o) and kat.orte.has(o) and kat._ziel.has(o))
 	kat.auf()
 	ok("Spiel steht, solange der Katalog offen ist", paused and kat.offen)
 	for id: String in kat._dinge: # alle Funde und Papiere einmal aufschlagen
@@ -275,6 +281,7 @@ func _maus(at: Vector2, an: bool) -> void:
 
 
 func _daten(kat: Node) -> void:
+	var steck: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/module.json"))
 	for f in DirAccess.get_files_at("res://data/schiffe"):
 		if not f.ends_with(".json") or f.ends_with("_dinge.json"):
 			continue
@@ -301,6 +308,9 @@ func _daten(kat: Node) -> void:
 				id = "greifarm"
 			elif g.n == "tor":
 				id = "f_torfluegel"
+			elif g.has("art") and steck.has(g.art): # Plaene nach der Richtlinie nennen nur die Modulart
+				var v: String = g.get("variante", "")
+				id = steck[g.art].varianten[v].modell if v != "" and steck[g.art].get("varianten", {}).has(v) else steck[g.art].modell
 			if id == "":
 				print("  ohne Körper: %s in %s" % [g.t, f])
 				continue

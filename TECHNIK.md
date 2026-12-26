@@ -101,7 +101,7 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 - **Neues Modul:** Eintrag in `data/katalog.json` anlegen. `marken` sind Hinweise am Schrägbild, angegeben als Anteil der halben Maße von -1 bis 1.
 - **Bildschirme:** `GLAS` in `katalog.gd` nennt je Modell Mitte, Neigung und Größe des Glases. Alle Bildschirme teilen sich ein Bild, das nur beim Blättern neu gezeichnet wird. `tools/katalogprobe.gd -- ort=NAME schirm` prüft sie.
 - **Preise:** Kasse, Waage und Katalog rechnen mit `wert.gd`, die Zahlen stehen in `data/handel.json`.
-- **Orte:** `data/orte.json` ist im laufenden Level nachgezählt. Nach jeder Änderung an einem Ort `bash tools/ortsregister.sh` laufen lassen, mit `pruefen` meldet es nur Abweichungen.
+- **Orte:** `data/orte.json` ist im laufenden Level nachgezählt. Jeder Eintrag trägt einen Fingerabdruck aus Plan und Preisen. `bash tools/ortsregister.sh` zählt deshalb nur Orte nach, bei denen sich etwas geändert hat, `pruefen` sagt in Sekunden, welche das sind, `alle` zählt alles. Haben sich nur die gemeinsamen Bauskripte geändert, kommt ein Hinweis, `skripte` zählt dann auch das nach. Neue Orte aus `ORTE` in `main.gd` kommen von selbst dazu, ihr Text steht in `data/katalog.json` unter `orte`. Ein Ort, den `main.gd` noch nicht kennt, wird gezählt, aber nicht gezeigt. Bei welchem Ziel ein Schiff kreist, liest der Katalog aus `orbit/system.gd`.
 - **Frachtpapiere:** `data/papiere.json`: Ort, Raum, Lage im Raum von 0 bis 1, Text und Ziel. Alle Texte sind Platzhalter.
 - **Prüfen:** `tools/katalogprobe.gd` (mit Fenster starten) meldet Geräte ohne Blatt, falschen Bedarf und zu lange Texte. Mit `bilder=ORDNER` speichert es jedes Blatt.
 

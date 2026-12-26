@@ -227,7 +227,7 @@
    "notiz": ["Vesely", "Vorläufig. Alle hier sind vorläufig."]}
  ],
   "orte": {"eigner": ["Eigenes Schiff", "Fünf Plätze für die fünf Teile aus dem Bergenetz."],
-    "wrack": ["Wrack", "Hangar, Gänge, Crewtrakt und Reaktor. Zerlegt sich nicht von selbst."],
+    "wrack": ["Wrack", "Hangar, Gänge, Crewtrakt und Reaktor. Kreist wie alle anderen, Rempler inbegriffen."],
     "bauart_a": ["Frachter", "Gleiche Bauart wie das Wrack, aber am Stück. Acht große Tanks in der Mitte."],
     "tanker": ["Tanker", "Drei Kugeltanks zwischen Maschine und Leitstand. Viel Rohr, wenig Wohnraum."],
     "traeger": ["Containerträger", "Trägt seine Fracht außen am Rückgrat."],
@@ -238,5 +238,6 @@
     "pruefschiff": ["Prüfschiff", "Jedes Modul einmal eingebaut und angeschlossen. Gut zum Ausprobieren."],
     "kontor": ["Händler", "Verkauft geprüfte Maschinen vom Sockel."],
     "kraemer": ["Händler", "Verkauft, was in einen Beutel passt, und das Tragegestell dazu."],
-    "tauschhof": ["Händler", "Schrott, Container und ein Kran. Man kann hindurchfliegen."]}
+    "tauschhof": ["Händler", "Schrott, Container und ein Kran. Man kann hindurchfliegen."],
+    "raetsel": ["Frachter", "Acht Räume, ein langer Gang dazwischen und oben ein Turm mit der Brücke. Vieles ist abgeklemmt oder gebrochen."]}
 }

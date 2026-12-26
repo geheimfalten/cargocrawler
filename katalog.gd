@@ -23,6 +23,7 @@ static var gefunden: Array[String] = []      ## Fundstuecke, die der Spieler sch
 static var papiere: Array[String] = []       ## gelesene Frachtpapiere
 
 var orte := {}                       ## data/orte.json: was es wo gibt, nachgezaehlt mit tools/ortsregister.gd
+var _ziel := {}                      ## Ort -> Name des Ziels auf der Sternenkarte, bei dem er kreist
 var _papier := {}                    ## id -> Eintrag aus data/papiere.json
 var _dinge := {}                     ## id -> Eintrag aus data/items.json
 var _anlass: Loot                    ## das Stueck, wegen dem aufgeschlagen wurde: Zustand und Preis gelten dafuer
@@ -143,12 +144,20 @@ func _flaeche(malen: Callable) -> Control:
 func _orte_laden() -> void:
 	if FileAccess.file_exists("res://data/orte.json"):
 		orte = JSON.parse_string(FileAccess.get_file_as_string("res://data/orte.json"))
-	for o: String in daten.orte:
-		if orte.has(o):
-			module.push_back({"id": "ort_" + o, "gruppe": "Orte", "ort": o, "name": orte[o].titel, "typ": daten.orte[o][0], "hersteller": "register", "zweck": daten.orte[o][1]})
+	var reihe: Array = daten.orte.keys()
+	for o: String in orte: # gezaehlt, aber noch ohne Text
+		if not reihe.has(o):
+			reihe.push_back(o)
+	for o: String in reihe:
+		if orte.has(o) and (haupt == null or haupt.ORTE.has(o)): # wohin man noch nicht kommt, steht auch nicht im Katalog
+			var t: Array = daten.orte.get(o, ["", ""])
+			module.push_back({"id": "ort_" + o, "gruppe": "Orte", "ort": o, "name": orte[o].titel, "typ": t[0], "hersteller": "register", "zweck": t[1]})
 	if ResourceLoader.exists("res://orbit/system.gd"): # die Orte der Sternenkarte
 		var s: Script = load("res://orbit/system.gd")
 		var k := s.get_script_constant_map()
+		for nr in (k.ORTE as Array).size(): # welches Schiff bei welchem Ziel kreist, sagt die Sternenkarte selbst
+			for o: String in s.an_bord(nr, false):
+				_ziel[o] = String(k.ORTE[nr].name)
 		for o: Dictionary in k.get("ORTE", []):
 			var netz: String = k.KOERPER[o.bei].netz
 			if ResourceLoader.exists("res://assets/meshes/%s.res" % netz):
@@ -1091,6 +1100,10 @@ func _ort_text(g: Control, wo: String, at: Vector2, w: float, ink: Color, matt: 
 	var geld := 0
 	for q: Array in o.module:
 		geld += int(q[2])
+	if _ziel.has(wo) and not (wo == "eigner" and haupt and haupt._stand.flug): # das eigene Schiff bleibt nicht im Dock
+		_wort(g, Vector2(at.x, y + 13), "Kreist", 13, matt)
+		_wort(g, Vector2(at.x + 72, y + 13), _ziel[wo], 14, ink, null, w - 72)
+		y += 19
 	for z: Array in [["Eingebaut", "%d Module, heil zusammen %d Cr" % [(o.module as Array).size(), geld]], ["Lose", "%d Teile, zusammen %d Cr" % [int(o.lose[0]), int(o.lose[1])] if o.lose[1] > 0 else "nichts von Wert"]]:
 		_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
 		_wort(g, Vector2(at.x + 72, y + 13), z[1], 14, ink)
@@ -1134,6 +1147,11 @@ func _himmel_text(g: Control, o: Dictionary, at: Vector2, w: float, ink: Color, 
 		if zahl[z[0]]:
 			_wort(g, Vector2(at.x, y + 13), z[1] % zahl[z[0]] if zahl[z[0]] > 1 else z[2], 14, ink)
 			y += 18
+	var bord := PackedStringArray(_ziel.keys().filter(func(x: String) -> bool: return _ziel[x] == o.name and orte.has(x) and not (x == "eigner" and haupt and haupt._stand.flug)).map(func(x: String) -> String: return orte[x].titel))
+	if bord.size():
+		y += 5
+		_wort(g, Vector2(at.x, y + 12), "Zum Betreten", 13, matt)
+		y += 16 + _absatz(g, Vector2(at.x, y + 16), ", ".join(bord), 14, ink, w)
 	y += 5
 	_wort(g, Vector2(at.x, y + 12), "Hinkommen", 13, matt)
 	return y + 16 + _absatz(g, Vector2(at.x, y + 16), "Im Orbit mit M die Sternenkarte öffnen.", 14, ink, w)
