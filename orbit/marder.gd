@@ -8,6 +8,7 @@ const Monde := preload("res://orbit/monde.gd")
 const SCHWACH := 0.5          ## Schub draussen gegenueber nahe an Waenden
 
 var ruempfe: Array = []
+var feld: Node3D
 var schiff: Node3D = null
 var bezug := Vector3.ZERO
 var gas := 1.0
@@ -17,7 +18,7 @@ var _steht := false
 
 
 func frei() -> bool:
-	return planted() == 0 and near_d > 1.6
+	return planted() == 0 and near_d > 1.6 and not (feld.anselm and schiff == feld.anselm and schiff.drin(com))
 
 
 func _physics_process(dt: float) -> void:
@@ -27,12 +28,12 @@ func _physics_process(dt: float) -> void:
 	com = (chest.global_position * bau.kg_brust + pelvis.global_position * bau.kg_becken) / bau.kg
 	var v := (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 	_waehle()
-	bezug = schiff.tempo(com) if schiff else Uhrwerk.strom(com)
+	bezug = schiff.tempo(com) if schiff else feld.uhr.strom_szene(com)
 	vel = v - bezug
 	_vel_last = _welt_v - bezug
 	_feel_impact(dt)
 	if schiff and (planted() > 0 or schiff.luecke(com) < 2.0):
-		field = schiff.mitnahme(com)
+		field = _haften(schiff.mitnahme(com)) if schiff == feld.anselm else schiff.mitnahme(com)
 	else: # wer daneben springt, den nimmt die Stroemung mit
 		field = Vector3.ZERO if schiff else ((bezug - v) * 0.05).limit_length(0.12)
 	_push_all(field)
@@ -86,6 +87,11 @@ func _waehle() -> void:
 		if l.state == PLANT and is_instance_valid(l.on) and l.on.get_parent().get_parent() in ruempfe:
 			schiff = l.on.get_parent().get_parent()
 			return
+	if feld.anselm:
+		for l in limbs:
+			if l.state == PLANT and is_instance_valid(l.on) and l.on is StaticBody3D and feld.anselm.luecke(com) < 6.0:
+				schiff = feld.anselm
+				return
 	var best: Node3D = null
 	var bd := 9.0
 	for r: Node3D in ruempfe:

@@ -12,6 +12,7 @@ var level: Node3D
 var titel := ""
 var innen := Vector3.ZERO     ## halbe Innenmasse, null: offene Platte
 var halb := Vector3.ONE       ## halbe Aussenmasse ohne Puffer
+var art := ""
 var bahn: RefCounted          ## Schiff im Uhrwerk
 var offen := false            ## Wrackstueck: Loses zwischen den Traegern faehrt mit
 var mond := {}                ## kleiner Mond: Radius und Anziehung, siehe monde.gd
@@ -47,10 +48,10 @@ func _init() -> void:
 
 
 func aufstellen() -> void:
-	transform = bahn.lage
-	teile_da.transform = bahn.lage
-	v = bahn.v
-	w = bahn.dw
+	transform = bahn.szene
+	teile_da.transform = bahn.szene
+	v = bahn.szene_v
+	w = bahn.szene_dw
 
 
 func tempo(p: Vector3) -> Vector3:
@@ -64,20 +65,20 @@ func mitnahme(p: Vector3) -> Vector3:
 
 
 func fahren(dt: float, abstand: float) -> void:
-	var a: Vector3 = (bahn.v - v) / dt
-	var dw: Vector3 = (bahn.dw - w) / dt
+	var a: Vector3 = (bahn.szene_v - v) / dt
+	var dw: Vector3 = (bahn.szene_dw - w) / dt
 	_a = a if a.length() < 0.7 else Vector3.ZERO
 	_dw = dw if dw.length() < 0.3 else Vector3.ZERO
-	v = bahn.v
-	w = bahn.dw
-	global_transform = bahn.lage
+	v = bahn.szene_v
+	w = bahn.szene_dw
+	global_transform = bahn.szene
 	if nah and abstand > FERN:
 		_wechseln(false)
 	elif not nah and abstand < NAH:
 		_wechseln(true)
 	if not nah:
 		return
-	teile_da.global_transform = bahn.lage
+	teile_da.global_transform = bahn.szene
 	if _fest > 0:
 		_fest -= 1
 		if _fest == 0:
@@ -101,7 +102,7 @@ func _wechseln(da: bool) -> void:
 		if _neu:
 			_fernbild()
 		for l: Loot in Loot.all:
-			if not l.freeze and (drin(l.global_position) or mond.size() and bahn.lage.origin.distance_to(l.global_position) < mond.r + 10.0):
+			if not l.freeze and (drin(l.global_position) or mond.size() and bahn.szene.origin.distance_to(l.global_position) < mond.r + 10.0):
 				ladung.push_back([l, global_transform.affine_inverse() * l.global_transform])
 		for q: Array in ladung:
 			var l: Loot = q[0]
@@ -111,7 +112,7 @@ func _wechseln(da: bool) -> void:
 			l.global_position = Vector3(0, -7000, 0) + l.global_position
 			l.reset_physics_interpolation()
 	else:
-		teile_da.global_transform = bahn.lage
+		teile_da.global_transform = bahn.szene
 		teile_da.reset_physics_interpolation()
 	fern.visible = not da
 	teile_da.visible = da
@@ -217,8 +218,8 @@ func treffer(stufe: int, staerke: float, ort: Vector3, aus: Vector3) -> void:
 ## Abstand zum Rumpf ohne Puffer.
 func luecke(p: Vector3) -> float:
 	if mond.size():
-		return maxf(0.0, bahn.lage.origin.distance_to(p) - mond.r - 1.5)
-	return bahn.lage.origin.distance_to(p) - halb.length() if bahn.lage.origin.distance_to(p) > halb.length() + 40.0 else _dicht(p)
+		return maxf(0.0, bahn.szene.origin.distance_to(p) - mond.r - 1.5)
+	return bahn.szene.origin.distance_to(p) - halb.length() if bahn.szene.origin.distance_to(p) > halb.length() + 40.0 else _dicht(p)
 
 
 func _dicht(p: Vector3) -> float:

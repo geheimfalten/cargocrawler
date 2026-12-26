@@ -8,6 +8,7 @@ extends RefCounted
 ## Stoss      Die Staerke folgt aus dem Tempo beim Treffen, die Folgen stehen in STUFEN. Danach gleiten sie immer auseinander.
 
 const RINGE := [{"r": 25.0, "takt": 180.0}, {"r": 45.0, "takt": 240.0}, {"r": 67.0, "takt": 360.0}]
+const AUSSEN := [{"r": 108.0, "takt": 600.0}, {"r": 146.0, "takt": 420.0}]   ## nur am Ringplaneten: die Bahn der Anselm Frey und eine schnellere dahinter
 static var weite := 0.0          ## m: so viel weiter draussen liegen alle Ringe, wenn in der Mitte ein Mond steht
 static var mitte := Vector3.ZERO ## Feldmitte in der Welt, wandert beim Reisen mit
 const LANG := 1.3               ## Ringe sind so viel laenger als breit
@@ -49,11 +50,18 @@ class Schiff:
 	var bis := 0.0
 	var hof := 10.0              ## so nah kommen Mitfahrgelegenheiten an dieses Schiff heran, Monde haben mehr
 	var pause := 0.0
+	var ebene := 0.0            ## Hoehe, um die es pendelt
+	var szene := Transform3D.IDENTITY   ## Lage, Tempo und Drehung in der Welt der Szene, siehe anker
+	var szene_v := Vector3.ZERO
+	var szene_dw := Vector3.ZERO
 
 var schiffe: Array[Schiff] = []
 var zeit := 0.0
 var rng := RandomNumberGenerator.new()
 var eigen: Schiff = null         ## auf Reisen: das Schiff, mit dem der Marder fliegt
+var anker: Schiff = null         ## von diesem Schiff aus wird gerechnet: es steht in der Szene still, alles andere zieht vorbei
+var anker_ort := Transform3D.IDENTITY
+var welt := Transform3D.IDENTITY ## Bahn -> Szene
 var versatz := Vector3.ZERO      ## auf Reisen: so weit sind alle anderen weg
 var letzter := 0.0              ## letzter Zusammenstoss
 var geduld := 400.0
@@ -81,12 +89,13 @@ func dazu(name_: String, halb_: Vector3, masse_: float, ring := -1, winkel := 0.
 	s.r = ring(s.ring) + s.quer
 	s.hoch = s.hoch0
 	s.lage = Transform3D(Basis.IDENTITY, mitte + versatz) if s.fest else _lage(s)
+	s.szene = welt * s.lage
 	schiffe.push_back(s)
 	return s
 
 
 static func ring(k: int) -> float:
-	return RINGE[k].r + weite
+	return (RINGE[k] if k < RINGE.size() else AUSSEN[k - RINGE.size()]).r + weite
 
 
 ## Umlauf in Sekunden, zwischen den Ringen fliessend. r: Abstand von der Feldmitte
@@ -94,10 +103,11 @@ static func umlauf(r: float) -> float:
 	r -= weite
 	if r <= RINGE[0].r:
 		return RINGE[0].takt
-	for k in RINGE.size() - 1:
-		if r <= RINGE[k + 1].r:
-			return lerpf(RINGE[k].takt, RINGE[k + 1].takt, (r - RINGE[k].r) / (RINGE[k + 1].r - RINGE[k].r))
-	return RINGE[-1].takt
+	var alle := RINGE + AUSSEN
+	for k in alle.size() - 1:
+		if r <= alle[k + 1].r:
+			return lerpf(alle[k].takt, alle[k + 1].takt, (r - alle[k].r) / (alle[k + 1].r - alle[k].r))
+	return alle[-1].takt
 
 
 static func punkt(r: float, w: float) -> Vector3:
@@ -233,6 +243,31 @@ static func _paar(a: Schiff, b: Schiff) -> Vector2i:
 
 ## Ein Tick. bei: Schiff, an dem der Marder gerade ist.
 func schritt(dt: float, bei: Schiff = null) -> void:
+	_schritt(dt, bei)
+	if anker:
+		welt = anker_ort * anker.lage.affine_inverse()
+	for s in schiffe:
+		if anker == null:
+			s.szene = s.lage
+			s.szene_v = s.v
+			s.szene_dw = s.dw
+			continue
+		var neu := welt * s.lage
+		s.szene_v = (neu.origin - s.szene.origin) / dt
+		var o := s.szene.basis
+		s.szene_dw = (o.x.cross(neu.basis.x) + o.y.cross(neu.basis.y) + o.z.cross(neu.basis.z)) * 0.5 / dt
+		s.szene = neu
+
+
+## Stroemung an einem Ort der Szene
+func strom_szene(wo: Vector3) -> Vector3:
+	if anker == null:
+		return strom(wo)
+	var q := welt.affine_inverse() * wo
+	return welt.basis * (strom(q) - anker.v - anker.dw.cross(q - anker.lage.origin))
+
+
+func _schritt(dt: float, bei: Schiff) -> void:
 	zeit += dt
 	for s in schiffe:
 		if s.fest:
@@ -357,15 +392,22 @@ func _stoss(a: Schiff, b: Schiff, n: Vector3, tempo: float, ga: float) -> void:
 	for s: Schiff in [a, b]:
 		s.ziel = null
 	# verschiedene Plaetze, damit sie sich nicht gleich wieder finden
-	a.hoch0 = clampf(a.hoch0 - signf(b.hoch - a.hoch + 0.01) * 1.5, -5.0, 5.0)
-	b.hoch0 = clampf(b.hoch0 + signf(b.hoch - a.hoch + 0.01) * 1.5, -5.0, 5.0)
+	a.hoch0 = clampf(a.hoch0 - signf(b.hoch - a.hoch + 0.01) * 1.5, a.ebene - 5.0, a.ebene + 5.0)
+	b.hoch0 = clampf(b.hoch0 + signf(b.hoch - a.hoch + 0.01) * 1.5, b.ebene - 5.0, b.ebene + 5.0)
 	a.quer = rng.randf_range(-2.0, 2.0)
 	b.quer = rng.randf_range(-2.0, 2.0)
-	a.takt = rng.randf_range(0.93, 1.07)
-	b.takt = rng.randf_range(0.93, 1.07)
+	for s: Schiff in [a, b]:
+		if s != anker:
+			s.takt = rng.randf_range(0.93, 1.07)
+		else:
+			s.quer = 0.0
+			s.hoch0 = 0.0
 	if stufe == 2: # das leichtere fliegt in den Nachbarring
 		var s := a if a.masse < b.masse else b
 		var o := b if s == a else a
+		if s.ring >= RINGE.size() or s == anker: # die aeusseren Bahnen bleiben, wie sie sind
+			gestossen.emit(a, b, stufe, tempo, _stelle(a, b), n)
+			return
 		var dazu_ := 1 if s.r > o.r else -1
 		if s.ring + dazu_ < 0 or s.ring + dazu_ >= RINGE.size():
 			dazu_ = -dazu_

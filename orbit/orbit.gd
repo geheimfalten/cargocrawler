@@ -4,6 +4,8 @@ extends "res://main.gd"
 
 const Feld := preload("res://orbit/feld.gd")
 const Marder := preload("res://orbit/marder.gd")
+static var _t0 := true          ## erster Start: ort=NAME auf der Befehlszeile gilt nur einmal
+static var _reise := false      ## man ist gerade mit einem Schiff angekommen
 var _basis_alt := Basis.IDENTITY
 var _schiff_alt: Node3D = null
 var _anzeige: Label
@@ -13,8 +15,16 @@ var karte: CanvasLayer        ## Sternenkarte, Taste M
 
 
 func _ready() -> void:
-	var von := _davor if ort == "orbit" else "" # leer: die Szene laeuft allein
-	ort = "orbit" # auch wenn die Szene allein gestartet wurde
+	var von := _davor if ort == "orbit" else "" # leer: Spielbeginn im Wrack
+	for q in OS.get_cmdline_user_args():
+		if q.begins_with("ort=") and ORTE.has(q.trim_prefix("ort=")) and _t0:
+			_t0 = false
+			ort = q.trim_prefix("ort=")
+			for f: Callable in [set_process, set_physics_process, set_process_unhandled_input]:
+				f.call(false)
+			get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+			return
+	_t0 = false
 	_keys()
 	_environment()
 	add_child(Fx.new())
@@ -24,14 +34,17 @@ func _ready() -> void:
 		Feld.fracht = _stand.orbit.fracht
 		Feld.Anlagen.stand = _stand.orbit.anlagen
 		Feld.mein = _stand.orbit.get("mein", "")
+		Feld.mit = _stand.orbit.get("mit", "")
 	Feld.flug = _stand.flug or "flug" in OS.get_cmdline_user_args() # flug: zum Ansehen
 	var wo: int = Feld.System.wo(von, Feld.flug)
-	if wo >= 0: # man kommt dort heraus, wo man von Bord gegangen ist
+	if wo >= 0 and not _reise: # man kommt dort heraus, wo man von Bord gegangen ist
 		Feld.ort = wo
 	for q in OS.get_cmdline_user_args(): # ort=6 beginnt gleich dort
-		if q.begins_with("ort="):
+		if q.begins_with("ort=") and q.trim_prefix("ort=").is_valid_int():
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
 	level = Feld.new()
+	ort = "wrack" if Feld.ort == 0 else "orbit" # am Ringplaneten ist man im Wrack oder daneben: Beute, Papiere und Bilder wie dort
+	level.nach_wrack = _beute_laden
 	add_child(level)
 	var himmel := preload("res://orbit/himmel.gd").new()
 	himmel.feld = level
@@ -42,20 +55,29 @@ func _ready() -> void:
 	var a: Node3D = level.koerper[0]
 	p = Marder.new()
 	p.ruempfe = level.koerper
+	p.feld = level
 	add_child(p)
 	level.player = p
 	var aus: Array = level.koerper.filter(func(r: Node3D) -> bool: return von != "" and r.bord == von)
-	if aus.size():
+	if _reise: # im Schiff, mit dem man geflogen ist
+		a = level.koerper[-1] if Feld.mit != "" and not (level.eigen and _reise_eigen) else level.eigen
+	elif aus.size():
 		a = aus[0]
+	elif level.anselm:
+		a = level.anselm
 	elif level.eigen:
 		a = level.eigen
 	elif a.innen == Vector3.ZERO: # nicht ueberall steht etwas Begehbares in der Mitte: dann beginnt es im ersten Schiff
 		a = level.koerper.filter(func(r: Node3D) -> bool: return r.innen != Vector3.ZERO)[0]
+	_reise = false
 	var at: Vector3 = a.global_transform * Vector3(0.9, 0, a.innen.z * 0.5)
-	p.teleport(at, a.global_basis * Basis(Vector3.UP, -PI * 0.5), a.tempo(at))
+	if a == level.anselm:
+		p.teleport(Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
+	else:
+		p.teleport(at, a.global_basis * Basis(Vector3.UP, -PI * 0.5), a.tempo(at))
 	cam = CameraRig.new()
 	cam.p = p
-	cam.rot = a.global_basis * Basis(Vector3.UP, -PI * 0.5)
+	cam.rot = Basis.IDENTITY if a == level.anselm else a.global_basis * Basis(Vector3.UP, -PI * 0.5)
 	add_child(cam)
 	view = PlayerView.new()
 	view.p = p
@@ -76,10 +98,11 @@ func _ready() -> void:
 	hud.tool = tool
 	hud.scanner = scanner
 	hud.netz = level.netz
+	hud.ships = level.ships
 	_stand_laden()
 	hud.help = false
 	ui.add_child(hud)
-	katalog = preload("res://orbit/katalog_feld.gd").new()
+	katalog = (preload("res://katalog.gd") if level.anselm else preload("res://orbit/katalog_feld.gd")).new()
 	katalog.haupt = self
 	add_child(katalog)
 	karte = preload("res://orbit/karte.gd").new()
@@ -90,12 +113,22 @@ func _ready() -> void:
 	add_child(rucksack)
 	_eigenes = _lager(a)
 	level.auslagern(_eigenes)
-	if rucksack.gepaeck.is_empty() and level.has_mesh("h_turnbeutel"): # im ersten Schiff haengt einer, falls man noch keinen hat
+	if level.anselm == null and rucksack.gepaeck.is_empty() and level.has_mesh("h_turnbeutel"): # im ersten Schiff haengt einer, falls man noch keinen hat
 		var l := Loot.make("h_turnbeutel", "Turnbeutel", 0.4, 4)
 		l.position = a.global_transform * Vector3(-0.6, 0.2, a.innen.z * 0.5)
 		level.add_child(l)
 		l.linear_velocity = a.tempo(l.global_position)
 	p.released.connect(func(l: RigidBody3D) -> void: l.set_meta("gelegt", Engine.get_physics_frames()))
+	if level.netz is Stellwerk: # Zentralcomputer des Wracks
+		zentrale = preload("res://zentrale.gd").new()
+		zentrale.haupt = self
+		level.add_child(zentrale)
+	level.cable_cut.connect(func(w: Vector3) -> void: Fx.sparks(w, Vector3.UP))
+	level.module_loose.connect(func(l: Loot) -> void: hud.say(l.title + " ist frei"))
+	level.cutter.split.connect(func(t: String, broken: bool) -> void:
+		if broken and Hud.NEEDS.values().any(func(n: String) -> bool: return t.contains(n)):
+			hud.say(t + " ist zerschnitten und fällt aus"))
+	level.uebersetzen.connect(_uebersetzen)
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	level.angekommen.connect(func(nr: int) -> void: hud.say(level.System.ORTE[nr].name + (". " + level.anlage.PLAN[level.anlage.art].auftrag if level.anlage else ""), 9.0))
 	_anzeige = Label.new()
@@ -105,6 +138,9 @@ func _ready() -> void:
 	overlay = ShaderMaterial.new()
 	overlay.shader = load("res://kit/mark.gdshader")
 	overlay_cut = overlay.duplicate()
+	overlay_cut.set_shader_parameter("tint", Vector3(1.0, 0.45, 0.1))
+	overlay_cut.set_shader_parameter("gain", 1.6)
+	overlay_cut.set_shader_parameter("base", 0.35)
 	p.stepped.connect(func(w: Vector3, n: Vector3, f: float) -> void:
 		if f > 1.2:
 			Fx.dust(w, n))
@@ -113,7 +149,7 @@ func _ready() -> void:
 		r.stoss.connect(_krach.bind(r))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. B im Schiff: an Bord. M: Sternenkarte" % level.System.ORTE[level.ort].name, 8.0)
+	hud.say("Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz." if a == level.anselm else "%s. B im Schiff: an Bord. M: Sternenkarte" % level.System.ORTE[level.ort].name, 8.0)
 
 
 ## Wo die Ladung liegt: im eigenen Schiff, sonst in dem, das man zuletzt benutzt hat, sonst im Startschiff.
@@ -121,6 +157,8 @@ func _lager(a: Node3D) -> Node3D:
 	if level.eigen:
 		return level.eigen
 	var mit: Array = level.koerper.filter(func(r: Node3D) -> bool: return r.korb.size.x > 0.0)
+	if Feld.mit != "":
+		return level.koerper[-1]
 	var alt: Array = mit.filter(func(r: Node3D) -> bool: return r.titel == Feld.mein)
 	return alt[0] if alt.size() else a if a.korb.size.x > 0.0 else mit[0]
 
@@ -143,10 +181,11 @@ func _unhandled_input(e: InputEvent) -> void:
 func rammkurs(eile: float) -> String:
 	if p.schiff == null or p.schiff.bahn.fest:
 		return "Erst auf ein fliegendes Schiff springen. Die Mitte wird nie gerammt."
+	var hier: Vector3 = level.uhr.welt.affine_inverse() * p.com
 	var best: RefCounted = null
 	for s in level.uhr.schiffe:
 		if s != p.schiff.bahn and not s.fest and s.masse > 10.0:
-			if best == null or s.lage.origin.distance_to(p.com) < best.lage.origin.distance_to(p.com):
+			if best == null or s.lage.origin.distance_to(hier) < best.lage.origin.distance_to(hier):
 				best = s
 	level.uhr.kurs(best, p.schiff.bahn, eile)
 	return best.name + " hält auf dich zu. Such dir ein Loch."
@@ -154,6 +193,8 @@ func rammkurs(eile: float) -> String:
 
 ## Der Bergekorb im Heck der Schiffe nimmt an wie das Bergenetz am Wrack: halber Wert, Schiffsteile werden behalten.
 func _net() -> void:
+	if level.anselm:
+		super()
 	for r: Node3D in level.koerper:
 		if not r.nah or r.korb.size.x == 0.0:
 			continue
@@ -221,13 +262,58 @@ func operate() -> void:
 
 
 func wechseln(ziel: String) -> void:
+	if ziel == "orbit" or ziel == _davor and ziel == "wrack": # F4: hier ist man schon draussen
+		hud.say("Du bist schon im Orbit. Flieg hinaus, oder nimm mit M ein Ziel in die Karte", 4.0)
+		return
+	_verlassen()
+	if ziel == "wrack": # F2: zurueck an den Anfang
+		_davor = "wrack"
+		_stand.geld = hud.credits
+		ort = "orbit"
+		get_tree().change_scene_to_file("res://orbit/orbit.tscn")
+		return
+	super(ziel)
+
+
+## Mit dem Schiff zur Anselm hin oder von ihr weg: Das Wrack ist zu gross, um es unterwegs aufzubauen. Es wird kurz dunkel.
+func _uebersetzen(ziel: int) -> void:
+	var schwarz := ColorRect.new()
+	schwarz.color = Color(0, 0, 0, 0)
+	schwarz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var c := CanvasLayer.new()
+	c.layer = 20
+	c.add_child(schwarz)
+	add_child(c)
+	cam.shake = 0.6
+	var tw := create_tween()
+	tw.tween_property(schwarz, "color:a", 1.0, 2.2)
+	tw.tween_callback(func() -> void:
+		_reise = true
+		_reise_eigen = p.schiff == level.eigen
+		_verlassen()
+		if ort == "wrack":
+			_beute_merken()
+		_stand.orbit.ort = ziel
+		_stand.geld = hud.credits
+		_davor = "orbit"
+		ort = "orbit"
+		get_tree().change_scene_to_file("res://orbit/orbit.tscn"))
+
+
+static var _reise_eigen := false
+
+
+func _verlassen() -> void:
 	var mein := eigenes()
+	if level.anselm: # was man aus dem Wrack mitnimmt, liegt dort nicht mehr
+		for l: Loot in Loot.all:
+			if l.has_meta("beute") and level.koerper.any(func(r: Node3D) -> bool: return r != level.anselm and (r.nah and r.drin(l.global_position) or r.ladung.any(func(q: Array) -> bool: return is_instance_valid(q[0]) and q[0] == l))):
+				l.remove_meta("beute")
 	if mein:
 		Feld.mein = mein.titel
 	level.einlagern(mein)
 	level.abschied(mein)
-	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand, "mein": Feld.mein}
-	super(ziel)
+	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand, "mein": Feld.mein, "mit": Feld.mit}
 
 
 func flare(dir: Vector3) -> void:
@@ -237,24 +323,26 @@ func flare(dir: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	# Die Kamera dreht mit dem Rumpf mit, an dem der Marder ist
-	if p.schiff and p.schiff == _schiff_alt:
+	if p.schiff and p.schiff == _schiff_alt and p.schiff != level.anselm:
 		cam.rot = (p.schiff.global_basis * _basis_alt.inverse() * cam.rot).orthonormalized()
 	_schiff_alt = p.schiff
 	if p.schiff:
 		_basis_alt = p.schiff.global_basis
 	super(dt)
+	var im_wrack: bool = level.anselm != null and p.schiff == level.anselm
+	var oben := cam.ref_up
 	if level.reise.size(): # unterwegs bebt es leise, am staerksten bei Schub
 		var t: float = level.reise.t
 		var schub := maxf(1.0 - absf(t - 3.0) / 3.5, 1.0 - absf(t - level.ABFLUG - level.FLUG - 2.5) / 3.5)
 		cam.shake = maxf(cam.shake, 0.08 + 0.35 * clampf(schub, 0.0, 1.0))
 	# Oben ist an Bord das Oben des Schiffs, auf einem Mond zeigt es vom Mittelpunkt weg
-	cam.ref_up = p.schiff.global_basis.y if p.schiff and p.schiff.drin(p.com) else (-p.schwere.normalized() if p.schwere.length() > 0.08 else Vector3.ZERO)
+	cam.ref_up = oben if im_wrack else p.schiff.global_basis.y if p.schiff and p.schiff.drin(p.com) else (-p.schwere.normalized() if p.schwere.length() > 0.08 else Vector3.ZERO)
 	_melden(dt)
 
 
 ## Wer ist in der Naehe, wohin muss man springen, und kommt gleich etwas?
 func _melden(dt: float) -> void:
-	hud.places = []
+	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0]] if level.anselm else []
 	if level.reise.size():
 		var o: Dictionary = level.System.ORTE[level.reise.ziel]
 		_anzeige.text = "Unterwegs: %s\n%d m/s" % [o.name, roundi(level.reise.tempo * 40.0)]
@@ -298,12 +386,12 @@ func _melden(dt: float) -> void:
 		hud.places.push_back(["Hierhin springen", ziel.global_position + gegen * t, 2.0])
 	_anzeige.text = z
 	_warn = maxf(0.0, _warn - dt)
-	if p.schiff == null or _warn > 0.0:
+	if p.schiff == null or _warn > 0.0 or p.schiff == level.anselm and level.sight.where != "":
 		return
 	for s in level.uhr.schiffe:
-		if s != p.schiff.bahn and not s.fest and s.lage.origin.distance_to(p.schiff.global_position) < 25.0:
+		if s != p.schiff.bahn and not s.fest and s.szene.origin.distance_to(p.com) < 30.0:
 			var q: Array = level.uhr.luecke(p.schiff.bahn, s)
-			var v: float = (p.schiff.v - s.v).dot(q[1])
+			var v: float = (p.schiff.bahn.v - s.v).dot(q[1])
 			if v > 0.25 and q[0] / v < 7.0 and q[0] > 0.0:
 				_warn = 12.0
 				hud.say("%s kommt gleich an. Such dir ein Loch!" % s.name, 4.0)

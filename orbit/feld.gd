@@ -9,9 +9,9 @@ const System := preload("res://orbit/system.gd")
 const Boden := preload("res://orbit/boden.gd")
 const Monde := preload("res://orbit/monde.gd")
 const Anlagen := preload("res://orbit/anlagen.gd")
+const Anselm := preload("res://orbit/anselm.gd")
 const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
-const MITTE := Vector3(2.4, 1.9, 6.0)
 const ABFLUG := 5.5             ## s
 const FLUG := 9.0
 const ANFLUG := 7.0
@@ -23,9 +23,12 @@ static var samen := 1
 static var ort := 0
 static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
+static var mit := ""             ## Art des Schiffs, mit dem man hergeflogen ist. Es bleibt da, bis man mit einem anderen weiterfliegt
 static var mein := ""            ## Name des Schiffs, in dem man zuletzt war: dort liegt die Ladung, solange das eigene nicht fliegt
 static var fracht: Array = []   ## [Daten, Lage]: Ladung im eigenen Schiff, waehrend man beim Haendler oder im Wrack ist
 var koerper: Array = []
+var anselm: Node3D              ## das echte Wrack, nur am Ringplaneten
+var nach_wrack := Callable()    ## orbit.gd raeumt mitgenommene Beute weg, bevor die Schiffe da sind
 var eigen: Node3D               ## das selbst gebaute Schiff, null solange es nicht fliegt
 var uhr: RefCounted
 var himmel: Node3D
@@ -37,16 +40,27 @@ var _ruhe := {}                 ## Loot -> Ticks, die es schon still liegt
 var _plaene := {}
 
 signal angekommen(ort: int)
+signal uebersetzen(ziel: int)   ## Reise von oder zu der Anselm: orbit.gd blendet ab und baut den neuen Ort auf
 
 
 ## Bahnen fuer einen Ort anlegen. -> [[Art, Schiff im Uhrwerk]]
 static func bahnen(u: RefCounted, nr: int) -> Array:
 	var o: Dictionary = System.ORTE[nr]
 	var out := []
-	for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(nr, flug):
+	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(nr, flug):
 		out.push_back([q[0], bahn(u, q[0], q[1], q[2])])
 	if flug: # zuletzt, damit die Beute der anderen ihre Nummern behaelt
-		out.push_back(["eigen", bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
+		out.push_back(["eigen", bahn(u, "eigen", 4, -0.42) if nr == 0 else bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
+	if mit != "":
+		out.push_back([mit, bahn(u, mit, 4, -0.28) if nr == 0 else bahn(u, mit, 1, luecke_im_ring(o, 1))])
+	if nr == 0:
+		for q: Array in out:
+			if q[1].ring == 4: # ueber dem Unterschlupf hinweg
+				q[1].ebene = 13.0
+				q[1].hoch0 += 13.0
+				q[1].hoch = q[1].hoch0
+			elif q[0] == "bord:eigner": # bleibt neben der Anselm
+				q[1].takt = Uhrwerk.RINGE[2].takt / Uhrwerk.AUSSEN[0].takt
 	return out
 
 
@@ -66,8 +80,8 @@ static func luecke_im_ring(o: Dictionary, ring: int) -> float:
 
 static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCounted:
 	var puffer := Vector3.ONE * Rumpf_.FENDER
-	if art == "huette":
-		return u.dazu(System.BORD.wrack.name, MITTE + Vector3.ONE * Rumpf_.DICKE + puffer, 400.0, ring, winkel)
+	if art == "anselm":
+		return Anselm.auf_bahn(u, System.BORD.wrack.name, ring, winkel)
 	if art.begins_with("bord:"):
 		var h := System.BORD_INNEN + Vector3.ONE * Rumpf_.DICKE
 		var ganz := h + puffer
@@ -118,6 +132,73 @@ static func besetzen(samen_: int) -> RefCounted:
 
 
 func _ready() -> void:
+	if System.ORTE[ort].mitte == "anselm":
+		_wrack_bauen()
+	else:
+		_leer_bauen()
+	rng.seed = 5
+	seed(5)
+	uhr = Uhrwerk.new()
+	uhr.rng.seed = samen
+	Uhrwerk.weite = System.ORTE[ort].get("weite", 0.0)
+	Uhrwerk.mitte = Vector3.ZERO
+	uhr.gestossen.connect(_gestossen)
+	var neu := bahnen(uhr, ort)
+	if not still or uhr.anker: # beim ersten Tick springt alles an seinen Platz, erst der zweite kennt das Tempo
+		uhr.schritt(1.0 / 60.0)
+		uhr.schritt(1.0 / 60.0)
+	for q: Array in neu:
+		_bauen(q[0], q[1])
+	var takt := preload("res://orbit/takt.gd").new()
+	takt.feld = self
+	add_child(takt)
+	_licht()
+
+
+## Das ganze Wrack mit Raeumen, Kabeln, Bordnetz und Unterschlupf, gebaut wie in main.tscn.
+func _wrack_bauen() -> void:
+	super._ready()
+	var alt := cutter
+	cutter = preload("res://orbit/schnitt.gd").new()
+	cutter.level = self
+	add_child(cutter)
+	cutter.setup()
+	cutter.fixed = alt.fixed
+	cutter.hot = alt.hot
+	alt.fixed = []
+	alt.seam.queue_free()
+	alt.queue_free()
+	for n in get_children():
+		if n is StaticBody3D and n.get_child_count() == 2 and not n.has_meta("was") and n.get_child(1) is MeshInstance3D and (n.get_child(1) as MeshInstance3D).mesh.resource_path.contains("asteroid_"):
+			var at: Vector3 = n.position
+			var r: float = 6.8 * (n.get_child(1) as Node3D).scale.x
+			if at.distance_to(Hideout.AT) > 5.0 and (at.x + r > 28.0 or at.x - r < -14.0 and at.x + r > -48.0 and at.y + r > -4.0): # hier fahren jetzt die anderen
+				for s in cutter.fixed.duplicate():
+					if s.node == n:
+						cutter.fixed.erase(s)
+				(sight.things[""] as Array).erase(n)
+				n.free()
+		elif n is MultiMeshInstance3D and n.has_meta("draussen"):
+			_guertel.push_back(n)
+	if nach_wrack.is_valid():
+		nach_wrack.call()
+
+
+var _guertel: Array = []        ## ferner Asteroidenguertel des Wracks
+
+
+## Die drei Schiffe des Wracks fliegen jetzt ueber und unter den Ringen.
+func _ships() -> void:
+	for k in LANES.size():
+		var q: Array = LANES[k].duplicate()
+		q[2] = q[2] + [Vector3(0, 18, 0), Vector3(0, -8, 0), Vector3(0, 66, 0)][k]
+		var s := Ship.make(self, q[0], q)
+		add_child(s)
+		s.build()
+		ships.push_back(s)
+
+
+func _leer_bauen() -> void:
 	rng.seed = 5
 	seed(5)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
@@ -131,24 +212,21 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
-	uhr = Uhrwerk.new()
-	uhr.rng.seed = samen
-	Uhrwerk.weite = System.ORTE[ort].get("weite", 0.0)
-	Uhrwerk.mitte = Vector3.ZERO
-	uhr.gestossen.connect(_gestossen)
-	var neu := bahnen(uhr, ort)
-	if not still:
-		uhr.schritt(1.0 / 60.0)
-	for q: Array in neu:
-		_bauen(q[0], q[1])
-	var takt := preload("res://orbit/takt.gd").new()
-	takt.feld = self
-	add_child(takt)
-	_licht()
 
 
 func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
+	if art == "anselm":
+		anselm = Anselm.new()
+		anselm.level = self
+		anselm.art = art
+		anselm.titel = s.name
+		anselm.bahn = s
+		anselm.aufstellen()
+		add_child(anselm)
+		koerper.push_back(anselm)
+		return anselm
 	var r := Rumpf_.new()
+	r.art = art
 	r.langsam = langsam
 	if langsam: # erst unsichtbar in die Szene, dann Teil fuer Teil
 		r.visible = false
@@ -158,15 +236,12 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	r.titel = s.name
 	r.bahn = s
 	var teil := art.get_slice(":", 1)
-	if art == "huette" or System.SCHIFFE.has(art):
-		r.innen = MITTE if art == "huette" else System.SCHIFFE[art][1]
+	if System.SCHIFFE.has(art):
+		r.innen = System.SCHIFFE[art][1]
 		r.huette(1.4)
 		if zu and art == "kahn":
 			r.teil(MeshKit.new().box(Vector3(0.14, 1.5, 1.5)), Vector3(1.94, 0, 1.75), "huellenfeld")
 		r.bergekorb()
-		if art == "huette":
-			r.bord = "wrack"
-			r.schild(System.BORD.wrack.schild)
 	elif art == "eigen":
 		r.bord = "eigner"
 		r.innen = System.EIGEN
@@ -201,12 +276,15 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		r.modell(teil, Transform3D.IDENTITY, [], false, "" if fels else "?", 0.75 if fels else 1.0)
 	if langsam:
 		s.lage = Transform3D(Basis.IDENTITY, Uhrwerk.mitte + uhr.versatz) if s.fest else uhr._lage(s)
+		s.szene = s.lage
 		r.visible = true
 		r.teile_da.visible = true
 		r.langsam = false
 	r.aufstellen()
 	if not langsam:
 		add_child(r)
+	if anselm: # aus einem geschlossenen Raum sieht man sie nicht
+		sight.add(r, "")
 	koerper.push_back(r)
 	r.anmelden()
 	_quelle = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size()]
@@ -235,6 +313,8 @@ func rumpf(s: RefCounted) -> Node3D:
 
 
 func _gestossen(a: RefCounted, b: RefCounted, stufe: int, tempo: float, wo: Vector3, n: Vector3) -> void:
+	wo = uhr.welt * wo
+	n = uhr.welt.basis * n
 	if player and wo.distance_to(player.com) < 90.0:
 		for k in 3 + stufe * 3:
 			Fx.sparks(wo + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 2.0, n)
@@ -251,8 +331,9 @@ func weiter(dt: float) -> void:
 	var p := player.com if player else Vector3.ZERO
 	if reise.size():
 		_reisen(dt)
-	uhr.ort = p if player else Vector3.INF
-	uhr.schritt(dt, player.schiff.bahn if player and player.get("schiff") else null)
+	uhr.ort = uhr.welt.affine_inverse() * p if player else Vector3.INF
+	var bei: Node3D = player.get("schiff") if player else null
+	uhr.schritt(dt, null if bei == null or bei == anselm and bei.drin(p) else bei.bahn) # wer im Wrack steckt, dem fehlt draussen nichts
 	var rauscht: bool = reise.size() > 0 and reise.tempo > 5.0 # bei Reisetempo sind die anderen nur Bilder und stossen nichts an
 	for r in koerper:
 		r.fahren(dt, INF if rauscht and r.bahn != uhr.eigen else r.luecke(p))
@@ -270,9 +351,14 @@ func losfliegen(ziel: int) -> String:
 	if r and r.bord == "eigner" and r != eigen and r.drin(player.com):
 		return "Dein Schiff fliegt noch nicht. Bau erst alle fünf Teile ein und starte beide Triebwerke"
 	if r == null or r.korb.size.x == 0.0 or not r.drin(player.com):
-		return "Steig erst in ein Schiff mit Bergekorb"
-	if r.bahn.fest:
-		return "Die Anselm Frey fliegt nirgendwohin. Nimm ein Schiff auf den Ringen"
+		return "Steig erst in ein Schiff mit Bergekorb, etwa einen Kahn"
+	if anselm or System.ORTE[ziel].mitte == "anselm":
+		if r != eigen:
+			mit = r.art
+		uebersetzen.emit(ziel)
+		return ""
+	if r != eigen:
+		mit = r.art
 	uhr.eigen = r.bahn
 	r.bahn.ziel = null
 	reise = {"t": 0.0, "ziel": ziel, "dir": -r.global_basis.z, "liste": [], "schiff": r, "tempo": 0.0, "weg": false, "alt": ort, "baut": 0}
@@ -535,15 +621,16 @@ func _dazu(r: Node3D, l: Loot, at: Vector3) -> void:
 
 
 func _licht() -> void:
-	var sun := DirectionalLight3D.new()
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 70.0
-	sun.directional_shadow_split_1 = 0.22
-	sun.shadow_normal_bias = 2.6
-	sun.shadow_bias = 0.12
-	add_child(sun)
-	_sun = sun
+	if anselm == null:
+		var sun := DirectionalLight3D.new()
+		sun.shadow_enabled = true
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = 70.0
+		sun.directional_shadow_split_1 = 0.22
+		sun.shadow_normal_bias = 2.6
+		sun.shadow_bias = 0.12
+		add_child(sun)
+		_sun = sun
 	for v in Uhrwerk.RINGE.size(): # Splitter ziehen mit ihrem Ring: so sieht man die Stroemung
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -555,6 +642,8 @@ func _licht() -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		add_child(mi)
+		if anselm:
+			sight.add(mi, "")
 		_splitter.push_back(mi)
 		_splitter_setzen(v)
 
@@ -568,11 +657,22 @@ func _splitter_setzen(v: int) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	_tick += 1
 	Forces.clock += dt
 	if anlage:
 		anlage.schritt(dt)
 	for l in Loot.all:
 		if l.freeze:
+			continue
+		if anselm and Anselm.bereich(l.global_position):
+			if l.sleeping and (_tick + l.get_index()) % 30 != 0:
+				continue
+			var a := Forces.accel_at(l.global_position)
+			if a.length_squared() > 0.01:
+				l.apply_central_force(a * l.mass)
+			if l.vent.length_squared() > 1.0:
+				l.apply_central_force(l.global_basis * l.vent)
+				l.vent = l.vent.lerp(Vector3.ZERO, dt * 0.7)
 			continue
 		l.continuous_cd = true
 		var zug := _schwere(l.global_position)
@@ -606,10 +706,14 @@ func _treibt(l: Loot) -> Vector3:
 				return Vector3.ZERO
 	if reise.size():
 		return Vector3.ZERO
-	return ((Uhrwerk.strom(p) - l.linear_velocity) * 0.05).limit_length(0.1)
+	return ((uhr.strom_szene(p) - l.linear_velocity) * 0.05).limit_length(0.1)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	if anselm:
+		super(dt)
+		for n: Node3D in _guertel: # steht still am Himmel, waehrend die Anselm sich darunter dreht
+			n.transform = Transform3D(uhr.welt.basis, uhr.welt.origin) * Transform3D.IDENTITY.scaled(Vector3.ONE * 2.0)
 	for v in _splitter.size():
 		var w: float = TAU / Uhrwerk.RINGE[v].takt * uhr.zeit
-		(_splitter[v] as Node3D).transform = Transform3D(Basis.from_scale(Vector3(1, 1, Uhrwerk.LANG)) * Basis(Vector3.UP, -w), Uhrwerk.mitte + uhr.versatz)
+		(_splitter[v] as Node3D).transform = uhr.welt * Transform3D(Basis.from_scale(Vector3(1, 1, Uhrwerk.LANG)) * Basis(Vector3.UP, -w), Uhrwerk.mitte + uhr.versatz)

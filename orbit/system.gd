@@ -19,12 +19,12 @@ const KOERPER := {
 	"frost": {"netz": "mo_frost", "masse": 26.0, "r": 0.28, "bahn": 2.9, "takt": 33.0, "um": "eisriese", "luft": Color(0, 0, 0, 0)}}
 
 ## himmel: [Koerper, Winkelradius in Grad, Richtung]. Der erste wirft den Schatten.
-## schiffe: [Art, Ring, Winkel]. mitte: was in der Feldmitte steht
+## schiffe: [Art, Ring, Winkel]. mitte: was in der Feldmitte steht. Die Anselm Frey steht nicht dort, sie kreist auf Ring 3
 const ORTE := [
 	{"name": "Gürtel am Ringplaneten", "bei": "ringplanet", "text": "Hier hat alles angefangen. Dichtes Feld aus altem Frachtverkehr.",
 		"himmel": [["ringplanet", 19.0, Vector3(-0.72, -0.18, -0.62)], ["eis", 1.6, Vector3(0.5, 0.35, -0.75)], ["vulkan", 1.2, Vector3(-0.2, 0.12, -0.95)]],
 		"sonne": 0.9, "licht": 2.6, "farbe": Color(1.0, 0.94, 0.86), "schein": Color(0.85, 0.68, 0.5), "staub": Color(0.8, 0.75, 0.68), "dichte": 1.0,
-		"mitte": "huette", "schiffe": [["kahn", 0, -0.55], ["platte", 0, 1.6], ["wrack:tanks", 0, 3.6], ["schlepper", 1, -0.2], ["wrack:heck", 1, 1.7], ["tender", 1, 4.0], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 1, 5.3], ["platte", 2, 1.9], ["platte", 2, 5.0], ["bord:kontor", 1, 2.9], ["bord:eigner", 0, 0.5]]},
+		"mitte": "anselm", "schiffe": [["kahn", 4, 0.13], ["platte", 4, -0.12], ["wrack:tanks", 4, 1.2], ["schlepper", 2, 1.6], ["wrack:heck", 2, 4.1], ["tender", 4, 2.5], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 4, 3.8], ["platte", 2, 0.16], ["platte", 2, 5.0], ["bord:kontor", 4, 5.45], ["bord:eigner", 2, -0.1], ["platte", 1, 0.4], ["platte", 0, 3.0]]},
 	{"name": "Orbit um den Eismond", "bei": "eis", "text": "Eisernte. Der Ringplanet geht hinter dem Mond auf und unter.",
 		"himmel": [["eis", 27.0, Vector3(0.1, -0.86, -0.5)], ["ringplanet", 7.0, Vector3(-0.85, 0.25, -0.45)]],
 		"sonne": 0.9, "licht": 2.5, "farbe": Color(0.95, 0.96, 1.0), "schein": Color(0.6, 0.78, 1.0), "staub": Color(0.85, 0.94, 1.0), "dichte": 1.6,
@@ -86,7 +86,7 @@ static func schiffe(nr: int, flug: bool) -> Array:
 
 ## Welche Orte man bei diesem Ziel betreten kann
 static func an_bord(nr: int, flug: bool) -> Array:
-	var out := ["wrack"] if ORTE[nr].mitte == "huette" else []
+	var out := ["wrack"] if ORTE[nr].mitte == "anselm" else []
 	for q: Array in schiffe(nr, flug):
 		if String(q[0]).begins_with("bord:"):
 			out.push_back(String(q[0]).get_slice(":", 1))

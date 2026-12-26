@@ -17,8 +17,8 @@ var _weite := 0.95
 
 
 func _anchored(p: Vector3) -> bool:
-	if _rumpf == null:
-		return false
+	if _rumpf == null: # das feste Wrack
+		return super(p)
 	if _anker.is_empty():
 		return _rumpf.haelt(p)
 	for a: Vector3 in _anker:
@@ -47,7 +47,7 @@ func _anker_setzen(s: Solid) -> void:
 
 func _split_fixed(s: Solid) -> void:
 	var eltern := s.node.get_parent()
-	if eltern == level: # geflickte Leitungen stehen fuer sich im Level
+	if _traeger(s.node) == null: # im Wrack und an geflickten Leitungen faehrt nichts
 		_rumpf = null
 		super(s)
 		return

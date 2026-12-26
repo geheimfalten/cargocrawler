@@ -71,7 +71,7 @@ Das heutige Feld ist ein Ort von neun. Alle Namen sind Arbeitstitel.
 
 | Ort | Am Himmel | Wahrzeichen in der Mitte |
 |---|---|---|
-| Gürtel am Ringplaneten | Ringplanet, zwei Monde | Wrack der Anselm Frey (Zugang) |
+| Gürtel am Ringplaneten | Ringplanet, zwei Monde | leer, die Anselm Frey kreist auf einer äußeren Bahn |
 | Orbit um den Eismond | Eismond, dahinter der Ringplanet | Eisfänger |
 | Orbit um den Vulkanmond | Vulkanmond, gelber Staub | Schwefelturm |
 | Sonnenspiegel | Glutplanet, große Sonne | Spiegel |
@@ -122,11 +122,13 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 **Verkaufen:** Im Heck von Kahn, Schlepper und Tender steht ein Bergekorb. Er zahlt wie das Bergenetz den halben Wert und behält Schiffsteile. Er nimmt nur, was man selbst hineinlegt, keine Ladung, die hineintreibt.
 
-**Die Karte, die alles verbindet:** Das Spiel beginnt im Wrack. Von dort und von jedem anderen Ort geht es in den Orbit, und man kommt neben dem Ort heraus, an dem man war. Im Orbit steht für jeden Ort ein kleines Schiff mit Schild und eigenem Aufbau. Durch die Luke hinein, B drücken, schon ist man an Bord. Die Sternenkarte (M) zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`.
+**Die Anselm Frey kreist mit:** Das Spiel beginnt im Hangar des echten Wracks, und das Wrack fliegt selbst auf einer Bahn um den Ringplaneten, samt Unterschlupf (Umlauf 10 Minuten). Innen und außen ziehen die anderen Schiffe vorbei. Man springt ohne Taste und ohne Laden vom Wrack auf ein Schiff und zurück, Schnitte bleiben dabei erhalten. „Dein Schiff“ liegt im Dock und bleibt in der Nähe. Wird die Anselm gerammt, fliegt Loses durch die Räume, bei stärkeren Stößen reißen an der Stelle Hüllenplatten ab. Mit einem Schiff mit Bergekorb (Kahn, Schlepper, Tender) und der Sternenkarte (M) geht es zu den anderen Zielen. Auf dem Weg von der Anselm weg und zu ihr hin wird es kurz dunkel, dann wird umgebaut.
+
+**Andere Orte:** Für Händler und die übrigen großen Schiffe steht im Orbit je ein kleines Schiff mit Schild und eigenem Aufbau. Durch die Luke hinein, B drücken, schon ist man an Bord, das wird noch geladen. Die Sternenkarte zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`.
 
 | Ziel | An Bord gehen |
 |---|---|
-| Gürtel am Ringplaneten | Wrack der Anselm Frey (Mitte), Dein Schiff im Dock, Kontor |
+| Gürtel am Ringplaneten | Wrack der Anselm Frey (echt, ohne Laden), Dein Schiff im Dock, Kontor |
 | Eismond | Krämer, Tanker |
 | Vulkanmond | Frachter nach Bauart Anselm |
 | Sonnenspiegel | Laborschiff |
@@ -203,7 +205,7 @@ Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`,
 ## Verhältnis zu anderen Vorhaben
 
 - **Featurelock:** Stufe 1 ändert Physik, Schnitt und Steuerung und gehört davor.
-- **Altes Wrack:** Es bleibt stehen. Es ist rund 77 m lang und speichert Halt, Leitungen und Kabel in Weltkoordinaten. Die Ringe müssen dafür weiter werden als im Prototyp.
+- **Anselm Frey:** Sie hat eine eigene Bahn (`orbit/anselm.gd`). Gerechnet wird von ihr aus (`anker` in `orbit/uhrwerk.gd`): Ihre Wände, Kabel und Leitungen bleiben in Weltkoordinaten, Himmel, Ringe und Schiffe bewegen sich um sie. `szene`, `szene_v` und `szene_dw` eines Schiffs gelten in der Welt der Szene, `lage`, `v` und `dw` auf der Bahn.
 - **Schiffe mit Gerippe:** Leitungen, Kabel und Halt müssen ihre Lage relativ zum Schiff speichern, bevor sie fahren können. Das betrifft auch `KONZEPT_MODULE.md`.
 - **Erste Reise** (`MEILENSTEINE.md`, Vorschlag 3): Die Reise im Prototyp erfüllt ihn weitgehend.
 

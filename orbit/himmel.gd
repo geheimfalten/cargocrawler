@@ -148,7 +148,8 @@ func _process(dt: float) -> void:
 	var achse := p.cross(quer).normalized()
 	var phi: float = TAU * (feld.uhr.zeit / UMLAUF + BEGINN)
 	s_dir = p.rotated(quer, deg_to_rad(3.5)).rotated(achse, phi)
-	env.sky_rotation = Basis(achse, phi).get_euler()
+	var welt: Basis = feld.uhr.welt.basis # Bahn -> Szene
+	env.sky_rotation = (welt * Basis(achse, phi)).get_euler()
 	var farbe: Color = (alt.farbe as Color).lerp(neu.farbe, x)
 	var s_winkel := deg_to_rad(lerpf(alt.sonne, neu.sonne, x))
 	# Planetenschatten
@@ -163,35 +164,37 @@ func _process(dt: float) -> void:
 		if t > 0.0 and r > 1.35 and r < 2.3:
 			licht *= 1.0 - (0.35 + 0.3 * sin(r * 42.0)) * smoothstep(1.35, 1.42, r) * (1.0 - smoothstep(2.2, 2.3, r))
 	var luft: Color = System.KOERPER[System.ORTE[_saetze[-1 if x > 0.5 else 0].ort].himmel[0][0]].luft
-	sonne.global_basis = _nach(s_dir)
+	sonne.global_basis = _nach(welt * s_dir)
 	sonne.light_energy = lerpf(alt.licht, neu.licht, x) * licht
 	sonne.light_color = farbe.lerp(Color(1.0, 0.45, 0.2).lerp(Color(luft.r, luft.g, luft.b), 0.35), rand * 0.8 * luft.a)
-	sonne.visible = licht > 0.004
+	sonne.visible = licht > 0.004 and feld.sight.lit
 	# Widerschein: am staerksten, wenn man die Tagseite sieht
 	var voll := 0.5 - 0.5 * s_dir.dot(p)
 	var gross: float = haupt.jetzt / deg_to_rad(20.0)
-	schein.global_basis = _nach(p)
+	schein.global_basis = _nach(welt * p)
 	schein.light_color = (alt.schein as Color).lerp(neu.schein, x)
 	schein.light_energy = (0.05 + 0.5 * voll) * minf(gross, 1.4)
 	env.ambient_light_energy = 0.07 + 0.1 * licht
 	for i in _saetze.size():
 		for q: Dictionary in _saetze[i].dinge:
 			var r: float = FERN * sin(q.jetzt)
-			var at: Vector3 = c + q.dir * FERN
+			var at: Vector3 = c + welt * (q.dir as Vector3) * FERN
 			q.dreh += dt * 0.008
-			q.koerper.global_transform = Transform3D((q.basis as Basis) * Basis(Vector3.UP, q.dreh) * Basis.from_scale(Vector3.ONE * r / float(q.masse)), at)
+			q.koerper.global_transform = Transform3D(welt * (q.basis as Basis) * Basis(Vector3.UP, q.dreh) * Basis.from_scale(Vector3.ONE * r / float(q.masse)), at)
 			for m: MeshInstance3D in [q.koerper, q.ring]:
 				if m:
 					var s := m.material_override as ShaderMaterial
-					s.set_shader_parameter("sonne", s_dir)
+					s.set_shader_parameter("sonne", welt * s_dir)
+					if m == q.koerper and q.ring:
+						s.set_shader_parameter("ring_n", welt * q.basis.y)
 					s.set_shader_parameter("farbe", farbe)
 					s.set_shader_parameter("mitte", at)
 					s.set_shader_parameter("radius", r)
 			if q.ring:
-				q.ring.global_transform = Transform3D((q.basis as Basis) * Basis.from_scale(Vector3.ONE * r), at)
+				q.ring.global_transform = Transform3D(welt * (q.basis as Basis) * Basis.from_scale(Vector3.ONE * r), at)
 	# Sonnenscheibe: hinter allem, deshalb verdeckt der Planet sie von selbst
 	var hof := 780.0 * tan(s_winkel) * 9.0
-	_scheibe.global_transform = Transform3D(Basis.from_scale(Vector3(hof, hof, 1)), c + s_dir * 780.0)
+	_scheibe.global_transform = Transform3D(Basis.from_scale(Vector3(hof, hof, 1)), c + welt * s_dir * 780.0)
 	var sm := _scheibe.material_override as ShaderMaterial
 	sm.set_shader_parameter("farbe", farbe)
 	sm.set_shader_parameter("kern", 1.0 / 9.0)
@@ -200,7 +203,7 @@ func _process(dt: float) -> void:
 
 ## Staub zieht mit der Stroemung, im Schatten glimmt er nur.
 func _wehen(dt: float, c: Vector3, alt: Dictionary, neu: Dictionary, x: float, farbe: Color) -> void:
-	var v := Uhrwerk.strom(c)
+	var v: Vector3 = feld.uhr.strom_szene(c)
 	if feld.reise.size():
 		v = -(feld.reise.dir as Vector3) * feld.reise.tempo
 	if _cam_alt == Vector3.INF or _cam_alt.distance_to(c) > 5.0:
@@ -219,10 +222,10 @@ func _wehen(dt: float, c: Vector3, alt: Dictionary, neu: Dictionary, x: float, f
 	_stoff.set_shader_parameter("kiste_halb", kiste.halb if kiste else Vector3.ZERO)
 	if kiste:
 		_stoff.set_shader_parameter("kiste", Projection(kiste.global_transform.affine_inverse()))
-	(get_meta("mm") as MultiMesh).visible_instance_count = int(550.0 * lerpf(alt.dichte, neu.dichte, x))
+	(get_meta("mm") as MultiMesh).visible_instance_count = int(550.0 * lerpf(alt.dichte, neu.dichte, x)) if feld.sight.where == "" else 0 # in den Raeumen des Wracks schwebt kein Weltraumstaub
 	_stoff.set_shader_parameter("trieb", _trieb)
 	_stoff.set_shader_parameter("rel", _rel)
-	_stoff.set_shader_parameter("sonne", s_dir)
+	_stoff.set_shader_parameter("sonne", feld.uhr.welt.basis * s_dir)
 	_stoff.set_shader_parameter("licht", licht)
 	var f: Color = (alt.staub as Color).lerp(neu.staub, x) * farbe
 	_stoff.set_shader_parameter("farbe", f * lerpf(alt.licht, neu.licht, x) * 0.4)
