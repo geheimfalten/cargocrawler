@@ -8,8 +8,8 @@ extends RefCounted
 ## Die Form liegt im Bild, jeder ihrer Punkte ist ein Strahl entlang der Sicht. Zusammen ergeben sie den Schnittkoerper, und den
 ## bekommt der Cutter am Ende der Fahrt in einem Stueck.
 
-enum { FREE, SWORD, RECT, CIRCLE }
-const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis"]
+enum { FREE, SWORD, RECT, CIRCLE, LADUNG, MINE, BLASTER } ## ab LADUNG: player/sprengzeug.gd, ein Versuch
+const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis", "Ladung", "Mine", "Blaster"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.07           ## m pro Tick: Schwerthieb, langsam genug, dass man den Strahl fahren sieht
 const LANG := 1.6             ## laenger wird keine Form, im Stand wie im Laufen
@@ -29,6 +29,7 @@ var too_far := false          ## die Form beruehrt nirgends etwas
 var note := ""                ## Meldung fuer die Anzeige, wird dort abgeholt
 var done := 0.0               ## Fortschritt 0..1
 
+var spreng: Node3D            ## Ladungen, Minen und Blaster
 var _kamera := Vector3.ZERO
 var _has := false             ## Zeichenebene steht
 var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
@@ -81,8 +82,15 @@ func ab_linie() -> bool:
 func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 	_tick += 1
 	_kamera = o
+	if spreng == null:
+		spreng = load("res://player/sprengzeug.gd").new()
+		spreng.tool = self
+		cutter.level.add_child(spreng)
 	if running:
 		_run()
+		return
+	if mode >= LADUNG:
+		spreng.step(dt, down, o, -view.z)
 		return
 	if not down:
 		_spent = false

@@ -46,6 +46,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 | Maus, Q und E | umsehen, rollen |
 | Umschalt, X | Sprint, bremsen und festhalten |
 | Linke Maustaste, F | greifen oder an Festem zerren, werfen |
+| 5, 6, 7, J | Versuch: Schnittladung, Splittermine, Blaster (rechte Maustaste setzt oder schießt), J zündet |
 | Rechte Maustaste, Mausrad | Plasmaschneider, Strahllänge (Rechteck und Kreis: Tiefe) |
 | 1, 2, 3, 4 | Schnittform: Frei, Schwert, Rechteck, Kreis |
 | V, G | Scanner (aus, eng, weit), Fackel werfen |
