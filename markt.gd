@@ -4,6 +4,7 @@ extends RefCounted
 ## - Gerechnet wird in Tagen, ein Tag dauert TAG Sekunden Spielzeit. Der Teilekatalog treibt die Uhr an, im Katalog steht sie.
 ## - Lage 1,0 heisst normal, darueber ist etwas knapp und teuer, darunter gibt es zu viel davon.
 ## - Ein Haendler kauft fuer das Ziel ein, zu dem sein Boot als Naechstes faehrt. Was es mitbringt, wird bei ihm billiger.
+## - Der Spieler kann nicht zu den Zielen reisen. bei in markt.json legt nur Sektor und Entfernung fest.
 ## - Nachrichten brauchen Zeit: Je weiter weg ein Ziel ist, desto aelter ist, was man darueber weiss.
 ## Alles Veraenderliche liegt in stand, damit es sich speichern laesst.
 
@@ -174,15 +175,6 @@ static func fuer(h: String) -> String:
 		return fest[h].fuer
 	var b: Dictionary = stand.boot[h]
 	return b.plan if b.plan != "" else _wahl(h)
-
-
-## Was ein Ziel zahlt, wenn man selbst dort ist. bei: Koerper aus orbit/system.gd. 1, wenn dort kein Handelsziel liegt.
-static func vor_ort(bei: String, g: String) -> float:
-	_bereit()
-	for z: String in ziele():
-		if ort(z) == bei and daten().gueter.has(g):
-			return lage(z, g)
-	return 1.0
 
 
 ## Der Spieler hat einem Haendler etwas verkauft: Es faehrt mit dem naechsten Boot mit.

@@ -87,6 +87,9 @@ func _initialize() -> void:
 		print(zeile)
 	ok("die meisten Preise bewegen sich, ruhig bleiben %s" % [starr], starr.size() <= 6)
 	ok("keiner klebt am Anschlag %s" % [am_rand], am_rand.is_empty())
+	var orte: Array = load("res://orbit/system.gd").get_script_constant_map().ORTE
+	var gleich: Array = Markt.ziele().values().filter(func(q: Dictionary) -> bool: return orte.any(func(o: Dictionary) -> bool: return o.name == q.name or o.bei == q.bei and q.art != "Station"))
+	ok("kein Handelsziel ist ein Reiseziel %s" % [gleich], gleich.is_empty())
 	print("  Fahrten ", fahrten)
 	for h: String in weg:
 		print("  %s: %d Fahrten, im Mittel %.1f Tage hin" % [h, weg[h].size(), weg[h].reduce(func(a: float, b: float) -> float: return a + b) / weg[h].size()])
