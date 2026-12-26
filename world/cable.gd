@@ -142,21 +142,39 @@ func _upload() -> void:
 	_mi.custom_aabb = b.grow(0.35)
 
 
+const FERN := 7.0                 ## m: ab hier rechnet ein Kabel halb so oft und mit weniger Runden
+var _offen := 0.0                 ## seit dem letzten Rechnen vergangene Zeit
+var _schritt := 1.0 / 60.0        ## Schrittweite des letzten Rechnens
+
+
 ## spheres: x,y,z = Mitte, w = Radius (Koerper und Pfoten des Spielers)
 func step(dt: float, spheres: Array[Vector4], viewer: Vector3) -> void:
 	_tick += 1
+	_offen += dt
 	var n := pts.size()
 	var c := pts[n / 2]
 	var far := c.distance_to(viewer)
 	if far > 16.0:
+		_offen = 0.0
 		return
-	if calm > 1.0 and _tick % 60 != 0:
-		var near := false
-		var box := _mi.custom_aabb
-		for s in spheres:
-			near = near or box.has_point(Vector3(s.x, s.y, s.z))
-		if not near:
+	# Nur was den Kasten des Kabels beruehrt, kann einen Punkt schieben
+	var kiste := _mi.custom_aabb
+	var nah: Array[Vector4] = []
+	for s in spheres:
+		if kiste.grow(s.w).has_point(Vector3(s.x, s.y, s.z)):
+			nah.push_back(s)
+	if nah.is_empty():
+		if calm > 1.0 and _tick % 60 != 0 or not is_visible_in_tree(): # wer es nicht sieht und nicht beruehrt, braucht es nicht
+			_offen = 0.0
 			return
+		if far > FERN and calm <= 1.0 and (_tick + get_index()) % 2: # ferne Kabel in jedem zweiten Tick, dafuer mit doppeltem Schritt
+			return
+	dt = minf(_offen, dt * 2.0)
+	_offen = 0.0
+	var takt := dt / _schritt        # die Geschwindigkeit steckt im Abstand zum letzten Punkt, also in dessen Schrittweite
+	_schritt = dt
+	var brems := pow(0.988, dt * 60.0) * takt
+	var runden := 5 if far <= FERN or nah.size() else 3
 	if _tick % 5 == 0:
 		for i in n:
 			acc[i] = Forces.accel_at(pts[i])
@@ -166,10 +184,10 @@ func step(dt: float, spheres: Array[Vector4], viewer: Vector3) -> void:
 		if pinned[i]:
 			continue
 		var p := pts[i]
-		var v := (p - prev[i]) * 0.988
+		var v := (p - prev[i]) * brems
 		prev[i] = p
 		p += v + acc[i] * dt2
-		for s in spheres:
+		for s in nah:
 			var o := Vector3(s.x, s.y, s.z)
 			var d := p - o
 			var m := s.w + radius
@@ -182,13 +200,13 @@ func step(dt: float, spheres: Array[Vector4], viewer: Vector3) -> void:
 				p += wall.normal * (radius - w)
 		pts[i] = p
 		moved = maxf(moved, v.length_squared())
-	for it in 5:
+	for it in runden:
 		for i in n - 1:
 			var a := pts[i]
 			var b := pts[i + 1]
 			var d := b - a
 			var l := d.length()
-			if l <= rest[i] and it < 4 or l < 0.0001:
+			if l <= rest[i] and it < runden - 1 or l < 0.0001:
 				continue
 			var e := d * ((l - rest[i]) / l)
 			if l < rest[i]:
@@ -214,7 +232,7 @@ func step(dt: float, spheres: Array[Vector4], viewer: Vector3) -> void:
 				pts[i] = a - e
 			if not pinned[i + 2]:
 				pts[i + 2] = b + e
-	calm = 0.0 if moved > 0.0000012 else calm + dt
+	calm = 0.0 if moved > 0.0000012 * (dt * 60.0) * (dt * 60.0) else calm + dt
 	_upload()
 
 
