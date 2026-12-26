@@ -556,6 +556,8 @@ func _set_goal(_dt: float) -> void:
 			goal -= near_n * minf(0.0, goal.dot(near_n))
 	elif brake or cutting:
 		goal = Vector3.ZERO
+		if brake and not cutting and not bau.marder and held == null and planted() < 2 and vel.length() < 1.3 and near_d < 1.6 and near_d > CLEAR * hoch * 0.7:
+			goal = -near_n * 0.6 # Festhalten heisst anfassen: kurze Beine muessen dafuer erst hin
 	elif vel.length() < 1.3 and near_d < (1.0 if bau.marder else 0.8):
 		goal = Vector3.ZERO # sich festhalten
 		if not bau.marder and planted() < 2 and near_n != Vector3.ZERO and near_d > CLEAR * hoch * 0.7:
@@ -913,8 +915,17 @@ func _jets(_dt: float) -> void:
 		cap = maxf(cap, RETRO * tension)
 		if not bau.marder: # kurze Beine: sofort voll bremsen statt der Sollkurve hinterher
 			a *= 2.8
+	if brake and _bremskraft() > 0.0:
+		cap = maxf(cap, _bremskraft())
+		a *= 2.5
 	jet_a = a.limit_length(cap)
 	_push_all(jet_a)
+
+
+## Kurze Beine erreichen mitten im Gang keine Wand, an der sie bremsen koennten. Mit X bremsen Kleine deshalb staerker mit
+## den Duesen und stehen etwa so schnell wie der Marder. 0: es bleibt beim ueblichen Schub.
+func _bremskraft() -> float:
+	return 0.0 if bau.marder or vel.length() < 0.8 or has_wish() else RETRO * tension
 
 
 func _orient(dt: float) -> void:

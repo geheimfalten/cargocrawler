@@ -164,6 +164,7 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/werftprobe.gd`: Schiffe mit Gerippe (`rundgang`, `strom`, `sprit`, `flicken`, `pulte`, `struktur`, `allgemein`), `tools/werftbild.gd` macht dort Bilder.
 - `tools/ragdollmass.gd`: misst die Bewegung des Marders ohne Fenster (`slalom wand schacht kisten aufprall greifen`): Taillenwinkel, Zittern, Drehbeschleunigung, Pfotensprünge. Mit einem zweiten Argument (`trace`) werden Ausreißer einzeln gedruckt.
 - `tools/lochprobe.gd -- FIGUR`: kleinstes Loch, kleinster Schacht mit und ohne Knick, größter Sog, größte Last einer Figur.
+- `tools/lastprobe.gd -- FIGUR`: Tempo, Bremsweg, Wende und Aufprall mit leerem bis vollem Rucksack.
 - `tools/wegprobe.gd -- ort=ORT masse` nennt je Raum, wie dick man sein darf. Mit `flug FIGUR` fliegt die Figur durch alle Räume und meldet, wo sie festsitzt.
 - `tools/posenbild.gd`: Bilder der Figur in acht schwierigen Haltungen (mit Fenster), je drei Ansichten.
 - `tools/knotenmass.gd`: misst, wie oft sich Glieder durchdringen und die Schnauze in der Wand steckt (`landen schraeg wenden boden drehen schacht kisten tragen`).
