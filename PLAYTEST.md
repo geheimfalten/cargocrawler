@@ -1,7 +1,5 @@
 # Playtest
 
-**Noch unvollständig.** Die Aufgaben für Rätselschiff und Abbaustation kommen dazu, sobald sie fertig sind.
-
 Doppelklick auf `Playtest starten.cmd`, dann die Nummer drücken. Der Playtest hat einen eigenen Spielstand, dein richtiger bleibt unberührt. Beim ersten Aufbau eines Orts dauert es etwa 15 bis 25 Sekunden.
 
 Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was sich falsch anfühlt.
@@ -13,8 +11,8 @@ Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was si
 | 3 | Krämer | Papier lesen, das richtige Teil verkaufen |
 | 4 | Asteroidengürtel, Containerzug | Container freischneiden und verkaufen |
 | 5 | Anselm Frey und Kontor | einen Auftrag erfüllen |
-| 6 | Rätselschiff | Aufgabe folgt |
-| 7 | Abbaustation | Aufgabe folgt |
+| 6 | Rätselschiff | bis in den Frachtraum kommen |
+| 7 | Abbaustation | eine kurze Schicht: 60 kg Erz fördern und verkaufen |
 | 8 | wo du zuletzt warst | weiterspielen |
 
 Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 7 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
@@ -68,6 +66,33 @@ Du beginnst im Wrack. Drück Tab und lies unter Markt das Blatt mit den Aufträg
 
 **Achte auf:** Reicht die Zeit? Lohnt sich der Zuschlag von 50 %?
 
+### 6 Rätselschiff
+
+Oben rechts zeigt ein Zettel den nächsten Schritt und die Zeit.
+
+1. Komm am Lüfter vorbei. Bring die lose Hüllenplatte in den Rotor, dann reißt er nach zwei Sekunden aus dem Lager. Oder schneide den Rotor heraus.
+2. Stopp im Pumpenraum das Leck: Ventil zudrehen oder Leitung flicken.
+3. Schneid dich durch die verklemmte Tür in den Frachtraum. Vier Halter halten sie fest.
+
+**Geschafft, wenn** „Geschafft“ und +150 Cr erscheinen. Schreib dir auf, welchen Weg du genommen hast.
+
+**Wenn du noch Lust hast:** Spiel weiter bis zum Bordcomputer am Ausleger, dafür gibt es 500 Cr. Diese Räume hat noch niemand gelöst, du kannst dort also hängen bleiben.
+
+### 7 Abbaustation
+
+Auch hier zeigt ein Zettel den nächsten Schritt. Halte die Reihenfolge ein: Mit einer Karte in der Pfote kannst du mit B keine Geräte bedienen.
+
+1. Geh durch die Luke hinaus und drück B an der Bohrlafette. Stell den Gang auf langsam oder schnell.
+2. Stell die Schaltsäule am Trichter auf „zum Korb“.
+3. Nimm die blaue Karte vom Funkgerät und zieh sie am Leser neben der Bugtür von oben nach unten durch.
+4. Hol die gelbe Karte aus der Brücke.
+5. Warte, bis 60 kg im Korb liegen.
+6. Zieh die gelbe Karte am Korb durch.
+
+**Geschafft, wenn** „Kurze Schicht geschafft“ mit deiner Zeit und +120 Cr erscheint. Das Geld für das Erz kommt dazu.
+
+**Wenn du noch Lust hast:** Fahr den Mast aus und stell den Funk auf Händler, dann bekommst du das Anderthalbfache. Oder bring Erz zum Tauschhof im Asteroidengürtel: Sucht er gerade Schrott, zählt es für seinen Auftrag.
+
 ## Ohne Startmenü hinkommen
 
 Alles ist von der Anselm Frey aus erreichbar. Steig draußen in ein Schiff mit Bergekorb, etwa einen Kahn. Öffne mit M die Sternenkarte, wähl das Ziel und flieg hin. Dort steigst du in das Schiff mit dem passenden Schild und drückst B.
@@ -85,7 +110,8 @@ Zurück in den Orbit: 30 Meter vom Schiff wegfliegen.
 ## Noch nicht geprüft
 
 - Keine Etappe wurde bisher von Hand gespielt.
-- Rätselschiff und Abbaustation: Nur das An-Bord-Gehen und der Rückweg sind geprüft (`tools/ortprobe.gd`), nicht die Aufgaben darin.
+- Rätselschiff: Die Platte stoppt den Lüfter, und der Weg dahinter ist frei. Nicht geprüft: die Platte von Hand hineinbringen, die Tür schneiden und alles ab dem Frachtraum.
+- Abbaustation: Alle sechs Schritte laufen im Rechenlauf. Nicht geprüft: die Karte mit der Pfote durchziehen, die Wege draußen, die Lesbarkeit des Zettels und die Dauer.
 - Schneidprüfstand: Er steht nach normalem Start da, die Kiste füllt auf, die 150 Cr kommen an und bleiben nach einem Neustart (`tools/etappenprobe.gd`). Offen: Bedienung mit der Maus, Lesbarkeit der Schilder, Ruckeln.
 - Container bergen: Start, B-Taste, Bezahlung und Neustart sind geprüft. Die Konsolen selbst mit der Maus durchzuschneiden nicht, das Beiboot auch nicht.
 - Auftrag eines Händlers: Die Regeln, die Waage und das Speichern mit offenem Auftrag sind geprüft. Sammeln und Hinfliegen nicht. Die Sätze der Händler sind Platzhalter.
