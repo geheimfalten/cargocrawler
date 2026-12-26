@@ -1,0 +1,1372 @@
+{
+ "hinweis": "Leute und Schriftstücke zum Markt (post.gd). Gerechnet wird nur in markt.gd, hier wird darauf reagiert. Regeln in KONZEPT_WIRTSCHAFT.md. Namen, Texte und Hintergrund sind Entwurf, der Autor darf alles ändern. {#name} zieht einen Baustein. ort: wo das Papier liegt.",
+ "raum": {
+  "kontor": "halle",
+  "kraemer": "halle",
+  "tauschhof": "halle",
+  "tanker": "pumpen",
+  "labor": "garten",
+  "bergung": "werkstatt",
+  "traeger": "lager",
+  "bauart_a": "lade",
+  "geologe": "labor",
+  "vermesser": "kabine",
+  "pruefschiff": "rechner"
+ },
+ "zu_hause": {
+  "pasternak": "kraemer",
+  "halvorsen": "kraemer",
+  "quast": "kontor",
+  "grabowski": "tauschhof",
+  "thorsen": "traeger",
+  "haas": "tanker",
+  "castell": "labor",
+  "klee": "pruefschiff",
+  "ziegler": "vermesser",
+  "omondi": "geologe",
+  "schicht": "bergung"
+ },
+ "schreiber": {
+  "quast": {
+   "name": "F. Quast",
+   "stelle": "Kontor",
+   "stimme": "Nummeriert alles. Höflich, genau, macht um zwölf Mittag."
+  },
+  "pasternak": {
+   "name": "O. Pasternak",
+   "stelle": "Krämer",
+   "stimme": "Plaudert, schweift ab, wirft nichts weg. Liest morgens die Preise vor."
+  },
+  "grabowski": {
+   "name": "T. Grabowski",
+   "stelle": "Tauschhof",
+   "stimme": "Kurz und laut. Der Kran heißt Gerda und wird wie eine Kollegin behandelt."
+  },
+  "halvorsen": {
+   "name": "G. Halvorsen",
+   "stelle": "Eisernte am Eismond",
+   "stimme": "Wortkarg. Misst alles in Blöcken."
+  },
+  "santos": {
+   "name": "R. Santos",
+   "stelle": "Schmelzmond",
+   "stimme": "Entschuldigt sich für den Geruch, auch schriftlich."
+  },
+  "amaro": {
+   "name": "C. Amaro",
+   "stelle": "Wanderflotte, Schiff 14",
+   "stimme": "Ausgeschlafen und immer zu warm. Weiß selten, wo die Flotte gerade liegt."
+  },
+  "sorel": {
+   "name": "N. Sorel",
+   "stelle": "Außenposten",
+   "stimme": "Weit draußen, viel Zeit, liest alles, was durchläuft. Antwortet auch, wenn niemand gefragt hat."
+  },
+  "castell": {
+   "name": "Y. Castell",
+   "stelle": "Laborschiff, Gewächshaus",
+   "stimme": "Freundlich, praktisch, hat immer zu viele Zwiebeln."
+  },
+  "haas": {
+   "name": "L. Haas",
+   "stelle": "Tanker",
+   "stimme": "Schreibt nur, wenn es tropft."
+  },
+  "thorsen": {
+   "name": "B. Thorsen",
+   "stelle": "Containerträger",
+   "stimme": "Zählt nach. Es fehlt immer eins."
+  },
+  "ziegler": {
+   "name": "P. Ziegler",
+   "stelle": "Vermessungsboot",
+   "stimme": "Zeichnet Karten, die beim Trocknen veralten."
+  },
+  "omondi": {
+   "name": "D. Omondi",
+   "stelle": "Geologieschiff",
+   "stimme": "Verliebt in Steine, sachlich bei allem anderen."
+  },
+  "klee": {
+   "name": "W. Klee",
+   "stelle": "Prüfschiff",
+   "stimme": "Prüft. Vermisst einen Becher."
+  },
+  "schicht": {
+   "name": "2. Schicht",
+   "stelle": "Bergungsschiff",
+   "stimme": "Unterschreibt nur als Schicht. Schuld war die erste."
+  },
+  "tamm": {
+   "name": "E. Tamm",
+   "stelle": "Hafenamt, Ozeanplanet",
+   "stimme": "Amtlich. Glaubt an Formulare."
+  }
+ },
+ "bausteine": {
+  "vermerk": [
+   "Kiste 2 war schon offen.",
+   "Gewicht geschätzt, aber gut geschätzt.",
+   "Bitte nicht wieder kopfüber.",
+   "Unterschrift unleserlich, das ist meine normale.",
+   "Umgeladen, weil die Klappe klemmt.",
+   "Leere Kiste bitte zurück, die ist geliehen.",
+   "Oben war unten. Jetzt ist oben oben.",
+   "Einmal fallen gelassen, nichts zu sehen.",
+   "Zurrgurt gehört Thorsen.",
+   "Nachgezählt. Stimmt. Trotzdem nochmal zählen."
+  ],
+  "wetter": [
+   "Sicht gut, Funk mittel",
+   "Staub wie immer",
+   "Sicht bis zur nächsten Boje",
+   "ruhig, ein Rempler auf dem mittleren Ring",
+   "klar, die Sonne kommt pünktlich um den Planeten"
+  ],
+  "ladenhueter": [
+   "eine Trompete ohne Mundstück",
+   "elf linke Handschuhe",
+   "eine Lampe nur für tagsüber",
+   "einen Globus von irgendwo",
+   "ein halbes Schachspiel",
+   "eine Türklingel mit Melodie"
+  ],
+  "klemmt": [
+   "Lager trocken",
+   "Zahnrad hat einen Zahn weniger",
+   "Sicherung war ein Stück Draht",
+   "keiner weiß es, alle haben draufgehauen"
+  ]
+ },
+ "ware": {
+  "modul": [
+   "Module, geprüft",
+   "Module, fast geprüft",
+   "Module mit Kabel dran"
+  ],
+  "elektronik": [
+   "Platinen, gut verpackt",
+   "Netzteile, eins brummt",
+   "Anzeigen, grün",
+   "Anzeigen, sollten auch grün sein"
+  ],
+  "komponente": [
+   "Bauteile, sortiert nach Farbe",
+   "Dichtungen und Verwandtes",
+   "Federn, bitte nicht öffnen"
+  ],
+  "mechanik": [
+   "Lager, gefettet",
+   "Ventile, zwei davon links",
+   "Zahnräder, fast vollzählig"
+  ],
+  "persoenlich": [
+   "Becher, Bilder, Allerlei",
+   "Lampenschirme",
+   "Spiele, je ein Teil fehlt"
+  ],
+  "nahrung": [
+   "Konserven, einige ohne Etikett",
+   "Zwiebeln",
+   "Senf, Eimer",
+   "Brot, hart ab morgen"
+  ],
+  "schrott": [
+   "Schrott, sauber",
+   "Schrott, ehrlich",
+   "Teile von etwas"
+  ],
+  "container": [
+   "Container, leer",
+   "Container, angeblich leer"
+  ]
+ },
+ "kurszettel": [
+  "Mitgeschrieben beim Vorlesen: {hoch} zahle ich mit {hoch_x}, {tief} nur mit {tief_x}. Pasternak, Ende. Nein, noch nicht Ende: Der Tee ist fertig. Ende.",
+  "Guten Morgen, hier Krämer. Gut bezahlt: {hoch}, {hoch_x}. Nicht so gut: {tief}, {tief_x}. Außerdem habe ich {#ladenhueter} hereinbekommen und sage das nur, weil gerade alle zuhören.",
+  "Hier Krämer. Bevor jemand fragt: Nein, die Trompete ist noch da. {hoch}: {hoch_x}. {tief}: {tief_x}. Daraus kann jeder machen, was er will. Wetter: {#wetter}."
+ ],
+ "echo": {
+  "station nahrung": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kraemer",
+     "text": [
+      "Es sind nur noch Dosen ohne Etikett da. Wer dran ist, zieht eine. Getauscht wird nicht. Stand: Bohnen 4, Bohnen 3, Pfirsich 1.",
+      "Montag: Dose. Dienstag: Dose. Mittwoch: Dose, aber geschüttelt, klang nach Pfirsich. Schicken Sie bitte irgendetwas mit Etikett."
+     ],
+     "an": "pasternak"
+    },
+    {
+     "form": "Aushang",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Suche Konserven für Sorel. Bitte MIT Etikett. Ohne haben sie dort schon."
+     ],
+     "titel": "Gesucht: Dosen",
+     "nach": 2
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kraemer",
+     "text": [
+      "Es gibt Brot. Ich wiederhole: Es gibt Brot. Die letzte Dose machen wir nicht auf. Die kommt ins Regal, als Haustier."
+     ],
+     "an": "pasternak"
+    }
+   ]
+  },
+  "station elektronik": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Verstärker drei von vier ist sehr still geworden. Ich rede ab sofort etwas lauter. Hätten Sie Elektronik übrig?"
+     ],
+     "an": "quast"
+    },
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Der Außenposten überträgt zurzeit leise.\n2. Wer etwas nicht versteht, fragt bitte nach.\n3. Wer die Antwort nicht versteht, siehe 2."
+     ],
+     "titel": "Betrifft: Funk",
+     "nach": 2
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Vier von vier Verstärkern. Ich habe 212 liegen gebliebene Meldungen und lese sie jetzt der Reihe nach vor. Eins."
+     ],
+     "an": "quast"
+    }
+   ]
+  },
+  "station persoenlich": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kraemer",
+     "text": [
+      "Wir veranstalten einen Tauschabend und haben schon alles getauscht, was wir haben. Zweimal. Bitte schicken Sie fremde Sachen."
+     ],
+     "an": "pasternak"
+    },
+    {
+     "form": "Aushang",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Kaufe Persönliches für den Außenposten. Nicht zu persönlich."
+     ],
+     "titel": "Für den Tauschabend",
+     "nach": 2
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kraemer",
+     "text": [
+      "Der Abend war schön. Ich habe jetzt einen Hut. Er war vorher auch schon meiner."
+     ],
+     "an": "pasternak"
+    }
+   ]
+  },
+  "station komponente": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Die Antenne steht, solange ich sie festhalte. Ich schreibe deshalb mit links. Bitte Bauteile, gern bald."
+     ],
+     "an": "quast"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Antenne ist fest. Ich kann die Hand wieder benutzen und winke damit."
+     ],
+     "an": "quast"
+    }
+   ]
+  },
+  "mond nahrung": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "kraemer",
+     "text": [
+      "Der neue Koch ist sehr gut. Das ist das Problem. Bitte Vorräte. Entschuldigung auch für den Geruch, der ist diesmal vom Essen."
+     ],
+     "an": "pasternak"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "kraemer",
+     "text": [
+      "Der Nachtisch ist gestrichen. Es gibt jetzt eine Unterschriftenliste. Die Katze hat auch unterschrieben."
+     ],
+     "an": "pasternak"
+    }
+   ]
+  },
+  "mond schrott": {
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "SCHMELZMOND HAT ZWEITEN OFEN. BRAUCHE SCHROTT. ROST EGAL. FORM EGAL. HAUPTSACHE SCHWER."
+     ],
+     "titel": "SCHROTT GESUCHT"
+    },
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "tauschhof",
+     "text": [
+      "Der zweite Ofen ist an. Danke für die Lieferung. In einer Kiste war ein ganzer Stuhl, den haben wir behalten."
+     ],
+     "an": "grabowski",
+     "nach": 4
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "OFEN ZWEI WIRD GEPUTZT. SCHROTT WIEDER NORMAL. STUHL BLEIBT DORT."
+     ]
+    }
+   ]
+  },
+  "mond komponente": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "tauschhof",
+     "text": [
+      "Das Förderband steht. Man hört jetzt, dass vorher Musik lief. Entschuldigung, es kommen vorerst keine Bauteile."
+     ],
+     "an": "grabowski"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "tauschhof",
+     "text": [
+      "Das Band läuft. Der Handschuh hängt in der Kantine. Der zweite wird noch gesucht, falls jemand einen einzelnen hat."
+     ],
+     "an": "grabowski"
+    }
+   ]
+  },
+  "mond modul": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "kontor",
+     "text": [
+      "Wir bauen an. Der Plan lag verkehrt herum, das macht aber nichts, hier ist oben ohnehin Ansichtssache. Bitte Module."
+     ],
+     "an": "quast"
+    },
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Module für den Schmelzmond werden bevorzugt angekauft.\n2. Türen haben sie genug."
+     ],
+     "titel": "Bedarf",
+     "nach": 2
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "santos",
+     "ort": "kontor",
+     "text": [
+      "Der Anbau ist fertig. Die Tür zeigt nach draußen. Wir nennen es Balkon."
+     ],
+     "an": "quast"
+    }
+   ]
+  },
+  "planet nahrung": {
+   "dann": [
+    {
+     "form": "Schreiben",
+     "von": "tamm",
+     "ort": "kraemer",
+     "text": [
+      "Betrifft: Algen. Die Rekordernte ist abzunehmen. Ein Widerspruch ist möglich, hilft aber gegen Algen nicht."
+     ],
+     "an": "pasternak"
+    },
+    {
+     "form": "Aushang",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Neu im Regal: Algen in Dosen, Algen getrocknet, Algen als Geschenk verpackt."
+     ],
+     "titel": "Frisch eingetroffen",
+     "nach": 4
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Eine Dose Algen ist übrig. Sie ist runder als die anderen. Ich verkaufe sie nicht, ich beobachte sie."
+     ]
+    }
+   ]
+  },
+  "planet modul": {
+   "dann": [
+    {
+     "form": "Schreiben",
+     "von": "tamm",
+     "ort": "kontor",
+     "text": [
+      "Die Werft zählt. Module werden erst nach der Zählung ausgegeben. Gezählt wird, sobald das Zählformular gezählt ist."
+     ],
+     "an": "quast"
+    },
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Endlich eine Werft, die ordentlich zählt.\n2. Bis dahin sind Module knapp.\n3. Beides ist zu begrüßen."
+     ],
+     "titel": "Zur Lage",
+     "nach": 3
+    }
+   ],
+   "danach": [
+    {
+     "form": "Schreiben",
+     "von": "tamm",
+     "ort": "kontor",
+     "text": [
+      "Zählung beendet. Es fehlt nichts, es gibt zwei Hallen zu viel. Falls Ihnen eine gehört, bitte melden."
+     ],
+     "an": "quast"
+    }
+   ]
+  },
+  "planet mechanik": {
+   "dann": [
+    {
+     "form": "Schreiben",
+     "von": "tamm",
+     "ort": "tauschhof",
+     "text": [
+      "Betrifft: Kran. Unser Kran hat den anderen Kran umgeparkt. Für Ersatzteile zuständig sind nun Sie."
+     ],
+     "an": "grabowski"
+    },
+    {
+     "form": "Aushang",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "GERDA HAT VON DEN KRÄNEN GEHÖRT. GERDA SAGT NICHTS. BRINGT MECHANIK."
+     ],
+     "titel": "MECHANIK GESUCHT",
+     "nach": 2
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "BEIDE KRÄNE STEHEN WIEDER. NEBENEINANDER. GERDA IST BERUHIGT."
+     ]
+    }
+   ]
+  },
+  "planet persoenlich": {
+   "dann": [
+    {
+     "form": "Zettel",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Auf dem Ozeanplaneten ist Flohmarkt. Ich habe dem Boot gesagt: nur das Nötigste. Es kommen drei Kisten Lampenschirme."
+     ]
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Zwei Lampenschirme verkauft, einen trage ich."
+     ]
+    }
+   ]
+  },
+  "flotte schrott": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Wir räumen auf. Was drei Jahre niemand angefasst hat, kommt weg. Schiff 9 bitte nicht mitnehmen, dort schläft jemand."
+     ],
+     "an": "grabowski"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Wir suchen unsere Leiter. Sie war vermutlich Schrott. Falls sie noch in einem Stück ist, hätten wir sie gern zurück."
+     ],
+     "an": "grabowski"
+    }
+   ]
+  },
+  "flotte container": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Wir haben die leeren Container gestapelt und stehen jetzt in der Mitte. Es ist gemütlich, aber bitte holen Sie ein paar ab."
+     ],
+     "an": "grabowski"
+    },
+    {
+     "form": "Zettel",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Flotte meldet 40 leere Container. Ich habe um eine Liste gebeten. Auf der Liste stehen 39."
+     ],
+     "nach": 3
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Wir sind wieder draußen. Hinter dem Stapel lag Schiff 22. Es hatte uns auch gesucht."
+     ],
+     "an": "grabowski"
+    }
+   ]
+  },
+  "flotte mechanik": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Vier Schiffe, eine Lücke. Alle vier hatten recht. Wir brauchen Mechanik und jemanden, der keine Meinung dazu hat."
+     ],
+     "an": "grabowski"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "tauschhof",
+     "text": [
+      "Alles ausgebeult. Die Lücke ist jetzt größer und trägt ein Schild: Nicht parken."
+     ],
+     "an": "grabowski"
+    }
+   ]
+  },
+  "flotte nahrung": {
+   "dann": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "kraemer",
+     "text": [
+      "Kochwettbewerb. 31 Schiffe, 31 Suppen. Bitte Vorräte und, falls vorhanden, eine zweite Meinung."
+     ],
+     "an": "pasternak"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "ort": "kraemer",
+     "text": [
+      "Gewonnen hat Schiff 6. Es war das einzige mit Spülmaschine. Die Suppe hat niemand mehr probiert."
+     ],
+     "an": "pasternak"
+    }
+   ]
+  }
+ },
+ "alltag": [
+  {
+   "id": "eisfaenger",
+   "titel": "Der Eisfänger klemmt",
+   "tage": 15,
+   "wirkt": [
+    [
+     "kraemer",
+     "nahrung",
+     1.15
+    ]
+   ],
+   "wenn": {
+    "haendler": "kraemer",
+    "gut": "nahrung",
+    "ueber": 0.9
+   },
+   "vorher": [
+    {
+     "form": "Zettel",
+     "von": "halvorsen",
+     "ort": "kraemer",
+     "text": [
+      "Fänger quietscht. Notiert.",
+      "Fänger quietscht lauter. Auch notiert.",
+      "Das Quietschen hat aufgehört. Das ist nicht gut."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "halvorsen",
+     "ort": "kraemer",
+     "text": [
+      "Fänger steht. Grund: {#klemmt}. Heute 0 Blöcke. Morgen vermutlich auch 0 Blöcke.",
+      "Fänger steht. Wir haben noch 11 Blöcke. Wer fragt, bekommt die Zahl, nicht den Block."
+     ],
+     "titel": "Kein Eis"
+    }
+   ],
+   "laufschrift": [
+    "kraemer",
+    "EISFÄNGER STEHT / ERSATZTEILE GESUCHT"
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "halvorsen",
+     "ort": "kraemer",
+     "text": [
+      "Läuft wieder. 14 Blöcke. Quietscht. Gut so.",
+      "Läuft. Das alte Lager hängt als Briefbeschwerer im Büro. Es hält auch dort nichts fest."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zwiebeln",
+   "titel": "Zwiebelschwemme",
+   "tage": 12,
+   "wirkt": [
+    [
+     "kraemer",
+     "nahrung",
+     0.85
+    ]
+   ],
+   "wenn": {
+    "haendler": "kraemer",
+    "gut": "nahrung",
+    "unter": 1.05
+   },
+   "vorher": [
+    {
+     "form": "Brief",
+     "von": "castell",
+     "ort": "kraemer",
+     "text": [
+      "Das neue Licht im Gewächshaus wirkt. Die Zwiebeln sind sehr groß geworden. Ich melde das nur schon mal."
+     ],
+     "an": "pasternak"
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Zu jedem Einkauf gibt es eine Zwiebel. Zu jedem Verkauf auch. Wer nur schaut, bekommt zwei.",
+      "Die Zwiebel zum Einkauf ist gratis und wird nicht zurückgenommen. Bitte legt sie auch nicht heimlich zurück ins Regal, ich zähle."
+     ],
+     "titel": "Zu jedem Einkauf eine Zwiebel"
+    }
+   ],
+   "laufschrift": [
+    "kraemer",
+    "ZWIEBELN / ZWIEBELN / ALLES ANDERE AUCH / ZWIEBELN"
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "pasternak",
+     "ort": "labor",
+     "text": [
+      "Alle verkauft bis auf eine. Die hat angefangen zu blühen und steht jetzt im Schaufenster. Nächstes Mal bitte Tomaten."
+     ],
+     "an": "castell"
+    }
+   ]
+  },
+  {
+   "id": "schlepper",
+   "titel": "Ein Schlepper fällt aus",
+   "tage": 12,
+   "wirkt": [
+    [
+     "tauschhof",
+     "mechanik",
+     1.15
+    ]
+   ],
+   "vorher": [
+    {
+     "form": "Zettel",
+     "von": "haas",
+     "ort": "tanker",
+     "text": [
+      "Schlepper 2 verbraucht zu viel. Entweder Leck oder schwerer Fuß. Es tropft nicht."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Schlepper 2 steht. Grund: {#klemmt}. Seine Ladung verteilen wir auf die anderen. Gezählt: 9 Kisten. Laut Liste: 10.",
+      "Schlepper 2 fällt aus, Schlepper 1 fährt doppelt und beschwert sich auch doppelt."
+     ],
+     "titel": "Umladung"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Schlepper 2 fährt wieder. Kiste 10 war die ganze Zeit im Führerhaus. Als Fußbank."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inventur",
+   "titel": "Inventur im Kontor",
+   "tage": 6,
+   "wirkt": [
+    [
+     "kontor",
+     "modul",
+     0.88
+    ]
+   ],
+   "vorher": [
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Morgen ist Inventur.\n2. Was bis dahin nicht im Regal liegt, gibt es nicht.\n3. Das gilt auch für Personal."
+     ],
+     "titel": "Ankündigung"
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Wir zählen.\n2. Ankauf mit Abschlag, weil jedes neue Teil die Zählung ändert.\n3. Bitte nicht ansprechen, sonst: von vorn.",
+      "1. Wir waren bei 412.\n2. Dann hat jemand „Mahlzeit“ gesagt.\n3. Wir sind bei 1."
+     ],
+     "titel": "Inventur läuft"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Aushang",
+     "von": "quast",
+     "ort": "kontor",
+     "text": [
+      "1. Alles da.\n2. Eine Pumpe zu viel. Der Eigentümer möge sich melden.\n3. Der Tanker möge sich ausdrücklich nicht melden, das hatten wir schon.",
+      "1. Es fehlt nichts.\n2. Zwei Kisten Ersatzteile waren hinter der Heizung und sind ab heute im Angebot.\n3. Die Heizung ist jetzt spürbar besser."
+     ],
+     "titel": "Ergebnis"
+    }
+   ]
+  },
+  {
+   "id": "gerda",
+   "titel": "Gerda hat frei",
+   "tage": 6,
+   "wirkt": [
+    [
+     "tauschhof",
+     "container",
+     0.8
+    ]
+   ],
+   "vorher": [
+    {
+     "form": "Zettel",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "Gerda ruckelt. Bekommt Öl und einen freien Tag. Hat sie sich verdient."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "KRAN HEUTE GESCHLOSSEN. CONTAINER WERDEN VON HAND BEWEGT. ALSO NICHT.",
+      "GERDA HAT FREI. WER HOCHZIEHEN WILL, BRINGT EIGENE ARME."
+     ],
+     "titel": "GERDA HAT FREI"
+    },
+    {
+     "form": "Brief",
+     "von": "quast",
+     "ort": "tauschhof",
+     "text": [
+      "Nach Rücksprache mit mir selbst: Ein Kran kann keinen Urlaub nehmen. Bitte Grund der Schließung angeben."
+     ],
+     "an": "grabowski"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "grabowski",
+     "ort": "kontor",
+     "text": [
+      "Grund: Gerda hatte frei. Steht doch da."
+     ],
+     "an": "quast"
+    }
+   ]
+  },
+  {
+   "id": "fehlbuchung",
+   "titel": "Falsch beschriftet",
+   "tage": 9,
+   "vorher": [
+    {
+     "form": "Zettel",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Gezählt: 14. Laut Liste: 13. Das ist neu. Mir gefällt das nicht."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Auf dem Container steht „Vorräte“. Er klappert. Vorräte klappern nicht. Wir haben ihn losgemacht, damit die Liste wieder stimmt.",
+      "Ein Container ohne Papiere treibt jetzt irgendwo auf den Ringen. Wer ihn findet: Er gehört niemandem, das habe ich dreimal geprüft."
+     ],
+     "titel": "Ein Container zu viel"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "thorsen",
+     "ort": "traeger",
+     "text": [
+      "Gezählt: 12. Laut Liste: 13. Alles wieder normal."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kuchen",
+   "titel": "Kuchen im Laborschiff",
+   "tage": 6,
+   "vorher": [
+    {
+     "form": "Funkspruch, mitgeschrieben",
+     "von": "castell",
+     "ort": "labor",
+     "text": [
+      "Laborschiff an alle: Es gibt morgen Kuchen. Er ist abgezählt. Ich sage das nicht zum ersten Mal."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "castell",
+     "ort": "labor",
+     "text": [
+      "Zwölf Stücke, zwölf Namen. Auf Stück 7 steht „Prüfer“. Bitte nicht prüfen, wie es schmeckt, wenn man nicht der Prüfer ist.",
+      "Es ist Zwiebelkuchen. Ich dachte, das sei klar gewesen."
+     ],
+     "titel": "Kuchen"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "klee",
+     "ort": "pruefschiff",
+     "text": [
+      "Kuchen, Stück 7: geprüft. Ergebnis: in Ordnung. Zweite Prüfung beantragt."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "karte",
+   "titel": "Neue Karte",
+   "tage": 15,
+   "vorher": [
+    {
+     "form": "Funkspruch, mitgeschrieben",
+     "von": "ziegler",
+     "ort": "vermesser",
+     "text": [
+      "Vermessungsboot an alle: Blatt 3 ist fertig. Bitte zügig benutzen, es veraltet."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "ziegler",
+     "ort": "vermesser",
+     "text": [
+      "Die neue Karte spart je Strecke ein paar Minuten. Eingezeichnet ist alles, was heute Morgen dort war.",
+      "Neu auf der Karte: eine Abkürzung. Nicht auf der Karte: der Asteroid, der sie gestern noch versperrt hat. Er kommt wieder."
+     ],
+     "titel": "Blatt 3 von 8"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "ziegler",
+     "ort": "vermesser",
+     "text": [
+      "Blatt 3 stimmt nicht mehr. Der Radiergummi ist fast alle. Blatt 3 wird neu angefangen."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stein",
+   "titel": "Ein hübscher Stein",
+   "tage": 12,
+   "wirkt": [
+    [
+     "kraemer",
+     "persoenlich",
+     1.2
+    ]
+   ],
+   "vorher": [
+    {
+     "form": "Brief",
+     "von": "omondi",
+     "ort": "kraemer",
+     "text": [
+      "Anbei ein Stein. Er ist nichts wert, aber schauen Sie ihn sich bitte an, wenn der Planet untergeht."
+     ],
+     "an": "pasternak"
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Der Stein ist nicht zu verkaufen. Gebote bisher: ein Fernglas, zwei Wochen Abwasch, {#ladenhueter}. Ich nehme aber gern anderes Schönes in Zahlung, heute besonders.",
+      "Seit der Stein hier liegt, will jeder etwas Schönes haben. Bringt, was ihr findet. Ich sage auch dazu, ob es schön ist."
+     ],
+     "titel": "Tauschtag"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Brief",
+     "von": "pasternak",
+     "ort": "geologe",
+     "text": [
+      "Stein mit Dank zurück. Es ist jetzt ruhiger. Das Kissen lege ich bei, er hat sich daran gewöhnt."
+     ],
+     "an": "omondi"
+    }
+   ]
+  },
+  {
+   "id": "wette",
+   "titel": "Schicht gegen Schicht",
+   "tage": 9,
+   "vorher": [
+    {
+     "form": "Zettel",
+     "von": "schicht",
+     "ort": "bergung",
+     "text": [
+      "Die erste Schicht sagt, sie sei schneller. Die erste Schicht soll das bitte noch mal sagen, wenn wir wach sind."
+     ]
+    }
+   ],
+   "dann": [
+    {
+     "form": "Aushang",
+     "von": "schicht",
+     "ort": "bergung",
+     "text": [
+      "Zerlegte Wrackteile: 1. Schicht 31, 2. Schicht 33. Es zählt nur, was danach noch zu gebrauchen ist. Also 12 zu 30.",
+      "Einsatz: Wer verliert, macht den Filter sauber. Den Filter macht seit März niemand sauber."
+     ],
+     "titel": "Spielstand"
+    }
+   ],
+   "danach": [
+    {
+     "form": "Zettel",
+     "von": "schicht",
+     "ort": "bergung",
+     "text": [
+      "Unentschieden. Der Filter bleibt, wie er ist. Beide Seiten sind zufrieden."
+     ]
+    }
+   ]
+  }
+ ],
+ "faeden": [
+  {
+   "id": "becher",
+   "titel": "Der Becher des Prüfers",
+   "abstand": 9,
+   "schritte": [
+    {
+     "form": "Brief",
+     "von": "klee",
+     "an": "quast",
+     "ort": "kontor",
+     "text": [
+      "Mein Becher ist mit dem Verteiler zu Ihnen gefahren. Weiß, ein Sprung, Aufschrift „GEPRÜFT“. Ich warte."
+     ]
+    },
+    {
+     "form": "Brief",
+     "von": "quast",
+     "an": "klee",
+     "ort": "pruefschiff",
+     "text": [
+      "1. Der Becher ist hier.\n2. Er wurde versehentlich mit einem Preisschild versehen.\n3. Er wurde verkauft."
+     ]
+    },
+    {
+     "form": "Zettel",
+     "von": "pasternak",
+     "ort": "kraemer",
+     "text": [
+      "Schöner Becher hereingekommen, „GEPRÜFT“ steht drauf. Halvorsen mitgegeben, dort fehlt es an Geschirr."
+     ]
+    },
+    {
+     "form": "Zettel",
+     "von": "halvorsen",
+     "ort": "kraemer",
+     "text": [
+      "Becher eingefroren. In Block 9. Block 9 ist verladen, Richtung Flotte."
+     ]
+    },
+    {
+     "form": "Funkspruch, mitgeschrieben",
+     "von": "amaro",
+     "ort": "kraemer",
+     "text": [
+      "Wanderflotte an alle: In einem Eisblock steckt ein Becher. Wir warten, bis er fertig ist. Der Block, nicht der Becher."
+     ]
+    },
+    {
+     "form": "Brief",
+     "von": "amaro",
+     "an": "klee",
+     "ort": "pruefschiff",
+     "text": [
+      "Ihr Becher ist unterwegs. Er ist sehr sauber. Bitte nicht erschrecken, der Sprung ist jetzt auf der anderen Seite."
+     ]
+    },
+    {
+     "form": "Zettel",
+     "von": "klee",
+     "ort": "pruefschiff",
+     "text": [
+      "Becher eingetroffen. Geprüft. Es ist nicht meiner. Ich behalte ihn trotzdem."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schach",
+   "titel": "Fernschach auf Frachtbriefen",
+   "abstand": 5,
+   "schritte": [
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "vermesser",
+     "text": [
+      "Sorel, wegen der langen Abende: e4. Ziegler"
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "traeger",
+     "text": [
+      "e5. Endlich Post, die keine Rechnung ist. Sorel"
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "kontor",
+     "text": [
+      "Springer f3."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "kraemer",
+     "text": [
+      "Springer c6. Hier ist es übrigens dunkel."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "vermesser",
+     "text": [
+      "Läufer c4. Hier dreht sich alles."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "traeger",
+     "text": [
+      "Springer d4. Ein schlechter Zug, ich hatte kalte Finger."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "NIMM DEN BAUERN. GRABOWSKI"
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "kraemer",
+     "text": [
+      "Springer schlägt e5. Danke für den Hinweis, Grabowski."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "vermesser",
+     "text": [
+      "Dame g5. Meine Dame fehlt, ich nehme den Senf."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "traeger",
+     "text": [
+      "Springer schlägt f7. Das ist jetzt schon fast unhöflich von mir."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Der Senf schlägt g2."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "kraemer",
+     "text": [
+      "Turm f1. Moment."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "vermesser",
+     "text": [
+      "Der Senf schlägt e4. Schach."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "ziegler",
+     "ort": "traeger",
+     "text": [
+      "Läufer e2. Grabowski, ich möchte mit Ihnen sprechen."
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    },
+    {
+     "form": "Randnotiz",
+     "von": "sorel",
+     "ort": "kontor",
+     "text": [
+      "Springer f3. Matt. Es waren doch keine kalten Finger. Neue Partie?"
+     ],
+     "titel": "Randnotiz auf einem Frachtbrief"
+    }
+   ]
+  },
+  {
+   "id": "seite4",
+   "titel": "Seite 4",
+   "abstand": 11,
+   "schritte": [
+    {
+     "form": "Aushang",
+     "von": "klee",
+     "ort": "pruefschiff",
+     "titel": "Gesucht: Seite 4",
+     "text": [
+      "Im Handbuch des Zentralcomputers fehlt Seite 4. Es ist die mit dem Ausschalten. Bis dahin bleibt er an."
+     ]
+    },
+    {
+     "form": "Zettel",
+     "von": "schicht",
+     "ort": "bergung",
+     "text": [
+      "Eine Seite 4 haben wir. Es ist aber die von einem Kochbuch. Klöße."
+     ]
+    },
+    {
+     "form": "Brief",
+     "von": "klee",
+     "an": "schicht",
+     "ort": "bergung",
+     "text": [
+      "Die Klöße funktionieren. Der Computer läuft weiter. Bitte weitersuchen."
+     ]
+    },
+    {
+     "form": "Zettel",
+     "von": "grabowski",
+     "ort": "tauschhof",
+     "text": [
+      "SEITE 4 GEFUNDEN. LAG UNTER GERDA. SIE HAT SONST GEWACKELT."
+     ]
+    },
+    {
+     "form": "Aushang",
+     "von": "klee",
+     "ort": "pruefschiff",
+     "titel": "Seite 4 liegt vor",
+     "text": [
+      "Auf Seite 4 steht: „Zum Ausschalten siehe Seite 5.“ Seite 5 ist da. Auf ihr steht: „Bitte nicht ausschalten.“ Vorgang geschlossen."
+     ]
+    }
+   ]
+  }
+ ]
+}

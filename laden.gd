@@ -9,6 +9,7 @@ const Bildschirm := preload("res://bildschirm.gd")
 const GLAS_KASSE := [Vector3(0, 0.16, -0.31), 0.0, Vector2(0.52, 0.30)]
 const Wert := preload("res://wert.gd")
 const Markt := preload("res://markt.gd")
+const Post := preload("res://post.gd")
 const AUFRUESTUNG := {"au_tragegestell": "tragegestell", "au_duesenpatrone": "duesenvorrat", "au_schneidkopf": "schneidtiefe"} ## Modell -> Name in player/ausruestung.gd
 const AUFFUELLEN := 720.0             ## so viele Sekunden bleibt ein verkaufter Platz leer
 const HOLT := 0.45                   ## naeher am alten Platz gilt als zurueckgelegt
@@ -176,7 +177,7 @@ func auszug(n: int) -> Array:
 
 func werbung() -> Array:
 	var l: Dictionary = level.plan.d.laden
-	return [l.firma, l.spruch, _bootszeile()] + Markt.schlagzeilen(2).map(func(m: Dictionary) -> String: return m.text)
+	return [l.firma, l.spruch, _bootszeile()] + Post.laufschrift(schiff) + Markt.schlagzeilen(2).map(func(m: Dictionary) -> String: return m.text)
 
 
 ## Wohin das Boot dieses Haendlers als Naechstes faehrt und was er deshalb besser bezahlt

@@ -146,7 +146,7 @@ static func an(h: String, g: String) -> float:
 		return fest[h].an.get(g, 1.0)
 	if not daten().haendler.has(h) or not daten().haendler[h].gueter.has(g):
 		return 1.0
-	return clampf(bekannt(fuer(h), g), 0.75, 1.5)
+	return clampf(bekannt(fuer(h), g) * float(load("res://post.gd").faktor(h, g)), 0.75, 1.5) # post.gd: kleine Alltagsereignisse
 
 
 ## Verkauf: billig, wenn sein Boot gerade viel davon gebracht hat

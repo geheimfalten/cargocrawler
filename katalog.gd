@@ -22,6 +22,7 @@ const Laden := preload("res://laden.gd")
 const Leser := preload("res://datenleser.gd")
 const Markt := preload("res://markt.gd")
 const Marktblatt := preload("res://marktblatt.gd")
+const Post := preload("res://post.gd")
 static var gefunden: Array[String] = []      ## Fundstuecke, die der Spieler schon in der Hand oder im Blick hatte
 static var papiere: Array[String] = []       ## gelesene Frachtpapiere
 
@@ -92,6 +93,8 @@ func _ready() -> void:
 	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json")):
 		_dinge[d.id] = d
 	for d: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/papiere.json")).papiere:
+		_papier[d.id] = d
+	for d: Dictionary in Post.papiere(): # was die Leute im Markt inzwischen geschrieben haben
 		_papier[d.id] = d
 	for id in gefunden:
 		_fund(id)
@@ -224,7 +227,7 @@ func _merken(id: String) -> int:
 ## Papiere dieses Orts schweben in ihrem Raum. Gelesene liegen nicht noch einmal da.
 func _papiere_auslegen() -> void:
 	var level: Level = haupt.level
-	for p: Dictionary in _papier.values():
+	for p: Dictionary in _papier.values().filter(func(q: Dictionary) -> bool: return not q.has("tag")) + Post.hier(haupt.ort, papiere):
 		if p.ort != haupt.ort or papiere.has(p.id) or not level.rooms.has(p.raum) or not level.has_mesh(p.modell):
 			continue
 		var b := (level.rooms[p.raum] as AABB).grow(-0.4)
@@ -873,6 +876,7 @@ func _physics_process(dt: float) -> void:
 	_tick += 1
 	if haupt and not get_tree().paused: # die Wirtschaft laeuft ueberall weiter, nur beim Lesen steht sie
 		var neu := Markt.laufen(dt)
+		Post.laufen()
 		if neu != "" and not haupt.bot and haupt.hud.msg_t <= 0.0:
 			haupt.hud.say("%s: %s" % [Markt.daten().zeitung, neu], 7.0)
 	if offen or _tick % 8 != 0:
@@ -1256,9 +1260,9 @@ var _dm_ende := [0.0, 0.0] ## Ende des Textes und des Felds, fuer die Pruefung
 
 func _papier_text(g: Control, p: Dictionary, at: Vector2, w: float, ink: Color, matt: Color) -> float:
 	var y := at.y
-	for z: Array in [["Gefunden", _ortsname(p.ort)], ["Führt zu", _ortsname(p.ziel)]]:
+	for z: Array in [["Gefunden", _ortsname(p.ort)], ["Kommt von" if p.has("brief") else "Führt zu", _ortsname(p.ziel)]]:
 		_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
-		_wort(g, Vector2(at.x + 72, y + 13), z[1], 14, ink, _fett if z[0] == "Führt zu" else _norm, w - 72)
+		_wort(g, Vector2(at.x + 72, y + 13), z[1], 14, ink, _fett if z[0] != "Gefunden" else _norm, w - 72)
 		y += 20
 	return y + 4 + _absatz(g, Vector2(at.x, y + 4), "Mehr dazu steht unter Orte." if orte.has(p.ziel) else "Mehr dazu steht unter Sternenkarte.", 13, matt, w)
 
