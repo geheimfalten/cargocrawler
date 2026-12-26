@@ -109,7 +109,7 @@ def pumpen():
         "tank_2", "tank", ort("2", 3.4, 1.35, 1.65),
         raum="pumpen", titel="Treibstofftank",
     )
-    gestell("tank_2")
+    gestell("tank_2")   # trägt den Tank, Tankböcke an derselben Stelle wären doppelt
 
     im_raum(
         "pumpe", "pumpe", "pumpen",
@@ -216,7 +216,7 @@ def kranken():
 def kuehl():
     an_wand(
         "v5", "verteiler", "kuehl", "backbord",
-        81.6, y=0.1, titel="Verteiler V5",
+        81.6, y=0.45, titel="Verteiler V5",
     )
     an_wand(
         "luft_5", "luftaufbereiter", "kuehl",
@@ -256,7 +256,7 @@ def kuehl():
         "Luftversorgung",
     )
     dose(
-        "d_luft5b", "kuehl", "backbord", 76.1, 0.18,
+        "d_luft5b", "kuehl", "backbord", 76.1, 0.82,
         "Zwischendose Luftversorgung",
     )
 
@@ -362,13 +362,13 @@ deckenlicht("v3.o2", "lade", neben=1.6)
 
 licht(
     "v4.o2", "kranken",
-    [(-1.35, 59.4), (-1.35, 63.0), (-1.35, 66.7)],
-    "yD", "s58.0", "x-1.35",
+    [(-2.5, 59.4), (-2.5, 67.3)],   # in der Mitte steckt der Fels
+    "yD", "s58.0", "x-2.5",
 )
 licht(
     "v4.o4", "kranken",
-    [(1.48, 59.4), (1.48, 63.0), (1.48, 66.7)],
-    "y1.35", "s57.68", "x1.48", "yD",
+    [(2.5, 59.4), (2.5, 63.0), (2.5, 66.7)],
+    "y1.35", "s57.68", "x2.5", "yD",
 )
 
 # Erst oberhalb von V4 durch die Heckwand.
@@ -579,9 +579,6 @@ ding("rr_schacht_mund", "vorraum", 0, 0, 6.36)
 ding("rr_schacht_mund", "maschine", 0, 0, 14.83, 180)
 
 # Raum 2
-for u in (2.4, 4.4):
-    fest("2", "wr_tankbock", u, 1.35, 0.45)
-
 fest("2", "regal", 0.26, 5.3, 1.0)
 fest("2", "rr_feuerschild", 10.05, 0.025, 2.85, -90)
 fest("2", "rr_brandfleck", 7.1, 0.025, 1.75, -90)

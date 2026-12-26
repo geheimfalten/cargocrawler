@@ -27,6 +27,57 @@ func has_mesh(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/meshes/%s.res" % id)
 
 
+## Liegt dieser Weltpunkt im Material des Teils? Zwei Strahlen muessen ungerade oft durch seine Oberflaeche gehen.
+static func steckt_in(mi: MeshInstance3D, at: Vector3) -> bool:
+	var p := mi.global_transform.affine_inverse() * at
+	if mi.mesh == null or not mi.mesh.get_aabb().has_point(p):
+		return false
+	var f := mi.mesh.get_faces()
+	for d: Vector3 in [Vector3(31, 83, 46), Vector3(-71, 29, -64)]:
+		var zahl := 0
+		for t in range(0, f.size(), 3):
+			if Geometry3D.segment_intersects_triangle(p, p + d, f[t], f[t + 1], f[t + 2]) != null:
+				zahl += 1
+		if zahl % 2 == 0:
+			return false
+	return true
+
+
+## Kleinkram wird gewuerfelt und landet manchmal mitten in einem Moebel oder Geraet. Er rueckt zur naechsten freien Seite,
+## solange er dabei im Raum bleibt. Nach cutter.setup() rufen, dann sind alle festen Teile bekannt.
+func lose_frei() -> void:
+	for l in Loot.all:
+		if not l.has_meta("ramsch"):
+			continue
+		var raum := AABB()
+		for r: String in rooms:
+			if (rooms[r] as AABB).has_point(l.position):
+				raum = (rooms[r] as AABB).grow(-0.15)
+				break
+		if raum.size == Vector3.ZERO:
+			continue
+		var luft := l.size * 0.55 + 0.02
+		for runde in 5:
+			var weg := Vector3.ZERO
+			for s in cutter.fixed:
+				if s.box.get_longest_axis_size() > 4.5 or not s.box.grow(luft * 0.4).has_point(l.position):
+					continue
+				var best := INF
+				for ax in 3:
+					for z: float in [-1.0, 1.0]:
+						var ziel := l.position
+						ziel[ax] = (s.box.end[ax] + luft) if z > 0.0 else (s.box.position[ax] - luft)
+						var d := absf(ziel[ax] - l.position[ax])
+						if d < best and raum.has_point(ziel):
+							best = d
+							weg = ziel - l.position
+				if weg != Vector3.ZERO:
+					break
+			if weg == Vector3.ZERO:
+				break
+			l.position += weg
+
+
 ## Teil aus einem Baukasten-Netz, Mitte bei at. raum: "zw" oder "#haut"
 func teil(k: MeshKit, at: Vector3, was: String, raum: String, form: Shape3D = null, mat: Material = null, lage := Transform3D.IDENTITY) -> StaticBody3D:
 	var b := StaticBody3D.new()

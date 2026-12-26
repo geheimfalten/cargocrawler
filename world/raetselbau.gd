@@ -593,12 +593,12 @@ func _raum6() -> void:
 
 	# Die Stromleitung der Tür verlässt den Raum an Steuerbord.
 	_z.kabel("rr_pc6.strom", "rr_tuer6.strom", [
-		_p(-2.91, -0.10, 87.1),
-		_p(-2.91, 1.46, 87.1),
-		_p(-0.45, 1.46, 87.1),
-		_p(2.98, 1.46, 87.1),
-		_p(4.10, 1.46, 87.1),
-		_p(4.10, -1.10, 87.1),
+		_p(-2.91, -0.10, 87.24),
+		_p(-2.91, 1.46, 87.24),
+		_p(-0.45, 1.46, 87.24),
+		_p(2.98, 1.46, 87.24),
+		_p(4.10, 1.46, 87.24),
+		_p(4.10, -1.10, 87.24),
 		_p(4.10, -1.10, 89.5),
 		_p(4.10, -1.10, 91.48),
 		_p(2.85, -1.10, 91.48),
@@ -621,9 +621,9 @@ func _raum6() -> void:
 		"fuehler_bewegung",
 		_xf(0, 0.85, 91.65, 180),
 		[
-			_p(-2.88, -0.1, 87.1),
-			_p(-2.88, 1.20, 87.1),
-			_p(-3.08, 1.20, 87.1),
+			_p(-2.88, -0.1, 86.95),
+			_p(-2.88, 1.20, 86.95),
+			_p(-3.08, 1.20, 86.95),
 			_p(-3.08, 1.20, 89.9),
 			_p(-3.08, 1.20, 91.55),
 			_p(0, 1.20, 91.55),
@@ -732,7 +732,7 @@ func _raum8() -> void:
 		""
 	)
 
-	# Nur die unteren beiden Halter reichen noch bis zum Rumpf.
+	# Nur die unteren beiden Halter reichen noch bis zum Rumpf. Die abgerissenen oben gehören schon zum Modell des Fußes.
 	for x: float in [-1.0, 1.0]:
 		var halter := _l.stueck(
 			"rr_halter_ganz",
@@ -742,14 +742,6 @@ func _raum8() -> void:
 		)
 		_l.trag.tie(halter, null, _p(x, 6.2, 82.3))
 		_l.trag.tie(fuss, halter, _p(x, 6.2, 81.70))
-
-		var riss := _l.stueck(
-			"rr_halter_riss",
-			_xf(x, 8.1, 81.68, 180),
-			Vector3.ONE,
-			""
-		)
-		_l.trag.tie(riss, fuss, _p(x, 8.1, 81.48))
 
 	var vorher := fuss
 	var felder: Array[Node3D] = []
@@ -808,7 +800,7 @@ func _ausleger_aufbauten(
 
 	var turm := _l.stueck(
 		"sensorturm",
-		_xf(0, 8.8, s - 0.6, 180, 90),
+		_xf(0, 10.7, s - 0.6, 180, 90),
 		Vector3.ONE * 0.75,
 		""
 	)

@@ -526,6 +526,23 @@ func _kisten(r: Node3D, n: int) -> void:
 			_dazu(r, Loot.make(id, "Kiste", 6.0 + 3.0 * (k % 4), 5), Vector3(-0.9 + (k % 3) * 0.9, -0.7 + (k % 2) * 1.2, -r.innen.z + 2.0 + k * 0.45))
 
 
+## Liegt der Platz mitten in einem massiven Teil, wird neu gewuerfelt, mit eigenem Zufall: Der Rest des Feldes bleibt, wie er war.
+func _freier_platz(r: Node3D, at: Vector3, mitte: Vector3, h: Vector3) -> Vector3:
+	var w := RandomNumberGenerator.new()
+	w.seed = hash(at)
+	var hin: Transform3D = r.teile_da.global_transform
+	for versuch in 10:
+		var frei := true
+		for n: Node in r.teile_da.get_children():
+			if n is CollisionObject3D and n.get_child(n.get_child_count() - 1) is MeshInstance3D and steckt_in(n.get_child(n.get_child_count() - 1), hin * at):
+				frei = false
+				break
+		if frei:
+			return at
+		at = mitte + Vector3(w.randf_range(-h.x, h.x), w.randf_range(-h.y, h.y), w.randf_range(-h.z, h.z)) * (1.0 + versuch * 0.12)
+	return at
+
+
 ## In jedem Wrack treibt etwas Lohnendes und ein wenig Ramsch.
 func _beute(r: Node3D) -> void:
 	var gut: Array = [["batteriekern", "Asterion Batteriekern B-1", 14.0, 90], ["navcomputer", "Vektra Navigationscomputer NC-1", 9.0, 380], ["tank", "Treibstofftank", 38.0, 260]][rng.randi() % 3]
@@ -535,7 +552,7 @@ func _beute(r: Node3D) -> void:
 	for q: Array in r.bahn.kloetze:
 		var h: Vector3 = (q[1] as Vector3) * 0.45
 		for k in 4 if nr < 2 else 1:
-			var at: Vector3 = q[0] + Vector3(rng.randf_range(-h.x, h.x), rng.randf_range(-h.y, h.y), rng.randf_range(-h.z, h.z))
+			var at: Vector3 = _freier_platz(r, q[0] + Vector3(rng.randf_range(-h.x, h.x), rng.randf_range(-h.y, h.y), rng.randf_range(-h.z, h.z)), q[0], h)
 			if nr == 0 and k == 0:
 				_dazu(r, l, at)
 				continue

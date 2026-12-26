@@ -208,10 +208,21 @@ func _halter_liste() -> void:
 			_halter(plan.p(a.x, a.y, s), plan.p(b.x, b.y, s), viertel_bei(s, plan.p(b.x if absf(b.x) > 0.02 else 0.02, b.y if absf(b.y) > 0.02 else 0.02, s)))
 
 
+var _halterorte: Array = []           ## [Mitte, Richtung] jeder gebauten Halterung
+
+
 func _halter(a: Vector3, b: Vector3, an: Node3D) -> void:
 	var l := a.distance_to(b)
 	if l < 0.18 or l > 3.0 or an == null:
 		return
+	var mitte := (a + b) * 0.5
+	for q: Array in plan.d.get("kaesten", []): # ein anderer Raum liegt dazwischen: der hat seine eigene Halterung
+		if plan.box(q).grow(-0.1).intersects_segment(a.lerp(b, 0.02), b):
+			return
+	for q: Array in _halterorte: # zwei Raumkaesten nebeneinander: dieselbe Stelle braucht nur eine Halterung
+		if mitte.distance_to(q[0]) < 0.68 and absf((b - a).normalized().dot(q[1])) > 0.9:
+			return
+	_halterorte.push_back([mitte, (b - a).normalized()])
 	var src := "f_halter_63" if l < 0.78 else ("f_halter_96" if l < 1.3 else "f_halter_160")
 	var n := level.stueck(src, lage * Transform3D(MeshKit.basis_y(b - a), (a + b) * 0.5), Vector3(1, l / float(src.get_slice("_", 2)) * 100.0, 1), zw, "raumhalter")
 	_tie(n, null, a)

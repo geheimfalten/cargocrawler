@@ -360,7 +360,8 @@ def gestell(n, dick=0.1):
     k = sorted(oben)
     for i, u in enumerate(k):   # Riegel zwischen Pfosten auf derselben Seite
         for v in k[i + 1:]:
-            if abs(u[0] - v[0]) < 0.01 and abs(u[1] - v[1]) > 0.3:
+            quer = o[0] + lo[0] - 0.02 < u[0] < o[0] + hi[0] + 0.02   # Pfosten vor und hinter dem Modul: der Riegel ginge mitten hindurch
+            if abs(u[0] - v[0]) < 0.01 and abs(u[1] - v[1]) > 0.3 and not quer:
                 y = min(oben[u], oben[v]) if unten else max(oben[u], oben[v])
                 balken((u[0], y, u[1]), (v[0], y, v[1]), dick * 0.8, dick * 0.8)
 

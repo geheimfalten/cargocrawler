@@ -30,6 +30,7 @@ var look: Material
 var luft := 1.0              ## Kollision etwas kleiner als das Netz: sitzt genau in einer Oeffnung und darf nicht klemmen
 var vent := Vector3.ZERO     ## austretendes Gas (lokale Kraft)
 var _cs: Array[CollisionShape3D] = []
+var flink := INF             ## ab diesem Quadrat des Tempos springt es weiter als es dick ist: dann rechnet level.gd seinen Weg durchgehend
 var _exact: Shape3D          ## angeschnitten und noch befestigt: Kollision genau wie das Netz
 
 signal came_loose(l: Loot)
@@ -77,6 +78,9 @@ func _ready() -> void:
 		freeze = true
 		collision_layer = Player.LAYER_ITEM | Player.LAYER_WORLD
 		_shape()
+	set_physics_process(false)
+	if not freeze:
+		_aus_der_wand()
 
 
 func _exit_tree() -> void:
@@ -104,6 +108,88 @@ func loosen() -> void:
 		field.queue_free()
 		field = null
 	came_loose.emit(self)
+	_aus_der_wand()
+
+
+# --- Aus der Wand ------------------------------------------------------------------------------------------
+# Rahmen, Pulte und Bilder stecken mit der Rueckseite in der Wand. Frisch geloest wuerde die Physik sie auf dem kuerzesten Weg
+# hinausdruecken, auch zur falschen Seite. Deshalb gleiten sie erst in den Raum, und so lange stoert sie diese Wand nicht.
+
+const HERAUS := 0.8                  ## m/s
+var _wand: Wall
+var _wand_koerper: Array[PhysicsBody3D] = []
+var _wand_zeit := 0.0
+
+
+func _aus_der_wand() -> void:
+	var l := get_parent() as Level
+	if l == null or l.cutter == null or _wand: # waehrend des Aufbaus steht noch nicht alles
+		return
+	var p := _punkte()
+	if p.is_empty():
+		return
+	var mitte := global_transform * p[0]
+	for q in p:
+		mitte += (global_transform * q - mitte) / p.size()
+	var best := -INF
+	for w in l.walls:
+		if w.away or absf((w.inv * mitte).z) > size + 0.4:
+			continue
+		var tief := 0.0
+		for q in p:
+			var x := w.inv * (global_transform * q)
+			if x.z < 0.0 and x.z > -0.2 and _im_material(w, Vector2(x.x, x.y)):
+				tief = maxf(tief, minf(-x.z, x.z + 0.2))
+		if tief < 0.012:
+			continue
+		if not _wand_koerper.has(w.body):
+			_wand_koerper.push_back(w.body)
+			add_collision_exception_with(w.body)
+		var vorn := (w.inv * mitte).z # die Wand, vor der es am weitesten steht, zeigt den Weg hinaus
+		if vorn > best:
+			best = vorn
+			_wand = w
+	if _wand:
+		_wand_zeit = 1.2
+		set_physics_process(true)
+
+
+func _punkte() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for f in forms:
+		if f is ConvexPolygonShape3D:
+			out.append_array((f as ConvexPolygonShape3D).points)
+	return out
+
+
+static func _im_material(w: Wall, x: Vector2) -> bool:
+	for h in w.holes:
+		if Geometry2D.is_point_in_polygon(x, h):
+			return false
+	for r in w.rects:
+		if r.has_point(x):
+			return true
+	return false
+
+
+func _physics_process(dt: float) -> void:
+	_wand_zeit -= dt
+	var tief := 0.0
+	if is_instance_valid(_wand) and not freeze:
+		for q in _punkte():
+			tief = maxf(tief, -(_wand.inv * (global_transform * q)).z)
+	if tief < 0.004 or tief > 0.75 or _wand_zeit <= 0.0:
+		for b in _wand_koerper:
+			if is_instance_valid(b):
+				remove_collision_exception_with(b)
+		_wand_koerper.clear()
+		_wand = null
+		set_physics_process(false)
+		return
+	var n := _wand.xf.basis.z.normalized()
+	linear_velocity += n * maxf(0.0, HERAUS - linear_velocity.dot(n))
+	angular_velocity *= 0.8
+	sleeping = false
 
 
 ## Kollisionsformen eines Modells: eine Huelle, bei offenen Teilen mehrere.
@@ -158,6 +244,8 @@ func _shape() -> void:
 	var use := forms
 	if freeze and _exact:
 		use = [_exact]
+	var kante: AABB = mesh_i.mesh.get_aabb()
+	flink = pow(kante.get_shortest_axis_size() * Engine.physics_ticks_per_second * 0.25, 2.0)
 	for f in use:
 		var c := CollisionShape3D.new()
 		c.shape = f

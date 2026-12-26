@@ -65,7 +65,7 @@ func regel(wenn: String, ist: int, geraet: String, key: String, wert: int, zurue
 
 
 func _daneben(weg: Array) -> Array:
-	return weg.map(func(p: Vector3) -> Vector3: return p + Vector3(0, -0.07, 0))
+	return weg.map(func(p: Vector3) -> Vector3: return p + Vector3(0.05, -0.07, 0.05)) # auch neben senkrechten und laengs laufenden Stuecken
 
 
 func _stellen(name_: String, art: String, xf: Transform3D) -> void:

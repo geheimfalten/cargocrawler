@@ -88,6 +88,7 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	lose_frei()
 	_netz()
 	_folgen()
 	nach.nachher()
@@ -612,13 +613,14 @@ func _run(from: Vector3, to: Vector3, n: int, out: Vector3, slack := 1.13, r := 
 var _schellen := {}
 
 
-func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) -> Cable:
+## stecker: am ersten Punkt sitzt ein Stecker, der haelt das Kabel dort schon.
+func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028, stecker := false) -> Cable:
 	var c := Cable.strung(p, slack, out, r)
 	c.was_cut.connect(func(w: Vector3) -> void: cable_cut.emit(w))
 	add_child(c)
 	if not has_mesh("kabelschelle"):
 		return c
-	for k in p.size():
+	for k in range(int(stecker), p.size()):
 		var along := (p[mini(k + 1, p.size() - 1)] - p[maxi(k - 1, 0)]).normalized()
 		var x := (along - out * along.dot(out)).normalized()
 		if x == Vector3.ZERO: # Kabel laeuft hier in Richtung des Durchhangs
@@ -631,6 +633,7 @@ func _run_pts(p: PackedVector3Array, out: Vector3, slack := 1.13, r := 0.028) ->
 		m.mesh = load("res://assets/meshes/kabelschelle.res")
 		m.material_override = Look.variant(2.0)
 		m.transform = Transform3D(Basis(x, out, x.cross(out)), p[k])
+		m.set_meta("was", "schelle")
 		m.visibility_range_end = 22.0
 		add_child(m)
 	return c
@@ -661,7 +664,7 @@ func _cables() -> void:
 			for i in n:
 				p.push_back(a.lerp(b, float(i) / n))
 		p.push_back(q[1][-1])
-		var c := _run_pts(p, Vector3.DOWN, q[2], q[3])
+		var c := _run_pts(p, Vector3.DOWN, q[2], q[3], q.size() < 5)
 		if q.size() < 5 and has_mesh("wr_stecker"): # Stecker am Verteiler
 			var s := _static("wr_stecker", (q[1][0] as Vector3) + (q[1][1] - q[1][0]).normalized() * 0.1, Vector3.ZERO, 1.0, false)
 			s.basis = Basis.looking_at((q[1][1] - q[1][0]).normalized(), Vector3.RIGHT if absf((q[1][1] - q[1][0]).normalized().x) < 0.9 else Vector3.UP)
@@ -975,6 +978,7 @@ func _flickzeug(at: Vector3) -> void:
 func drop_item(d: Dictionary, at: Vector3) -> Loot:
 	var l := Loot.make(d.id, d.name, d.gewicht, int(d.wert), d.beschreibung)
 	l.position = at
+	l.set_meta("ramsch", true)
 	l.rotation = Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU
 	l.linear_velocity = Vector3(rng.randf() - 0.5, rng.randf() - 0.5, rng.randf() - 0.5) * 0.09
 	l.angular_velocity = Vector3(rng.randf() - 0.5, rng.randf() - 0.5, rng.randf() - 0.5) * 0.5
@@ -1182,6 +1186,9 @@ func _physics_process(dt: float) -> void:
 			continue
 		if l.sleeping and (_tick + l.get_index()) % 30 != 0:
 			continue
+		var schnell := l.linear_velocity.length_squared() > l.flink
+		if schnell != l.continuous_cd: # duenne, schnelle Stuecke rutschten sonst durch Waende. Fuer alle waere es zu teuer
+			l.continuous_cd = schnell
 		var a := Forces.accel_at(l.global_position)
 		if a.length_squared() > 0.01:
 			l.apply_central_force(a * l.mass)

@@ -26,3 +26,23 @@ Stand: 26.12.2026.
 Neue Modelle prüfen: `tools/strahlformen.gd` listet Dreieckszahl, fehlende Formen und offene Kanten.
 
 **Noch nicht im Spiel geprüft:** Gemessen ist die Funktion einzeln an einem Triebwerk: Dort lag die alte Hülle bis zu 0,68 m vor dem Netz, jetzt liegt der Treffer genau darauf. Bildrate und Spielgefühl beim Schneiden sind offen.
+
+## Trümmer und Wände
+
+Stand: 26.12.2026, gemessen mit `tools/truemmerprobe.gd` (schneiden, lösen, mit 7 m/s anstoßen, 2,5 s verfolgen). Nicht von Hand gespielt.
+
+| | vorher | jetzt |
+|---|---|---|
+| Wrack: Stücke, die durch eine Wand fliegen | 12 von 149 | 0 von 149 |
+
+- **Dünne, schnelle Stücke:** Ein 3 cm dicker Splitter springt bei 7 m/s je Rechenschritt 12 cm weit und übersprang die Wand. `flink` in `world/loot.gd` sagt je Teil, ab welchem Tempo das droht, dann rechnet Godot seinen Weg durchgehend. Für alle Teile dauerhaft wäre es zu teuer.
+- **Teile, die in der Wand stecken** (Rahmen, Pulte, Bilder): Frisch gelöst gleiten sie zuerst in den Raum (`_aus_der_wand`). Sonst drückte die Physik sie auch zur falschen Seite hinaus.
+- **Rest:** Wo Teile ineinander gebaut sind, etwa Hüllenfeld an Hüllenfeld, liegen sie nach dem Lösen noch 3 bis 5 cm übereinander. Teile, die um ein anderes herum gebaut sind (Andockkragen um die Kapsel), kommen nur mit ihm frei.
+
+## Doppeltes und Verstecktes
+
+`bash tools/kartenpruefung.sh [ort ...]` prüft jeden Ort und den Orbit: gleiche Teile am gleichen Platz (DOPPELT), Teile, die zu mindestens einem Drittel in anderen stecken (INNEN), und Sichtbares, das der Schneider nicht kennt (FREMD).
+
+- **Behoben:** Schellen in Steckern, Riegel quer durch den Reaktor, doppelte Halter am Containerträger, Kappen im Bugpanzer, Tankböcke im Tankgestell, übereinanderliegende Strom- und Datenleitungen, Lampen im Kran und im Fels, Kleinkram und Orbitbeute im Inneren massiver Teile.
+- **Gewollt:** Rohr- und Kabelenden stecken im Gerät, Durchführungen in der Wand, Kragen über den Hüllenfeldern, der Klemmspant im Fels.
+- **FREMD** nennt nur noch Bildschirme, Preisschilder, Leuchtbilder und Fernbilder. Bildschirme verschwinden mit ihrem Gerät.

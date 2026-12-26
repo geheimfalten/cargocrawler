@@ -95,7 +95,7 @@ for k, (x, y) in enumerate(((3.4, 2.6), (-3.4, 2.6), (3.4, -2.6), (-3.4, -2.6)),
     if y > 0: l(("sprit", 0.1), "t_heck", "t_" + ("stb" if x > 0 else "bb"), (X, 0.0, 1.6), (x, 0.0, 1.6))
     l(("sprit", 0.1), "t_" + ("stb" if x > 0 else "bb"), "tw%d" % k, (x, 0.0, 1.6), (x, y, 1.6), (x, y, 0.1))
 
-aussen = [["f_schubgeruest", 0, 0, 2.5, 0, 0, 0], ["f_bugpanzer", 0, -0.8, 69.0, 0, 0, 0],
+aussen = [["f_schubgeruest", 0, 0, 2.5, 0, 0, 0], ["f_bugpanzer", 0, -0.8, 69.27, 0, 0, 0],
           ["f_kuehlflaeche", -3.25, 6.3, 13.0, 0, 0, 0], ["f_kuehlflaeche", -3.25, 6.3, 22.6, 0, 0, 0], ["f_kuehlflaeche", 3.25, 6.3, 13.0, 0, 0, 0], ["f_kuehlflaeche", 3.25, 6.3, 22.6, 0, 0, 0],
           ["f_aufbau", -3.4, 6.9, 35.4, 0, 0, 0], ["f_mast", -3.4, 11.3, 32.0, 0, 0, 0], ["c_antennenreihe", -4.8, 8.6, 37.0, 0, -90, 0],
           ["f_andockkragen", -3.2, 6.3, 47.0, 0, 0, 0], ["f_torrahmen", -8.05, 0, 32.5, 0, 90, 0],
