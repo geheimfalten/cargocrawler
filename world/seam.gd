@@ -5,8 +5,8 @@ extends MultiMeshInstance3D
 const N := 700
 var _at := 0
 var _on: Array = []       ## [Koerper, lokale Lage] fuer Spuren auf beweglichen Teilen
-var _last := Vector3.INF
-var _body: Object
+var _last := [Vector3.INF, Vector3.INF] ## Spur vorn, Spur hinten
+var _body := [null, null]
 var level: Level
 
 
@@ -30,10 +30,11 @@ func _ready() -> void:
 
 
 func lift() -> void:
-	_last = Vector3.INF
+	_last = [Vector3.INF, Vector3.INF]
 
 
-func trace(p: Vector3, n: Vector3, body: Object) -> void:
+## seite 1: Austritt auf der Rueckseite
+func trace(p: Vector3, n: Vector3, body: Object, seite := 0) -> void:
 	if body is StaticBody3D: # aufgesetzte Felder und Wellblech stehen vor oder hinter der Wandebene
 		for w in level.walls:
 			if w.body == body:
@@ -42,20 +43,21 @@ func trace(p: Vector3, n: Vector3, body: Object) -> void:
 					p += w.xf.basis.z * w.height(Vector2(q.x, q.y))
 					n = w.xf.basis.z
 					break
-	if _last != Vector3.INF and body == _body and _last.distance_to(p) < 0.6:
-		var d := p - _last
+	var davor: Vector3 = _last[seite]
+	if davor != Vector3.INF and body == _body[seite] and davor.distance_to(p) < 0.6:
+		var d := p - davor
 		var l := d.length()
 		if l < 0.01:
 			return
 		var x := d / l
 		var z := (n - x * n.dot(x)).normalized()
-		var xf := Transform3D(Basis(x * (l + 0.008), z.cross(x) * 0.016, z * 0.008), (p + _last) * 0.5)
+		var xf := Transform3D(Basis(x * (l + 0.008), z.cross(x) * 0.016, z * 0.008), (p + davor) * 0.5)
 		multimesh.set_instance_transform(_at, xf)
 		multimesh.set_instance_custom_data(_at, Color(Time.get_ticks_msec() / 1000.0, 0, 0, 0))
 		_on[_at] = [body, (body as Node3D).global_transform.affine_inverse() * xf] if body is Loot else null
 		_at = (_at + 1) % N
-	_last = p
-	_body = body
+	_last[seite] = p
+	_body[seite] = body
 
 
 func _process(_dt: float) -> void:

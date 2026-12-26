@@ -2,9 +2,9 @@ extends Seam
 ## Gluehspur, die auch an bewegten Ruempfen haengen bleibt.
 
 
-func trace(p: Vector3, n: Vector3, body: Object) -> void:
+func trace(p: Vector3, n: Vector3, body: Object, seite := 0) -> void:
 	var k := _at
-	super(p, n, body)
+	super(p, n, body, seite)
 	if _at != k and body is AnimatableBody3D:
 		_on[k] = [body, (body as Node3D).global_transform.affine_inverse() * multimesh.get_instance_transform(k)]
 

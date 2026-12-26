@@ -77,7 +77,7 @@ func fall(q: Array) -> void:
 	await physics_frame
 	var los := t.running
 	if ziele.size() and los:
-		print("     getroffen beim Loslassen: ", t._wer.map(func(x: Variant) -> String: return x.title if x is Loot else (str(x.name) if x else "-")), " Lage der Teile ", ziele.map(func(l: Loot) -> String: return "%s v %.1f" % [(l.global_position - m.p.com).snapped(Vector3.ONE * 0.01), l.linear_velocity.length()]), " Ende ", (t._ende[0] - m.p.com).snapped(Vector3.ONE * 0.01), (t._ende[-1] - m.p.com).snapped(Vector3.ONE * 0.01), " Auge ", (t._apex - m.p.com).snapped(Vector3.ONE * 0.01), " Mass ", ziele[0].mesh_i.mesh.get_aabb().size)
+		print("     getroffen beim Loslassen: ", t._wer.map(func(x: Variant) -> String: return x.title if x is Loot else (str(x.name) if x else "-")), " Lage der Teile ", ziele.map(func(l: Loot) -> String: return "%s v %.1f" % [(l.global_position - m.p.com).snapped(Vector3.ONE * 0.01), l.linear_velocity.length()]), " Ende ", (t._ende[0] - m.p.com).snapped(Vector3.ONE * 0.01), (t._ende[-1] - m.p.com).snapped(Vector3.ONE * 0.01), " Auge ", (t._von[0] - m.p.com).snapped(Vector3.ONE * 0.01), " Mass ", ziele[0].mesh_i.mesh.get_aabb().size)
 	var strich := [] # Punkte auf der Zeichenebene
 	var neben := 0.0
 	var k_ende := 0

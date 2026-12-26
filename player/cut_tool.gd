@@ -8,7 +8,7 @@ extends RefCounted
 enum { FREE, SWORD, RECT, CIRCLE }
 const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
-const SLASH := 0.15           ## m pro Tick: Schwerthieb
+const SLASH := 0.07           ## m pro Tick: Schwerthieb, langsam genug, dass man den Strahl fahren sieht
 const REACH := 2.9            ## so weit kommt der Strahl von der Schulter aus
 const DEEP := 3.5             ## weiter wird die Dicke nicht gemessen. Muss ueber der groessten Schnitttiefe liegen (Ausruestung.schneidtiefe)
 
@@ -38,11 +38,12 @@ var _b := Vector2.ZERO
 var _angle := 0.0
 var _spent := false
 # Die Bahn steht beim Loslassen fest, in Weltkoordinaten dieses Augenblicks. Wohin ein Teil seitdem getrieben ist, weiss der Cutter
-var _apex := Vector3.ZERO     ## fester Ausgangspunkt des Strahls
+var _von := PackedVector3Array() ## Ausgangspunkt des Strahls: bei Rechteck und Kreis immer derselbe
 var _ebene := PackedVector3Array() ## Punkte auf der Zeichenebene
 var _flaeche := PackedVector3Array() ## was der Strahl dort zuerst trifft, dahin zeigt die Pfote
 var _ende := PackedVector3Array() ## so weit reicht er
 var _wer: Array = []          ## getroffener Koerper oder null
+var _kamera := Vector3.ZERO
 var _such := 0.6              ## so weit hinter der Zeichenebene wird noch Flaeche gesucht
 var _nah: Array[Wall] = []    ## Waende rund um die Form
 var _rahmen: Array[Wall] = [] ## Waende, die durch muessen, damit das Stueck frei ist
@@ -75,6 +76,7 @@ func cancel() -> void:
 ## Ein Tick. o, view: Kamera; down: Schneidtaste; roll: Q und E drehen das Rechteck.
 func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 	_tick += 1
+	_kamera = o
 	if running:
 		_run()
 		return
@@ -240,6 +242,8 @@ static func _dense(q: PackedVector2Array, gap: float) -> PackedVector2Array:
 
 
 func _eye() -> Vector3:
+	if mode == SWORD: # Der Hieb liegt genau in der Ebene, in der man ihn sieht. Von der Pfote aus wuerde er zum Ziel hin breiter, je naeher man steht
+		return _kamera
 	var s := p.limbs[1].shoulder()
 	var x := _base() * _f
 	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
@@ -247,6 +251,14 @@ func _eye() -> Vector3:
 	# In der Enge zieht er den Arm ein. Dicht vor einer grossen Form traefe der Strahl die Raender sonst zu flach.
 	var platz := s.distance_to(mitte) - maxf(0.1, _a.distance_to(_b) * (0.8 if mode == CIRCLE else 0.45))
 	return s + d * clampf(platz, 0.0, p.reach_to(s, d))
+
+
+## Hier beginnt der Strahl auf seiner Linie vom Auge zum Ziel. Beim Schwert erst vor dem Marder, nicht schon an der Kamera.
+func _start(eye: Vector3, at: Vector3) -> Vector3:
+	if mode != SWORD:
+		return eye
+	var vor := maxf(p.limbs[1].shoulder().distance_to(at) - 0.25, 0.15)
+	return at + (eye - at).limit_length(vor)
 
 
 ## Weg je Meter Tiefe: schraeg zur Zeichenebene ist er laenger als die Tiefe. Ganz flach gilt eine Grenze.
@@ -281,16 +293,16 @@ func _look(genau := true) -> void:
 	if _a.distance_to(_b) < 0.03:
 		return
 	var x := _base() * _f
-	var eye := _eye()
+	var auge := _eye()
 	var q := outline()
 	var near := false
 	var sum := 0.0
 	if genau:
-		_umgebung(x, eye, q)
+		_umgebung(x, auge, q)
 	_runde = (_runde + 1) % 4
 	for k in 4:
 		if genau or k == _runde:
-			_rand_need[k] = _randtiefe(x, eye, q, k)
+			_rand_need[k] = _randtiefe(x, auge, q, k)
 		need = maxf(need, _rand_need[k])
 	for k in q.size() - 1:
 		sum += q[k].distance_to(q[k + 1])
@@ -298,6 +310,7 @@ func _look(genau := true) -> void:
 	var punkte := _dense(q, maxf(0.05, sum / 40.0))
 	for v in punkte:
 		var at := x * Vector3(v.x, v.y, 0)
+		var eye := _start(auge, at)
 		var d := (at - eye).normalized()
 		var far := at.distance_to(p.limbs[1].shoulder()) > REACH
 		too_far = too_far or far
@@ -309,13 +322,14 @@ func _look(genau := true) -> void:
 			leer += 1.0 / punkte.size()
 			preview.push_back([at, true])
 			continue
-		var t := maxf((_reicht(eye, d, h, hin + p.beam_depth * schraeg) - hin) / schraeg, 0.05)
+		var ab := maxf(hin, eye.distance_to(h.position)) # die Tiefe zaehlt ab der Flaeche, liegt sie weiter hinten als die Zeichnung
+		var t := maxf((_reicht(eye, d, h, ab + p.beam_depth * schraeg) - ab) / schraeg, 0.05)
 		if t > Ausruestung.schneidtiefe(): # tiefer stellt das Mausrad nicht
 			t = DEEP
 		need = maxf(need, t)
 		if danger == "":
-			danger = scanner.warn(h.position, at + d * p.beam_depth * schraeg, h.collider)
-		preview.push_back([h.position + h.normal * 0.004, t <= p.beam_depth])
+			danger = scanner.warn(h.position, eye + d * (ab + p.beam_depth * schraeg), h.collider)
+		preview.push_back([h.position + h.normal * 0.004, t <= p.beam_depth and not (far and mode == SWORD)])
 	if mode == SWORD: # Enden duerfen ins Leere gehen
 		too_far = not near
 
@@ -380,7 +394,7 @@ func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> 
 		var d := (at - eye).normalized()
 		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if not h.is_empty():
-			var t := (_tief(eye, d, h) + eye.distance_to(h.position) - eye.distance_to(at)) / _schraeg(x, eye, at)
+			var t := (_tief(eye, d, h) + eye.distance_to(h.position) - maxf(eye.distance_to(at), eye.distance_to(h.position))) / _schraeg(x, eye, at)
 			tief = maxf(tief, t if t <= Ausruestung.schneidtiefe() else DEEP)
 	return tief
 
@@ -457,20 +471,31 @@ func _release() -> void:
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
 	var x := _base() * _f
-	_apex = _eye()
+	var auge := _eye()
+	_von.clear()
 	_ebene.clear()
 	_flaeche.clear()
 	_ende.clear()
 	_wer.clear()
 	for v in _path:
 		var at := x * Vector3(v.x, v.y, 0)
-		var d := (at - _apex).normalized()
-		var ende := at + d * p.beam_depth * _schraeg(x, _apex, at)
-		var h := _ray(_apex, d, _apex.distance_to(ende))
+		if mode == SWORD and at.distance_to(p.limbs[1].shoulder()) > REACH: # im Laufen bleibt der Anfang zurueck: laenger als der Arm reicht wird der Hieb nie
+			continue
+		var von := _start(auge, at)
+		var d := (at - von).normalized()
+		var tief := p.beam_depth * _schraeg(x, von, at)
+		var h := _ray(von, d, von.distance_to(at) + maxf(_such, tief))
+		var ende := von + d * (maxf(von.distance_to(at), von.distance_to(h.position) if not h.is_empty() else 0.0) + tief)
+		_von.push_back(von)
 		_ebene.push_back(at)
 		_ende.push_back(ende)
 		_flaeche.push_back(h.position if not h.is_empty() else at)
 		_wer.push_back(h.get("collider"))
+	if _ebene.is_empty():
+		note = "Zu weit weg: näher heran"
+		cancel()
+		_spent = false
+		return
 	cutter.mitlaufen()
 	_k = -14 # der Arm geht erst in Stellung
 	drawing = false
@@ -493,19 +518,23 @@ func _run() -> void:
 	p.aim_point = x * _flaeche[i]
 	p.aim_lock = false
 	if _k >= 0:
-		var von := x * _apex
+		var von := x * _von[i]
 		var nach := x * _ende[i]
 		var h := _ray(von, (nach - von).normalized(), von.distance_to(nach))
-		cutter.beam(_apex, _ende[i], _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
+		p.beam_ziel = nach
+		cutter.beam(_von[i], _ende[i], _k > 0, p.held, 1.0 / Engine.physics_ticks_per_second)
 		if h.is_empty():
 			cutter.seam.lift()
 		else:
 			cutter.seam.trace(h.position, h.normal, h.collider)
+			var r := _ray(nach, (von - nach).normalized(), von.distance_to(nach)) # wo er hinten wieder austritt, glueht es auch
+			if not r.is_empty() and r.collider == h.collider and (r.position as Vector3).distance_to(h.position) > 0.02:
+				cutter.seam.trace(r.position, r.normal, r.collider, 1)
 			if _k % 3 == 0:
 				Fx.sparks(h.position, h.normal)
 	_k += 1
-	done = clampf(float(_k) / _path.size(), 0.0, 1.0)
-	if _k >= _path.size():
+	done = clampf(float(_k) / _ebene.size(), 0.0, 1.0)
+	if _k >= _ebene.size():
 		_end(false)
 
 
@@ -519,6 +548,7 @@ func _wohin(n: Variant) -> Transform3D:
 func _end(broken: bool) -> void:
 	running = false
 	cutter.mitlauf_ende()
+	p.beam_ziel = Vector3.INF
 	_spent = true
 	_has = false
 	preview = []

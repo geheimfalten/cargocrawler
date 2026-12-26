@@ -118,6 +118,7 @@ var beam_hit := false
 var beam_depth := 0.5         ## so weit schneidet der Strahl hinter der getroffenen Flaeche weiter
 var aim_lock := false         ## auf eine Halterung gerastet: Strahl endet knapp dahinter
 var beam_on := false
+var beam_ziel := Vector3.INF  ## eine Schnittform faehrt: genau bis hierhin reicht der Strahl
 var beam_n := Vector3.UP
 var beam_body: Object
 var tail: PackedVector3Array = []
@@ -1222,7 +1223,8 @@ func _beam() -> void:
 	var d := (aim_point - s).normalized()
 	var arm := reach_to(s, d)
 	var spitze := 0.08 * l.g
-	l.foot = l.foot.lerp(s + d * (arm - spitze), 0.4)
+	var form := beam_ziel != Vector3.INF
+	l.foot = l.foot.lerp(s + d * (arm - spitze), 0.8 if form else 0.4)
 	l.normal = chest.global_basis.y
 	l.foot_v = vel
 	beam_from = l.foot + d * spitze
@@ -1238,6 +1240,9 @@ func _beam() -> void:
 	beam_to = h.position + d * beam_depth if beam_hit else beam_from + d * 2.0
 	if aim_lock:
 		beam_to = aim_point + d * 0.08
+	if form: # brennt, solange die Form faehrt, auch wenn die Pfote dem schnellen Hieb kaum nachkommt
+		beam_on = true
+		beam_to = beam_ziel
 	_push_all(-d * 0.12)
 
 
