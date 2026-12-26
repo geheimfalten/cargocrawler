@@ -244,6 +244,7 @@ static func _pilotensitz(k: MeshKit) -> void:
 		feder.push_back(Vector3(109 * cos(a), 79 + i * 2.75, 26 + 109 * sin(a)))
 	_rohr(k, OCKER, feder, 12, 7, 0.57)
 	_zylinder(k, EISEN, Vector3(0, 312, 26), Vector3.UP, 148, 32, 16, 4)
+	_kasten(k, STAHL, Vector3(0, 332, 26), Vector3(346, 24, 76), 3)
 	for x: float in [-188, 188]:
 		for z: float in [-152, 204]:
 			_schraube(k, Vector3(x, 36, z), Vector3.UP, 13)

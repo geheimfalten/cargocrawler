@@ -450,7 +450,7 @@ static func _scheinwerfer(k: MeshKit) -> void:
 	k.push(Vector3(0, 0.139, 0)).ellipsoid(Vector3(0.219, 0.045, 0.219), 20, 8).pop()
 	k.mat(STAHL, 0.74, 0.41)
 	for x: float in [-0.094, 0.094]:
-		k.box(Vector3(0.013, 0.017, 0.463), 0.003, Vector3(x, 0.205, 0))
+		k.box(Vector3(0.013, 0.025, 0.463), 0.003, Vector3(x, 0.201, 0))
 	k.pop()
 	k.pop()
 
@@ -492,6 +492,15 @@ static func _dach(k: MeshKit) -> void:
 		k.box(Vector3(0.025, 0.107, 0.029), 0.004,
 			Vector3((i - 2) * 0.097, -0.004, -0.498))
 	k.pop()
+
+	# Querlasche der Bugplatten, Laengskonsolen und Querjoch der Kuehler.
+	k.mat(EISEN, 0.68, 0.49)
+	k.push(Vector3(-0.061, 1.445, -2.184), Vector3(-25, 0, 0))
+	k.box(Vector3(0.089, 0.038, 0.154), 0.004)
+	k.pop()
+	k.box(Vector3(0.068, 0.032, 0.114), 0.004, Vector3(0.23, 1.99, -0.565))
+	k.box(Vector3(0.068, 0.028, 0.245), 0.004, Vector3(0.23, 2.007, 0.9745))
+	k.box(Vector3(0.27, 0.086, 0.174), 0.012, Vector3(0, 1.81, 1.674))
 
 	# Flacher Wartungsdeckel mit verriegeltem Buegel.
 	k.mat(DUNKEL, 0.63, 0.55)
@@ -575,6 +584,16 @@ static func _flanke(k: MeshKit, s: float) -> void:
 		Vector3(0.971, 0.283, 0.129)
 	]), 0.025, 8)
 	k.pop()
+
+	# Fensterstreben und Konsolen zu den beiden Gondeln.
+	k.mat(EISEN, 0.66, 0.46)
+	for y: float in [0.19, 0.68]:
+		k.box(Vector3(0.038, 0.084, 0.256), 0.005,
+			Vector3(s * 1.99, y, -1.554))
+	k.box(Vector3(0.064, 0.652, 0.128), 0.008,
+		Vector3(s * 1.954, -0.6805, -1.19))
+	k.box(Vector3(0.046, 0.046, 0.097), 0.005,
+		Vector3(s * 1.96, -0.158, 1.1065))
 
 	# Seitliche Scheibe auf der abgeschraegten Cockpitschulter.
 	k.push(Vector3(s * 1.82, 0.435, -2.204), Vector3(0, s * 109.0, 0))
@@ -705,6 +724,10 @@ static func _unterseite(k: MeshKit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.mat(ORANGE, 0.48, 0.53)
 		k.box(Vector3(0.167, 0.18, 3.615), 0.034, Vector3(s * 0.86, -1.472, -0.19))
+		k.mat(EISEN, 0.68, 0.49)
+		for z: float in [-1.32, -0.19, 0.94]:
+			k.box(Vector3(0.111, 0.036, 0.094), 0.005,
+				Vector3(s * 0.9935, -1.502, z))
 		k.mat(STAHL, 0.78, 0.42)
 		k.tube(PackedVector3Array([
 			Vector3(s * 1.105, -1.119, -2.263),

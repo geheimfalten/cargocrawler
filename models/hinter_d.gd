@@ -398,7 +398,12 @@ static func _aschenbecher(k: MeshKit) -> void:
 	k.mat(Color("6d665e"), 0.48, 0.77)
 	for y: float in [-10.0, 1.0]:
 		k.push(Vector3(0, y, 0))
-		k.cyl(60.7, 3, 24, 0.4)
+		k.lathe(PackedVector2Array([
+			Vector2(55, -1.5), Vector2(60.3, -1.5),
+			Vector2(60.7, -1.1), Vector2(60.7, 1.1),
+			Vector2(60.3, 1.5), Vector2(55, 1.5),
+			Vector2(55, -1.5)
+		]), 24)
 		k.pop()
 	k.mat(Color("8a9096"), 0.76, 0.55)
 	for i: int in 3:
@@ -417,7 +422,7 @@ static func _aschenbecher(k: MeshKit) -> void:
 	k.cyl(48, 2, 22, 0.4)
 	k.pop()
 	# Das abmontierte Verbotsschild liegt schräg auf dem Schalenboden.
-	k.push(Vector3(-2, -13, 2), Vector3(-90, -17, 0))
+	k.push(Vector3(-2, -15.5, 2), Vector3(-90, -17, 0))
 	k.mat(Color("d5d0ba"), 0.31, 0.75)
 	_platte(k, Vector3.ZERO, 71, 43, 3, 4, 0.6)
 	k.mat(Color("9e4138"), 0.14, 0.78)

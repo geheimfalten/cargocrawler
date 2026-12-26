@@ -814,12 +814,12 @@ static func _steg(k: MeshKit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.box(Vector3(0.117, 0.156, 4.0), 0.012, Vector3(s * 0.5415, -0.472, 0))
 		k.mat(DUNKEL, 0.67, 0.53)
-		k.box(Vector3(0.152, 0.045, 3.98), 0.005, Vector3(s * 0.524, -0.5275, 0))
+		k.box(Vector3(0.148, 0.041, 3.98), 0.005, Vector3(s * 0.522, -0.5255, 0))
 		k.mat(STAHL, 0.72, 0.48)
 
 	for z: float in [-1.9375, -1.0, 0.0, 1.0, 1.9375]:
 		k.mat(STAHL, 0.7, 0.49)
-		k.box(Vector3(1.115, 0.105, 0.125), 0.008, Vector3(0, -0.462, z))
+		k.box(Vector3(1.115, 0.105, 0.117), 0.008, Vector3(0, -0.462, z))
 
 	# Tragstaebe und eingeschweisste Querriegel mit echten offenen Feldern.
 	k.mat(EISEN, 0.77, 0.48)
@@ -892,4 +892,4 @@ static func _steg(k: MeshKit) -> void:
 			k.mat(ORANGE, 0.51, 0.5)
 			_zyl(k, Vector3(x, 0.39, z), Vector3.UP, 0.047, 0.144, 12, 0.004)
 			k.mat(GUMMI, 0.12, 0.77)
-			_zyl(k, Vector3(x, 0.51, z), Vector3.BACK, 0.04, 0.142, 12, 0.004)
+			_zyl(k, Vector3(x, 0.51, z), Vector3.BACK, 0.041, 0.142, 12, 0.004)

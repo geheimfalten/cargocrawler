@@ -1282,8 +1282,8 @@ static func _kanister(k: MeshKit, p: Vector3, c: Color, typ: int) -> void:
 	for s: float in [-1.0, 1.0]:
 		_b(k, c, Vector3(s * 0.245, 0.106, 0),
 			Vector3(0.037, 0.203, 0.362), 0.008, 0.03)
-		_b(k, c, Vector3(0, 0.105, s * 0.165),
-			Vector3(0.494, 0.199, 0.037), 0.007, 0.03)
+		_b(k, c, Vector3(0, 0.1025, s * 0.165),
+			Vector3(0.494, 0.204, 0.037), 0.007, 0.03)
 		_b(k, c, Vector3(s * 0.15, 0.112, -0.181),
 			Vector3(0.039, 0.146, 0.026), 0.005, 0.03)
 	_b(k, Color("473729"), Vector3(0, 0.106, 0),
@@ -1315,10 +1315,14 @@ static func _pflanzregal(k: MeshKit) -> void:
 	k.pop()
 
 	for s: float in [-1.0, 1.0]:
-		_winkel(k, Vector3(s * 0.964, 0, 0.247),
-			2.168, s, EISEN, 0.091)
-		_winkel(k, Vector3(s * 1.018, -0.019, -0.19),
-			2.104, s, GRUND, 0.074)
+		_b(k, EISEN, Vector3(s * 0.964, 0, 0.247),
+			Vector3(0.091, 2.168, 0.028), 0.003)
+		_b(k, EISEN, Vector3(s * 0.9915, 0, 0.21515),
+			Vector3(0.028, 2.162, 0.091), 0.003)
+		_b(k, GRUND, Vector3(s * 1.018, -0.019, -0.19),
+			Vector3(0.074, 2.104, 0.028), 0.003)
+		_b(k, GRUND, Vector3(s * 1.037, -0.019, -0.2159),
+			Vector3(0.028, 2.098, 0.074), 0.003)
 		for y: float in [-1.021, -0.351, 0.319, 0.995]:
 			_b(k, STAHL, Vector3(s * 0.982, y, 0.025),
 				Vector3(0.094, 0.058, 0.461), 0.004)

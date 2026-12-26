@@ -4,6 +4,16 @@ Stand: 26.12.2026. 596 Modelle, jedes in fünf Richtungen mit dem Schneider des 
 
 **Neu messen:** `tools/modellnaht.gd -- [0/3] [Modell ...]` schneidet, `python tools/modellnaht.py` wertet aus.
 
+## Korrigiert am 26.12.2026
+
+36 Modelle, Korrekturen von Codex, danach neu gebacken und nachgemessen. Vorher-nachher-Bilder: `docs/vergleich/`.
+
+- **Schwebende Teile:** Von den 77 Modellen unten schweben nur noch `namensschild` und `hk_ring`, beide mit Absicht. Zuletzt behoben: `rohr_innen`, `rohr_steig_l/r`, `truemmer_3`, `s_pilotensitz`, `werkbank`, `c_kabelkasten`, die Schlepper- und Kreuzteile, Fahrwerk und Trommel des Frachters.
+- **Deckungsgleiche Flächen:** flimmernde Flächen in 14 Modellen auf höchstens 0,1 % gesenkt. Kleine Reste: `dock_kapsel` 0,6 %, `werkbank` 0,5 %. Offen bleiben `x_frachter_maschine` und die `x_kreuz`-Teile: gleiche Farbe, gleiche Richtung, kein sichtbares Flimmern.
+- **Doppelte Wände:** `dock_kapsel` hat jetzt einen festen Kern, `h_aschenbecher` keine Zwischenböden mehr.
+
+Die Tabellen darunter zeigen den Stand davor.
+
 ## Stücke, die trotz Luft zusammenhingen
 
 Vorher 1295 Stellen in 237 Modellen, mit der Berührungsprüfung (`world/brocken.gd`) noch 8 in 6. „Anteil“ ist die Länge des größten falsch verbundenen Stücks gemessen am ganzen Modell.

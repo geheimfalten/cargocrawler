@@ -148,7 +148,7 @@ static func _containergestell(k: MeshKit) -> void:
 			_b(k, GRUEN, Vector3(s * 1.39, 0, t * 0.79), Vector3(0.18, 1.68, 0.18), 0.022)
 			for y: float in [-0.79, 0.79]:
 				_b(k, EISEN, Vector3(s * 1.39, y, t * 0.79), Vector3(0.22, 0.22, 0.22), 0.022)
-				_b(k, STAHL, Vector3(s * 1.39, y, t * 0.79), Vector3(0.18, 0.235, 0.15), 0.012) if false else _b(k, STAHL, Vector3(s * 1.39, y, t * 0.79), Vector3(0.19, 0.19, 0.215), 0.012)
+				_b(k, STAHL, Vector3(s * 1.39, y, t * 0.79), Vector3(0.19, 0.182, 0.215), 0.012)
 			_b(k, GRUEN, Vector3(0, s * 0.81, t * 0.79), Vector3(2.68, 0.15, 0.15), 0.016)
 			_b(k, STAHL, Vector3(s * 1.39, t * 0.81, 0), Vector3(0.16, 0.15, 1.5), 0.013)
 
@@ -156,7 +156,7 @@ static func _containergestell(k: MeshKit) -> void:
 		_rod(k, HELL, Vector3(s * 1.4, -0.68, -0.73), Vector3(s * 1.4, 0.69, 0.73), 0.034, 10)
 		_rod(k, EISEN, Vector3(s * 1.4, 0.68, -0.73), Vector3(s * 1.4, -0.69, 0.73), 0.026, 10)
 		_c(k, GELB, Vector3(s * 1.4, 0, 0), R, 0.069, 0.094, 12)
-		_b(k, EISEN, Vector3(s * 1.255, -0.702, 0), Vector3(0.11, 0.155, 1.61), 0.012)
+		_b(k, EISEN, Vector3(s * 1.2555, -0.702, 0), Vector3(0.119, 0.155, 1.61), 0.012)
 		_b(k, HELL, Vector3(s * 1.226, 0, 0.681), Vector3(0.052, 1.28, 0.162), 0.01)
 		_b(k, GRUEN_H, Vector3(s * 1.31, 0, 0.73), Vector3(0.16, 1.32, 0.09), 0.008)
 		for y: float in [-0.64, 0.64]:
@@ -165,7 +165,7 @@ static func _containergestell(k: MeshKit) -> void:
 			_b(k, ORANGE, Vector3(s * 1.253, y, -0.658), Vector3(0.106, 0.26, 0.245), 0.018)
 			var sy := signf(y)
 			_b(k, ORANGE, Vector3(s * 1.15, sy * 0.649, -0.654), Vector3(0.24, 0.098, 0.218), 0.016)
-			_b(k, GUMMI, Vector3(s * 1.147, sy * 0.613, -0.65), Vector3(0.193, 0.026, 0.18), 0.004)
+			_b(k, GUMMI, Vector3(s * 1.147, sy * 0.612, -0.65), Vector3(0.193, 0.026, 0.18), 0.004)
 			_c(k, EISEN, Vector3(s * 1.28, y, -0.797), F, 0.058, 0.064, 12)
 			_bolt(k, Vector3(s * 1.28, y, -0.829), F, 0.026)
 			_b(k, CREME, Vector3(s * 1.397, y * 0.59, -0.883), Vector3(0.115, 0.039, 0.012), 0.002)
@@ -176,7 +176,7 @@ static func _containergestell(k: MeshKit) -> void:
 		_rod(k, EISEN, Vector3(-1.28, -0.665, z), Vector3(1.28, -0.665, z), 0.032, 10)
 		for s: float in [-1.0, 1.0]:
 			_c(k, STAHL if i != 4 else GRUEN_H, Vector3(s * 0.62, -0.665, z), R, 0.065, 1.13, 12, 0.005)
-			_c(k, GUMMI, Vector3(s * 1.115, -0.665, z), R, 0.065, 0.081, 12, 0.003)
+			_c(k, GUMMI, Vector3(s * 1.115, -0.665, z), R, 0.066, 0.081, 12, 0.003)
 
 	_b(k, EISEN, Vector3(0, -0.745, 0), Vector3(0.105, 0.12, 1.52), 0.008)
 	_b(k, GRUEN, Vector3(0, 0.682, 0.705), Vector3(2.55, 0.13, 0.17), 0.012)
@@ -776,7 +776,7 @@ static func _klappladen(k: MeshKit) -> void:
 	# Wandseitige Schienen und geschraubte Konsolen.
 	for s: float in [-1.0, 1.0]:
 		var x := s * 1.427
-		_b(k, GRUEN, Vector3(x, 0, 0.154), Vector3(0.146, 1.4, 0.092), 0.014)
+		_b(k, GRUEN, Vector3(x, 0, 0.152), Vector3(0.146, 1.392, 0.088), 0.014)
 		_b(k, EISEN, Vector3(x, 0, 0.102), Vector3(0.093, 1.312, 0.029), 0.007)
 		for y: float in [-0.604, -0.32, 0.323, 0.606]:
 			_bolt(k, Vector3(x, y, 0.087), F, 0.018)
@@ -787,7 +787,7 @@ static func _klappladen(k: MeshKit) -> void:
 	_b(k, GRUEN, Vector3(0, -0.636, 0.146), Vector3(2.835, 0.128, 0.108), 0.011)
 
 	# Hohlkasten der nach oben geklappten Verkaufsklappe.
-	_b(k, GRUEN, Vector3(0, 0.57, -0.023), Vector3(2.838, 0.111, 0.354), 0.016)
+	_b(k, GRUEN, Vector3(0, 0.57, -0.021), Vector3(2.838, 0.111, 0.35), 0.016)
 	_b(k, CREME, Vector3(0, 0.621, -0.023), Vector3(2.727, 0.033, 0.312), 0.009)
 	_b(k, ROT, Vector3(0, 0.563, -0.182), Vector3(2.876, 0.132, 0.036), 0.008)
 	_b(k, MESSING, Vector3(0, 0.505, -0.177), Vector3(2.825, 0.023, 0.044), 0.004)
@@ -824,7 +824,7 @@ static func _klappladen(k: MeshKit) -> void:
 		_rod(k, HELL, a + d * 0.301, b, 0.016, 12)
 
 	# Leere Theke, obere Nutzflaeche y = -0.45.
-	_b(k, GRUEN, Vector3(0, -0.547, -0.009), Vector3(2.981, 0.155, 0.382), 0.019)
+	_b(k, GRUEN, Vector3(0, -0.547, -0.009), Vector3(2.981, 0.155, 0.374), 0.019)
 	_b(k, HELL, Vector3(0, -0.47, -0.008), Vector3(2.953, 0.04, 0.369), 0.009)
 	_b(k, GELB, Vector3(0, -0.528, -0.19), Vector3(2.941, 0.043, 0.02), 0.004)
 	_b(k, EISEN, Vector3(0, -0.603, -0.183), Vector3(2.852, 0.044, 0.034), 0.006)

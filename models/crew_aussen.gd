@@ -601,21 +601,21 @@ static func _kabelkasten(k: MeshKit) -> void:
 	k.mat(STAHL, 0.79, 0.48)
 	for i in 10:
 		var d := Vector2.from_angle(i * TAU / 10.0) * 0.316
-		k.bolt(Vector3(d.x, d.y, -0.326), Vector3.FORWARD, 0.014)
+		k.bolt(Vector3(d.x, d.y, -0.321), Vector3.FORWARD, 0.014)
 	k.pop()
 	k.mat(EISEN, 0.67, 0.60)
 	for x: float in [-0.475, 0.265]:
 		for y: float in [-0.444, 0.444]:
-			k.bolt(Vector3(x, y, -0.286), Vector3.FORWARD, 0.015)
+			k.bolt(Vector3(x, y, -0.281), Vector3.FORWARD, 0.015)
 	k.mat(DUNKELGRUEN, 0.42, 0.70)
 	k.box(Vector3(0.444, 0.091, 0.014), 0.006, Vector3(-0.105, -0.399, -0.289))
 	k.mat(ELFENBEIN, 0.10, 0.71)
-	_schrift(k, "J-03", Vector3(-0.105, -0.399, -0.301), 0.053)
+	_schrift(k, "J-03", Vector3(-0.105, -0.399, -0.2965), 0.053)
 	_stutzen(k, 0.314, 0.214)
 	_stutzen(k, 0.0, 0.229)
 	_stutzen(k, -0.314, 0.199)
-	_fahne(k, Vector3(-0.474, 0.438, -0.288), 0.012, 0.179)
-	_fahne(k, Vector3(0.265, -0.024, -0.288), 0.009, 0.156)
+	_fahne(k, Vector3(-0.474, 0.438, -0.2853), 0.012, 0.179)
+	_fahne(k, Vector3(0.265, -0.024, -0.2853), 0.009, 0.156)
 
 
 # Acht getrennte Peitschen mit konischen Schaeften und gewickelten Federfuessen.

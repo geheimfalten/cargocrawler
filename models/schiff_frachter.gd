@@ -158,7 +158,8 @@ static func _spannband(k: MeshKit, einzeln: bool) -> void:
 		Vector2(1.475, -0.039),
 		Vector2(1.500, -0.028),
 		Vector2(1.500, 0.028),
-		Vector2(1.475, 0.039)
+		Vector2(1.475, 0.039),
+		Vector2(1.475, -0.039)
 	]), n, 22.0)
 
 	if einzeln:
@@ -437,6 +438,10 @@ static func _fahrwerk(k: MeshKit) -> void:
 		Vector2(-2.139, -1.648),
 		Vector2(-2.397, -1.535)
 	])
+	k.mat(STAHL, 0.69, 0.50)
+	for z: float in [-1.46, 1.75]:
+		k.box(Vector3(1.700, 0.100, 0.180), 0.012, Vector3(0, -0.820, z))
+
 	for s: float in [-1.0, 1.0]:
 		var x: float = s * 1.535
 		k.mat(EISEN, 0.77, 0.51)

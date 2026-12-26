@@ -1,0 +1,42 @@
+Du korrigierst Modelle im Godot-Projekt in diesem Ordner. Lies zuerst MODELL_VORGABEN.md (Abschnitt Zusammenhalt), kit/mesh_kit.gd und kit/verbund.gd.
+Das ganze Spiel dreht sich um den Schneider: Alles ist schneidbar. Was sich beruehrt, haelt zusammen, was durch Luft getrennt ist, faellt einzeln ab. Deshalb muessen die Modelle stimmen.
+
+Du darfst nur lesen. Antworte mit Ersetzungen in genau dieser Form, so viele wie noetig, ohne Codezaeune:
+
+DATEI models/NAME.gd
+<<<<<<< ALT
+exakter, in der Datei genau einmal vorkommender Text (ganze Zeilen, Tabs wie im Original)
+=======
+neuer Text
+>>>>>>> NEU
+
+Regeln:
+- So wenig aendern wie moeglich. Aussehen, Groesse, Aussenmasse, Farben und Anschlussstellen bleiben. Der Kasten des Modells darf sich hoechstens um 5 mm aendern, sonst passt es im Spiel nicht mehr an seinen Platz.
+- Keine Funktion darf ihre Signatur aendern. Wird eine Hilfsfunktion auch von anderen Modellen benutzt, pruefe die Folgen oder aendere nur an der Aufrufstelle.
+- GDScript mit statischen Typen, Tabs. Keine neuen deckungsgleichen Flaechen und keine neuen schwebenden Teile schaffen.
+- Die Koordinaten unten stammen aus dem fertigen Netz, das nach k.recenter() um seine Mitte verschoben ist (Schiffsteile x_... nicht). Rechne sie um.
+- Danach ein kurzer Bericht: je Modell ein Satz, was falsch war, was du geaendert hast und was die Teile jetzt haelt. Wo die Vorgabe schon stimmt oder du nichts aendern willst, sag es und warum.
+
+Aufgabe: schwebende Teile verbinden. Unten steht je Modell, welches Teil (Laenge, Mitte in m) keinen Kontakt zum Rest hat. Gib ihm echten Halt: Konsolen, Streben, Schellen oder Bolzen, die auf BEIDEN Seiten 5 bis 10 mm im Material stecken und zur Maschine passen. Liegt der Abstand unter 2 cm, genuegt es, das Teil heranzuruecken oder zu verlaengern. Wurde das Teil nur vergessen oder ist es sinnlos, darf es weg.
+Die Teile x_SCHIFF_NAME kommen aus models/schiff_schlepper.gd, schiff_frachter.gd und schiff_kreuz.gd. world/ship_plans.gd legt fest, welche Kaesten danach ausgehoehlt werden (hollow) und wie die Teile heissen (teile, kit). Ein Halter darf nicht in diesen Innenraeumen liegen, sonst wird er weggeschnitten. Jedes x_-Teil wird fuer sich geschnitten, der Halt muss also im selben Teil liegen.
+- x_frachter_fahrwerk: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 10.98 m bei (2.81, -2.6, 0.05), mehr als 110 mm Luft
+- x_schlepper_dach: 1 Teile herangerueckt, PRUEFEN schwebt: Teil von 2.19 m bei (0.37, 3.36, 0.28), mehr als 82 mm Luft; schwebt: Teil von 1.91 m bei (-0.98, 2.9, 2.68), mehr als 82 mm Luft; schwebt: Teil von 1.91 m bei (0.98, 2.9, 2.68), mehr als 82 mm Luft
+- x_schlepper_flanke_l: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 4.16 m bei (-3.45, -0.51, 3.92), mehr als 104 mm Luft; schwebt: Teil von 3.99 m bei (-3.29, 0.55, -0.29), mehr als 104 mm Luft; schwebt: Teil von 1.68 m bei (-2.95, 0.7, -3.53), mehr als 104 mm Luft
+- x_schlepper_flanke_r: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 4.16 m bei (3.45, -0.51, 3.92), mehr als 104 mm Luft; schwebt: Teil von 3.99 m bei (3.29, 0.55, -0.29), mehr als 104 mm Luft; schwebt: Teil von 1.68 m bei (2.95, 0.7, -3.53), mehr als 104 mm Luft
+- x_frachter_trommel: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 2.40 m bei (0.0, 1.35, -3.21), mehr als 92 mm Luft
+- x_kreuz_arm_3: 1 Teile herangerueckt, PRUEFEN schwebt: Teil von 1.90 m bei (4.72, -0.77, 4.48), mehr als 65 mm Luft
+- x_schlepper_unterseite: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 6.84 m bei (1.77, -2.09, -0.26), mehr als 68 mm Luft; schwebt: Teil von 6.84 m bei (-1.77, -2.09, -0.26), mehr als 68 mm Luft
+- x_kreuz_arm_0: 1 Teile herangerueckt
+- x_kreuz_arm_1: 1 Teile herangerueckt
+- x_kreuz_arm_2: 1 Teile herangerueckt
+- x_kreuz_unterseite: 1 Teile herangerueckt
+- x_kreuz_klappe: 4 Teile herangerueckt
+- x_schlepper_scheinwerfer: 2 Teile herangerueckt
+
+Aufgabe: deckungsgleiche Flaechen beseitigen. Unten steht je Modell, wo zwei Koerper dieselbe Flaeche haben (Farben der beiden, Ort, Normale). "gleich gerichtet" flimmert und muss weg: einen der beiden Koerper kuerzen, etwas zuruecksetzen oder ihn 4 mm (kleine Teile 1 mm) vorstehen lassen, aber so, dass beide weiter ineinander stecken. "gegeneinander" ist nur Kontakt und darf bleiben, besser ist, die Koerper 5 mm ineinander zu schieben. Reine Winzigkeiten unter 5 cm2 duerfen bleiben.
+### x_frachter_maschine: 7.3 % der Oberfläche, davon gleich gerichtet (flimmert) 7.3 %. Kasten [-3.1, -2.515, 4.421] bis [3.1, 2.62, 9.35]
+- gleich gerichtet, Farben 3a3d42/3a3d42, Normale (0.0, 0.0, 1.0), 96496 cm², [-1.63, -1.48, 7.08] bis [1.63, 1.48, 7.08]
+- gleich gerichtet, Farben 3a3d42/3a3d42, Normale (0.0, 1.0, 0.0), 51664 cm², [-1.63, 1.48, 4.709] bis [1.63, 1.48, 7.08]
+- gleich gerichtet, Farben 3a3d42/3a3d42, Normale (0.0, 1.0, 0.0), 44694 cm², [-1.63, -1.48, 4.709] bis [1.63, -1.48, 7.08]
+- gleich gerichtet, Farben 3a3d42/3a3d42, Normale (1.0, 0.0, 0.0), 40582 cm², [-1.63, -1.48, 4.709] bis [-1.63, 1.48, 7.08]
+- gleich gerichtet, Farben 3a3d42/3a3d42, Normale (1.0, 0.0, 0.0), 40582 cm², [1.63, -1.48, 4.709] bis [1.63, 1.48, 7.08]

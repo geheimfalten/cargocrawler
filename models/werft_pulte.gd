@@ -421,12 +421,14 @@ static func _stand(k: MeshKit, w: float, h: float, d: float, c: Color) -> void:
 	for s: float in [-1.0, 1.0]:
 		_griff(k, Vector3(s * 0.103, 0.591, front + 0.021), 0.117, 0.036, 0.009)
 		_schlitze(k, Vector3(s * w * 0.24, 0.249, front + 0.022), w * 0.292, 5, 0.026)
-		_kasten(k, STAHL, Vector3(s * (w * 0.5 - 0.05), (h + 0.68) * 0.5, -d * 0.5 + 0.085), Vector3(0.10, h - 0.68, 0.17), 0.015)
+		var versatz: float = 0.004 if is_equal_approx(w, 1.8) else 0.0
+		_kasten(k, STAHL, Vector3(s * (w * 0.5 - 0.05 - versatz), (h + 0.68 - versatz) * 0.5, -d * 0.5 + 0.085 + versatz), Vector3(0.10, h - 0.68 - versatz, 0.17), 0.015)
 		for y: float in [0.163, 0.659]:
 			_bolzen(k, Vector3(s * (w * 0.5 - 0.111), y, front + 0.021), Vector3.BACK, 0.011)
 	_kasten(k, STAHL, Vector3(0, 0.785, 0), Vector3(w, 0.123, d), 0.019)
 	_kasten(k, CREME, Vector3(0, 0.851, 0.018), Vector3(w - 0.044, 0.049, d - 0.06), 0.012)
-	_kasten(k, GRUEN, Vector3(0, (h + 0.81) * 0.5, -d * 0.5 + 0.118), Vector3(w - 0.105, h - 0.81, 0.218), 0.018)
+	var kuerzung: float = 0.008 if is_equal_approx(w, 1.8) else 0.0
+	_kasten(k, GRUEN, Vector3(0, (h + 0.81 - kuerzung) * 0.5, -d * 0.5 + 0.118), Vector3(w - 0.105, h - 0.81 - kuerzung, 0.218), 0.018)
 	_kasten(k, KANTE, Vector3(0, h - 0.023, -d * 0.5 + 0.137), Vector3(w - 0.028, 0.046, 0.274), 0.011)
 
 

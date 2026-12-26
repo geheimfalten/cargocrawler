@@ -703,7 +703,7 @@ static func _werkbank(k: MeshKit) -> void:
 	k.box(Vector3(0.647, 0.531, 0.582), 0.014, Vector3(-0.46, 0.387, -0.008))
 	for i: int in 3:
 		var y: float = 0.222 + i * 0.164
-		var z: float = -0.306 if i != 1 else -0.32
+		var z: float = -0.306
 		k.mat(Color("467173"), 0.4, 0.58)
 		k.box(Vector3(0.605, 0.149, 0.026), 0.007, Vector3(-0.46, y, z))
 		_rahmen(k)
@@ -787,7 +787,7 @@ static func _werkbank(k: MeshKit) -> void:
 	# Abgeknickte, offen endende Versorgungsleitung.
 	k.mat(Color("2e4140"), 0.12, 0.82)
 	k.tube(MeshKit.smooth_points(PackedVector3Array([
-		Vector3(0.794, 0.636, 0.216),
+		Vector3(0.794, 0.651, 0.216),
 		Vector3(0.709, 0.544, 0.202),
 		Vector3(0.679, 0.356, 0.164),
 		Vector3(0.584, 0.306, 0.096),

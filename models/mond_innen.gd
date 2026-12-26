@@ -126,10 +126,10 @@ static func _foto(k: MeshKit, p: Vector3, c: Color, winkel: float) -> void:
 
 # Zwei Schlafnischen mit unterschiedlich weit zugezogenen Stoffbahnen.
 static func _koje(k: MeshKit) -> void:
-	_box(k, GRAU, Vector3(0, 0.95, 0.44), Vector3(2.2, 1.9, 0.12), 0.025)
+	_box(k, GRAU, Vector3(0, 0.95, 0.438), Vector3(2.192, 1.892, 0.116), 0.025)
 	for s: float in [-1.0, 1.0]:
-		_box(k, STAHL, Vector3(s * 1.04, 0.95, 0), Vector3(0.12, 1.9, 0.99), 0.024)
-		_box(k, DUNKEL, Vector3(s * 1.02, 0.067, -0.01), Vector3(0.15, 0.134, 0.97), 0.015)
+		_box(k, STAHL, Vector3(s * 1.04, 0.95, 0), Vector3(0.12, 1.896, 0.99), 0.024)
+		_box(k, DUNKEL, Vector3(s * 1.02, 0.067, -0.008), Vector3(0.15, 0.134, 0.966), 0.015)
 	for y: float in [0.105, 0.99, 1.84]:
 		_box(k, STAHL, Vector3(0, y, 0), Vector3(2.12, 0.12, 1.0), 0.022)
 		_box(k, CREME, Vector3(0, y + 0.004, -0.452), Vector3(1.95, 0.083, 0.086), 0.012)
@@ -388,13 +388,13 @@ static func _fels(k: MeshKit, rad: Vector3, seed_nr: int, n: int, lagen: int, er
 
 
 static func _regal(k: MeshKit) -> void:
-	_box(k, GRAU, Vector3(0, 1, 0.19), Vector3(1.8, 2, 0.12), 0.018)
+	_box(k, GRAU, Vector3(0, 1, 0.188), Vector3(1.792, 1.992, 0.116), 0.018)
 	for s: float in [-1.0, 1.0]:
 		_box(k, STAHL, Vector3(s * 0.84, 1, 0), Vector3(0.12, 2, 0.5), 0.017)
-		_box(k, DUNKEL, Vector3(s * 0.822, 0.075, 0), Vector3(0.146, 0.15, 0.494), 0.023)
+		_box(k, DUNKEL, Vector3(s * 0.822, 0.078, 0), Vector3(0.146, 0.144, 0.494), 0.023)
 	for j: int in 5:
 		var y := 0.06 + j * 0.47
-		_box(k, STAHL, Vector3(0, y, 0), Vector3(1.77, 0.12, 0.49), 0.016)
+		_box(k, STAHL, Vector3(0, y, 0), Vector3(1.77, 0.116, 0.49), 0.016)
 		_box(k, ALU, Vector3(0, y + 0.015, -0.208), Vector3(1.556, 0.077, 0.082), 0.011)
 	for j: int in 4:
 		var y := 0.12 + j * 0.47
@@ -427,11 +427,11 @@ static func _spindtuer(k: MeshKit, c: Color) -> void:
 
 
 static func _spind(k: MeshKit) -> void:
-	_box(k, STAHL, Vector3(0, 1, 0.24), Vector3(0.9, 2, 0.12), 0.02)
+	_box(k, STAHL, Vector3(0, 1, 0.238), Vector3(0.892, 1.992, 0.116), 0.02)
 	for x: float in [-0.39, 0, 0.39]:
 		_box(k, STAHL, Vector3(x, 1, 0.064), Vector3(0.12, 1.956, 0.442), 0.015)
 	for y: float in [0.06, 1.94]:
-		_box(k, DUNKEL, Vector3(0, y, 0.043), Vector3(0.9, 0.12, 0.514), 0.019)
+		_box(k, DUNKEL, Vector3(0, y, 0.043), Vector3(0.896, 0.12, 0.514), 0.019)
 	k.push(Vector3(-0.22, 1, -0.19))
 	_spindtuer(k, CREME)
 	k.pop()

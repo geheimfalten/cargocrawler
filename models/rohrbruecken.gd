@@ -132,6 +132,15 @@ static func _steig(k: MeshKit, s: float) -> void:
 		_rohr(k, i, _rund(PackedVector3Array([Vector3(-s * 0.65, y, INNEN), Vector3(-s * 0.47, y, INNEN), Vector3(s * 0.47, y + STUFE, INNEN), Vector3(s * 0.65, y + STUFE, INNEN)]), 0.25))
 		_ring(k, i, Vector3(-s * 0.625, y, INNEN), Vector3.RIGHT, 0.045, 0.009, B.GUSS)
 		_ring(k, i, Vector3(s * 0.625, y + STUFE, INNEN), Vector3.RIGHT, 0.045, 0.009, B.GUSS)
+	_innentraeger(k, -s * 0.625, 0.0)
+	_innentraeger(k, s * 0.625, STUFE)
+
+
+static func _innentraeger(k: MeshKit, x: float, versatz: float) -> void:
+	k.mat(B.GUSS, 0.72, 0.47).box(Vector3(0.038, 0.60, 0.011), 0.002, Vector3(x, versatz, INNEN + 0.0575))
+	for i: int in [1, 3]:
+		var anfang: float = RADIEN[i] + 0.002
+		k.box(Vector3(0.032, 0.026, 0.059 - anfang), 0.002, Vector3(x, versatz + _hoehe(i), INNEN + (anfang + 0.059) * 0.5))
 
 
 static func _innen(k: MeshKit) -> void:
@@ -140,7 +149,12 @@ static func _innen(k: MeshKit) -> void:
 		_rohr(k, i, PackedVector3Array([Vector3(-0.65, y, INNEN), Vector3(0.65, y, INNEN)]))
 		for s: float in [-1.0, 1.0]:
 			_ring(k, i, Vector3(s * 0.625, y, INNEN), Vector3.RIGHT, 0.045, 0.009, B.GUSS)
+	for s: float in [-1.0, 1.0]:
+		_innentraeger(k, s * 0.625, 0.0)
 	k.mat(B.GUSS, 0.72, 0.47).box(Vector3(0.06, 0.66, 0.012), 0.003, Vector3(0, 0, INNEN + 0.052))
+	for i: int in [0, 1, 3]:
+		var anfang: float = RADIEN[i] - 0.007
+		k.box(Vector3(0.044, 0.026, 0.053 - anfang), 0.002, Vector3(0, _hoehe(i), INNEN + (anfang + 0.053) * 0.5))
 
 
 ## Enden eines Stuecks: [Ort, Richtung nach aussen]. Eine Stirnwand zaehlt nicht, dort ist die Leitung versorgt.

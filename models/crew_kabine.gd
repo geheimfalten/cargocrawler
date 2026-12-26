@@ -657,7 +657,7 @@ static func _kugelsessel(k: MeshKit) -> void:
 # Verblichenes Reiseplakat.
 
 static func _plakat(k: MeshKit) -> void:
-	_kasten(k, Vector3(0, 0, 0.006), Vector3(0.69, 0.94, 0.018), BLECH, 0.005)
+	_kasten(k, Vector3(0, 0, 0.0055), Vector3(0.69, 0.94, 0.017), BLECH, 0.005)
 	_rahmen(k, Vector3.ZERO, 0.7, 0.95, 0.026, 0.023, 0.03, GRUEN, 4)
 	_rahmen(k, Vector3(0, 0, -0.009), 0.654, 0.904, 0.008, 0.012, 0.009, STAHL, 3)
 	_kasten(k, Vector3(0, 0, -0.004), Vector3(0.64, 0.89, 0.004), Color("cfc2a1"), 0.001, 0.0, 0.94)

@@ -292,6 +292,8 @@ static func _kapsel(k: MeshKit) -> void:
 		_gondel(k, s)
 	k.mat(IRON, 0.67, 0.51)
 	k.box(Vector3(1.63, 0.091, 2.865), 0.016, Vector3(0, -0.881, 0.24))
+	k.mat(Color("65736b"), 0.34, 0.68)
+	k.box(Vector3(1.616, 0.036, 2.857), 0.003, Vector3(0, -0.9395, 0.24))
 	k.mat(STEEL, 0.59, 0.55)
 	for j: int in 13:
 		k.box(Vector3(1.48, 0.014, 0.037), 0.004, Vector3(0, -0.831, -1.04 + j * 0.212))

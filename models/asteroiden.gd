@@ -824,9 +824,15 @@ static func _truemmer_3(k: MeshKit) -> void:
 		k.frame(MeshKit.round_rect(0.735, 0.816, 0.115, 4),
 			MeshKit.round_rect(0.591, 0.678, 0.085, 4), 0.112)
 		k.pop()
+		for i: int in positionen.size():
+			var yz: Vector2 = positionen[i]
+			var seite: float = signf(yz.y)
+			var innen: float = yz.y + seite * (radien[i] - 0.008)
+			var aussen: float = 0.006 + seite * 0.3035
+			k.box(Vector3(0.084, 0.058, absf(aussen - innen)), 0.003, Vector3(x, yz.x, (innen + aussen) * 0.5))
 		k.mat(Color("8a999b"), 0.8, 0.4)
 		for z: float in [-0.257, 0.257]:
-			k.bolt(Vector3(x, 0.389, z), Vector3.UP, 0.031)
+			k.bolt(Vector3(x, 0.382, z), Vector3.UP, 0.031)
 
 	# Rest eines abgerissenen Haltewinkels zwischen den Schellen.
 	k.mat(Color("53656b"), 0.73, 0.53)

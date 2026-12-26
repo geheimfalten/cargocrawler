@@ -583,7 +583,7 @@ static func _druckflaschen(k: MeshKit) -> void:
 static func _kabeltrommel(k: MeshKit) -> void:
 	var hub := Vector3(0, 0.04, 0)
 	for s: float in [-1.0, 1.0]:
-		_b(k, STAHL, Vector3(s * 0.386, -0.459, 0), Vector3(0.228, 0.082, 0.8), 0.012)
+		_b(k, STAHL, Vector3(s * 0.386, -0.457, 0), Vector3(0.228, 0.078, 0.8), 0.012)
 		_b(k, GUMMI, Vector3(s * 0.386, -0.479, 0), Vector3(0.177, 0.042, 0.751), 0.007)
 	for s: float in [-1.0, 1.0]:
 		var z := s * 0.343
@@ -596,7 +596,7 @@ static func _kabeltrommel(k: MeshKit) -> void:
 			k.pop()
 			_bolt(k, Vector3(side * 0.352, -0.412, z + s * 0.043), Z * s, 0.018)
 		_c(k, EISEN, Vector3(0, 0.04, z), Z, 0.092, 0.094, 16, 0.007)
-		_c(k, BLANK, Vector3(0, 0.04, s * 0.378), Z, 0.055, 0.044, 12, 0.005)
+		_c(k, BLANK, Vector3(0, 0.04, s * 0.3775), Z, 0.055, 0.043, 12, 0.005)
 		_c(k, ROST, Vector3(0, 0.04, s * 0.385), Z, 0.034, 0.03, 6, 0.003)
 	_c(k, EISEN, hub, Z, 0.074, 0.746, 16, 0.006)
 	_c(k, GRAU, hub, Z, 0.204, 0.521, 24, 0.012)

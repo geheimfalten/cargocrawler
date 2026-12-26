@@ -420,10 +420,10 @@ static func _frachtkiste(k: MeshKit) -> void:
 		k.box(Vector3(20, 11, 384), 3, Vector3(x, 26, 0))
 
 	k.mat(rahmen, 0.62, 0.62)
-	_kistenrand(k, 590, 460, 28, 49, 26, 36)
-	_kistenrand(k, 586, 456, 372, 33, 24, 35)
+	_kistenrand(k, 590, 460, 28, 49, 28, 36)
+	_kistenrand(k, 586, 456, 372, 33, 26, 35)
 	k.mat(beschlag, 0.67, 0.54)
-	_kistenrand(k, 578, 448, 347, 12, 20, 32)
+	_kistenrand(k, 578, 448, 347, 12, 22, 32)
 
 	# Massive Eckprofile mit einzelnen Stapelfüßen.
 	for sx: float in [-1.0, 1.0]:

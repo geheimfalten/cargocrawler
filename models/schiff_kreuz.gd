@@ -188,11 +188,11 @@ static func _deck(k: MeshKit) -> void:
 	k.box(Vector3(0.595, 0.055, 0.60), 0.022, Vector3(-0.015, 0.355, 0.163))
 
 	k.mat(HELL, 0.23, 0.65)
-	k.push(Vector3(-0.015, 0.387, 0.112), Vector3(-90, 0, 0))
+	k.push(Vector3(-0.015, 0.383, 0.112), Vector3(-90, 0, 0))
 	k.label("KX-4", 0.135)
 	k.pop()
 	k.mat(GELB, 0.32, 0.54)
-	k.push(Vector3(-0.015, 0.387, 0.265), Vector3(-90, 0, 0))
+	k.push(Vector3(-0.015, 0.383, 0.265), Vector3(-90, 0, 0))
 	k.label("BERGER", 0.064)
 	k.pop()
 
@@ -297,14 +297,14 @@ static func _heck(k: MeshKit) -> void:
 static func _unterseite(k: MeshKit) -> void:
 	k.mat(GRAU, 0.65, 0.52)
 	_platte(k, PackedVector2Array([
-		Vector2(-0.21, -1.03),
+		Vector2(-0.21, -1.0285),
 		Vector2(-0.39, -0.75),
 		Vector2(-0.355, 0.715),
 		Vector2(-0.245, 0.972),
 		Vector2(0.245, 0.972),
 		Vector2(0.355, 0.715),
 		Vector2(0.39, -0.75),
-		Vector2(0.21, -1.03)
+		Vector2(0.21, -1.0285)
 	]), -0.322, 0.105, 0.023)
 
 	k.mat(GUMMI, 0.06, 0.87)
@@ -583,6 +583,12 @@ static func _deckblech(k: MeshKit, w: float, farbe: Color, senkung: float, typ: 
 	]), 0.008, 5)
 
 	var winkel := -17.5 - senkung * 48.0
+	var blech_y: float = lerpf(d.y, f.y, (1.456 - d.x) / (f.x - d.x))
+	var schild_y: float = 0.155 - senkung * 0.445 - 0.0095 / cos(deg_to_rad(winkel))
+	k.mat(RAHMEN, 0.37, 0.55)
+	for seite: float in [-1.0, 1.0]:
+		k.box(Vector3(0.012, schild_y - blech_y + 0.006, 0.048), 0.001,
+			Vector3(1.456, (blech_y + schild_y) * 0.5, seite * w * 0.32))
 	k.push(Vector3(1.456, 0.155 - senkung * 0.445, 0), Vector3(0, 0, winkel))
 	k.mat(ORANGE if typ != 2 else GELB, 0.39, 0.51)
 	k.box(Vector3(0.125, 0.019, w * 1.02), 0.005)
@@ -659,6 +665,15 @@ static func _offenes_maul(k: MeshKit, vorn: Vector3, winkel: float, w: float) ->
 
 	# Rueckwaertige Halterung im leeren Greiferschacht.
 	k.mat(DUNKEL, 0.65, 0.58)
+	for seite: float in [-1.0, 1.0]:
+		k.push(Vector3(0, 0, seite * 0.28))
+		k.extrude(PackedVector2Array([
+			Vector2(-0.4585, 0.007),
+			Vector2(-0.2295, 0.007),
+			Vector2(-0.2295, 0.043),
+			Vector2(-0.4756, 0.043)
+		]), 0.046, 0.001)
+		k.pop()
 	k.box(Vector3(0.105, 0.064, w * 1.035), 0.012,
 		Vector3(-0.18, 0.025, 0))
 	k.mat(ROT, 0.32, 0.45, 0.38)

@@ -1,0 +1,27 @@
+Du korrigierst Modelle im Godot-Projekt in diesem Ordner. Lies zuerst MODELL_VORGABEN.md (Abschnitt Zusammenhalt), kit/mesh_kit.gd und kit/verbund.gd.
+Das ganze Spiel dreht sich um den Schneider: Alles ist schneidbar. Was sich beruehrt, haelt zusammen, was durch Luft getrennt ist, faellt einzeln ab. Deshalb muessen die Modelle stimmen.
+
+Du darfst nur lesen. Antworte mit Ersetzungen in genau dieser Form, so viele wie noetig, ohne Codezaeune:
+
+DATEI models/NAME.gd
+<<<<<<< ALT
+exakter, in der Datei genau einmal vorkommender Text (ganze Zeilen, Tabs wie im Original)
+=======
+neuer Text
+>>>>>>> NEU
+
+Regeln:
+- So wenig aendern wie moeglich. Aussehen, Groesse, Aussenmasse, Farben und Anschlussstellen bleiben. Der Kasten des Modells darf sich hoechstens um 5 mm aendern, sonst passt es im Spiel nicht mehr an seinen Platz.
+- Keine Funktion darf ihre Signatur aendern. Wird eine Hilfsfunktion auch von anderen Modellen benutzt, pruefe die Folgen oder aendere nur an der Aufrufstelle.
+- GDScript mit statischen Typen, Tabs. Keine neuen deckungsgleichen Flaechen und keine neuen schwebenden Teile schaffen.
+- Die Koordinaten unten stammen aus dem fertigen Netz, das nach k.recenter() um seine Mitte verschoben ist (Schiffsteile x_... nicht). Rechne sie um.
+- Danach ein kurzer Bericht: je Modell ein Satz, was falsch war, was du geaendert hast und was die Teile jetzt haelt. Wo die Vorgabe schon stimmt oder du nichts aendern willst, sag es und warum.
+
+Aufgabe: schwebende Teile verbinden. Unten steht je Modell, welches Teil (Laenge, Mitte in m) keinen Kontakt zum Rest hat. Gib ihm echten Halt: Konsolen, Streben, Schellen oder Bolzen, die auf BEIDEN Seiten 5 bis 10 mm im Material stecken und zur Maschine passen. Liegt der Abstand unter 2 cm, genuegt es, das Teil heranzuruecken oder zu verlaengern. Wurde das Teil nur vergessen oder ist es sinnlos, darf es weg.
+Die Teile x_SCHIFF_NAME kommen aus models/schiff_schlepper.gd, schiff_frachter.gd und schiff_kreuz.gd. world/ship_plans.gd legt fest, welche Kaesten danach ausgehoehlt werden (hollow) und wie die Teile heissen (teile, kit). Ein Halter darf nicht in diesen Innenraeumen liegen, sonst wird er weggeschnitten. Jedes x_-Teil wird fuer sich geschnitten, der Halt muss also im selben Teil liegen.
+Bearbeite nur models/schiff_schlepper.gd. Fasse dich beim Lesen kurz und antworte am Ende auf jeden Fall mit den Ersetzungen.
+- x_schlepper_dach: 1 Teile herangerueckt, PRUEFEN schwebt: Teil von 2.19 m bei (0.37, 3.36, 0.28), mehr als 82 mm Luft; schwebt: Teil von 1.91 m bei (-0.98, 2.9, 2.68), mehr als 82 mm Luft; schwebt: Teil von 1.91 m bei (0.98, 2.9, 2.68), mehr als 82 mm Luft
+- x_schlepper_flanke_l: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 4.16 m bei (-3.45, -0.51, 3.92), mehr als 104 mm Luft; schwebt: Teil von 3.99 m bei (-3.29, 0.55, -0.29), mehr als 104 mm Luft; schwebt: Teil von 1.68 m bei (-2.95, 0.7, -3.53), mehr als 104 mm Luft
+- x_schlepper_flanke_r: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 4.16 m bei (3.45, -0.51, 3.92), mehr als 104 mm Luft; schwebt: Teil von 3.99 m bei (3.29, 0.55, -0.29), mehr als 104 mm Luft; schwebt: Teil von 1.68 m bei (2.95, 0.7, -3.53), mehr als 104 mm Luft
+- x_schlepper_unterseite: 0 Teile herangerueckt, PRUEFEN schwebt: Teil von 6.84 m bei (1.77, -2.09, -0.26), mehr als 68 mm Luft; schwebt: Teil von 6.84 m bei (-1.77, -2.09, -0.26), mehr als 68 mm Luft
+- x_schlepper_scheinwerfer: 2 Teile herangerueckt

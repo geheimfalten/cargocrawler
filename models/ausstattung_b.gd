@@ -737,7 +737,7 @@ static func _schottlage(k: MeshKit, aussen: float, innen: float, z: float, tiefe
 
 static func _schott_rahmen(k: MeshKit) -> void:
 	k.mat(Color("4a5d64"), 0.64, 0.53)
-	_schottlage(k, 0.195, 0.022, 0.015, 0.27)
+	_schottlage(k, 0.195, 0.022, 0.015, 0.262)
 	k.mat(STAHL, 0.78, 0.42)
 	_schottlage(k, 0.044, 0.0, 0.006, 0.252)
 	k.mat(GUMMI, 0.08, 0.75)

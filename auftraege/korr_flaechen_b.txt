@@ -1,0 +1,85 @@
+Du korrigierst Modelle im Godot-Projekt in diesem Ordner. Lies zuerst MODELL_VORGABEN.md (Abschnitt Zusammenhalt), kit/mesh_kit.gd und kit/verbund.gd.
+Das ganze Spiel dreht sich um den Schneider: Alles ist schneidbar. Was sich beruehrt, haelt zusammen, was durch Luft getrennt ist, faellt einzeln ab. Deshalb muessen die Modelle stimmen.
+
+Du darfst nur lesen. Antworte mit Ersetzungen in genau dieser Form, so viele wie noetig, ohne Codezaeune:
+
+DATEI models/NAME.gd
+<<<<<<< ALT
+exakter, in der Datei genau einmal vorkommender Text (ganze Zeilen, Tabs wie im Original)
+=======
+neuer Text
+>>>>>>> NEU
+
+Regeln:
+- So wenig aendern wie moeglich. Aussehen, Groesse, Aussenmasse, Farben und Anschlussstellen bleiben. Der Kasten des Modells darf sich hoechstens um 5 mm aendern, sonst passt es im Spiel nicht mehr an seinen Platz.
+- Keine Funktion darf ihre Signatur aendern. Wird eine Hilfsfunktion auch von anderen Modellen benutzt, pruefe die Folgen oder aendere nur an der Aufrufstelle.
+- GDScript mit statischen Typen, Tabs. Keine neuen deckungsgleichen Flaechen und keine neuen schwebenden Teile schaffen.
+- Die Koordinaten unten stammen aus dem fertigen Netz, das nach k.recenter() um seine Mitte verschoben ist (Schiffsteile x_... nicht). Rechne sie um.
+- Danach ein kurzer Bericht: je Modell ein Satz, was falsch war, was du geaendert hast und was die Teile jetzt haelt. Wo die Vorgabe schon stimmt oder du nichts aendern willst, sag es und warum.
+
+Aufgabe: deckungsgleiche Flaechen beseitigen. Unten steht je Modell, wo zwei Koerper dieselbe Flaeche haben (Farben der beiden, Ort, Normale). "gleich gerichtet" flimmert und muss weg: einen der beiden Koerper kuerzen, etwas zuruecksetzen oder ihn 4 mm (kleine Teile 1 mm) vorstehen lassen, aber so, dass beide weiter ineinander stecken. "gegeneinander" ist nur Kontakt und darf bleiben, besser ist, die Koerper 5 mm ineinander zu schieben. Reine Winzigkeiten unter 5 cm2 duerfen bleiben.
+Quellen: f_reaktorpult models/werft_pulte.gd, wr_kabeltrommel models/wrack_technik.gd, eb_pflanzregal models/var_eigenbau.gd, j_frachtkiste models/items_d.gd, schott_rahmen models/ausstattung_b.gd
+
+### f_reaktorpult: 1.3 % der Oberfläche, davon gleich gerichtet (flimmert) 1.3 %. Kasten [-0.9, -0.7, -0.4] bis [0.9, 0.7, 0.4]
+- gleich gerichtet, Farben 394c56/477466, Normale (0.0, 1.0, 0.0), 3019 cm², [-0.83, 0.7, 0.191] bis [0.83, 0.7, 0.373]
+- gleich gerichtet, Farben 394c56/5d7480, Normale (0.0, 1.0, 0.0), 168 cm², [-0.875, 0.7, 0.245] bis [0.875, 0.7, 0.385]
+- gleich gerichtet, Farben 5d7480/5d7480, Normale (1.0, 0.0, 0.0), 116 cm², [-0.9, 0.043, 0.245] bis [-0.9, 0.128, 0.381]
+- gleich gerichtet, Farben 5d7480/5d7480, Normale (1.0, 0.0, 0.0), 116 cm², [0.9, 0.043, 0.245] bis [0.9, 0.128, 0.381]
+- gleich gerichtet, Farben 5d7480/5d7480, Normale (0.0, 0.0, 1.0), 112 cm², [-0.881, 0.043, 0.4] bis [0.881, 0.128, 0.4]
+- gleich gerichtet, Farben 477466/5d7480, Normale (0.0, 1.0, 0.0), 37 cm², [-0.83, 0.7, 0.245] bis [0.83, 0.7, 0.373]
+- gleich gerichtet, Farben 394c56/5d7480, Normale (0.0, 0.0, 1.0), 24 cm², [-0.875, 0.665, 0.4] bis [0.875, 0.685, 0.4]
+- gegeneinander, Farben d8d3bc/ffcb58, Normale (0.0, -0.3, 0.9), 1 cm², [-0.24, 0.474, 0.036] bis [-0.23, 0.484, 0.039]
+- gegeneinander, Farben 69df8c/d8d3bc, Normale (0.0, -0.3, 0.9), 1 cm², [-0.074, 0.474, 0.036] bis [-0.064, 0.484, 0.039]
+
+
+### wr_kabeltrommel: 2.2 % der Oberfläche, davon gleich gerichtet (flimmert) 2.2 %. Kasten [-0.5, -0.5, -0.4] bis [0.5, 0.5, 0.4]
+- gleich gerichtet, Farben 191e20/5d7480, Normale (0.0, 1.0, 0.0), 2403 cm², [-0.468, -0.5, -0.368] bis [0.468, -0.5, 0.368]
+- gleich gerichtet, Farben 7a5038/c1c5bf, Normale (0.0, 0.0, 1.0), 25 cm², [-0.031, 0.013, -0.4] bis [0.031, 0.067, -0.4]
+- gleich gerichtet, Farben 7a5038/c1c5bf, Normale (0.0, 0.0, 1.0), 25 cm², [-0.031, 0.013, 0.4] bis [0.031, 0.067, 0.4]
+- gegeneinander, Farben 191e20/191e20, Normale (0.1, 0.2, 1.0), 4 cm², [0.001, 0.256, 0.134] bis [0.049, 0.271, 0.137]
+- gegeneinander, Farben 191e20/191e20, Normale (0.2, -0.1, 1.0), 4 cm², [0.216, -0.009, 0.121] bis [0.231, 0.039, 0.124]
+- gegeneinander, Farben 191e20/191e20, Normale (0.0, -0.2, 1.0), 4 cm², [0.02, -0.185, 0.111] bis [0.071, -0.17, 0.114]
+- gegeneinander, Farben 191e20/191e20, Normale (0.0, -0.2, 1.0), 1 cm², [0.069, -0.17, 0.167] bis [0.104, -0.151, 0.169]
+
+
+### eb_pflanzregal: 0.8 % der Oberfläche, davon gleich gerichtet (flimmert) 0.4 %. Kasten [-1.055, -1.084, -0.253] bis [1.055, 1.149, 0.299]
+- gleich gerichtet, Farben 41494b/41494b, Normale (1.0, 0.0, 0.0), 467 cm², [-1.01, -1.078, 0.236] bis [-1.01, 1.078, 0.258]
+- gleich gerichtet, Farben 41494b/41494b, Normale (1.0, 0.0, 0.0), 467 cm², [1.01, -1.078, 0.236] bis [1.01, 1.078, 0.258]
+- gleich gerichtet, Farben 838582/838582, Normale (1.0, 0.0, 0.0), 400 cm², [1.055, -1.065, -0.201] bis [1.055, 1.027, -0.182]
+- gleich gerichtet, Farben 838582/838582, Normale (1.0, 0.0, 0.0), 400 cm², [-1.055, -1.065, -0.201] bis [-1.055, 1.027, -0.182]
+- gegeneinander, Farben 677478/a94c40, Normale (0.0, 1.0, 0.0), 221 cm², [0.392, -0.997, -0.168] bis [0.872, -0.997, 0.186]
+- gegeneinander, Farben 677478/d2a536, Normale (0.0, 1.0, 0.0), 221 cm², [0.392, -0.326, -0.168] bis [0.872, -0.326, 0.186]
+- gegeneinander, Farben 315575/677478, Normale (0.0, 1.0, 0.0), 221 cm², [0.392, 0.343, -0.168] bis [0.872, 0.343, 0.186]
+- gegeneinander, Farben 358e89/677478, Normale (0.0, 1.0, 0.0), 221 cm², [-0.24, 0.343, -0.168] bis [0.24, 0.343, 0.186]
+- gegeneinander, Farben 677478/d2a536, Normale (0.0, 1.0, 0.0), 221 cm², [-0.24, -0.997, -0.168] bis [0.24, -0.997, 0.186]
+- gegeneinander, Farben 677478/838582, Normale (0.0, 1.0, 0.0), 221 cm², [-0.24, -0.326, -0.168] bis [0.24, -0.326, 0.186]
+- gegeneinander, Farben 677478/d4cfb9, Normale (0.0, 1.0, 0.0), 221 cm², [-0.872, 0.343, -0.168] bis [-0.392, 0.343, 0.186]
+- gegeneinander, Farben 358e89/677478, Normale (0.0, 1.0, 0.0), 221 cm², [-0.872, -0.997, -0.168] bis [-0.392, -0.997, 0.186]
+- gegeneinander, Farben 315575/677478, Normale (0.0, 1.0, 0.0), 221 cm², [-0.872, -0.326, -0.168] bis [-0.392, -0.326, 0.186]
+- gleich gerichtet, Farben 41494b/41494b, Normale (0.7, 0.0, -0.7), 86 cm², [-1.01, -1.078, 0.258] bis [-1.007, 1.078, 0.261]
+
+
+### j_frachtkiste: 3.6 % der Oberfläche, davon gleich gerichtet (flimmert) 3.6 %. Kasten [-0.315, -0.232, -0.263] bis [0.315, 0.232, 0.263]
+- gleich gerichtet, Farben 4c504d/8a7a62, Normale (0.0, 0.0, 1.0), 412 cm², [-0.264, -0.209, 0.234] bis [0.248, 0.174, 0.234]
+- gleich gerichtet, Farben 4c504d/8a7a62, Normale (0.0, 0.0, 1.0), 412 cm², [-0.264, -0.209, -0.174] bis [0.248, 0.174, -0.174]
+- gleich gerichtet, Farben 4c504d/8a7a62, Normale (1.0, 0.0, 0.0), 308 cm², [0.261, -0.209, -0.161] bis [0.261, 0.174, 0.221]
+- gleich gerichtet, Farben 4c504d/8a7a62, Normale (1.0, 0.0, 0.0), 308 cm², [-0.277, -0.209, -0.161] bis [-0.277, 0.174, 0.221]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (0.0, 0.0, 1.0), 61 cm², [-0.264, 0.128, 0.234] bis [0.248, 0.14, 0.234]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (0.0, 0.0, 1.0), 61 cm², [-0.264, 0.128, -0.174] bis [0.248, 0.14, -0.174]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (1.0, 0.0, 0.0), 46 cm², [0.261, 0.128, -0.161] bis [0.261, 0.14, 0.221]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (1.0, 0.0, 0.0), 46 cm², [-0.277, 0.128, -0.161] bis [-0.277, 0.14, 0.221]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (-0.3, 0.0, 1.0), 1 cm², [0.249, 0.128, -0.174] bis [0.255, 0.14, -0.173]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (1.0, 0.0, 0.3), 1 cm², [0.26, 0.128, 0.222] bis [0.261, 0.14, 0.227]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (-0.3, 0.0, 1.0), 1 cm², [-0.27, 0.128, 0.232] bis [-0.265, 0.14, 0.234]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (1.0, 0.0, 0.3), 1 cm², [-0.277, 0.128, -0.168] bis [-0.275, 0.14, -0.162]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (0.3, 0.0, 1.0), 1 cm², [-0.27, 0.128, -0.174] bis [-0.265, 0.14, -0.173]
+- gleich gerichtet, Farben 656a65/8a7a62, Normale (1.0, 0.0, -0.3), 1 cm², [-0.277, 0.128, 0.222] bis [-0.275, 0.14, 0.227]
+
+
+### schott_rahmen: 3.2 % der Oberfläche, davon gleich gerichtet (flimmert) 2.3 %. Kasten [-0.995, -1.195, -0.152] bis [0.995, 1.195, 0.153]
+- gleich gerichtet, Farben 273137/4a5d64, Normale (0.0, 0.0, 1.0), 2132 cm², [-0.99, -1.19, 0.153] bis [0.99, 1.19, 0.153]
+- gleich gerichtet, Farben 4a5d64/899397, Normale (0.0, 0.0, 1.0), 1540 cm², [-0.844, -1.044, -0.117] bis [0.844, 1.044, -0.117]
+- gegeneinander, Farben 273137/e6ad36, Normale (0.0, 0.0, 1.0), 1503 cm², [-0.947, -1.147, -0.141] bis [0.947, 1.147, -0.141]
+
+
+Zusaetzlich doppelte Waende: dock_kapsel (models/crew_dock.gd) hat 10 cm Wand, 2,6 cm Luft, 11 cm Wand, h_aschenbecher (models/hinter_d.gd) zwei Haeute mit Luft dazwischen. Entscheide nach MODELL_VORGABEN.md: Sandwich mit festem Kern (jede Schicht 5 mm in der naechsten) oder Stege in beide Waende. Beim Schnitt muss die Wand als ein Stueck herausfallen.

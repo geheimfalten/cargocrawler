@@ -96,7 +96,7 @@ static func _sockel(k: MeshKit, w: float, d: float) -> void:
 		_box(k, STAHL, Vector3(s * (w * 0.5 - 0.095), 0.32, 0),
 			Vector3(0.15, 0.21, d - 0.15), 0.022)
 		for z: float in [-0.32, 0.32]:
-			_box(k, ROST, Vector3(s * (w * 0.5 - 0.07), 0.22, z * d),
+			_box(k, ROST, Vector3(s * (w * 0.5 - 0.074), 0.22, z * d),
 				Vector3(0.14, 0.30, 0.23), 0.018)
 
 
@@ -104,8 +104,8 @@ static func _flansch(k: MeshKit, grenze: float, laenge := 0.29) -> void:
 	# Die lichte Kontur bleibt auch in der gesamten Laenge des Stutzens frei.
 	k.mat(STAHL, 0.58, 0.49).push(Vector3(0, 1.45, grenze - laenge * 0.5 - 0.045))
 	k.frame(_rechteck(1.79, 1.99), _rechteck(1.52, 1.72), laenge).pop()
-	k.mat(GUMMI, 0.05, 0.85).push(Vector3(0, 1.45, grenze - 0.095))
-	k.frame(_rechteck(1.82, 2.02), _rechteck(1.53, 1.73), 0.10).pop()
+	k.mat(GUMMI, 0.05, 0.85).push(Vector3(0, 1.45, grenze - 0.097))
+	k.frame(_rechteck(1.82, 2.02), _rechteck(1.53, 1.73), 0.096).pop()
 	k.mat(ORANGE, 0.32, 0.57).push(Vector3(0, 1.45, grenze - 0.045))
 	k.frame(_rechteck(1.80, 2.00), _rechteck(1.50, 1.70), 0.09).pop()
 	for s: float in [-1.0, 1.0]:
@@ -331,7 +331,7 @@ static func _schleuse(k: MeshKit) -> void:
 static func _gang(k: MeshKit) -> void:
 	_sockel(k, 2.4, 4.0)
 	# Die hohen Schultern lassen oberhalb des Anschlusses Platz fuer den Bogen.
-	_bogen(k, CREME, 1.105, 0.50, 2.035, 0.135, 0, 3.76, 0, PI, 24)
+	_bogen(k, CREME, 1.105, 0.50, 2.039, 0.135, 0, 3.76, 0, PI, 24)
 	for s: float in [-1.0, 1.0]:
 		k.push(Vector3.ZERO, Vector3(0, 90.0 * s, 0))
 		if s > 0:
@@ -342,7 +342,9 @@ static func _gang(k: MeshKit) -> void:
 
 	for a: float in [0.0, 180.0]:
 		k.push(Vector3.ZERO, Vector3(0, a, 0))
-		_bogenstirn(k, 1.105, 0.50, 2.035, 1.815, true, GRAU)
+		k.push(Vector3(0, 0.004, 0))
+		_bogenstirn(k, 1.101, 0.496, 2.031, 1.815, true, GRAU)
+		k.pop()
 		_flansch(k, 2.0, 0.32)
 		k.pop()
 
@@ -408,7 +410,12 @@ static func _knoten(k: MeshKit) -> void:
 	_sockel(k, 3.6, 3.6)
 	for i: int in 4:
 		k.push(Vector3.ZERO, Vector3(0, i * 90.0, 0))
-		_stirn(k, 3.39, 2.63, 1.80, CREME if i % 2 == 0 else GRAU)
+		var unten: float = 0.434 if i % 2 == 0 else 0.438
+		var oben: float = 2.63 if i % 2 == 0 else 2.626
+		k.mat(CREME if i % 2 == 0 else GRAU, 0.25, 0.67).push(Vector3(0, 0, 1.62))
+		k.frame(_rechteck(3.39, oben - unten, (oben + unten) * 0.5),
+			_rechteck(1.56, 1.76, 1.45), 0.16).pop()
+		_flansch(k, 1.80, 0.31)
 		for s: float in [-1.0, 1.0]:
 			_box(k, STAHL, Vector3(s * 1.39, 1.58, 1.665),
 				Vector3(0.18, 2.29, 0.19), 0.027)
@@ -426,7 +433,7 @@ static func _knoten(k: MeshKit) -> void:
 				Vector3(s * 1.26, 1.75, 1.40),
 				Vector3(s * 1.26, 1.81, 1.57)
 			]), 0.037)
-		_box(k, STAHL, Vector3(0, 2.58, 1.655), Vector3(3.42, 0.18, 0.21), 0.026)
+		_box(k, STAHL, Vector3(0, 2.58, 1.653), Vector3(3.42, 0.172 if i % 2 == 0 else 0.18, 0.206), 0.026)
 		k.pop()
 
 	for sx: float in [-1.0, 1.0]:
@@ -480,7 +487,7 @@ static func _knoten(k: MeshKit) -> void:
 
 	# Bodenmarkierung als eingelassener, tragender Revisionsring.
 	k.mat(STAHL, 0.53, 0.59).push(Vector3(0, 0.525, 0), Vector3(90, 0, 0))
-	k.frame(MeshKit.ngon(0.83, 24), MeshKit.ngon(0.71, 24), 0.06).pop()
+	k.frame(MeshKit.ngon(0.83, 24), MeshKit.ngon(0.71, 24), 0.07).pop()
 	for i: int in 4:
 		k.push(Vector3.ZERO, Vector3(0, i * 90.0, 0))
 		_box(k, OCKER, Vector3(0, 0.529, 1.155), Vector3(0.135, 0.06, 0.58), 0.009)
