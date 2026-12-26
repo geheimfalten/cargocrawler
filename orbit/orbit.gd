@@ -113,7 +113,7 @@ func _ready() -> void:
 		r.stoss.connect(_krach.bind(r))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. Flieg in ein Schiff und drück B, um an Bord zu gehen. M: Sternenkarte. F1: Hilfe" % level.System.ORTE[level.ort].name, 8.0)
+	hud.say("%s. B im Schiff: an Bord. M: Sternenkarte" % level.System.ORTE[level.ort].name, 8.0)
 
 
 ## Wo die Ladung liegt: im eigenen Schiff, sonst in dem, das man zuletzt benutzt hat, sonst im Startschiff.
