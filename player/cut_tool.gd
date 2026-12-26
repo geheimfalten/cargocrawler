@@ -29,6 +29,7 @@ var too_far := false          ## die Form beruehrt nirgends etwas
 var note := ""                ## Meldung fuer die Anzeige, wird dort abgeholt
 var done := 0.0               ## Fortschritt 0..1
 
+var zuletzt := FREE           ## womit zuletzt geschnitten wurde, fuer world/pruefstand.gd
 var spreng: Node3D            ## Ladungen, Minen und Blaster
 var _kamera := Vector3.ZERO
 var _has := false             ## Zeichenebene steht
@@ -73,6 +74,11 @@ func cancel() -> void:
 	need = 0.0
 
 
+## Name fuer die Leiste unten, bei Sprengzeug mit dem Vorrat
+func schild(k: int) -> String:
+	return NAMES[k] if k < LADUNG else "%s %d" % [NAMES[k], load("res://player/sprengzeug.gd").vorrat(k)]
+
+
 ## Rechteck und Kreis rechnen ab der gezeichneten Linie, Frei und Schwert ab dem Marder.
 func ab_linie() -> bool:
 	return mode == RECT or mode == CIRCLE
@@ -95,6 +101,8 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 	if not down:
 		_spent = false
 	if mode == FREE:
+		if p.cutting:
+			zuletzt = FREE
 		if _tick % 4 == 0:
 			_probe_free(o, -view.z)
 		return
@@ -446,6 +454,7 @@ func _wohin(n: Variant) -> Transform3D:
 
 
 func _end(broken: bool) -> void:
+	zuletzt = mode
 	if not broken and mode != SWORD: # geschlossene Form: der Ueberstand am Ende gehoert nur zur Fahrt
 		cutter.schneiden(_koerper, _ring(), true, p.held)
 	elif _k > 1: # offene Linie, beim Abbruch so weit, wie der Arm gekommen ist

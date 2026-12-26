@@ -1,7 +1,8 @@
 extends Node3D
-## Versuch: Schnittladung (5), Splittermine (6) und Blaster (7). Rechte Maustaste setzt oder schiesst, J zuendet alles Gesetzte.
+## Schnittladung (5), Splittermine (6) und Blaster (7). Rechte Maustaste setzt oder schiesst, J zuendet alles Gesetzte.
 ## Geschnitten wird wie bei Rechteck und Kreis mit Cutter.schneiden, nur haengt der Schnittkoerper an der Flaeche statt am Blick.
-## CutTool legt den Knoten beim ersten Tick an und reicht die Taste durch. Vorrat ist unbegrenzt, beim Ortswechsel ist alles weg.
+## CutTool legt den Knoten beim ersten Tick an und reicht die Taste durch. Der Vorrat steht in Ausruestung.hat
+## (sz_...) und wird so mitgespeichert, Nachschub gibt es am Pruefstand. Was haftet, ist beim Ortswechsel weg.
 
 const MEISTE := 6             ## so viele Ladungen und Minen haften gleichzeitig
 const RING := 0.35            ## m, Radius der Schnittladung
@@ -10,6 +11,9 @@ const WEIT := 6.0             ## m, so weit fliegen die Splitter der Mine
 const BOLZEN := 40.0          ## m/s
 const LOCH := 0.08            ## m, Radius eines Blastertreffers
 const AUGE := 30.0            ## m: so weit weg liegt die Spitze des Schnittkoerpers, er ist damit praktisch ein gerades Rohr
+
+const FACH := {CutTool.LADUNG: "sz_ladung", CutTool.MINE: "sz_mine", CutTool.BLASTER: "sz_zelle"}
+const LEER := "Vorrat leer. Die Sprengkiste steht am Prüfstand hinten im Hangar"
 
 var tool: CutTool
 var haftend: Array = []       ## {mine, an, lokal, v0, lage, tief, bild}
@@ -28,6 +32,24 @@ func _ready() -> void:
 	_geist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_geist.visible = false
 	add_child(_geist)
+	var stand := preload("res://world/pruefstand.gd")
+	if stand.passt(tool.cutter.level):
+		var x := stand.new()
+		x.tool = tool
+		tool.cutter.level.add_child(x)
+
+
+static func vorrat(m: int) -> int:
+	return int(Ausruestung.hat.get(FACH[m], 0))
+
+
+func _nimm() -> bool:
+	var n := vorrat(tool.mode)
+	if n <= 0:
+		tool.note = LEER
+		return false
+	Ausruestung.hat[FACH[tool.mode]] = n - 1
+	return true
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -62,7 +84,8 @@ func step(dt: float, down: bool, o: Vector3, d: Vector3) -> void:
 		_geist.visible = false
 		if down and _pause <= 0.0:
 			_pause = 0.35
-			_schuss(o + d * ab, d)
+			if _nimm():
+				_schuss(o + d * ab, d)
 		return
 	var h := tool._ray(o + d * ab, d, CutTool.REICHT)
 	_geist.visible = not h.is_empty()
@@ -79,6 +102,8 @@ func step(dt: float, down: bool, o: Vector3, d: Vector3) -> void:
 		return
 	if haftend.size() >= MEISTE:
 		tool.note = "Mehr als %d haften nicht gleichzeitig. J zündet" % MEISTE
+		return
+	if not _nimm():
 		return
 	var an := h.collider as Node3D
 	var bild := MeshInstance3D.new()
@@ -127,6 +152,7 @@ func zuenden() -> void:
 
 func _knall(q: Dictionary) -> void:
 	_nachfuehren(q)
+	tool.zuletzt = CutTool.MINE if q.mine else CutTool.LADUNG
 	(q.bild as Node).queue_free()
 	var x: Transform3D = q.lage
 	var n := x.basis.z
@@ -328,6 +354,7 @@ func _fliegen(b: Dictionary, dt: float) -> void:
 		(b.bild as Node3D).global_position = b.p
 		return
 	b.t = 0.0
+	tool.zuletzt = CutTool.BLASTER
 	var at: Vector3 = h.position
 	if h.collider is Loot:
 		_anstossen(h.collider, at, d * 6.0)
