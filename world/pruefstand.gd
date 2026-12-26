@@ -1,12 +1,12 @@
 extends Node3D
-## Schneidpruefstand an der Rueckwand des Hangars im Wrack: sechs Stationen, jede fuer eine Art zu schneiden, von links nach
-## rechts. Hinter der dritten steht die Sprengkiste, ohne sie fehlen Ladungen, Minen und Blasterzellen fuer den Rest.
+## Schneidpruefstand an der Rueckwand des Hangars im Wrack: sechs Stationen, jede fuer eine Art zu schneiden, von rechts nach
+## links (Blick zur Rueckwand, +Z: rechts ist -X). Hinter der dritten steht die Sprengkiste, ohne sie fehlen Ladungen, Minen und Blasterzellen fuer den Rest.
 ## Nichts ist verboten: Wer eine Station anders loest, bekommt eine gelbe statt einer gruenen Lampe.
 ## Der Stand steht bei jedem Besuch wieder heil da, seine Teile sind nichts wert. sprengzeug.gd legt ihn an.
 
 const FUELLUNG := {"ladung": 3, "mine": 3, "zelle": 20} ## so weit fuellt die Kiste auf
 const LOHN := 150
-const VORN := Vector3(0, 1.6, 7.25) ## links davon bleibt die Wartungsluke frei (x bis -5,25), rechts unten das Bergenetz
+const VORN := Vector3(0, 1.6, 7.25) ## rechts davon bleibt die Wartungsluke frei (x bis -5,25), links unten das Bergenetz
 ## Modell, Titel, x, Ecken der Halter, gedachte Schnittarten, Aufgabe
 const STATIONEN := [
 	["sp_platte", "Prüfplatte", -4.5, [[-0.56, 0.56], [0.56, 0.56], [-0.56, -0.56], [0.56, -0.56]], [CutTool.FREE], "1 FREI", "Halter an den Ecken durchtrennen"],
