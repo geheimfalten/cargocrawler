@@ -1127,7 +1127,8 @@ func _carry(dt: float) -> void:
 			continue
 		l.state = WORK
 		var s := l.shoulder()
-		if tick % 24 == l.id or l.griff_n == Vector3.ZERO:
+		# Noch keine Kante, weil das Teil beim Zugriff zu weit weg war: bald wieder suchen, sonst liegt die Pfote lange flach
+		if tick % (6 if l.griff_d == Vector3.ZERO else 24) == l.id or l.griff_n == Vector3.ZERO:
 			_griff_suchen(l, two)
 		var hx := held.global_transform
 		var p := hx * l.griff_ort
