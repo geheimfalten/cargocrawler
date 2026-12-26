@@ -190,7 +190,9 @@ func _schnittkoerper() -> Dictionary:
 	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
 	var arm := p.reach_to(s, (mitte - s).normalized())
 	var z := (inv * s).z
-	return {"form": x, "auge": auge, "z0": minf(z - maxf(arm - 0.15, 0.05), auge.z - 0.15), "z1": minf(z, auge.z - 0.15) - arm - p.beam_depth, "duese": minf(z, auge.z - 0.15) - arm}
+	# Der Koerper beginnt an der Schulter, nicht an der Duese: Steht der Marder schraeg vor einer Flaeche, liegt ein Teil der Form
+	# naeher als sein gestreckter Arm. Dort finge der Strahl sonst erst dahinter an und liesse den Kreis offen.
+	return {"form": x, "auge": auge, "z0": minf(z - 0.05, auge.z - 0.15), "z1": minf(z, auge.z - 0.15) - arm - p.beam_depth, "duese": minf(z, auge.z - 0.15) - arm}
 
 
 ## Punkt v der Form in der Tiefe z, Welt
@@ -209,6 +211,8 @@ func _look() -> void:
 	if k.is_empty() or _a.distance_to(_b) < 0.03:
 		return
 	var q := outline()
+	var getroffen := {}
+	var leer := [] # [Nummer in der Vorschau, Strahlende, Richtung]
 	var sum := 0.0
 	for i in q.size() - 1:
 		sum += q[i].distance_to(q[i + 1])
@@ -218,15 +222,25 @@ func _look() -> void:
 		var d := (ende - von).normalized()
 		var h := _ray(von, d, von.distance_to(ende))
 		if h.is_empty():
+			leer.push_back([preview.size(), ende, d])
 			preview.push_back([_punkt(k, v, maxf(0.0, k.z1)), true])
 			continue
 		too_far = false
+		getroffen[h.collider] = true
 		var dick := thick(h, d, _nah)
 		var raus: Vector3 = (k.form as Transform3D).affine_inverse() * ((h.position as Vector3) + d * dick)
 		need = maxf(need, DEEP if dick >= DEEP else maxf((k.duese as float) - raus.z, 0.1))
 		if danger == "":
 			danger = scanner.warn(h.position, ende, h.collider)
 		preview.push_back([h.position + h.normal * 0.004, dick < DEEP and raus.z > k.z1])
+	# Liegt dasselbe Teil dort knapp hinter dem Strahlende, bliebe die Form offen: gestrichelt zeigen und die Laenge nennen
+	for l: Array in leer if getroffen.size() else []:
+		var h := _ray(l[1], l[2], DEEP - p.beam_depth)
+		if h.is_empty() or not getroffen.has(h.collider):
+			continue
+		var raus: Vector3 = (k.form as Transform3D).affine_inverse() * ((h.position as Vector3) + (l[2] as Vector3) * thick(h, l[2], _nah))
+		need = maxf(need, minf((k.duese as float) - raus.z, DEEP))
+		preview[l[0]] = [h.position + h.normal * 0.004, false]
 
 
 ## Welche Wand hat der Strahl getroffen? Alle Waende eines Raums teilen sich einen Koerper, der sagt also noch nichts.
