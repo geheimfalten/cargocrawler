@@ -45,6 +45,16 @@ func _init(player: Player) -> void:
 	_kugel.collision_mask = Player.LAYER_WORLD
 
 
+## Aus: alles auf Null, damit nach einem Wechsel der Figur nichts haengen bleibt
+func schalten(ein: bool) -> void:
+	an = ein and not OS.get_cmdline_user_args().has("ohnegefuehl")
+	for q: PackedFloat32Array in [dreh, dreh_v, dreh_alt, ziel, enge, klemmt]:
+		q.fill(0.0)
+	weich.fill(Vector3.ZERO)
+	kopf_n = Vector3.ZERO
+	blick_w = 0.0
+
+
 ## Natuerliche Richtung des Gelenks: Ellbogen nach hinten aussen, Knie nach vorn aussen.
 static func pol(l: Player.Limb, b: Basis, d: Vector3) -> Vector3:
 	var n := b * (Vector3(l.side * 0.55, 0.25, 0.8) if l.front else Vector3(l.side * 0.6, 0.15, -0.8))

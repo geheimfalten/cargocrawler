@@ -84,6 +84,9 @@ var aim_point := Vector3.ZERO
 # --- Zustand -----------------------------------------------------------------------
 var figur := ""              ## leer: die gewaehlte (Figure.wahl), sonst fest, etwa fuer Vorschaubilder
 var bau := Koerperbau.new()    ## Masse des Koerpers, wechseln mit verwandeln()
+## Der Marder bewegt sich wie in der ersten Version (386a12a), mit allen Eigenheiten: keine Grenzen der Taille, kein
+## Koerpergefuehl, Stuetzkraft ohne Ueberblenden, einfaches Halten. Pip und Mokka gab es damals nicht. `-- neubewegt` schaltet es ab.
+var v1 := false
 var chest: RigidBody3D
 var pelvis: RigidBody3D
 var limbs: Array[Limb] = []
@@ -145,6 +148,7 @@ signal released(item: RigidBody3D)
 
 func _ready() -> void:
 	bau = Figure.bau_von(figur if figur != "" else Figure.wahl())
+	_v1_waehlen()
 	chest = _body(bau.kg_brust, bau.brust.x, bau.brust.y, Vector3.ZERO)
 	pelvis = _body(bau.kg_becken, bau.becken.x, bau.becken.y, Vector3(0, 0, bau.abstand))
 	_kopf_dran()
@@ -165,6 +169,11 @@ func _ready() -> void:
 	_ray.exclude = _probe.exclude
 	_schwanz_neu()
 	add_child(traglast)
+
+
+func _v1_waehlen() -> void:
+	v1 = bau.marder and not OS.get_cmdline_user_args().has("neubewegt")
+	gefuehl.schalten(not v1)
 
 
 func _kopf_dran() -> void:
@@ -201,7 +210,7 @@ func _schwanz_neu() -> void:
 	tail_seg = bau.schwanz_laenge / TAIL_N
 	tail.clear()
 	for k in TAIL_N + 1:
-		tail.push_back(pelvis.global_transform * (bau.schwanz_an + Vector3(0, 0, k * tail_seg)))
+		tail.push_back(pelvis.global_transform * (bau.schwanz_an + Vector3(0, 0.005 if v1 else 0.0, k * tail_seg)))
 	tail_prev = tail.duplicate()
 	tail_draw = tail.duplicate()
 
@@ -211,6 +220,7 @@ func verwandeln(neu: Koerperbau, an := Vector3.INF) -> void:
 	drop()
 	let_go()
 	bau = neu
+	_v1_waehlen()
 	if traglast.masse() > traglast.grenze():
 		traglast.abnehmen()
 	if an != Vector3.INF:
@@ -625,7 +635,7 @@ func _limbs(dt: float) -> void:
 
 
 func _release_fade(l: Limb) -> void:
-	if l.fade_f.length() > 1.0:
+	if l.fade_f.length() > 1.0 and not v1:
 		l.fade = 1.0
 
 
@@ -672,7 +682,7 @@ func _limb_float(l: Limb, dt: float) -> void:
 	# Weiche Reichweite: ab 80 % der Armlaenge zieht eine Feder zur Schulter und bremst das Hinausschwingen
 	var out := l.foot - s
 	var od := out.length()
-	if od > l.reach * REACH_SOFT:
+	if od > l.reach * REACH_SOFT and not v1:
 		var e := (od - l.reach * REACH_SOFT) / (l.reach * (1.0 - REACH_SOFT))
 		var dir := out / od
 		var vo := (l.foot_v - base).dot(dir)
@@ -712,7 +722,8 @@ func _find_hold(l: Limb) -> bool:
 	if danger:
 		dirs.push_back(-threat_n + b.x * l.side * 0.3 + b.y * (0.2 if l.front else -0.3))
 		dirs.push_back(-threat_n + vel.normalized() * 0.5)
-		dirs.push_back(-threat_n + b.x * l.side * 0.35 + b.z * (-0.45 if l.front else 0.45)) # jede Pfote in ihr Revier
+		if not v1:
+			dirs.push_back(-threat_n + b.x * l.side * 0.35 + b.z * (-0.45 if l.front else 0.45)) # jede Pfote in ihr Revier
 	if want_move and not l.front:
 		dirs.push_back(-trav + out * 0.6)
 	var best := 0.35
@@ -823,7 +834,8 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	at = at.limit_length(LEG * 0.95 * minf(bau.haftung, bau.kraft * 1.2))
 	var f := (nn * an + at) * bau.kg * tension * (1.15 if not l.front else 0.9)
 	f = f.limit_length(1100.0)
-	f *= smoothstep(0.0, PLANT_RAMP, l.t) # sanft aufbauen, sonst schlaegt das Becken aus
+	if not v1:
+		f *= smoothstep(0.0, PLANT_RAMP, l.t) # sanft aufbauen, sonst schlaegt das Becken aus
 	if rb:
 		f = f.limit_length(rb.mass * 14.0)
 		rb.apply_force(-f, l.foot - rb.global_position)
@@ -981,6 +993,8 @@ func _orient(dt: float) -> void:
 ## Weiche Grenzen der Taille: Gegenmoment je Achse (Beugen, Seite, Verdrehen), gleich gross und entgegengesetzt auf Brust
 ## und Becken, damit der Drehimpuls erhalten bleibt. Unabhaengig von der Spannung, es ist das Gerippe des Marders.
 func _waist() -> void:
+	if v1:
+		return
 	var cb := chest.global_basis.orthonormalized()
 	var a := waist_angles((cb.inverse() * pelvis.global_basis.orthonormalized()).get_rotation_quaternion())
 	var w := cb.inverse() * (pelvis.angular_velocity - chest.angular_velocity)
@@ -1127,6 +1141,17 @@ func _carry(dt: float) -> void:
 			continue
 		l.state = WORK
 		var s := l.shoulder()
+		if v1:
+			var am := held.global_position
+			var seite := am + (b.basis.x * l.side * held_size * 0.62 if two else -b.basis.y * held_size * 0.3)
+			var t := _cast(seite + (seite - am) * 1.5, am, LAYER_ITEM)
+			var da: Vector3 = t.position if not t.is_empty() and t.collider == held else seite
+			l.foot = l.foot.lerp(da, 0.4)
+			l.foot = s + (l.foot - s).limit_length(l.reach)
+			l.normal = (da - am).normalized() if da.distance_to(am) > 0.01 else b.basis.y
+			l.griff_um = Vector3.ZERO
+			l.foot_v = vel
+			continue
 		# Noch keine Kante, weil das Teil beim Zugriff zu weit weg war: bald wieder suchen, sonst liegt die Pfote lange flach
 		if tick % (6 if l.griff_d == Vector3.ZERO else 24) == l.id or l.griff_n == Vector3.ZERO:
 			_griff_suchen(l, two)

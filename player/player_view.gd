@@ -167,7 +167,7 @@ func _kleiden() -> void:
 			(_seg[k][i] as MeshInstance3D).remove_meta("ok")
 		_muffe[k].mesh = d.get("beuge_arm" if f else "beuge_knie")
 		_hand[k] = [d.get(namen[2]), d.get("griff" + r, d.get(namen[2])) if f else d.get(namen[2])]
-	regung.neu(id)
+	regung.neu("" if p.v1 else id)
 	_sohle = [SOHLE_TIER, SOHLE_TIER] if id == "tier" else bau.sohle
 	for k in 4:
 		_zehen(k, &"zeh_ort", Vector2(regung.gelenk(k < 2), -float(_sohle[0 if k < 2 else 1])))
@@ -314,12 +314,14 @@ func _limb(k: int, f: float, dt: float) -> void:
 	elif geste_k >= 0 and geste.raus and l.front and lage == Player.WORK and not p.cutting:
 		lage = Player.FREE # das Teil kommt erst noch aus dem Rucksack, die andere Pfote wartet offen
 	# Gelenk so hoch ueber die Flaeche setzen, dass die Ballen aufliegen. Physikalische Pfoten halten schon 0.02 Abstand.
-	var haelt := lage == Player.WORK and p.held != null and not (p.cutting and k == 1)
+	var haelt := lage == Player.WORK and p.held != null and not (p.cutting and k == 1) and not p.v1
 	var paw: float = _sohle[0 if l.front else 1]
 	if lage == Player.PLANT or lage == Player.SWING:
 		paw -= 0.02
 	elif not haelt and lage != Player.SHOVE:
 		paw = 0.0
+	if p.v1: # die Pfoten schweben ein wenig ueber der Flaeche
+		paw = 0.045 if lage == Player.PLANT or lage == Player.SWING else 0.0
 	var up := l.normal.normalized() if lage != Player.FREE else bx.basis.y
 	# Freie Pfote dicht ueber einer Flaeche: sie liegt an, statt mit Sohle und Zehen hineinzutauchen
 	var hoch := 1.0
@@ -354,6 +356,12 @@ func _limb(k: int, f: float, dt: float) -> void:
 	var w := lerp_angle(p.gefuehl.dreh_alt[k], p.gefuehl.dreh[k], f)
 	var elbow := Koerpergefuehl.gelenk(l, bx.basis, s, ankle, w)
 	var pole := Koerpergefuehl.pol(l, bx.basis, d).rotated(d, w)
+	if p.v1:
+		pole = bx.basis * (Vector3(l.side * 0.55, 0.25, 0.8) if l.front else Vector3(l.side * 0.6, 0.15, -0.8))
+		pole -= d * pole.dot(d)
+		pole = pole.normalized() if pole.length() > 0.02 else bx.basis.x * l.side
+		var cv := clampf((l.l1 * l.l1 + len_ * len_ - l.l2 * l.l2) / (2.0 * l.l1 * len_), -1.0, 1.0)
+		elbow = s + d * (cv * l.l1) + pole * (sqrt(1.0 - cv * cv) * l.l1)
 	if gw > 0.0:
 		var aus := bx.basis * (geste.ellbogen as Vector3)
 		aus = (aus - d * aus.dot(d)).normalized()
@@ -398,7 +406,7 @@ func _limb(k: int, f: float, dt: float) -> void:
 	pw.mesh = _hand[k][1 if greift else 0]
 	var now := _flach[k] if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
-	_flach[k] = now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())).orthonormalized()
+	_flach[k] = now.slerp(want, 0.35 if p.v1 else 1.0 - exp(-24.0 * get_process_delta_time())).orthonormalized()
 	if gw > 0.0:
 		_flach[k] = _flach[k].slerp((bx.basis * (geste.pfote_b as Basis)).orthonormalized(), gw).orthonormalized()
 	pw.global_transform = Transform3D(_flach[k].rotated(_flach[k].x, -roll), end)
@@ -417,6 +425,14 @@ func _draw_tail(f: float, h: Transform3D) -> void:
 	var roh := PackedVector3Array()
 	for k in p.tail.size():
 		roh.push_back(p.tail_draw[k].lerp(p.tail[k], f) + off)
+	if p.v1: # roh, wie simuliert
+		var oben := PackedVector3Array()
+		oben.resize(roh.size())
+		oben.fill(h.basis.y)
+		_tail_mat.set_shader_parameter("pts", roh)
+		_tail_mat.set_shader_parameter("ups", oben)
+		_tail.custom_aabb = AABB(h.origin - Vector3.ONE * 1.4, Vector3.ONE * 2.8)
+		return
 	# Gezeichnet knickt er je Glied hoechstens um BIEGUNG: Wirbel statt Schlauch. Laenge und Ansatz bleiben.
 	var pts := PackedVector3Array([roh[0]])
 	var ups := PackedVector3Array([h.basis.y])
