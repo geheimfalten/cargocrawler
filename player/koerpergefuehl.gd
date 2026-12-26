@@ -77,6 +77,9 @@ static func gelenk(l: Player.Limb, b: Basis, s: Vector3, h: Vector3, w: float) -
 func schritt(dt: float) -> void:
 	dreh_alt = dreh.duplicate()
 	if not an:
+		if p.bau.gehoer > 0.0: # das Gehoer ist eine Faehigkeit und bleibt
+			var w := _lauschen(dt, 0.0)
+			blick_w = move_toward(blick_w, w, dt * (6.0 if w > blick_w else 1.6))
 		return
 	for l in p.limbs:
 		ell[l.id] = gelenk(l, l.body.global_basis, l.shoulder(), l.foot, dreh[l.id])

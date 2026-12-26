@@ -321,7 +321,7 @@ func _limb(k: int, f: float, dt: float) -> void:
 	elif not haelt and lage != Player.SHOVE:
 		paw = 0.0
 	if p.v1: # die Pfoten schweben ein wenig ueber der Flaeche
-		paw = 0.045 if lage == Player.PLANT or lage == Player.SWING else 0.0
+		paw = float(_sohle[0 if l.front else 1]) + 0.009 if lage == Player.PLANT or lage == Player.SWING else 0.0
 	var up := l.normal.normalized() if lage != Player.FREE else bx.basis.y
 	# Freie Pfote dicht ueber einer Flaeche: sie liegt an, statt mit Sohle und Zehen hineinzutauchen
 	var hoch := 1.0

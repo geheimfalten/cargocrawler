@@ -84,8 +84,8 @@ var aim_point := Vector3.ZERO
 # --- Zustand -----------------------------------------------------------------------
 var figur := ""              ## leer: die gewaehlte (Figure.wahl), sonst fest, etwa fuer Vorschaubilder
 var bau := Koerperbau.new()    ## Masse des Koerpers, wechseln mit verwandeln()
-## Der Marder bewegt sich wie in der ersten Version (386a12a), mit allen Eigenheiten: keine Grenzen der Taille, kein
-## Koerpergefuehl, Stuetzkraft ohne Ueberblenden, einfaches Halten. Pip und Mokka gab es damals nicht. `-- neubewegt` schaltet es ab.
+## Alle Figuren bewegen sich wie der Marder in der ersten Version (386a12a), mit allen Eigenheiten: keine Grenzen der Taille, kein
+## Koerpergefuehl, Stuetzkraft ohne Ueberblenden, einfaches Halten. Masse, Kraft und Bremsen der Kleinen kommen weiter aus bau. `-- neubewegt` schaltet es ab.
 var v1 := false
 var chest: RigidBody3D
 var pelvis: RigidBody3D
@@ -172,7 +172,7 @@ func _ready() -> void:
 
 
 func _v1_waehlen() -> void:
-	v1 = bau.marder and not OS.get_cmdline_user_args().has("neubewegt")
+	v1 = not OS.get_cmdline_user_args().has("neubewegt")
 	gefuehl.schalten(not v1)
 
 
@@ -210,7 +210,7 @@ func _schwanz_neu() -> void:
 	tail_seg = bau.schwanz_laenge / TAIL_N
 	tail.clear()
 	for k in TAIL_N + 1:
-		tail.push_back(pelvis.global_transform * (bau.schwanz_an + Vector3(0, 0.005 if v1 else 0.0, k * tail_seg)))
+		tail.push_back(pelvis.global_transform * (bau.schwanz_an + Vector3(0, 0.005 if v1 and bau.marder else 0.0, k * tail_seg)))
 	tail_prev = tail.duplicate()
 	tail_draw = tail.duplicate()
 
