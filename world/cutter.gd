@@ -892,7 +892,7 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	for k: Dictionary in st:
 		for w: Dictionary in k.keile:
 			await Slicer.ruecken(s.soup, w, s.wedges + s.klein + ws + k.keile, lang, pace)
-		var n: int = await Slicer.stanzen(s.g, k, pace)
+		var n: int = await Slicer.stanzen(s.g, k, s.soup.v, pace)
 		hits += n
 		(every if n > 0 else s.klein).append_array(k.keile)
 	s.klein = s.klein.slice(-160)

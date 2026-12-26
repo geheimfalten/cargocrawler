@@ -256,10 +256,43 @@ static func im_kegel(k: Dictionary, p: Vector3) -> Array:
 	return [(k.rahmen as Rect2).has_point(u) and Geometry2D.is_point_in_polygon(u, k.poly), q.z]
 
 
+## Ist der Querschnitt des Schnittkoerpers in der Tiefe z ganz in der Luft?
+static func _deckel_frei(v: PackedVector3Array, k: Dictionary, z: float, pace: Pace = null) -> bool:
+	var e: Vector3 = k.auge
+	var mal := e.z / (e.z - z) # von dort auf die Zeichenebene, wo der Umriss liegt
+	var poly: PackedVector2Array = k.poly
+	var rahmen: Rect2 = k.rahmen
+	for t in range(0, v.size(), 3):
+		if pace and t % 192 == 0 and pace.due():
+			await pace.rest()
+		var q := [(k.lage as Transform3D) * v[t], (k.lage as Transform3D) * v[t + 1], (k.lage as Transform3D) * v[t + 2]]
+		var s := PackedVector2Array()
+		for i in 3:
+			var a: Vector3 = q[i]
+			var b: Vector3 = q[(i + 1) % 3]
+			if (a.z > z) != (b.z > z):
+				var x := a.lerp(b, (a.z - z) / (a.z - b.z))
+				s.push_back(Vector2(e.x, e.y) + Vector2(x.x - e.x, x.y - e.y) * mal)
+		if s.size() < 2 or not rahmen.intersects(Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(1e-5)):
+			continue
+		if Geometry2D.is_point_in_polygon(s[0], poly) or Geometry2D.is_point_in_polygon(s[1], poly):
+			return false
+		for i in poly.size():
+			if Geometry2D.segment_intersects_segment(s[0], s[1], poly[i], poly[(i + 1) % poly.size()]) != null:
+				return false
+	# keine Flaeche im Querschnitt: er liegt ganz in der Luft oder ganz im Material, ein Punkt entscheidet
+	var m := rahmen.get_center()
+	var p := (k.lage as Transform3D).affine_inverse() * (e + (Vector3(m.x, m.y, 0) - e) * ((e.z - z) / e.z))
+	return not _massiv(v, p, Vector3.UP, 0.0)
+
+
 ## Ausstanzen: Fuer jeden Knoten steht rechnerisch fest, ob er innen liegt. Jede Verbindung von innen nach aussen, die der Strahl
-## ueberstreicht, wird gekappt, eine Luecke kann dabei nicht bleiben. Hinter dem Strahlende haelt das Stueck noch am Grund.
-## Liefert, wie viele neu gekappt sind.
-static func stanzen(g: Dictionary, k: Dictionary, pace: Pace = null) -> int:
+## ueberstreicht, wird gekappt, eine Luecke kann dabei nicht bleiben. Hinter dem Strahlende haelt das Stueck noch am Grund, aber
+## nur, wenn dort Material ist. Endet der Strahl im Hohlraum einer Doppelwand, verbindet das Gitter beide Waende bloss ueber Luft.
+## v: Netz des Teils. Liefert, wie viele neu gekappt sind.
+static func stanzen(g: Dictionary, k: Dictionary, v: PackedVector3Array, pace: Pace = null) -> int:
+	var vorn_frei := await _deckel_frei(v, k, k.z0, pace)
+	var hinten_frei := await _deckel_frei(v, k, k.z1, pace)
 	var ea: PackedInt32Array = g.ea
 	var eb: PackedInt32Array = g.eb
 	var p: PackedVector3Array = g.p
@@ -281,7 +314,7 @@ static func stanzen(g: Dictionary, k: Dictionary, pace: Pace = null) -> int:
 		if off[j] or drin[a] == drin[b]:
 			continue
 		var aussen := z[b] if drin[a] else z[a]
-		if aussen > k.z0 or aussen < k.z1: # nach vorn hinaus zum Marder oder nach hinten ueber das Strahlende
+		if aussen > k.z0 and not vorn_frei or aussen < k.z1 and not hinten_frei: # nach vorn hinaus zum Marder oder nach hinten ueber das Strahlende
 			continue
 		off[j] = 1
 		neu += 1
@@ -741,7 +774,7 @@ static func lupe(s: Dictionary, g: Dictionary, ws: Array, now: float, kerf: floa
 			f.reach = maxf(f.reach, sqrt(bd))
 	await sever(f, ws, pace)
 	for k: Dictionary in stanzen_:
-		await stanzen(f, k, pace)
+		await stanzen(f, k, v, pace)
 	var comp := flood(f)
 	fest = {}
 	for i in sum.size():
