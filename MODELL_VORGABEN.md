@@ -29,6 +29,8 @@ Als Beruehrung gelten hoechstens 2 bis 4 mm Abstand (0,2 % der Modelllaenge, min
 - **Doppelwand = zwei Waende plus Abstandhalter.** Zwei eigene geschlossene Platten, dazwischen der Hohlraum, und sichtbare Stege oder
   Bolzen, die in BEIDE Platten 10 mm hineinragen. Abstand der Stege hoechstens 0,8 m, dazu ein Rahmen am Rand. Ohne Stege sind es zwei
   lose Platten. Ein Ausschnitt zwischen zwei Stegen faellt heraus, einer ueber einem Steg haengt noch an der hinteren Wand.
+- **Sandwich statt Doppelwand**, wenn im Hohlraum nichts liegt: Platte, fester Kern, Blech, jede Schicht steckt 5 mm in der naechsten.
+  So sind die Raumwaende gebaut (`world/builder.gd`). Ein Ausschnitt bleibt ein Stueck und zeigt am Rand den Kern.
 - **Buendel = Einzelteile plus Halter.** Rohre und Kabel beruehren einander nicht. Schellen oder Traeger beruehren jedes Teil des
   Buendels, eine an jedem Ende und dazwischen hoechstens alle 1,5 m.
 - **Hohlraeume sind Raeume.** Was darin liegt (Leitung, Daemmung, Kasten), ist mit einem Halter an EINER Wand befestigt.

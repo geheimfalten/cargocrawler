@@ -203,6 +203,10 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			if q < 0.07 and attrappen and not small and not hull:
 				_open_panel(k, c, pw, ph, rng)
 				continue
+			# Daemmkern: verbindet die Platte mit dem Blech dahinter. Ohne ihn waeren es zwei Waende mit Luft dazwischen, und ein
+			# ausgeschnittenes Stueck bestuende aus zwei Teilen, die nichts zusammenhaelt
+			k.mat(Color("2b2722"), 0.0, 0.95)
+			k.box(Vector3(pw - 0.02, ph - 0.02, deep - 0.05), 0.0, c + Vector3(0, 0, -(deep + 0.06) * 0.5))
 			k.mat(col, 0.25, st.rough)
 			k.push(c + Vector3(0, 0, -0.03), Vector3(0, 0, 0))
 			k.box(Vector3(pw - 0.016, ph - 0.016, 0.06), 0.012)
@@ -262,7 +266,7 @@ static func _sheet(k: MeshKit, w: float, h: float, st: Dictionary, rng: RandomNu
 		k.pop()
 	if iw > 1.2 and ih > 1.2 and rng.randf() < 0.5: # aufgeschweisster Flicken
 		k.mat(Color("7a5038"), 0.6, 0.7)
-		k.push(Vector3(rng.randf_range(-0.3, 0.3) * iw, rng.randf_range(-0.3, 0.3) * ih, -0.036), Vector3(0, 0, rng.randf_range(-9, 9)))
+		k.push(Vector3(rng.randf_range(-0.3, 0.3) * iw, rng.randf_range(-0.3, 0.3) * ih, -0.041), Vector3(0, 0, rng.randf_range(-9, 9)))
 		k.box(Vector3(0.5, 0.38, 0.022), 0.006)
 		k.pop()
 
