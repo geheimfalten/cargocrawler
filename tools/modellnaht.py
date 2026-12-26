@@ -137,7 +137,7 @@ def waende(t, L):
     def muster(o, d):
         """von aussen hinein: [Dicke, Luft, Dicke, dahinter noch etwas], sonst None"""
         x, c = strahl(o - d * 0.0005, d)
-        if len(x) < 4: return None
+        if len(x) < 4 or np.where(c < 0, 1, -1).sum() != 0: return None # Start steckt schon im Material
         st = np.cumsum(np.where(c < 0, 1, -1)); z = [(x[0], st[0], c[0])]
         for i in range(1, len(x)):
             if x[i] - z[-1][0] < 2e-5 and False: continue
@@ -151,21 +151,22 @@ def waende(t, L):
         if g < 0.0015 or g > 0.16 or a > 0.12 or b > 0.12 or g < 0.25 * min(a, b): return None
         weiter = z[k2 + 1][0] - z[k2][0] if k2 + 1 < len(z) else 0.0
         return a, g, b, weiter
-    haut = []; deck = 0; dopp = 0
+    haut = []; wo = []; deck = 0; dopp = 0
     for i in range(K):
         x, c = strahl(P[i] + N[i] * 0.0004, -N[i])
         m = (x < 0.0016) & (np.abs(c) > 0.97)
         if m.sum() >= 2 and (c[m] < 0).sum() >= 2: deck += 1
-        if len(x) >= 3:
+        if len(x) >= 3 and np.where(c < 0, 1, -1).sum() == 0:
             st = np.cumsum(np.where(c < 0, 1, -1)); lg = np.diff(x)
             if st[0] == 1 and lg[(st[:-1] >= 2)].sum() > 0.004: dopp += 1
         q = muster(P[i], -N[i])
         if q:
-            u = np.cross(N[i], [0.3, 0.9, 0.1]); u /= np.linalg.norm(u); v = np.cross(N[i], u); r = 2.0 * sum(q[:3]); r = max(r, 0.03)
+            u = np.cross(N[i], [0.3, 0.9, 0.1]); u /= np.linalg.norm(u); v = np.cross(N[i], u); r = max(2.0 * sum(q[:3]), 0.03, L * 0.04) # beide Haeute laufen ein Stueck weit nebeneinander her
             treffer = [muster(P[i] + (u * x_ + v * y_) * r + N[i] * 0.002, -N[i]) for x_, y_ in ((1, 0), (-1, 0), (0, 1), (0, -1))]
-            if sum(1 for z in treffer if z and abs(z[1] - q[1]) < 0.35 * q[1]) >= 3: haut.append(q)
+            if sum(1 for z in treffer if z and abs(z[1] - q[1]) < 0.3 * q[1] and abs(z[0] - q[0]) < 0.5 * q[0] + 0.002) >= 3: haut.append(q); wo.append((P[i], N[i], q))
     o = {"deckungsgleich": round(deck / K, 3), "ineinander": round(dopp / K, 3), "zwei_haeute": round(len(haut) / K, 3)}
     if haut:
+        o["ort"] = [[round(float(v), 3) for v in x] for x in wo[0][:2]]
         h = np.median(np.array(haut), axis=0); o["haeute_mm"] = [int(round(v * 1000)) for v in h[:3]]; o["dahinter_mm"] = int(round(h[3] * 1000))
     return o
 
