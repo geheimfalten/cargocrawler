@@ -57,7 +57,7 @@ Die Stärke folgt aus dem Tempo beim Treffen, die Folge aus der Regel.
 
 ## Große Wracks
 
-Vier Stück, gebaut aus 25 Teilen von Codex, etwa 15 bis 26 m groß: Triebwerkssektion, Tankgestell, Rumpfsegment, Wohnring. Jedes Teil ist einzeln schneidbar und hat Anker, an denen es am Nachbarn hängt. Was beim Schneiden keinen Anker mehr hat, treibt davon. In jedem Wrack schwebt mindestens ein wertvolles Modul.
+Zehn Stück, gebaut aus 63 Teilen von Codex, etwa 9 bis 26 m groß: Triebwerkssektion, Tankgestell, Rumpfsegment, Wohnring, Kommandobrücke, Landekapsel, Treibhausröhre, Reaktorturm, Hangar mit Beiboot, Containerzug. In die neuen sechs kommt man auf mehreren Wegen hinein, durch Luke, Riss oder offenes Ende. Am Containerzug hängt jeder Container an zwei Konsolen: Wer beide durchschneidet, hat ihn frei. Jedes Teil ist einzeln schneidbar und hat Anker, an denen es am Nachbarn hängt. Was beim Schneiden keinen Anker mehr hat, treibt davon. In jedem Wrack schwebt mindestens ein wertvolles Modul.
 
 ## Himmel
 
@@ -152,7 +152,7 @@ Zurück geht es durch Wegfliegen: Wer sich 30 m von der Hülle entfernt, ist wie
 | `rumpf.gd` | bewegter Rumpf aus schneidbaren Teilen, Fernbild ab 26 m Abstand, Folgen von Stößen |
 | `marder.gd` | Tempo gegenüber dem Schiff statt gegenüber der Welt, Düsenvorrat |
 | `schnitt.gd`, `werkzeug.gd`, `spur.gd` | Schneiden an fahrenden Schiffen |
-| `wracks.gd` | Bauplan der vier großen Wracks |
+| `wracks.gd` | Bauplan der zehn großen Wracks |
 | `system.gd` | Himmelskörper und Orte, hier kommen neue dazu |
 | `monde.gd`, `boden.gd` | kleine Monde: Bauplätze, was wo steht, Anziehung, Gelände in Schollen |
 | `beutel.gd` | Turnbeutel ohne das Bergenetz vom Wrack, verkauft wird im Bergekorb |

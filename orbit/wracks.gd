@@ -1,9 +1,10 @@
 extends RefCounted
-## Grosse Wrackstuecke aus Teilen von Codex (models/gross_a.gd, gross_b.gd). Jedes Teil: Modell, Lage, Anker und ob es bei einem
+## Grosse Wrackstuecke aus Teilen von Codex (models/gross_a.gd bis gross_e.gd). Jedes Teil: Modell, Lage, Anker und ob es bei einem
 ## harten Stoss abreisst. Anker sind Punkte in Teilkoordinaten, an denen es am Nachbarn haengt: Was beim Schneiden keinen Anker
 ## mehr hat, treibt davon.
 
-const NAMEN := {"heck": "Triebwerkssektion", "tanks": "Tankgestell", "rumpf": "Rumpfsegment", "wohnring": "Wohnring"}
+const NAMEN := {"heck": "Triebwerkssektion", "tanks": "Tankgestell", "rumpf": "Rumpfsegment", "wohnring": "Wohnring", "bruecke": "Kommandobrücke", "kapsel": "Landekapsel",
+	"treibhaus": "Treibhausröhre", "reaktor": "Reaktorturm", "hangar": "Hangar mit Beiboot", "zug": "Containerzug"}
 
 
 ## -> {teile: [{id, lage, anker, lose}], kloetze: [[Mitte, halbe Masse]]}
@@ -78,6 +79,68 @@ static func plan(n: String) -> Dictionary:
 			var ab := gerade * (m.origin - weg)
 			k.push_back([ab + Vector3(-7.0, 0, 0), Vector3(4.5, 1.0, 1.0)])
 			k.push_back([ab + Vector3(-13.8, 0.2, 0), Vector3(4.5, 2.5, 2.5)])
+		"bruecke":
+			_teil(t, "gb_bug", Vector3(0, 0, -4.5), 0, _ecken(Vector3(3.5, 1.9, 1.3)))
+			_teil(t, "gb_rumpf", Vector3(0, 0, -0.5), 0, _ecken(Vector3(3.8, 1.2, 2.4)) + _ecken(Vector3(2.6, 2.2, 2.4)))
+			_teil(t, "gb_deck", Vector3(0, -1.0, -0.5), 0, _ecken(Vector3(3.6, 0, 2.3)))
+			_teil(t, "gb_pult", Vector3(0, -0.2, -2.2), 0, [Vector3(1.5, -0.65, 0), Vector3(-1.5, -0.65, 0), Vector3(0, -0.65, 0)])
+			_teil(t, "gb_schott", Vector3(0, 0, 2.25), 0, _ecken(Vector3(3.6, 1.4, 0.2)))
+			_teil(t, "gb_hals", Vector3(0, 0, 4.5), 0, _seite(Vector3(1.5, 1.4, -1.9), 2))
+			_teil(t, "gb_mast", Vector3(2.0, 4.1, 0.8), 0, [Vector3(0, -1.75, 0), Vector3(0.3, -1.75, 0.3), Vector3(-0.3, -1.75, -0.3)], true)
+			k = [[Vector3(0, 0, -1.75), Vector3(4.0, 2.3, 4.3)], [Vector3(0, 0, 4.5), Vector3(1.7, 1.6, 2.0)], [Vector3(2.0, 4.1, 0.8), Vector3(1.2, 1.8, 1.2)]]
+		"kapsel":
+			_teil(t, "gk_schild", Vector3(0, 0, -3.6), 0, _kranz(3.25, 0.8))
+			_teil(t, "gk_ring", Vector3(0, 0, -2.1), 0, _kranz(3.2, 0.5) + _kranz(3.2, -0.5))
+			_teil(t, "gk_kegel", Vector3(0, 0, 0.8), 0, _kranz(3.15, -2.2) + _kranz(1.65, 2.2))
+			_teil(t, "gk_boden", Vector3(0, 0, -1.2), 0, _kranz(3.0, 0.0))
+			_teil(t, "gk_sitze", Vector3(0, 0, -0.4), 0, _seite(Vector3(1.15, 1.6, -0.65), 2))
+			_teil(t, "gk_kragen", Vector3(0, 0, 3.65), 0, _kranz(1.5, -0.5))
+			for n_ in 4: # Bremsduesen zwischen Luke und Riss, sie sitzen aussen am Ring
+				var dreh := Basis(Vector3.BACK, PI * 0.25 + n_ * PI * 0.5)
+				t.push_back({"id": "gk_duese", "lage": Transform3D(dreh, dreh * Vector3(4.1, 0, -1.6)), "anker": [Vector3(-0.65, 0, 0), Vector3(-0.65, 0.4, 0), Vector3(-0.65, -0.4, 0)], "lose": true})
+			k = [[Vector3(0, 0, -3.6), Vector3(4.5, 4.5, 0.9)], [Vector3(0, 0, -1.2), Vector3(3.8, 3.8, 1.5)], [Vector3(0, 0, 1.7), Vector3(2.6, 2.6, 1.4)], [Vector3(0, 0, 3.65), Vector3(1.8, 1.8, 0.6)]]
+		"treibhaus":
+			var o := Vector3(0, 0, 0.8)
+			for z: float in [-5.0, 1.0]:
+				_teil(t, "gp_segment", o + Vector3(0, 0, z), 0, _kranz(3.2, 2.9) + _kranz(3.2, -2.9))
+				_teil(t, "gp_beet", o + Vector3(0, -2.3, z), 0, _seite(Vector3(1.0, -0.6, 2.5), 1))
+			_teil(t, "gp_segment_bruch", o + Vector3(0, 0, 6.0), 0, _kranz(3.2, -1.9))
+			_teil(t, "gp_kappe", o + Vector3(0, 0, -8.8), 0, _kranz(3.1, 0.7), true)
+			_teil(t, "gp_lampen", o + Vector3(0, 2.6, -5.0), 0, [Vector3(0, 0.3, 2.5), Vector3(0, 0.3, 0), Vector3(0, 0.3, -2.5)])
+			_teil(t, "gp_tank", o + Vector3(0, 3.95, -2.0), 0, [Vector3(0.4, -0.75, 1.4), Vector3(-0.4, -0.75, 1.4), Vector3(0.4, -0.75, -1.4), Vector3(-0.4, -0.75, -1.4)], true)
+			k = [[Vector3.ZERO, Vector3(3.2, 3.2, 8.8)], [o + Vector3(0, 3.95, -2.0), Vector3(0.8, 0.8, 2.3)]]
+		"reaktor":
+			_teil(t, "gx_kern", Vector3(0, 0, 2.7), 0, [Vector3(1.35, 1.35, 1.4), Vector3(-1.35, 1.35, 1.4), Vector3(1.35, -1.35, 1.4), Vector3(-1.35, -1.35, 1.4), Vector3(1.35, 1.35, -1.4), Vector3(-1.35, 1.35, -1.4), Vector3(1.35, -1.35, -1.4), Vector3(-1.35, -1.35, -1.4)])
+			_teil(t, "gx_kaefig", Vector3(0, 0, 2.7), 0, _seite(Vector3(2.6, 2.6, -2.6), 2))
+			_teil(t, "gx_schild", Vector3(0, 0, -0.45), 0, _kranz(2.7, 0.35) + _kranz(1.0, -0.35))
+			_teil(t, "gx_mast", Vector3(0, 0, -4.4), 0, _seite(Vector3(0.9, 0.9, 3.4), 2))
+			_teil(t, "gx_verteiler", Vector3(0, 0, 6.3), 0, _seite(Vector3(0.4, 0.4, -1.15), 2))
+			_teil(t, "gx_fluegel", Vector3(6.3, 0, 2.7), 0, [Vector3(-3.35, 0, 0), Vector3(-3.35, 0, 1.0), Vector3(-3.35, 0, -1.0)], true)
+			_teil(t, "gx_fluegel_bruch", Vector3(-5.3, 0, 2.7), 180, [Vector3(-2.35, 0, 0), Vector3(-2.35, 0, 1.0), Vector3(-2.35, 0, -1.0)], true)
+			k = [[Vector3(0, 0, 2.7), Vector3(2.8, 2.8, 2.7)], [Vector3(0, 0, -0.45), Vector3(3.2, 3.2, 0.45)], [Vector3(0, 0, -4.4), Vector3(1.1, 1.1, 3.5)], [Vector3(0, 0, 6.3), Vector3(1.5, 1.5, 1.2)], [Vector3(1.0, 0, 2.7), Vector3(8.8, 0.25, 2.5)]]
+		"hangar":
+			_teil(t, "ga_boden", Vector3(0, -2.7, 0), 0, _ecken(Vector3(4.2, 0.2, 4.2)))
+			for x: float in [-1.0, 1.0]:
+				_teil(t, "ga_wand", Vector3(4.2 * x, 0.3, 0), 0.0 if x > 0.0 else 180.0, _ecken(Vector3(0.1, 2.6, 4.2)))
+			_teil(t, "ga_dach", Vector3(0, 3.3, -1.5), 0, _seite(Vector3(4.2, -0.2, 2.7), 1), true)
+			_teil(t, "ga_tor", Vector3(0, 0.3, -4.25), 0, _ecken(Vector3(3.8, 2.6, 0)))
+			_teil(t, "ga_kran", Vector3(0, 2.45, 0.2), 0, [Vector3(3.8, 0.3, 0), Vector3(-3.8, 0.3, 0), Vector3(3.8, 0, 0), Vector3(-3.8, 0, 0)])
+			_teil(t, "ga_boot", Vector3(0.6, -1.4, 0.2), 0, _seite(Vector3(0.8, -0.95, 1.2), 1), true)
+			k = [[Vector3(0, 0.3, 0), Vector3(4.5, 3.3, 4.5)]]
+		"zug":
+			for z: float in [-3.6, 2.4]:
+				_teil(t, "gc_traeger", Vector3(0, 0, z), 0, _ecken(Vector3(1.05, 1.05, 2.9)))
+			_teil(t, "gc_traeger_bruch", Vector3(0, 0, 7.9), 0, _seite(Vector3(1.05, 1.05, -2.4), 2))
+			_teil(t, "gc_kopf", Vector3(0, 0, -8.1), 0, _seite(Vector3(1.05, 1.05, 1.4), 2))
+			# Je Container zwei Konsolen: Wer beide durchschneidet, hat ihn frei
+			var an := func(q: Vector3) -> Array: return [q + Vector3(0, 0, 1.8), q + Vector3(0, 0, -1.8)]
+			_teil(t, "ct_container_blau", Vector3(2.5, 0, -3.6), 0, an.call(Vector3(-1.25, 0, 0)), true)
+			_teil(t, "ct_container_kuehl", Vector3(0, -2.5, -3.6), 0, an.call(Vector3(0, 1.25, 0)), true)
+			_teil(t, "gc_container_offen", Vector3(-2.5, 0, -3.6), 0, an.call(Vector3(1.25, 0, 0)), true)
+			_teil(t, "gc_container_offen", Vector3(0, 2.5, 2.4), 0, an.call(Vector3(0, -1.25, 0)), true)
+			_teil(t, "ct_container_rot", Vector3(-2.5, 0, 2.4), 0, an.call(Vector3(1.25, 0, 0)), true)
+			_teil(t, "gc_container_halb", Vector3(2.5, 0, 1.2), 0, [Vector3(-1.25, 0, -0.6), Vector3(-1.25, 0, -0.9)], true)
+			k = [[Vector3(0, 0, -8.1), Vector3(2.2, 2.2, 1.5)], [Vector3(0, -1.3, -3.6), Vector3(3.8, 2.5, 3.0)], [Vector3(0, 1.25, 2.4), Vector3(3.8, 2.55, 3.0)], [Vector3(0, 0, 7.9), Vector3(1.2, 1.2, 2.5)]]
 	return {"teile": t, "kloetze": k}
 
 
@@ -90,3 +153,16 @@ static func _ecken(h: Vector3) -> Array:
 	for e in 8:
 		out.push_back(h * Vector3(1 if e & 1 else -1, 1 if e & 2 else -1, 1 if e & 4 else -1))
 	return out
+
+
+## Acht Punkte auf einem Kreis um Z
+static func _kranz(r: float, z: float) -> Array:
+	var out: Array = []
+	for e in 8:
+		out.push_back(Vector3(cos(e * PI * 0.25) * r, sin(e * PI * 0.25) * r, z))
+	return out
+
+
+## Nur die vier Ecken auf einer Seite: Dort liegt das Teil am Nachbarn an, gegenueber haengt es frei
+static func _seite(h: Vector3, achse: int) -> Array:
+	return _ecken(h).filter(func(q: Vector3) -> bool: return is_equal_approx(q[achse], h[achse]))
