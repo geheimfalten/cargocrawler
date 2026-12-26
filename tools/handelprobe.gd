@@ -98,8 +98,9 @@ func _los() -> void:
 	await halte(w)
 	await bild("h2_einkauf")
 	l.bedienen(l.kasse)
-	ok("bezahlt: %d Cr übrig, gehört dir" % m.hud.credits, m.hud.credits == 100 - l.preis(w.id) and not w.has_meta("ware"))
+	ok("bezahlt: %d Cr übrig, gehört dir" % m.hud.credits, m.hud.credits == 100 - l.preis_von(w) and not w.has_meta("ware"))
 	m.p.drop()
+	w.queue_free() # sonst treibt es auf die Waage
 	# Zuruecklegen
 	var z: Loot = l.ware[0]
 	var platz: Vector3 = z.position
@@ -145,7 +146,7 @@ func _los() -> void:
 	m.p.teleport(m.level.ship_box.end + Vector3(8, 0, 8), Basis.IDENTITY)
 	await halte(x)
 	await warte(110)
-	ok("ohne Zahlen hinaus: %d Cr stehen im Buch" % l.schulden, l.schulden == l.preis(x.id) and not x.has_meta("ware"))
+	ok("ohne Zahlen hinaus: %d Cr stehen im Buch" % l.schulden, l.schulden == l.preis_von(x) and not x.has_meta("ware"))
 	m.p.drop()
 	l.bedienen(l.kasse)
 	ok("an der Kasse getilgt", l.schulden == 0 or m.hud.credits == 0)

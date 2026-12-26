@@ -148,7 +148,7 @@ In der Pfote (`world/abbau_hand.gd`, braucht die Station nicht):
 - **Felsanker:** am Fels loslassen, er hält und dient als Griff.
 - **Sauerstoffflasche:** zerschnitten schießt sie davon und facht Feuer an.
 
-Offen: Eintrag in Ortsliste und Teilekatalog. Die Geräte stehen nur hier, noch nicht als Modulart im Steckbrief.
+Im Teilekatalog stehen alle Geräte in der Gruppe Abbau. Offen: Sie stehen nur hier, noch nicht als Modulart im Steckbrief.
 
 ## Technik fürs Level
 

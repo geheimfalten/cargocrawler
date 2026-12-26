@@ -134,7 +134,22 @@ Preise folgen einer kleinen Wirtschaft, die immer weiterläuft (`markt.gd`, Zahl
 - **Schlagzeilen** entstehen aus der Rechnung, nicht umgekehrt: 18 Ereignisse ändern Herstellung und Verbrauch, dazu Mangel, Überfluss, Lieferungen und Umzüge der Flotte. Zu lesen im Teilekatalog (Gruppe Markt), auf den Leuchtbändern der Händler und die wichtigsten kurz am Bildschirmrand.
 - **Nicht bereisbar:** Zu den vier Zielen fahren nur die Boote der Händler, der Spieler erfährt davon über Preise und Schlagzeilen. Vor jeder Fahrt wählt jedes Boot neu, wohin es sich lohnt.
 
-Prüfen: `tools/marktprobe.gd` rechnet Hunderte Tage durch, `tools/marktbild.gd` prüft Preise und Blätter im Spiel.
+### Aufträge ✅
+
+Fehlt am Ziel der nächsten Fahrt etwas, sucht der Händler eine feste Zahl davon, zum Beispiel fünf Stück Elektronik (`auftrag.gd`).
+
+- **Kein Annehmen:** Der Auftrag hängt einfach da. Man liest ihn an der Kasse, auf dem Leuchtband oder im Teilekatalog unter Markt, Aufträge.
+- **Lohn:** Jedes Stück wird normal bezahlt. Mit dem letzten kommen 50 Prozent auf alles dazu, was man dafür abgegeben hat. Die Waage zeigt den Stand.
+- **Frist:** 18 Tage, also 18 Minuten. Danach verfällt nur der Zuschlag.
+- **Kein Kreislauf:** Was man im selben Laden gekauft hat, zählt nicht.
+- **Stammkunde:** Jeder erfüllte Auftrag erlaubt 100 Cr mehr im Buch, höchstens 600 Cr insgesamt.
+- **Erz zählt als Schrott:** Ein Schrottauftrag des Tauschhofs lässt sich an der Abbaustation erfüllen.
+
+### Gebrauchtes ✅
+
+Der Tauschhof verkauft neben Schrott und Containern gebrauchte Module und Kleinteile für 60 Prozent des Neupreises. Sie tun dasselbe wie neue, bringen beim Wiederverkauf aber auch nur 60 Prozent. Wer etwas einbauen will, spart. Wer handeln will, nicht. Im Bauplan steht dafür `gebraucht(...)`.
+
+Prüfen: `tools/auftragprobe.gd` für Aufträge, `tools/marktprobe.gd` rechnet Hunderte Tage durch, `tools/marktbild.gd` prüft Preise und Blätter im Spiel.
 
 ## Fracht
 

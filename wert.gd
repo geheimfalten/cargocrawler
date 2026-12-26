@@ -6,6 +6,7 @@ const NETZ := 0.5                    ## wie NETZ_ZAHLT in main.gd
 const FIRMA := {"kontor": "Kontor", "kraemer": "Krämer", "tauschhof": "Tauschhof"}
 
 const Markt := preload("res://markt.gd")
+const Auftrag := preload("res://auftrag.gd")
 
 static var _daten := {}
 static var _werte := {}              ## Modell -> [Wert, kg, Gruppe, Name]
@@ -87,6 +88,8 @@ static func rat(id: String, anteil: float, q: Array, fertig: Dictionary) -> Stri
 		return "Flickt Leitungen. Eins behalten lohnt."
 	if q.is_empty():
 		return ""
+	for h: String in Auftrag.sucht(gruppe(id)): # ein Auftrag schlaegt das beste Gebot meistens
+		return "%s sucht das gerade: %d %% Zuschlag, wenn der Auftrag voll wird." % [FIRMA[h], roundi(Auftrag.ZUSCHLAG * 100.0)]
 	var b := bestes(q)
 	for h: String in daten().haendler:
 		if FIRMA[h] == q[b][0] and q[b][1] > int(daten().haendler[h].kasse):

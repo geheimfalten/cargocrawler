@@ -11,7 +11,10 @@ const ZEILE := 21.0
 const MEDIEN := {"strom": "Strom", "sprit": "Treibstoff", "wasser": "Wasser", "daten": "Signal", "schub": "Schub"}
 const FARBE := {"strom": Color("e2b235"), "sprit": Color("cf4336"), "wasser": Color("3f92cc"), "daten": Color("8b979d"), "schub": Color("ea7a26")}
 ## Diese Modelle stehen auf einem gemeinsamen Blatt
-const GLEICH := {"arm_sockel": "greifarm", "arm_ober": "greifarm", "arm_unter": "greifarm", "arm_hand": "greifarm", "arm_finger": "greifarm"}
+const GLEICH := {"arm_sockel": "greifarm", "arm_ober": "greifarm", "arm_unter": "greifarm", "arm_hand": "greifarm", "arm_finger": "greifarm",
+	"ab_arm_ober": "ab_arm_sockel", "ab_arm_unter": "ab_arm_sockel", "ab_arm_hand": "ab_arm_sockel", "ab_walze": "ab_arm_sockel", "ab_bohrgestaenge": "ab_lafette", "ab_bohrloch": "ab_lafette",
+	"tt_ring": "tt_trichter", "tt_gestell": "tt_trichter", "tt_schalter": "tt_trichter", "kl_kopf": "kl_rumpf", "kl_sohle": "kl_rumpf", "kl_fuehler": "kl_rumpf", "kl_greifer": "kl_rumpf",
+	"li_kopf": "li_sockel", "ma_glied": "ma_fuss", "ma_spitze": "ma_fuss", "nd_vierer": "nd_einzel", "fk_hoerer": "fk_funkgeraet", "fk_knopf": "fk_funkgeraet", "sc_karte_blau": "sc_leser", "sc_karte_gelb": "sc_leser", "sc_karte_rot": "sc_leser"}
 const Bildschirm := preload("res://bildschirm.gd")
 ## Modelle mit Bildschirm: Mitte des Glases, Neigung in Grad, Groesse in Metern. Alle zeigen nach -Z.
 const GLAS := {"f_anzeige": [Vector3(0.02, 0.026, -0.0625), 0.0, Vector2(0.989, 0.566)], "rt_verwaltung": [Vector3(0.36, 0.1311, -0.1234), -8.0, Vector2(0.57, 0.37)]}
@@ -23,6 +26,7 @@ const Leser := preload("res://datenleser.gd")
 const Markt := preload("res://markt.gd")
 const Marktblatt := preload("res://marktblatt.gd")
 const Post := preload("res://post.gd")
+const Auftrag := preload("res://auftrag.gd")
 static var gefunden: Array[String] = []      ## Fundstuecke, die der Spieler schon in der Hand oder im Blick hatte
 static var papiere: Array[String] = []       ## gelesene Frachtpapiere
 
@@ -877,8 +881,9 @@ func _physics_process(dt: float) -> void:
 	if haupt and not get_tree().paused: # die Wirtschaft laeuft ueberall weiter, nur beim Lesen steht sie
 		var neu := Markt.laufen(dt)
 		Post.laufen()
-		if neu != "" and not haupt.bot and haupt.hud.msg_t <= 0.0:
-			haupt.hud.say("%s: %s" % [Markt.daten().zeitung, neu], 7.0)
+		var gesucht := Auftrag.laufen()
+		if (neu != "" or gesucht != "") and not haupt.bot and haupt.hud.msg_t <= 0.0:
+			haupt.hud.say("%s: %s" % [Markt.daten().zeitung, neu] if neu != "" else gesucht, 7.0)
 	if offen or _tick % 8 != 0:
 		return
 	var was := "" if haupt and (haupt.rig or haupt.zentrale and haupt.zentrale.offen) else modell_im_blick()

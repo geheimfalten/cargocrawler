@@ -11,7 +11,7 @@ fuehler_technik()
 
 an_wand("vh2", "verteiler", "halle", "bug", -2.2, y=2.3, titel="Verteiler K5")
 an_wand("dh", "dose", "halle", "backbord", 18.8, y=2.8, titel="Dose K4")
-modul("kran", "kran", (0.4, 3.2, 20.4), rz=180, raum="halle", arm=[0.4, 3.2, 20.4], park=[0, 2.4, 2.8])
+modul("kran", "kran", (1.5, 3.2, 20.4), rz=180, raum="halle", arm=[1.5, 3.2, 20.4], park=[0, 2.4, 2.8])
 an_wand("p_kran", "kranpult", "halle", "heck", 1.5, steuert=["kran"])
 an_wand("presse", "presse", "halle", "bug", -2.9)
 an_wand("waage", "waage", "halle", "bug", 1.7)
@@ -28,8 +28,16 @@ for s in (15.0,):
     ware("frachtcontainer", o, 0, -0.62, 0.0, tag=(0.6, -0.8, -0.92), art="gross")
 o = wandmoebel("hl_containergestell", "halle", "steuerbord", 16.1)
 ware("frachtcontainer", o, 0, -0.62, 0.0, tag=(0.6, -0.8, -0.92), art="gross")
-for x, s in ((-1.7, 16.6), (-0.9, 16.6)):
-    pass
+# Gebrauchtes ueber den Containern: tut dasselbe wie neu, bringt beim Wiederverkauf aber weniger
+n = len(P["ware"])
+regal("halle", "backbord", 16.1, ["batteriekern", "batteriekern", "rt_dose"], ["navcomputer", "rt_fuehler_waerme", "rt_fuehler_bewegung", "rt_warnleuchte", "rt_warnleuchte"], ["rt_fuehler_leck", "rt_fuehler_leck", "rt_fuehler_waerme", "r_kleinmotor", "r_kleinmotor"], ["rt_dose", "rt_dose", "rt_warnleuchte", "rt_fuehler_bewegung"], y=0.75)
+gebraucht(n, 0.6)
+regal("halle", "steuerbord", 16.1, ["j_huellenplatte", "j_huellenplatte", "j_kuehlrohr"], ["j_servomotor", "j_servomotor", "j_ventil", "j_bohrkopf", "j_lastkette"], ["j_zahnrad_kaputt", "j_kugellager", "j_scharnier", "j_hydraulikdichtung", "j_kabelbaum"], ["r_drahtspule", "r_drahtspule", "schlauchkupplung", "schlauchkupplung", "r_klebeband"], y=0.75)
+n = len(P["ware"])
+for id, x in (("f_pumpe", 1.5), ("schubduese", -2.65)):
+    o = moebel("hl_palettenboden", "halle", x, 18.3, 0)
+    ware(id, o, 0, 0.1, 0, tag=(0, 0.02, -0.63), art="gross")
+gebraucht(n, 0.6)
 o = moebel("hl_palettenboden", "halle", -0.9, 18.2, 0)
 for k in range(2):
     ware("hl_schrottwuerfel", o, -0.38 + k * 0.76, 0.1, 0, tag=(-0.38 + k * 0.76, 0.02, -0.63), art="gross")

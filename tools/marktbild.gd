@@ -57,7 +57,7 @@ func _los() -> void:
 			x.free()
 		var g: String = Markt.daten().haendler[h].gueter.keys()[0]
 		var alt: float = Markt.stand.laden[h][g]
-		l.angebot = {"preis": 10, "schon": {g: 6}, "zeilen": [], "titel": "Probe"}
+		l.angebot = {"preis": 10, "schon": {g: 6}, "zeilen": [], "titel": "Probe", "teile": []}
 		l.aufgelegt = Loot.make("j_datapad", "Probe", 1.0, 10)
 		m.level.add_child(l.aufgelegt)
 		l._annehmen()

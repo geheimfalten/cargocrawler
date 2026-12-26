@@ -10,6 +10,7 @@ const GLAS_KASSE := [Vector3(0, 0.16, -0.31), 0.0, Vector2(0.52, 0.30)]
 const Wert := preload("res://wert.gd")
 const Markt := preload("res://markt.gd")
 const Post := preload("res://post.gd")
+const Auftrag := preload("res://auftrag.gd")
 const AUFRUESTUNG := {"au_tragegestell": "tragegestell", "au_duesenpatrone": "duesenvorrat", "au_schneidkopf": "schneidtiefe"} ## Modell -> Name in player/ausruestung.gd
 const AUFFUELLEN := 720.0             ## so viele Sekunden bleibt ein verkaufter Platz leer
 const HOLT := 0.45                   ## naeher am alten Platz gilt als zurueckgelegt
@@ -75,6 +76,11 @@ func preis(id: String) -> int:
 	return Wert.kaufpreis(id, schiff)
 
 
+## Gebrauchtes ist billiger, bringt beim Wiederverkauf aber auch nur den kleineren Wert.
+func preis_von(l: Loot) -> int:
+	return ceili(preis(l.id) * float(l.get_meta("zu", 1.0)))
+
+
 func _auslegen() -> void:
 	_norm = _schrift(400)
 	_fett = _schrift(700)
@@ -87,7 +93,9 @@ func _auslegen() -> void:
 			push_warning("Ware ohne Modell oder Wert: " + q.id)
 			continue
 		var w: Array = _werte[q.id]
-		var l := Loot.make(q.id, q.t if q.t != "" else w[3], w[1], int(w[0]))
+		var zu: float = q.get("zu", 1.0)
+		var l := Loot.make(q.id, (q.t if q.t != "" else w[3]) + (", gebraucht" if zu < 1.0 else ""), w[1], roundi(float(w[0]) * zu))
+		l.set_meta("zu", zu)
 		l.is_module = w[2] == "modul"
 		l.transform = Transform3D(Basis(Vector3.UP, deg_to_rad(q.w)) * Basis.from_euler(Vector3(deg_to_rad(q.get("kipp", 0.0)), 0, 0)), level.plan.v(q.p))
 		l.set_meta("ware", l.transform)
@@ -97,7 +105,7 @@ func _auslegen() -> void:
 		l.freeze = true
 		ware.push_back(l)
 		if q.has("tag"):
-			_schildchen(level.plan.v(q.tag), float(q.tw), "%d Cr" % preis(q.id), 0.05 if q.art == "klein" else 0.075)
+			_schildchen(level.plan.v(q.tag), float(q.tw), "%d Cr" % preis_von(l), 0.05 if q.art == "klein" else 0.075)
 
 
 ## Aufruestungen: jede nur einmal, und erst, wenn sie im Spiel etwas bewirkt (handel.json, "wirkt").
@@ -153,7 +161,7 @@ func zettel() -> Array[Loot]:
 func summe(z: Array[Loot]) -> int:
 	var s := 0
 	for l in z:
-		s += preis(l.id)
+		s += preis_von(l)
 	return s
 
 
@@ -169,7 +177,7 @@ func auszug(n: int) -> Array:
 	var da := {}
 	for l in ware:
 		if is_instance_valid(l) and l.has_meta("ware"):
-			da[l.title] = preis(l.id)
+			da[l.title] = preis_von(l)
 	var q := da.keys().map(func(t: String) -> Array: return [t, da[t]])
 	q.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
 	return q.slice(0, n)
@@ -177,7 +185,7 @@ func auszug(n: int) -> Array:
 
 func werbung() -> Array:
 	var l: Dictionary = level.plan.d.laden
-	return [l.firma, l.spruch, _bootszeile()] + Post.laufschrift(schiff) + Markt.schlagzeilen(2).map(func(m: Dictionary) -> String: return m.text)
+	return [l.firma, l.spruch, _bootszeile()] + [Auftrag.kurz(schiff)].filter(func(t: String) -> bool: return t != "") + Post.laufschrift(schiff) + Markt.schlagzeilen(2).map(func(m: Dictionary) -> String: return m.text)
 
 
 ## Wohin das Boot dieses Haendlers als Naechstes faehrt und was er deshalb besser bezahlt
@@ -296,16 +304,35 @@ func _anbieten() -> void:
 		var schon := {}
 		var geld := 0
 		var n := 0
+		var teile := []
 		for q: Dictionary in r.inhalt:
 			for l: Loot in q.teile:
 				if _verkaeuflich(l) and not Netz.FLICKT.has(l.id):
-					geld += schaetzen(l, schon)[0]
+					var wert: int = schaetzen(l, schon)[0]
+					geld += wert
+					teile.push_back([gruppe(l), l.id, wert])
 					schon[gruppe(l)] = int(schon.get(gruppe(l), 0)) + 1
 					n += 1
-		angebot = {"preis": geld, "zeilen": [["%d Teile aus dem Beutel" % n, "%d Cr" % geld]], "titel": "Beutelinhalt", "schon": schon}
+		angebot = {"preis": geld, "zeilen": [["%d Teile aus dem Beutel" % n, "%d Cr" % geld]], "titel": "Beutelinhalt", "schon": schon, "teile": teile}
+		_auftrag_dazu()
 		return
 	var q := schaetzen(aufgelegt)
-	angebot = {"preis": q[0], "zeilen": q[1], "titel": aufgelegt.title, "schon": {gruppe(aufgelegt): 1}}
+	angebot = {"preis": q[0], "zeilen": q[1], "titel": aufgelegt.title, "schon": {gruppe(aufgelegt): 1}, "teile": [[gruppe(aufgelegt), aufgelegt.id, q[0]]]}
+	_auftrag_dazu()
+
+
+## Hilft das dem offenen Auftrag? Der Zuschlag kommt mit dem letzten Stueck, dann steht er mit im Preis.
+func _auftrag_dazu() -> void:
+	var a := Auftrag.offen(schiff)
+	var v := Auftrag.vorschau(schiff, angebot.teile)
+	if v.zaehlt == 0:
+		if v.fremd > 0:
+			angebot.zeilen.push_back(["Zählt nicht für den Auftrag", "von hier gekauft"])
+		return
+	var da := int(a.da) + int(v.zaehlt)
+	angebot.zeilen.push_back(["Auftrag erfüllt, Zuschlag" if v.voll else "Auftrag: dann %d von %d da" % [da, a.n], "+%d Cr" % v.plus if v.voll else "Zuschlag am Ende"])
+	if v.voll:
+		angebot.preis += v.plus
 
 
 func _annehmen() -> void:
@@ -314,11 +341,13 @@ func _annehmen() -> void:
 		satt[g] = float(satt.get(g, 0.0)) + float(angebot.schon[g])
 		Markt.geliefert(schiff, g, int(angebot.schon[g]))
 	var t := ""
+	if Auftrag.liefern(schiff, angebot.teile) > 0:
+		t = "Auftrag erfüllt, im Buch darfst du jetzt bis %d Cr. " % _grenze()
 	if schulden > 0:
 		var ab := mini(schulden, geld)
 		schulden -= ab
 		geld -= ab
-		t = "%d Cr aus dem Buch gestrichen. " % ab
+		t += "%d Cr aus dem Buch gestrichen. " % ab
 	var bar := mini(geld, barschaft)
 	barschaft -= bar
 	haupt.hud.credits += bar
@@ -329,7 +358,7 @@ func _annehmen() -> void:
 		t += "+%d Cr bar, %d Cr als Gutschrift" % [bar, gut]
 	else:
 		t += "+%d Cr" % bar
-	haupt.hud.say(t, 4.0)
+	haupt.hud.say(t, 6.0 if t.begins_with("Auftrag") else 4.0)
 	var r: Node = haupt.rucksack
 	if aufgelegt == r.beutel:
 		r.leeren(func(l: Loot) -> bool: return _verkaeuflich(l) and not Netz.FLICKT.has(l.id))
@@ -344,6 +373,11 @@ func _annehmen() -> void:
 
 
 # --- Bezahlen --------------------------------------------------------------------------------------------
+
+## So viel darf im Buch stehen. Wer Auftraege erfuellt, darf mehr.
+func _grenze() -> int:
+	return int(daten.kredit) + Auftrag.kredit(schiff)
+
 
 ## Taste B an Kasse oder Waage.
 func bedienen(g: Netz.Geraet) -> void:
@@ -367,7 +401,7 @@ func bedienen(g: Netz.Geraet) -> void:
 		else:
 			haupt.hud.say("Nimm etwas aus dem Regal und komm wieder her", 3.0)
 		return
-	if schulden > int(daten.kredit):
+	if schulden > _grenze():
 		haupt.hud.say("Erst das Buch: Es stehen noch %d Cr offen" % schulden, 4.0)
 		return
 	var s := summe(z)
@@ -380,6 +414,7 @@ func bedienen(g: Netz.Geraet) -> void:
 	barschaft += s - gut
 	for l in z:
 		_gehoert_dir(l)
+		Auftrag.gekauft(schiff, l.id)
 	var eingebaut := false
 	for l in z:
 		if not AUFRUESTUNG.has(l.id):
@@ -413,6 +448,7 @@ func _anschreiben(z: Array[Loot]) -> void:
 	schulden += s
 	for l in z:
 		_gehoert_dir(l)
+		Auftrag.gekauft(schiff, l.id)
 	haupt.hud.say("Angeschrieben: %d Cr. Im Buch stehen %d Cr" % [s, schulden], 6.0)
 
 
@@ -505,7 +541,7 @@ func _zeigen() -> void:
 		return
 	_glas.visible = Netz.heil(kasse.node)
 	(_glas.material_override as ShaderMaterial).set_shader_parameter("an", 1.0 if kasse.laeuft else 0.0)
-	var jetzt := "%s %d %d %d %s" % [zettel().map(func(l: Loot) -> String: return l.id), haupt.hud.credits, gutschrift, schulden, angebot]
+	var jetzt := "%s %d %d %d %s" % [zettel().map(func(l: Loot) -> String: return l.id), haupt.hud.credits, gutschrift, schulden, angebot] + Auftrag.kurz(schiff)
 	if aufgelegt and _ruettelt > 0.0:
 		jetzt += "wiegt"
 	if jetzt != _alt:
@@ -534,7 +570,7 @@ func _malen() -> void:
 			return
 		_wort(Vector2(links, 66), "Ankauf: " + angebot.titel, 38, ink, _fett, breit)
 		var y := 122.0
-		for q: Array in (angebot.zeilen as Array).slice(0, 7):
+		for q: Array in (angebot.zeilen as Array).slice(0, 8):
 			_wort(Vector2(links, y), q[0], 30, matt, null, breit * 0.7)
 			_wort(Vector2(links, y), q[1], 30, ink, null, breit, HORIZONTAL_ALIGNMENT_RIGHT)
 			y += minf(40.0, 250.0 / maxf(1.0, (angebot.zeilen as Array).size()))
@@ -547,6 +583,7 @@ func _malen() -> void:
 	if z.is_empty():
 		_wort(Vector2(links, 140), l.firma, 78, ink, _fett, breit)
 		_wort(Vector2(links, 196), l.spruch, 32, matt, null, breit)
+		_wort(Vector2(links, 252), Auftrag.kurz(schiff), 28, gut, _fett, breit)
 		var y := 300.0
 		if schulden:
 			_wort(Vector2(links, y), "Im Buch stehen %d Cr" % schulden, 32, warn)
@@ -565,7 +602,7 @@ func _malen() -> void:
 			_wort(Vector2(links, y), "und %d weitere" % (z.size() - 5), 28, matt)
 			break
 		_wort(Vector2(links, y), z[k].title, 28, matt, null, breit * 0.75)
-		_wort(Vector2(links, y), "%d Cr" % preis(z[k].id), 28, ink, null, breit, HORIZONTAL_ALIGNMENT_RIGHT)
+		_wort(Vector2(links, y), "%d Cr" % preis_von(z[k]), 28, ink, null, breit, HORIZONTAL_ALIGNMENT_RIGHT)
 		y += 38
 	_bild.draw_line(Vector2(links, 346), Vector2(gr.x - 40, 346), matt, 2.0)
 	var hat: int = haupt.hud.credits + gutschrift

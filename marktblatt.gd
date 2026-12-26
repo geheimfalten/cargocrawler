@@ -2,12 +2,15 @@ extends RefCounted
 ## Blaetter der Gruppe Markt im Teilekatalog: die Zeitung, vier Handelsziele und die Boote der drei Haendler.
 ## Gerechnet wird in markt.gd, hier wird nur gemalt. k ist der Katalog, von ihm kommen Schriften und Felder.
 const Markt := preload("res://markt.gd")
+const Auftrag := preload("res://auftrag.gd")
+const System := preload("res://orbit/system.gd")
 const TEUER := Color("a8321f")
 const BILLIG := Color("2c6b3a")
 
 
 static func blaetter() -> Array:
 	var out := [{"id": "markt_zeitung", "gruppe": "Markt", "markt": "zeitung", "name": "Der Ringbote", "typ": "", "hersteller": "zeitung", "zweck": "Was in den Sektoren passiert und was es für deine Ladung heißt."}]
+	out.push_back({"id": "markt_auftraege", "gruppe": "Markt", "markt": "auftraege", "name": "Aufträge", "typ": "", "hersteller": "markt", "zweck": "Was die Händler gerade suchen. Annehmen muss man nichts, abgeben reicht."})
 	for z: String in Markt.ziele():
 		var d: Dictionary = Markt.ziele()[z]
 		out.push_back({"id": "markt_" + z, "gruppe": "Markt", "markt": z, "name": d.name, "typ": d.art, "hersteller": "markt", "zweck": d.text})
@@ -38,6 +41,8 @@ static func malen(k: Node, g: Control, was: String, ink: Color, matt: Color, fei
 			_zeitung(k, g, ink, matt, fein)
 		"boote":
 			_boote(k, g, ink, matt, fein)
+		"auftraege":
+			_auftraege(k, g, ink, matt, fein)
 		_:
 			_ziel(k, g, was, ink, matt, fein)
 
@@ -146,6 +151,45 @@ static func _boote(k: Node, g: Control, ink: Color, matt: Color, fein: Color) ->
 		y += hoch
 
 
+## Je Haendler ein Zettel: was fehlt, wie viel schon da ist, was dazugehoert
+static func _auftraege(k: Node, g: Control, ink: Color, matt: Color, fein: Color) -> void:
+	var f := _feld(k)
+	var y := f.position.y
+	var hoch := f.size.y / 3.0
+	for h: String in Markt.daten().haendler:
+		var d: Dictionary = Markt.daten().haendler[h]
+		var a := Auftrag.offen(h)
+		g.draw_line(Vector2(f.position.x, y), Vector2(f.end.x, y), fein)
+		k._wort(g, Vector2(f.position.x, y + 28), d.name, 23, ink, k._fett)
+		var ort := System.wo(h, true)
+		k._wort(g, Vector2(f.position.x + 150, y + 27), "liegt hier: " + System.ORTE[ort].name if ort >= 0 else "", 14, matt)
+		if a.is_empty():
+			k._wort(g, Vector2(f.position.x, y + 58), "Sucht gerade nichts Bestimmtes.", 15, matt)
+			y += hoch
+			continue
+		k._wort(g, Vector2(f.position.x, y + 27), Auftrag.noch(h), 14, matt, null, f.size.x, HORIZONTAL_ALIGNMENT_RIGHT)
+		k._wort(g, Vector2(f.position.x, y + 56), Auftrag.was(h), 19, TEUER, k._fett)
+		for i in int(a.n): # ein Kaestchen je Stueck
+			var r := Rect2(f.position.x + 200 + i * 26, y + 40, 19, 19)
+			if i < int(a.da):
+				g.draw_rect(r, BILLIG)
+			g.draw_rect(r, ink, false, 1.5)
+		if int(a.ertrag) > 0:
+			k._wort(g, Vector2(f.position.x + 350, y + 55), "Zuschlag bisher %d Cr" % roundi(int(a.ertrag) * Auftrag.ZUSCHLAG), 14, BILLIG)
+		var tief: float = k._absatz(g, Vector2(f.position.x, y + 68), Auftrag.satz(h), 15, ink, f.size.x)
+		k._absatz(g, Vector2(f.position.x, y + 74 + tief), _dazu(k, a.gut), 13, matt, f.size.x)
+		y += hoch
+
+
+## Beispiele, damit klar ist, was als Elektronik oder Mechanik gilt
+static func _dazu(k: Node, gut: String) -> String:
+	if gut == "modul":
+		return "Zählt: jedes ausgebaute Schiffsmodul, vom Fühler bis zum Reaktor."
+	var t: Dictionary = k.Wert.tabelle()
+	var ids: Array = t.keys().filter(func(id: String) -> bool: return t[id][2] == gut and ResourceLoader.exists("res://assets/meshes/%s.res" % id))
+	return "Zählt zum Beispiel: %s." % ", ".join(PackedStringArray(ids.slice(0, 5).map(func(id: String) -> String: return t[id][3])))
+
+
 static func _weg(t: float) -> String:
 	return "%d Tag%s" % [roundi(t), "" if roundi(t) == 1 else "e"]
 
@@ -172,6 +216,16 @@ static func spalte(k: Node, g: Control, was: String, at: Vector2, w: float, ink:
 		return y + k._absatz(g, Vector2(at.x, y), "Pfeil nach oben: dort knapp und teuer. Nach unten: dort billig.", 13, matt, w)
 	if was == "boote":
 		return y + k._absatz(g, Vector2(at.x, y), "Ein Händler zahlt mehr für das, was am Ziel seiner nächsten Fahrt fehlt. Kommt sein Boot voll zurück, wird die Ware bei ihm billiger. Solange du im Laden bist, bleiben seine Preise stehen.", 14, ink, w)
+	if was == "auftraege":
+		y += k._absatz(g, Vector2(at.x, y), "Leg das Gesuchte dort auf die Waage. Jedes Stück wird normal bezahlt. Mit dem letzten kommen %d %% auf alles dazu, was du dafür abgegeben hast." % roundi(Auftrag.ZUSCHLAG * 100.0), 14, ink, w) + 8
+		y += k._absatz(g, Vector2(at.x, y), "Was du im selben Laden gekauft hast, zählt nicht. Aus dem Beutel geht alles auf einmal.", 14, ink, w) + 8
+		k._wort(g, Vector2(at.x, y + 13), "Erfüllt und im Buch erlaubt", 13, matt)
+		y += 20
+		for h: String in Markt.daten().haendler:
+			k._wort(g, Vector2(at.x, y + 13), Markt.daten().haendler[h].name, 14, ink, k._fett)
+			k._wort(g, Vector2(at.x, y + 13), "%d x, bis %d Cr" % [Auftrag.fertig(h), int(k.Wert.daten().kredit) + Auftrag.kredit(h)], 14, ink, null, w, HORIZONTAL_ALIGNMENT_RIGHT)
+			y += 21
+		return y
 	var d: Dictionary = Markt.ziele()[was]
 	var o := Markt.ort(was)
 	var weg := Markt.tage("ringplanet", o)

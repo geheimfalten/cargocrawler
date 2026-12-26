@@ -127,6 +127,12 @@ def ware(id, ort, lx, unten, lz=0.0, tag=None, dreh_=0, art="klein", titel="", k
                                      **({"kipp": kipp} if kipp else {}), **({"tag": _von(ort, *tag), "tw": ort[1]} if tag else {})})
 
 
+def gebraucht(ab, zu):
+    """Alle Ware seit Nummer ab ist gebraucht: geringerer Wert, geringerer Preis (laden.gd)."""
+    for q in P["ware"][ab:]:
+        q["zu"] = zu
+
+
 def _reihe(ort, ids, breit, y, tag_y, tag_z, lz):
     if not ids:
         return
