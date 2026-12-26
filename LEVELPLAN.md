@@ -11,7 +11,7 @@ Stand: 25.12.2026. Auftrag des Autors: das Level ausbauen und dabei alles nutzen
 | Verkaufen | Netz zahlt halb, Händler zahlen besser | keine mehr, Geld und Beutel reisen mit |
 | Aufrüsten | Händler verkaufen Module, Flickzeug und Vorräte | keine mehr: Tragegestell beim Krämer, Düsenpatrone und Schneidkopf beim Kontor |
 | Eigenes Schiff | fünf Teile sammeln | Mit F2 zu erreichen, Einbauen geht. Vom Brückenpult legt man in den Orbit ab. Das Schiff liegt noch nicht am Dock des Unterschlupfs |
-| Nächster Ort | F2 und F4 springen, im Orbit fliegt man mit der Sternenkarte | Mit dem eigenen Schiff geht es in den Orbit, vom Wrack zum eigenen Schiff nur mit F2 |
+| Nächster Ort | F2 springt, wer von einem Schiff wegfliegt, ist im Orbit, dort fliegt man mit der Sternenkarte | Mit dem eigenen Schiff geht es in den Orbit, vom Wrack zum eigenen Schiff nur mit F2 |
 | Rückkehr | Ort wird neu gebaut | Geholtes bleibt weg, aber Schnitte in Wänden sind verschwunden |
 
 ## Geschichte
@@ -40,7 +40,7 @@ Jedes Hindernis hat mindestens zwei Lösungen. Nichts ist verboten, jeder Schnit
 | F | **Turm: Brücke** (neu) | Schleuse ohne Strom öffnen, Bordcomputer bergen | Strom aus B leiten, durch die Zwischenwand schneiden | Netz über mehrere Sektionen, Feuergefahr |
 | G | Unterschlupf und Crewtrakt (stehen) | ablegen, untersuchen, Schiff zusammensetzen | | Dock, Greifarm |
 | H | Händlerschiffe (stehen, mit F2) | verkaufen, tauschen, aufrüsten | | Handel |
-| I | Orbit und Monde (stehen, mit F4) | von Schiff zu Schiff springen, drei Mondanlagen in Gang setzen, die dann Ware fördern | Batteriekern einsetzen, Leitungen flicken. Der Kern fehlt dann vielleicht dem eigenen Schiff | Uhrwerk, Anziehung, Bordnetz, Handel |
+| I | Orbit und Monde (stehen, das Spiel beginnt dort) | von Schiff zu Schiff springen, drei Mondanlagen in Gang setzen, die dann Ware fördern | Batteriekern einsetzen, Leitungen flicken. Der Kern fehlt dann vielleicht dem eigenen Schiff | Uhrwerk, Anziehung, Bordnetz, Handel |
 
 Crewkabinen bleiben, wie sie abgenommen sind. Druckzonen kommen erst ganz am Ende.
 

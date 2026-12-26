@@ -5,7 +5,7 @@ static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data
 const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
 static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
-static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
+static var _davor := "wrack"            ## von diesem Ort kommt man in den Orbit und steht dann bei seinem Schiff
 
 var level: Level
 var p: Player
@@ -129,7 +129,11 @@ func _ready() -> void:
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. F2: nächstes Schiff, F4: Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz. F4: Orbit.", 7.0)
+	hud.say("%s. F2: nächstes Schiff. Flieg weit hinaus, dann bist du im Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
+	if level is Werft and not bot: # wer weit genug wegfliegt, ist im Orbit
+		var a := preload("res://orbit/ausgang.gd").new()
+		a.haupt = self
+		add_child(a)
 	if ort == "eigner":
 		_eigen_aufbauen()
 
@@ -206,9 +210,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif (e as InputEventKey).keycode == KEY_F2:
 			wechseln(ORTE[(ORTE.find(ort) + 1) % ORTE.size()])
-		elif (e as InputEventKey).keycode == KEY_F4 and not e.alt_pressed:
-			# TODO: Diesen Test (F4-Level) rausschneiden, der Orbit sollte inzwischen im Hauptlevel sein.
-			wechseln(_davor if ort == "orbit" else "orbit")
 		elif e.is_action("werfen"):
 			p.throw_held(-cam.global_basis.z)
 		elif e.is_action("fackel"):
@@ -556,7 +557,7 @@ func _find_fix(o: Vector3, d: Vector3) -> void:
 	var end := p.aim_point + d * 0.15
 	var bd := 1.7
 	var hier := p.chest.global_position
-	for s in level.cutter.fixed:
+	for s in _nah_fest:
 		if s.box.position.distance_squared_to(hier) > 30.0: # Abreissbares ist hoechstens drei Meter gross
 			continue
 		if not is_instance_valid(s.node) or not GRIP.has(s.node.get_meta("was", "")) or not s.box.grow(0.03).intersects_segment(o, end):
@@ -636,7 +637,45 @@ func _physics_process(dt: float) -> void:
 	cam.ref_up = up if up != Vector3.ZERO else Vector3.UP if level.ship_box.grow(3.0).has_point(p.com) or Hideout.BOX.has_point(p.com - Hideout.AT) or Hideout.TRACT.grow(3.0).has_point(p.com - Hideout.AT) else Vector3.ZERO
 
 
+## Vorauswahl fuer das Zielen: nur was in Reichweite ist oder es bis zum naechsten Blick auf die ganze Liste werden kann.
+var _nah_lose: Array[Loot] = []
+var _nah_fest: Array[Cutter.Solid] = []
+var _nah_stand := [Vector3.INF, 0, 0, -99]   ## Ort, Zahl der losen und festen Teile, Tick
+const NAH_LUFT := 3.0                        ## so weit kommt etwas in einer Sechstelsekunde bei 18 m/s
+
+
+func _naehe(alles := false) -> void:
+	var hier := p.chest.global_position
+	var fest := level.cutter.fixed
+	if not alles and _t - int(_nah_stand[3]) < 10 and _nah_stand[1] == Loot.all.size() and _nah_stand[2] == fest.size() and hier.distance_squared_to(_nah_stand[0]) < 1.0:
+		return
+	_nah_stand = [hier, Loot.all.size(), fest.size(), _t if not alles else -99]
+	_nah_lose = Loot.all.filter(func(l: Loot) -> bool: return alles or l.global_position.distance_to(hier) < 1.7 + l.size + NAH_LUFT)
+	_nah_fest = fest.filter(func(s: Cutter.Solid) -> bool: return alles or s.box.position.distance_squared_to(hier) < 75.0) # 5,5 m aus _find_fix und die Luft
+
+
+func _loses_im_blick(o: Vector3, d: Vector3, wahl: Array[Loot]) -> Loot:
+	var best: Loot = null
+	var bs := 0.32
+	var hier := p.chest.global_position
+	for l: Variant in wahl:
+		if not is_instance_valid(l) or not l.is_inside_tree() or l == p.held:
+			continue
+		var at: Vector3 = l.global_position
+		var r := at - o
+		var along := r.dot(d)
+		var weit: float = l.size
+		if along < 0.2 or at.distance_to(hier) > 1.7 + weit:
+			continue
+		var off := (r - d * along).length() - weit * 0.75
+		if off < bs:
+			bs = off
+			best = l
+	return best
+
+
 func _aim() -> void:
+	_naehe()
 	var o := cam.global_position
 	var d := -cam.global_basis.z
 	var ohne: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
@@ -658,19 +697,7 @@ func _aim() -> void:
 		_snapped = at != p.aim_point
 		p.aim_point = at
 	_last_dir = d
-	var best: Loot = null
-	var bs := 0.32
-	for l in Loot.all:
-		if l == p.held:
-			continue
-		var r := l.global_position - o
-		var along := r.dot(d)
-		if along < 0.2 or l.global_position.distance_to(p.chest.global_position) > 1.7 + l.size:
-			continue
-		var off := (r - d * along).length() - l.size * 0.75
-		if off < bs:
-			bs = off
-			best = l
+	var best := _loses_im_blick(o, d, _nah_lose)
 	if not h.is_empty() and h.collider is Loot and (h.position as Vector3).distance_to(p.chest.global_position) < 2.3:
 		best = h.collider
 	hud.target = best

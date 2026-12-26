@@ -13,7 +13,7 @@ Stand: 25.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 | 2c ✅ | Wrack mit Gerippe | Die „Anselm Frey“ folgt denselben Regeln, ohne leere Zwischenräume |
 | als Nächstes | **Featurelock** | **Physik, Schnitt und Steuerung sind fertig, ab hier nur noch Fehlerbehebung** |
 | Vorschlag für 3 | Bordcomputer und erste Reise | Ein beladener Frachter bringt den Marder zu einem zweiten Ort und zurück |
-| im Spiel, wird ausgebaut | Orbit | F4, siehe KONZEPT_ORBIT.md |
+| im Spiel, wird ausgebaut | Orbit | Start des Spiels, siehe KONZEPT_ORBIT.md |
 | 4 (Unterschlupf und Crewtrakt stehen) | Unterschlupf und Level, Stufe 1 und 2 | Basis im Asteroiden, Heck und Frachtraum mit Umwegen und Rätseln sind spielbar |
 | 5 | Level, Stufe 3 und 4 | Bug, Brücke und das Ende der Geschichte sind spielbar |
 
@@ -117,7 +117,7 @@ Offen:
 
 ## Orbit
 
-Seit 25.12.2026 mit F4 im Spiel erreichbar, siehe [KONZEPT_ORBIT.md](KONZEPT_ORBIT.md). Frühere Bedenken:
+Seit 25.12.2026 im Spiel, inzwischen der Startort, siehe [KONZEPT_ORBIT.md](KONZEPT_ORBIT.md). Frühere Bedenken:
 
 Tag und Nacht im Vier-Minuten-Takt würden jeden Raum doppelt bestimmen: Wege und Rätsel müssten in Sonne und Schatten funktionieren. Der Gewinn fürs Spiel ist unsicher. Lichtwechsel gibt es stattdessen dort, wo sie etwas bedeuten, zum Beispiel wenn ein durchtrenntes Kabel ein Deck verdunkelt.
 
