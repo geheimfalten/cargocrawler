@@ -24,7 +24,22 @@ static func soup_of(raw: Array, pace: Pace = null) -> Dictionary:
 		var c: PackedColorArray = a[Mesh.ARRAY_COLOR] if a[Mesh.ARRAY_COLOR] != null else PackedColorArray()
 		var u: PackedVector2Array = a[Mesh.ARRAY_TEX_UV] if a[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 		var w: PackedVector2Array = a[Mesh.ARRAY_TEX_UV2] if a[Mesh.ARRAY_TEX_UV2] != null else PackedVector2Array()
-		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		if a[Mesh.ARRAY_INDEX] == null: # schon einzelne Dreiecke: am Stueck uebernehmen
+			if c.is_empty():
+				c.resize(v.size())
+				c.fill(Color.GRAY)
+			if u.is_empty():
+				u.resize(v.size())
+			if w.is_empty():
+				w.resize(v.size())
+				w.fill(Vector2(0.3, 0.5))
+			out.v.append_array(v)
+			out.n.append_array(n)
+			out.c.append_array(c)
+			out.uv.append_array(u)
+			out.uv2.append_array(w)
+			continue
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for i in idx:
 			if pace and out.v.size() % 64 == 0 and pace.due():
 				await pace.rest()
@@ -1109,6 +1124,16 @@ static func _klaeren(unklar: Array, v: PackedVector3Array, plain: Array[PackedIn
 ## Innere. Dort wird die Fuge schmaler. [Ebene, Seite] -> Fuge, nur wo sie von der vollen abweicht
 static func _fugen(v: PackedVector3Array, gruppen: Array, eps: float, kerf: float) -> Dictionary:
 	var out := {}
+	# Erst alles weglassen, was von jedem Schnitt weit weg ist: eine Form hat schnell hundert Ebenen
+	var zone := AABB()
+	for g: Array in gruppen:
+		for w: Dictionary in g:
+			zone = w.box if zone == AABB() else zone.merge(w.box)
+	zone = zone.grow(kerf * 1.5)
+	var nah := PackedInt32Array()
+	for t in range(0, v.size(), 3):
+		if zone.intersects(AABB(v[t], Vector3.ZERO).expand(v[t + 1]).expand(v[t + 2])):
+			nah.push_back(t)
 	for k in gruppen.size():
 		if gruppen[k].is_empty():
 			continue
@@ -1118,7 +1143,7 @@ static func _fugen(v: PackedVector3Array, gruppen: Array, eps: float, kerf: floa
 		for w: Dictionary in gruppen[k]:
 			box = box.merge(w.box)
 		box = box.grow(kerf * 1.5)
-		for t in range(0, v.size(), 3):
+		for t in nah:
 			var a := n.dot(v[t]) - d
 			if absf(a) > kerf * 1.5:
 				continue

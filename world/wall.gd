@@ -39,6 +39,9 @@ var am_rand := false                        ## ein Schnitt hat den Rand erreicht
 var nachsehen := -1                         ## in diesem Tick den Rand pruefen
 var _umriss: Array[PackedVector2Array] = []
 var _kante: Array = []
+var _netz := {}                             ## Dreiecke der Wand nach dem letzten Loch, spart das Zuruecklesen von der Grafikkarte
+var _netz_von: Mesh                         ## zu diesem Netz gehoeren sie
+var _flaeche := {}                          ## Tiefe -> verbliebene Flaeche, gilt bis zum naechsten Loch
 
 
 static func area2(p: PackedVector2Array) -> float:
@@ -436,8 +439,14 @@ static func _dp(p: PackedVector2Array) -> PackedVector2Array:
 	return a
 
 
-## Verbliebene Wandflaeche als Trapeze, vorn (z = 0) oder hinten.
+## Verbliebene Wandflaeche als Trapeze, vorn (z = 0) oder hinten. Nur lesen, das Ergebnis wird wiederverwendet.
 func area(z := 0.0) -> Array:
+	if not _flaeche.has(z):
+		_flaeche[z] = _fuellen(z, kerne)
+	return _flaeche[z]
+
+
+func _fuellen(z: float, kerne: Array) -> Array:
 	var seg := []
 	for r in rects:
 		var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
@@ -462,10 +471,59 @@ func slant(poly: PackedVector2Array) -> Vector2:
 	return Vector2(d.x, d.y) / d.z
 
 
-## Hintergrundrechnung: Kern aus dem Wandnetz loesen.
-func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace: Pace = null) -> void:
+## Was der Schneider zum Rechnen braucht: die gemerkten Dreiecke, beim ersten Loch das Netz selbst.
+func vorlage() -> Dictionary:
+	return _netz if _netz.size() and _netz_von == mi.mesh else {"raw": [mi.mesh.surface_get_arrays(0)]}
+
+
+## Das Loch uebernehmen, das compute gerechnet hat.
+func oeffnen() -> void:
+	_netz = out.parts[0]
+	mi.mesh = Slicer.to_mesh(_netz)
+	_netz_von = mi.mesh
+	holes = out.holes
+	kerne = out.kerne
+	_flaeche = out.flaeche
+	_huelle(out.huelle)
+
+
+## Teilt das Wandnetz in das, was in der Naehe des Umrisses liegt, und den Rest, den der Schnitt nicht beruehren kann.
+## Gemessen wird entlang der Schnittrichtung: dort ist auch ein schraeger Schnittkoerper ein gerades Rechteck.
+func _umkreis(s: Dictionary, poly: PackedVector2Array, sl: Vector2, pace: Pace) -> Array:
+	var r := _box(poly).grow(0.03 * (1.0 + sl.length()))
+	var v: PackedVector3Array = Transform3D(Vector3.RIGHT, Vector3.UP, Vector3(-sl.x, -sl.y, 1.0), Vector3.ZERO) * frame.affine_inverse() * (s.v as PackedVector3Array)
+	var teile := []
+	for k in 2:
+		teile.push_back({"v": PackedVector3Array(), "n": PackedVector3Array(), "c": PackedColorArray(), "uv": PackedVector2Array(), "uv2": PackedVector2Array()})
+	var ab := 0
+	var war := -1
+	for t in range(0, v.size() + 3, 3):
+		if pace and t % 192 == 0 and pace.due():
+			await pace.rest()
+		var nah := -1
+		if t < v.size():
+			var a := v[t]
+			var b := v[t + 1]
+			var c := v[t + 2]
+			var weg := minf(a.x, minf(b.x, c.x)) > r.end.x or maxf(a.x, maxf(b.x, c.x)) < r.position.x or minf(a.y, minf(b.y, c.y)) > r.end.y or maxf(a.y, maxf(b.y, c.y)) < r.position.y
+			nah = 0 if weg else 1
+		if nah != war:
+			if war >= 0: # am Stueck kopieren
+				for key: String in teile[war]:
+					teile[war][key].append_array(s[key].slice(ab, t))
+			ab = t
+			war = nah
+	return teile
+
+
+## Hintergrundrechnung: Kern aus dem Wandnetz loesen. Gerechnet wird nur im Umkreis des Schnitts, der Rest der Wand
+## kommt unveraendert dazu. Auch die neue Kollision entsteht hier, damit das Bild nicht stockt.
+func compute(von: Dictionary, poly: PackedVector2Array, sl: Vector2, now: float, pace: Pace = null) -> void:
 	var t0 := Time.get_ticks_msec()
-	var s := await Slicer.soup_of(raw, pace)
+	var s: Dictionary = await Slicer.soup_of(von.raw, pace) if von.has("raw") else von
+	var geteilt := await _umkreis(s, poly, sl, pace)
+	var fern: Dictionary = geteilt[0]
+	s = geteilt[1]
 	var ws := []
 	for i in poly.size():
 		var a := poly[i]
@@ -479,13 +537,43 @@ func compute(raw: Array, poly: PackedVector2Array, sl: Vector2, now: float, pace
 		var l := back * p
 		return 1 if Geometry2D.is_point_in_polygon(Vector2(l.x, l.y) - sl * l.z, poly) else 0
 	var parts: Array = await Slicer.divide(s, ws, 2, pick, now, 0.00005, {}, PackedInt32Array(), 0.009, 1, pace)
-	await Slicer.finish(parts, Vector3.ONE, [false, true], pace)
-	out = {"parts": parts, "poly": poly, "sl": sl, "ms": Time.get_ticks_msec() - t0}
+	out = {"parts": parts, "poly": poly, "sl": sl}
+	if (parts[1].v as PackedVector3Array).size():
+		for key: String in fern:
+			fern[key].append_array(parts[0][key])
+		parts[0] = fern
+		await Slicer.finish([parts[1]], Vector3.ONE, [true], pace) # Masse und Form braucht nur das Stueck, nicht die Wand
+		_loch(poly, sl)
+		if pace and pace.due():
+			await pace.rest()
+		out["flaeche"] = {0.0: _fuellen(0.0, out.kerne), -0.2: _fuellen(-0.2, out.kerne)}
+		if pace and pace.due():
+			await pace.rest()
+		out["huelle"] = _mantel(out.holes, out.kerne, out.flaeche)
+	out["ms"] = Time.get_ticks_msec() - t0
 	ready = true
 
 
+## Umrisse des neuen Lochs, samt dem Schlitz drumherum.
+func _loch(poly: PackedVector2Array, sl: Vector2) -> void:
+	var genau := beschneiden(poly) # Stuecke vom Rand ragen etwas ueber die Wand hinaus
+	var teile: Array[PackedVector2Array] = []
+	teile.assign(genau[0])
+	if teile.is_empty():
+		teile.push_back(poly)
+	var neu: Array[PackedVector2Array] = holes.duplicate()
+	for q in teile:
+		var grown := Geometry2D.offset_polygon(q, KERF * 2.0)
+		neu.push_back(grown[0] if grown.size() else q)
+	var ganz := Geometry2D.offset_polygon(ueber_rand(poly, sl.length() * 0.2 + 0.03), KERF * 2.0)
+	out["teile"] = teile
+	out["ring"] = genau[1]
+	out["holes"] = neu
+	out["kerne"] = kerne + [[ganz[0] if ganz.size() else poly, sl]]
+
+
 ## Steht an diesem Punkt noch Wand?
-func _steht(p: Vector2) -> bool:
+func _steht(p: Vector2, holes: Array[PackedVector2Array]) -> bool:
 	for h in holes:
 		if Geometry2D.is_point_in_polygon(p, h):
 			return false
@@ -495,11 +583,11 @@ func _steht(p: Vector2) -> bool:
 	return false
 
 
-## Kollision nach einem Loch neu aufbauen: Vorder- und Rueckseite plus Lochrand.
-func rebuild() -> void:
+## Kollision nach einem Loch: Vorder- und Rueckseite plus Lochrand.
+func _mantel(holes: Array[PackedVector2Array], kerne: Array, flaeche: Dictionary) -> PackedVector3Array:
 	var f := PackedVector3Array()
 	for d: float in [0.0, -0.2]:
-		for z: Array in area(d):
+		for z: Array in flaeche[d]:
 			for i: int in [0, 1, 2, 0, 2, 3]:
 				f.push_back(frame * Vector3(z[i].x, z[i].y, d))
 	for k0: Array in kerne:
@@ -515,12 +603,16 @@ func rebuild() -> void:
 				var a := e0.lerp(e1, float(k) / n)
 				var b := e0.lerp(e1, (k + 1.0) / n)
 				var m := (a + b) * 0.5 + quer
-				if not _steht(m) and not (weg != Vector2.ZERO and not rects.any(func(r: Rect2) -> bool: return r.has_point(m)) and rects.any(func(r: Rect2) -> bool: return r.has_point(m + weg))): # die Kante liegt im Nachbarloch oder am Wandrand: dort ist nichts mehr
+				if not _steht(m, holes) and not (weg != Vector2.ZERO and not rects.any(func(r: Rect2) -> bool: return r.has_point(m)) and rects.any(func(r: Rect2) -> bool: return r.has_point(m + weg))): # die Kante liegt im Nachbarloch oder am Wandrand: dort ist nichts mehr
 					continue
 				var a2 := a + weg
 				var b2 := b + weg
 				for q: Vector3 in [Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b2.x, b2.y, -0.2), Vector3(a.x, a.y, 0), Vector3(b2.x, b2.y, -0.2), Vector3(a2.x, a2.y, -0.2)]:
 					f.push_back(frame * q)
+	return f
+
+
+func _huelle(f: PackedVector3Array) -> void:
 	for c in shapes:
 		c.queue_free()
 	shapes.clear()

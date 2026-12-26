@@ -806,15 +806,15 @@ func _physics_process(dt: float) -> void:
 		if w.queue.size() and w.mi.mesh.get_surface_count() == 0: # von dieser Wand ist nichts mehr da
 			w.queue.clear()
 		if w.queue.size() and w.task < 0 and wall_jobs.size() < 2:
-			var raw := [w.mi.mesh.surface_get_arrays(0)]
+			var von := w.vorlage()
 			w.out = {}
 			w.ready = false
 			var poly: PackedVector2Array = w.queue.pop_front()
 			if threads:
-				w.task = WorkerThreadPool.add_task(w.compute.bind(raw, poly, w.slant(poly), clock))
+				w.task = WorkerThreadPool.add_task(w.compute.bind(von, poly, w.slant(poly), clock))
 			else:
 				w.task = 0
-				w.compute(raw, poly, w.slant(poly), clock, Pace.make(get_tree()))
+				w.compute(von, poly, w.slant(poly), clock, Pace.make(get_tree()))
 			wall_jobs.push_back(w)
 	if _stellen.size() and tick % 10 == 0:
 		_nachzuegler()
@@ -1335,22 +1335,12 @@ func _open_wall(w: Wall) -> void:
 		stats.wand = w.out.ms
 		stats["wand_was"] = "%s, %d Ecken, %d Dreiecke" % [w.cell, poly.size(), (w.out.parts[0].v as PackedVector3Array).size() / 3]
 	var sl: Vector2 = w.out.sl
-	var genau := w.beschneiden(poly) # Stuecke vom Rand ragen etwas ueber die Wand hinaus
-	var teile: Array[PackedVector2Array] = []
-	teile.assign(genau[0])
-	if teile.is_empty():
-		teile.push_back(poly)
 	var p: Dictionary = w.out.parts[1]
 	if (p.v as PackedVector3Array).is_empty():
 		return
-	w.mi.mesh = Slicer.to_mesh(w.out.parts[0])
-	# das Loch umfasst auch den Schlitz drumherum
-	for q in teile:
-		var grown := Geometry2D.offset_polygon(q, Wall.KERF * 2.0)
-		w.holes.push_back(grown[0] if grown.size() else q)
-	var ganz := Geometry2D.offset_polygon(w.ueber_rand(poly, sl.length() * 0.2 + 0.03), Wall.KERF * 2.0)
-	w.kerne.push_back([ganz[0] if ganz.size() else poly, sl])
-	w.rebuild()
+	var teile: Array[PackedVector2Array] = w.out.teile
+	var ring: bool = w.out.ring # das Stueck umschliesst eine Tuer
+	w.oeffnen()
 	level.shade(w.cell)
 	stats.holes += 1
 	var base := w.body.global_transform
@@ -1361,7 +1351,7 @@ func _open_wall(w: Wall) -> void:
 		for s: PackedVector2Array in Geometry2D.offset_polygon(q, -0.012):
 			if Geometry2D.is_polygon_clockwise(s):
 				continue
-			if not genau[1]:
+			if not ring:
 				flach.push_back(s)
 				continue
 			for r in w.rects: # rings um eine Tuer: die Oeffnung bleibt offen
@@ -1376,7 +1366,7 @@ func _open_wall(w: Wall) -> void:
 			h.points = pts
 			forms.push_back(h)
 	var area := 0.0
-	for q in flach if genau[1] else teile:
+	for q in flach if ring else teile:
 		area += absf(Wall.area2(q))
 	var o := _piece("wandplatte", "Hüllenplatte" if w.hull else "Wandplatte", area * (90.0 if w.hull else 42.0), 2 + int(area * 14.0), p, Transform3D(base.basis, base * c), w.mi.material_override, [], forms)
 	o.linear_velocity = w.xf.basis.z * w.side * 0.14
