@@ -1,6 +1,6 @@
 # Playtest
 
-**Noch unvollständig.** Die Etappen zu Modulen, Figuren und Handel kommen dazu, sobald sie fertig sind.
+**Noch unvollständig.** Die Etappen zu Modulen und Figuren kommen dazu, sobald sie fertig sind.
 
 Doppelklick auf `Playtest starten.cmd`, dann die Nummer drücken. Der Playtest hat einen eigenen Spielstand, dein richtiger bleibt unberührt. Beim ersten Aufbau eines Orts dauert es etwa 15 bis 25 Sekunden.
 
@@ -11,11 +11,12 @@ Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was si
 | 1 | Wrack der Anselm Frey | alle Schnittarten ausprobieren |
 | 2 | Krämer | Papier lesen, das richtige Teil verkaufen |
 | 3 | Asteroidengürtel, Containerzug | Container freischneiden und verkaufen |
-| 4 | Rätselschiff | Aufgabe folgt |
-| 5 | Abbaustation | Aufgabe folgt |
-| 6 | wo du zuletzt warst | weiterspielen |
+| 4 | Anselm Frey und Kontor | einen Auftrag erfüllen |
+| 5 | Rätselschiff | Aufgabe folgt |
+| 6 | Abbaustation | Aufgabe folgt |
+| 7 | wo du zuletzt warst | weiterspielen |
 
-Die Nummern 1 bis 5 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
+Die Nummern 1 bis 6 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
 
 ### 1 Schneidprüfstand
 
@@ -44,6 +45,14 @@ Du beginnst direkt am Containerzug. Der blaue Container hängt an zwei orangen K
 
 **Wenn du noch Lust hast:** Hol das Beiboot durch die offene Rückseite aus dem Hangar am selben Ort (520 Cr).
 
+### 4 Auftrag eines Händlers
+
+Du beginnst im Wrack. Drück Tab und lies unter Markt das Blatt mit den Aufträgen. Sammle im Wrack, was das Kontor sucht, und flieg damit hinüber, es kreist im selben Gürtel. Leg dort alles in den Korb der Waage und drück B. Was gesucht wird, ist bei jedem neuen Spiel anders. Steht dort „Bauteile“, fang lieber neu an, davon gibt es im Wrack kaum welche.
+
+**Geschafft, wenn** beim letzten Stück „Auftrag erfüllt“ mit einem Zuschlag erscheint. Ein Auftrag gilt 18 Minuten.
+
+**Achte auf:** Reicht die Zeit? Lohnt sich der Zuschlag von 50 %?
+
 ## Ohne Startmenü hinkommen
 
 Alles ist von der Anselm Frey aus erreichbar. Steig draußen in ein Schiff mit Bergekorb, etwa einen Kahn. Öffne mit M die Sternenkarte, wähl das Ziel und flieg hin. Dort steigst du in das Schiff mit dem passenden Schild und drückst B.
@@ -52,6 +61,7 @@ Alles ist von der Anselm Frey aus erreichbar. Steig draußen in ein Schiff mit B
 |---|---|---|
 | Containerzug | Asteroidengürtel | keins, er treibt frei |
 | Krämer | Orbit um den Eismond | KRAEMER |
+| Kontor | Gürtel am Ringplaneten (dort beginnst du) | KONTOR |
 | Rätselschiff | Relais am Rand | RAETSELSCHIFF |
 | Abbaustation | Grubenmond | ABBAU |
 
@@ -63,3 +73,4 @@ Zurück in den Orbit: 30 Meter vom Schiff wegfliegen.
 - Rätselschiff und Abbaustation: Nur das An-Bord-Gehen und der Rückweg sind geprüft (`tools/ortprobe.gd`), nicht die Aufgaben darin.
 - Schneidprüfstand: Er steht nach normalem Start da, die Kiste füllt auf, die 150 Cr kommen an und bleiben nach einem Neustart (`tools/etappenprobe.gd`). Offen: Bedienung mit der Maus, Lesbarkeit der Schilder, Ruckeln.
 - Container bergen: Start, B-Taste, Bezahlung und Neustart sind geprüft. Die Konsolen selbst mit der Maus durchzuschneiden nicht, das Beiboot auch nicht.
+- Auftrag eines Händlers: Die Regeln, die Waage und das Speichern mit offenem Auftrag sind geprüft. Sammeln und Hinfliegen nicht. Die Sätze der Händler sind Platzhalter.

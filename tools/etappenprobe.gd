@@ -2,6 +2,7 @@ extends SceneTree
 ## Etappen aus PLAYTEST.md ueber den echten Spielstart (orbit.tscn), mit Speichern und Neustart dazwischen:
 ##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu stand
 ##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu ort=4 bei=zug zug
+##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu auftrag   (danach: nochmal auftragda)
 ##   danach jeweils: ... -- speicher=user://probe_etappe.res nochmal [zugda]
 var fehler := 0
 
@@ -60,6 +61,15 @@ func _los() -> void:
 		k.wechseln("orbit")
 		m = await _da(k)
 		ok("Stand steht nach der Rueckkehr wieder: %d" % _teile().size(), _teile().size() == 6)
+	elif "auftrag" in a:
+		var A := load("res://auftrag.gd") as GDScript
+		print("  gesucht: %s" % [["kontor", "kraemer", "tauschhof"].map(func(h: String) -> String: return h + " " + A.was(h))])
+		var s: Dictionary = A._bereit()
+		s.offen["kontor"] = {"gut": "modul", "ziel": A.offen("kraemer").get("ziel", "mond"), "n": 2, "da": 1, "ertrag": 90, "bis": A.Markt.heute() + 15}
+		s.fertig["kraemer"] = 2
+		m.hud.credits += 1
+		m.wechseln("kontor")
+		m = await _da(m)
 	elif "zug" in a:
 		var r: Node3D = m.level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:zug")[0]
 		ok("Start neben dem Zug, %.1f m" % r.luecke(m.p.com), r.luecke(m.p.com) < 6.0)
@@ -87,6 +97,13 @@ func _los() -> void:
 		alt = m
 		m.wechseln("orbit")
 		m = await _da(alt)
+	if "auftrag" in a or "auftragda" in a:
+		var A := load("res://auftrag.gd") as GDScript
+		var o: Dictionary = A.offen("kontor")
+		ok("Auftrag im Kontor: %s, Kredit beim Kraemer +%d" % [A.kurz("kontor"), A.kredit("kraemer")], o.get("da", 0) == 1 and o.get("ertrag", 0) == 90 and A.kredit("kraemer") == 200)
+		print("== %d Fehler ==" % fehler)
+		quit(mini(fehler, 1))
+		return
 	var zug: Array = m.level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:zug")
 	var liste: Array = m.level.bergung.zeilen(zug[0]).map(func(q: Array) -> String: return q[1]) if zug.size() else []
 	print("stand: Geld %d, Zug: %s" % [m.hud.credits, liste])
