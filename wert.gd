@@ -5,6 +5,8 @@ extends RefCounted
 const NETZ := 0.5                    ## wie NETZ_ZAHLT in main.gd
 const FIRMA := {"kontor": "Kontor", "kraemer": "Krämer", "tauschhof": "Tauschhof"}
 
+const Markt := preload("res://markt.gd")
+
 static var _daten := {}
 static var _werte := {}              ## Modell -> [Wert, kg, Gruppe, Name]
 
@@ -32,17 +34,27 @@ static func tabelle() -> Dictionary:
 	return _werte
 
 
-static func kaufpreis(id: String) -> int:
-	return ceili(float(tabelle()[id][0]) * float(daten().verkauf)) if tabelle().has(id) else 1
+## h: bei welchem Haendler. Er verkauft nie billiger, als er dasselbe Teil zuruecknimmt.
+static func kaufpreis(id: String, h := "") -> int:
+	if not tabelle().has(id):
+		return 1
+	var f := float(daten().verkauf)
+	if h != "":
+		f = maxf(f * Markt.vk(h, gruppe(id)), faktor(daten().haendler[h], gruppe(id), 0.0, h) * 1.08)
+	return ceili(float(tabelle()[id][0]) * f)
+
+
+static func ankaufpreis(id: String, h: String) -> int:
+	return maxi(1, roundi(float(tabelle()[id][0]) * faktor(daten().haendler[h], gruppe(id), 0.0, h)))
 
 
 static func gruppe(id: String, modul := false) -> String:
 	return String(tabelle()[id][2]) if tabelle().has(id) else ("modul" if modul else "schrott")
 
 
-## Zahlt der Haendler: Wert x Ankauf x Ort x Saettigung.
-static func faktor(art: Dictionary, g: String, satt := 0.0) -> float:
-	return Ausruestung.ankauf() * float(daten().ankauf) * float(art.kauft.get(g, art.sonst)) * pow(float(daten().satt), satt)
+## Zahlt der Haendler: Wert x Ankauf x Ort x Markt x Saettigung.
+static func faktor(art: Dictionary, g: String, satt := 0.0, h := "") -> float:
+	return (Markt.an(h, g) if h != "" else 1.0) * Ausruestung.ankauf() * float(daten().ankauf) * float(art.kauft.get(g, art.sonst)) * pow(float(daten().satt), satt)
 
 
 static func verkaeuflich(l: Loot) -> bool:
@@ -54,7 +66,7 @@ static func gebote(wert: int, g: String, buch := {}) -> Array:
 	var out := [["Bergenetz", ceili(wert * NETZ)]]
 	for h: String in daten().haendler:
 		var satt: float = (buch.get(h, {}) as Dictionary).get("satt", {}).get(g, 0.0)
-		out.push_back([FIRMA[h], maxi(1, roundi(wert * faktor(daten().haendler[h], g, satt)))])
+		out.push_back([FIRMA[h], maxi(1, roundi(wert * faktor(daten().haendler[h], g, satt, h)))])
 	return out
 
 

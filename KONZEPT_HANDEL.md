@@ -91,7 +91,7 @@ Noch niemand: Es gibt bisher keine anderen Figuren im Spiel. Die Läden sind des
 
 ### So entsteht ein Preis
 
-> Preis = Grundwert x Zustand x Ort x Ankauf (0,75) x Sättigung
+> Preis = Grundwert x Zustand x Ort x Markt x Ankauf (0,75) x Sättigung
 
 | Zustand | Faktor |
 |---|---|
@@ -114,6 +114,27 @@ Diese Abzüge rechnet das Spiel heute schon. Neu ist, dass der Bildschirm sie ne
 | **Andocken** | Ein Gittersteg verbindet Händler und Unterschlupf | Modell gebaut, Ruf über Funk offen |
 
 **Automatik an Bord:** Anzeigen, Laufschrift, Fühler und Regeln der Händlerschiffe stehen in [KONZEPT_AUTOMATIK.md](KONZEPT_AUTOMATIK.md).
+
+## Der Markt dahinter ✅
+
+Preise folgen einer kleinen Wirtschaft, die immer weiterläuft (`markt.gd`, Zahlen und Texte in `data/markt.json`, alle Namen und Meldungen sind Platzhalter). Ein Tag dauert eine Minute Spielzeit.
+
+| Handelsziel | Art | Sektor | Stellt her | Braucht |
+|---|---|---|---|---|
+| Ozeanplanet | Planet | Innerer Sektor | Module, Persönliches, Vorräte | Elektronik, Mechanik, Container |
+| Relais am Rand | Station | Randsektor | Elektronik | Vorräte, Persönliches, Bauteile |
+| Wanderflotte | Flotte | zieht alle zwei bis drei Wochen um | Schrott, Container | Module, Bauteile, Mechanik, Vorräte |
+| Grubenmond | Mondbasis | Wüstensektor | Bauteile, Mechanik | Schrott, Vorräte, Persönliches, Module |
+
+- **Entfernung zählt:** Die Körper wandern auf ihren Bahnen, ein Weg dauert deshalb zwei bis acht Tage. So lange sind die Boote unterwegs, und so viel älter ist, was man von dort weiß.
+- **Drei Händlertypen:** Der Laden bleibt am Platz, sein Boot fährt. Das Kontor (Fernhändler) nimmt weite Wege für Module in Kauf. Der Krämer (Nahversorger) fährt lieber kurz und nimmt von allem etwas. Der Tauschhof (Verwerter) holt, was andere loswerden wollen.
+- **Ankauf:** Ein Händler zahlt nach der Lage am Ziel seiner nächsten Fahrt, 0,75- bis 1,5-fach. Die Waage nennt den Grund, zum Beispiel „Grubenmond: knapp x 1,30“.
+- **Verkauf:** Kommt sein Boot voll zurück, wird die Ware bis zu ein Fünftel billiger. Im selben Laden kaufen und zurückverkaufen bringt nie Gewinn. Zwischen zwei Läden sind bis etwa 30 Prozent drin, begrenzt durch Kasse und Sättigung.
+- **Der Spieler wirkt mit:** Was man verkauft, fährt mit dem nächsten Boot mit, senkt dort den Preis und kann selbst zur Schlagzeile werden.
+- **Schlagzeilen** entstehen aus der Rechnung, nicht umgekehrt: 18 Ereignisse ändern Herstellung und Verbrauch, dazu Mangel, Überfluss, Lieferungen und Umzüge der Flotte. Zu lesen im Teilekatalog (Gruppe Markt), auf den Leuchtbändern der Händler und die wichtigsten kurz am Bildschirmrand.
+- **Offen:** An den Zielen selbst zum dortigen Preis verkaufen. `Markt.vor_ort()` liefert ihn schon, Bergenetz und Bergekorb fragen noch nicht danach.
+
+Prüfen: `tools/marktprobe.gd` rechnet Hunderte Tage durch, `tools/marktbild.gd` prüft Preise und Blätter im Spiel.
 
 ## Fracht
 

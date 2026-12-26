@@ -20,6 +20,8 @@ const WEIT := 40.0                   ## Abstand der Zeichenkamera
 const Wert := preload("res://wert.gd")
 const Laden := preload("res://laden.gd")
 const Leser := preload("res://datenleser.gd")
+const Markt := preload("res://markt.gd")
+const Marktblatt := preload("res://marktblatt.gd")
 static var gefunden: Array[String] = []      ## Fundstuecke, die der Spieler schon in der Hand oder im Blick hatte
 static var papiere: Array[String] = []       ## gelesene Frachtpapiere
 
@@ -98,6 +100,7 @@ func _ready() -> void:
 	for d: Dictionary in Leser.alle():
 		if Leser.steckt(d.id):
 			_fund(d.id)
+	module.append_array(Marktblatt.blaetter())
 	_ordnen()
 	_norm = _schrift(["Bahnschrift", "DIN Alternate", "Arial"], 400)
 	_fett = _schrift(["Bahnschrift", "DIN Alternate", "Arial"], 700)
@@ -201,7 +204,7 @@ func _fund(id: String) -> int:
 ## Liste nach Gruppen: erst die festen, dann was man unterwegs dazugelernt hat.
 func _ordnen() -> void:
 	zeilen = []
-	for g: String in (daten.gruppen as Array) + ["Orte", "Sternenkarte", "Fundstücke", "Papiere", "Datenmodule"]:
+	for g: String in ["Markt"] + (daten.gruppen as Array) + ["Orte", "Sternenkarte", "Fundstücke", "Papiere", "Datenmodule"]:
 		var da := range(module.size()).filter(func(k: int) -> bool: return module[k].gruppe == g)
 		if da.size():
 			zeilen.push_back(g)
@@ -672,7 +675,7 @@ func _holen() -> void:
 		_netz("arm_hand", h)
 		for k in 2:
 			_netz("arm_finger", h * Transform3D(Basis(Vector3.BACK, -0.3 if k == 0 else 0.3) * (Basis.IDENTITY if k == 0 else Basis(Vector3.UP, PI)), Vector3(0.26 if k == 0 else -0.26, 0.42, 0)))
-	elif not q.has("ort"):
+	elif not q.has("ort") and not q.has("markt"):
 		_netz(q.papier.modell if q.has("papier") else q.id)
 	var box := AABB()
 	var erst := true
@@ -785,7 +788,7 @@ func _zeigen() -> void:
 			f = Rect2(f.get_center() - platz * 0.5 + Vector2(8, -6), platz)
 		elif _lesbar(blatt): # oben steht der Inhalt, darunter das Modul
 			f = _feld(1).merge(_feld(3)).grow(-10)
-		_bild[k].visible = not blatt.has("ort") and not blatt.has("papier") and not (_lesbar(blatt) and (k > 0 or blatt.id == "dm_ausleihe")) and (k == 0 or not blatt.has("himmel"))
+		_bild[k].visible = not blatt.has("markt") and not blatt.has("ort") and not blatt.has("papier") and not (_lesbar(blatt) and (k > 0 or blatt.id == "dm_ausleihe")) and (k == 0 or not blatt.has("himmel"))
 		_bild[k].position = f.position
 		_bild[k].size = f.size
 		_sicht[k].size = Vector2i(f.size * 2.0)
@@ -866,8 +869,12 @@ var _nah := false       ## die Pfote haelt ein Datenmodul vor den Leser
 var _tick := 0
 
 
-func _physics_process(_dt: float) -> void:
+func _physics_process(dt: float) -> void:
 	_tick += 1
+	if haupt and not get_tree().paused: # die Wirtschaft laeuft ueberall weiter, nur beim Lesen steht sie
+		var neu := Markt.laufen(dt)
+		if neu != "" and not haupt.bot and haupt.hud.msg_t <= 0.0:
+			haupt.hud.say("%s: %s" % [Markt.daten().zeitung, neu], 7.0)
 	if offen or _tick % 8 != 0:
 		return
 	var was := "" if haupt and (haupt.rig or haupt.zentrale and haupt.zentrale.offen) else modell_im_blick()
@@ -917,10 +924,12 @@ func _blatt_malen() -> void:
 	var sp := b.end.x - 12 - 336.0 # Textspalte
 	g.draw_line(Vector2(sp, b.position.y + 12), Vector2(sp, b.end.y - 12), ink, 1.5)
 	var trenn := _feld(1).position.y - 4
-	if not q.has("papier") and not _lesbar(q):
+	if not q.has("papier") and not _lesbar(q) and not q.has("markt"):
 		g.draw_line(Vector2(b.position.x + 12, trenn), Vector2(sp, trenn), fein)
 	if q.has("ort"):
 		_plan_malen(g, orte[q.ort], ink, matt, fein)
+	elif q.has("markt"):
+		Marktblatt.malen(self, g, q.markt, ink, matt, fein)
 	elif _lesbar(q):
 		_dm_malen(g, q.dm, ink, matt, fein)
 	elif q.has("papier"):
@@ -946,7 +955,7 @@ func _liste_malen(g: Control) -> void:
 		if an:
 			g.draw_rect(Rect2(10, y, LISTE - 14, ZEILE), bern)
 		var col := Color("14120c") if an else Color(bern, 0.95)
-		var da := int(_hier.get(q.id, 0))
+		var da := int(_hier.get(q.id, 0)) if q.id != "markt_zeitung" else Marktblatt.ungelesen()
 		_wort(g, Vector2(18, y + 15), q.name, 14, col, null, 214)
 		if da:
 			_wort(g, Vector2(LISTE - 58, y + 15), str(da), 13, Color(col, 0.8), null, 44, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -1002,6 +1011,8 @@ func _kopf_malen(g: Control, q: Dictionary, h: Dictionary, at: Vector2, w: float
 		y = _ort_text(g, q.ort, Vector2(at.x, y), w, ink, matt)
 	elif q.has("himmel"):
 		y = _himmel_text(g, q.himmel, Vector2(at.x, y), w, ink, matt)
+	elif q.has("markt"):
+		y = Marktblatt.spalte(self, g, q.markt, Vector2(at.x, y), w, ink, matt)
 	elif q.has("dm"):
 		y = _dm_text(g, q, Vector2(at.x, y), w, ink, matt)
 	elif q.has("papier"):
@@ -1046,7 +1057,7 @@ func _kopf_malen(g: Control, q: Dictionary, h: Dictionary, at: Vector2, w: float
 		_absatz(g, Vector2(at.x, f + 7), "„%s“" % q.werbung, 13, ink, w)
 	var t1 := f + werb + 13
 	g.draw_line(Vector2(at.x - 16, t1), Vector2(at.x + w + 16, t1), fein)
-	var ohne: bool = _lesbar(q) or q.has("ort") or q.has("himmel") or q.has("papier")
+	var ohne: bool = q.has("markt") or _lesbar(q) or q.has("ort") or q.has("himmel") or q.has("papier")
 	var felder := [] if ohne else [["Maße in m", "%s x %s x %s" % [_zahl(_halb.x * 2), _zahl(_halb.y * 2), _zahl(_halb.z * 2)]], ["Gewicht", ("%s kg" % str(q.masse).trim_suffix(".0").replace(".", ",")) if q.has("masse") else "fest verbaut"], ["Wert heil", ("%d Cr" % q.wert) if q.has("wert") else "Altmetall"]]
 	var sp := [0.0, 134.0, 226.0]
 	for k in felder.size():
@@ -1165,7 +1176,7 @@ func _ort_text(g: Control, wo: String, at: Vector2, w: float, ink: Color, matt: 
 		if haupt.get("laden") and is_instance_valid(haupt.laden) and haupt.laden.schiff == wo:
 			b = {"schulden": haupt.laden.schulden, "gut": haupt.laden.gutschrift}
 		var will := PackedStringArray((art.kauft as Dictionary).keys().map(func(x: String) -> String: return Laden.GRUPPEN.get(x, x)))
-		for z: Array in [["Sucht", ", ".join(will)], ["Kasse", "%d Cr bar" % int(art.kasse)], ["Dein Buch", "%d Cr offen" % b.schulden if b.get("schulden", 0) > 0 else ("%d Cr Gutschrift" % b.gut if b.get("gut", 0) > 0 else "leer")]]:
+		for z: Array in [["Sucht", ", ".join(will)], ["Kauft für", Markt.ziele()[Markt.fuer(wo)].name], ["Sein Boot", Markt.fahrplan(wo)], ["Kasse", "%d Cr bar" % int(art.kasse)], ["Dein Buch", "%d Cr offen" % b.schulden if b.get("schulden", 0) > 0 else ("%d Cr Gutschrift" % b.gut if b.get("gut", 0) > 0 else "leer")]]:
 			_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
 			y += maxf(19.0, _absatz(g, Vector2(at.x + 72, y), z[1], 14, ink, w - 72) + 2)
 	if (o.module as Array).is_empty():
@@ -1329,7 +1340,7 @@ func _zeichen(g: Control, wer: String, r: Rect2, ink: Color) -> void:
 		"Marke Eigenbau": # von Hand aufgemalt
 			g.draw_line(c - Vector2(s * 0.8, s * 0.9), c + Vector2(s * 0.9, s * 0.7), ink, 5.0, true)
 			g.draw_line(c + Vector2(s * 0.7, -s * 0.8), c + Vector2(-s * 0.9, s * 0.9), ink, 5.0, true)
-		"register", "papier", "unmarkiert", "nutripak", "grauwerk": # schlichter Stempel mit Anfangsbuchstaben
+		"zeitung", "markt", "register", "papier", "unmarkiert", "nutripak", "grauwerk": # schlichter Stempel mit Anfangsbuchstaben
 			g.draw_rect(r.grow(-2), ink, false, 2.5)
 			_wort(g, r.position + Vector2(0, 30), String(daten.hersteller[wer].name).left(1), 26, ink, _fett, r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		"lumen": # Auge mit Lichtstrahlen
@@ -1344,7 +1355,7 @@ func _marken_malen() -> void:
 	if _sicht.is_empty():
 		return
 	var q := blatt
-	if q.has("ort") or q.has("papier") or q.has("himmel") or _lesbar(q):
+	if q.has("ort") or q.has("papier") or q.has("himmel") or q.has("markt") or _lesbar(q):
 		_reiter.clear()
 		return
 	var ink := Color(String(daten.hersteller[q.hersteller].tinte))

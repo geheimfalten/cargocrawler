@@ -8,6 +8,7 @@ extends Node3D
 const Bildschirm := preload("res://bildschirm.gd")
 const GLAS_KASSE := [Vector3(0, 0.16, -0.31), 0.0, Vector2(0.52, 0.30)]
 const Wert := preload("res://wert.gd")
+const Markt := preload("res://markt.gd")
 const AUFRUESTUNG := {"au_tragegestell": "tragegestell", "au_duesenpatrone": "duesenvorrat", "au_schneidkopf": "schneidtiefe"} ## Modell -> Name in player/ausruestung.gd
 const AUFFUELLEN := 720.0             ## so viele Sekunden bleibt ein verkaufter Platz leer
 const HOLT := 0.45                   ## naeher am alten Platz gilt als zurueckgelegt
@@ -49,6 +50,7 @@ func _ready() -> void:
 	schiff = (level as Werft).schiff
 	art = daten.haendler.get(schiff, daten.haendler.kontor)
 	barschaft = int(art.kasse)
+	Markt.einfrieren(schiff) # Preise aendern sich nicht, waehrend man davorsteht
 	_erinnern()
 	var l: Dictionary = level.plan.d.laden
 	kasse = level.netz.geraete.get(l.kasse)
@@ -69,7 +71,7 @@ func _schrift(dicke: int) -> SystemFont:
 # --- Auslage ---------------------------------------------------------------------------------------------
 
 func preis(id: String) -> int:
-	return Wert.kaufpreis(id)
+	return Wert.kaufpreis(id, schiff)
 
 
 func _auslegen() -> void:
@@ -174,7 +176,15 @@ func auszug(n: int) -> Array:
 
 func werbung() -> Array:
 	var l: Dictionary = level.plan.d.laden
-	return [l.firma, l.spruch, "Wir suchen " + ", ".join(PackedStringArray(gesucht()))]
+	return [l.firma, l.spruch, _bootszeile()] + Markt.schlagzeilen(2).map(func(m: Dictionary) -> String: return m.text)
+
+
+## Wohin das Boot dieses Haendlers als Naechstes faehrt und was er deshalb besser bezahlt
+func _bootszeile() -> String:
+	var g: Array = Markt.daten().haendler[schiff].gueter.keys().filter(func(x: String) -> bool: return Markt.an(schiff, x) > 1.05)
+	g.sort_custom(func(x: String, y: String) -> bool: return Markt.an(schiff, x) > Markt.an(schiff, y))
+	var wo: String = Markt.ziele()[Markt.fuer(schiff)].name
+	return "Nächste Fahrt: %s%s" % [wo, "" if g.is_empty() else ". Gesucht: " + ", ".join(PackedStringArray(g.map(func(x: String) -> String: return GRUPPEN.get(x, x))))]
 
 
 ## Strahler ueber den Schildern an der Bordwand. Sie leuchten, solange die Kasse Strom hat: Dann ist offen.
@@ -253,10 +263,16 @@ func schaetzen(l: Loot, schon := {}) -> Array:
 	var will: float = art.kauft.get(g, art.sonst)
 	if absf(will - 1.0) > 0.01:
 		zeilen.push_back(["Das sucht er" if will > 1.0 else "Das braucht er kaum", "x %.2f" % will])
+	var m := Markt.an(schiff, g)
+	if absf(m - 1.0) > 0.015:
+		zeilen.push_back(["%s: %s" % [Markt.ziele()[Markt.fuer(schiff)].name, "knapp" if m > 1.0 else "genug da"], "x %.2f" % m])
+	if Ausruestung.ankauf() > 1.0:
+		zeilen.push_back(["Richtig angefunkt", "x %.2f" % Ausruestung.ankauf()])
+	m *= Ausruestung.ankauf()
 	var n: float = float(satt.get(g, 0.0)) + float(schon.get(g, 0))
 	if n > 0.5:
 		zeilen.push_back(["Davon hat er schon %d" % roundi(n), "x %.2f" % pow(float(daten.satt), n)])
-	return [maxi(1, roundi(v * f * will * pow(float(daten.satt), n))), zeilen]
+	return [maxi(1, roundi(v * f * will * m * pow(float(daten.satt), n))), zeilen]
 
 
 func _verkaeuflich(l: Loot) -> bool:
@@ -295,6 +311,7 @@ func _annehmen() -> void:
 	var geld: int = angebot.preis
 	for g: String in angebot.schon:
 		satt[g] = float(satt.get(g, 0.0)) + float(angebot.schon[g])
+		Markt.geliefert(schiff, g, int(angebot.schon[g]))
 	var t := ""
 	if schulden > 0:
 		var ab := mini(schulden, geld)
@@ -516,10 +533,10 @@ func _malen() -> void:
 			return
 		_wort(Vector2(links, 66), "Ankauf: " + angebot.titel, 38, ink, _fett, breit)
 		var y := 122.0
-		for q: Array in (angebot.zeilen as Array).slice(0, 6):
+		for q: Array in (angebot.zeilen as Array).slice(0, 7):
 			_wort(Vector2(links, y), q[0], 30, matt, null, breit * 0.7)
 			_wort(Vector2(links, y), q[1], 30, ink, null, breit, HORIZONTAL_ALIGNMENT_RIGHT)
-			y += 40
+			y += minf(40.0, 250.0 / maxf(1.0, (angebot.zeilen as Array).size()))
 		_bild.draw_line(Vector2(links, 372), Vector2(gr.x - 40, 372), matt, 2.0)
 		_wort(Vector2(links, 416), "Du bekommst", 34, ink, _fett)
 		_wort(Vector2(links, 416), "%d Cr" % angebot.preis, 40, gut, _fett, breit, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -536,6 +553,7 @@ func _malen() -> void:
 		if gutschrift:
 			_wort(Vector2(links, y), "Deine Gutschrift: %d Cr" % gutschrift, 32, gut)
 			y += 44
+		_wort(Vector2(links, 396), _bootszeile(), 26, ink, null, breit)
 		_wort(Vector2(links, 440), "Nimm, was du brauchst, und komm damit her", 28, matt)
 		return
 	var s := summe(z)
@@ -557,4 +575,5 @@ func _malen() -> void:
 
 func _exit_tree() -> void:
 	verlassen()
+	Markt.fest.erase(schiff)
 	ware.clear()

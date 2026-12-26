@@ -144,7 +144,7 @@ func _blick(m: Node, kat: Node) -> void:
 	_maus(mitte + Vector2(60, 0), false)
 	ok("Ziehen dreht die Zeichnung", kat.dreh != vorher)
 	kat.rollen = 0.0
-	_maus(Vector2(60, 64 + 21.0 * 1.5), true)
+	_maus(Vector2(60, 64 + 21.0 * (kat.zeilen.find(kat.nummer("f_reaktor")) + 0.5)), true)
 	ok("Klick in die Liste wählt %s" % kat.module[kat.wahl].name, kat.module[kat.wahl].id == "f_reaktor")
 	var ort: String = m.ort
 	_druck(KEY_F2)
@@ -211,7 +211,7 @@ func _schirm(m: Node, kat: Node) -> void:
 	_bild("s3_pumpe")
 	# Klick auf eine Zeile der Liste, dort wo sie auf dem Glas zu sehen ist
 	kat.rollen = 0.0
-	var ziel := Vector2(60, 64 + 21.0 * 1.5)
+	var ziel := Vector2(60, 64 + 21.0 * (kat.zeilen.find(kat.nummer("f_reaktor")) + 0.5))
 	var fenster: Vector2 = kat.glas.fenster(ziel)
 	ok("Mausort trifft das Glas", kat.glas.punkt(fenster).distance_to(ziel) < 2.0)
 	_maus(fenster, true)
@@ -336,7 +336,7 @@ func _daten(kat: Node) -> void:
 					if not l.has(medium) and not l.has(medium + "?"):
 						ok("Steckbrief %s %s %s, das fehlt auf dem Blatt" % [n, art, medium], false)
 	for q: Dictionary in kat.module:
-		if q.id != "greifarm" and not q.has("ort") and not q.has("papier") and not ResourceLoader.exists("res://assets/meshes/%s.res" % q.id):
+		if q.id != "greifarm" and not q.has("ort") and not q.has("papier") and not q.has("markt") and not ResourceLoader.exists("res://assets/meshes/%s.res" % q.id):
 			ok("Modell %s fehlt" % q.id, false)
 		if not kat.daten.hersteller.has(q.hersteller):
 			ok("Hersteller %s fehlt" % q.hersteller, false)
