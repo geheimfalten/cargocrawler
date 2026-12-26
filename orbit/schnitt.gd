@@ -6,6 +6,7 @@ var _rumpf: Node3D = null
 
 func setup() -> void:
 	_bewegt = true
+	mitlauf_ende()
 	seam = preload("res://orbit/spur.gd").new()
 	seam.level = level
 	level.add_child(seam)
@@ -94,8 +95,8 @@ func bezug() -> Transform3D:
 	return r.global_transform * (_lauf[id] as Transform3D)
 
 
-func mitlaufen() -> void:
-	super()
+func mitlaufen(auge := Vector3.INF) -> void:
+	super(auge)
 	bezug()
 
 

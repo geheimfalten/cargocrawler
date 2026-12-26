@@ -116,12 +116,12 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 
 
 func _find(o: Vector3, view: Basis) -> void:
-	var h := _ray(o + view.z * -0.4, -view.z, 7.0)
+	var h := _ray(o - view.z * _ab(o, -view.z), -view.z, 7.0)
 	if h.is_empty():
 		return
 	if _has and o.distance_to(h.position) > o.distance_to(_base() * _f.origin) - 0.15:
 		return # das Schwert nimmt sich, was unterwegs am naechsten liegt
-	var n: Vector3 = h.normal
+	var n := _zu_mir(h.normal, view)
 	if mode == SWORD or n.dot(view.z) < 0.5:
 		n = view.z
 	var up := view.y - n * view.y.dot(n)
@@ -159,11 +159,12 @@ func _anlegen(o: Vector3, view: Basis) -> void:
 	for i in 5:
 		for k in 5:
 			var q := mitte + halb * Vector2(i - 2, k - 2) * 0.5
-			var h := _ray(o, (view.x * q.x + view.y * q.y - view.z).normalized(), 5.0)
+			var hin := (view.x * q.x + view.y * q.y - view.z).normalized()
+			var h := _ray(o + hin * _ab(o, hin), hin, 5.0)
 			if h.is_empty():
 				continue
 			alle += 1
-			var n: Vector3 = h.normal
+			var n := _zu_mir(h.normal, view)
 			var at: Vector3 = h.position
 			if n.dot(alt) > 0.97 and absf(alt.dot(at - _f.origin)) < 0.25:
 				fuer += 1
@@ -241,29 +242,31 @@ static func _dense(q: PackedVector2Array, gap: float) -> PackedVector2Array:
 	return out
 
 
+## Jede Form schneidet genau das, was sie im Bild ueberdeckt: alle Strahlen kommen von der Kamera. Von der Pfote aus laege der
+## Schnitt neben der Zeichnung, und zwar umso weiter, je naeher und schraeger man steht.
 func _eye() -> Vector3:
-	if mode == SWORD: # Der Hieb liegt genau in der Ebene, in der man ihn sieht. Von der Pfote aus wuerde er zum Ziel hin breiter, je naeher man steht
-		return _kamera
-	var s := p.limbs[1].shoulder()
-	var x := _base() * _f
-	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
-	var d := (mitte - s).normalized()
-	# In der Enge zieht er den Arm ein. Dicht vor einer grossen Form traefe der Strahl die Raender sonst zu flach.
-	var platz := s.distance_to(mitte) - maxf(0.1, _a.distance_to(_b) * (0.8 if mode == CIRCLE else 0.45))
-	return s + d * clampf(platz, 0.0, p.reach_to(s, d))
+	return _kamera
 
 
-## Hier beginnt der Strahl auf seiner Linie vom Auge zum Ziel. Beim Schwert erst vor dem Marder, nicht schon an der Kamera.
+## So weit vor der Kamera steht der Marder. Was dazwischen schwebt, soll weder das Ziel verdecken noch geschnitten werden.
+func _ab(o: Vector3, d: Vector3) -> float:
+	return maxf(0.4, (p.limbs[1].shoulder() - o).dot(d) - 0.4)
+
+
+## Flaechen zeigen immer zum Betrachter, auch wenn er von hinten auf eine Wand schaut.
+static func _zu_mir(n: Vector3, view: Basis) -> Vector3:
+	return n if n.dot(view.z) >= 0.0 else -n
+
+
+## Hier beginnt der Strahl auf seiner Linie von der Kamera zum Ziel: vor dem Marder.
 func _start(eye: Vector3, at: Vector3) -> Vector3:
-	if mode != SWORD:
-		return eye
-	var vor := maxf(p.limbs[1].shoulder().distance_to(at) - 0.25, 0.15)
+	var vor := maxf(p.limbs[1].shoulder().distance_to(at) - 0.25, 0.4)
 	return at + (eye - at).limit_length(vor)
 
 
 ## Weg je Meter Tiefe: schraeg zur Zeichenebene ist er laenger als die Tiefe. Ganz flach gilt eine Grenze.
 func _schraeg(x: Transform3D, eye: Vector3, at: Vector3) -> float:
-	return minf(eye.distance_to(at) / maxf(x.basis.z.dot(eye - at), 0.01), 2.5)
+	return minf(eye.distance_to(at) / maxf(x.basis.z.dot(eye - at), 0.01), 4.0)
 
 
 ## Wie weit vom Auge aus endet das Letzte, was der Strahl bis weit schneidet? Hintereinander liegende Teile zaehlen alle.
@@ -349,7 +352,8 @@ func _umgebung(x: Transform3D, eye: Vector3, q: PackedVector2Array) -> void:
 	var ring := _ring(q)
 	for v in _dense(ring + PackedVector2Array([ring[0]]), 0.15):
 		var at := x * Vector3(v.x, v.y, 0)
-		var h := _ray(eye, (at - eye).normalized(), eye.distance_to(at) + _such)
+		var von := _start(eye, at)
+		var h := _ray(von, (at - von).normalized(), von.distance_to(at) + _such)
 		var w := _wand(h, _nah)
 		if w and not _rahmen.has(w):
 			_rahmen.push_back(w)
@@ -383,7 +387,7 @@ func _ring(q: PackedVector2Array) -> PackedVector2Array:
 
 
 ## Tiefe an den Raendern, jeder vierte Punkt ab k
-func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> float:
+func _randtiefe(x: Transform3D, auge: Vector3, q: PackedVector2Array, k: int) -> float:
 	if _rahmen.size() < 2:
 		return 0.0
 	var ring := _ring(q)
@@ -391,6 +395,7 @@ func _randtiefe(x: Transform3D, eye: Vector3, q: PackedVector2Array, k: int) -> 
 	var tief := 0.0
 	for i in range(k, punkte.size(), 4):
 		var at := x * Vector3(punkte[i].x, punkte[i].y, 0)
+		var eye := _start(auge, at)
 		var d := (at - eye).normalized()
 		var h := _ray(eye, d, eye.distance_to(at) + _such)
 		if not h.is_empty():
@@ -412,11 +417,11 @@ static func _wand(h: Dictionary, unter: Array[Wall]) -> Wall:
 	if h.is_empty() or not h.collider is StaticBody3D or (h.collider as Node).has_meta("was"):
 		return null
 	for w in unter: # nach der Lage, nicht nach dem Koerper: liegen zwei Waende buendig, meldet der Strahl manchmal die hintere
-		if (h.normal as Vector3).dot(w.xf.basis.z) < 0.9:
+		if absf((h.normal as Vector3).dot(w.xf.basis.z)) < 0.9:
 			continue
 		var l := w.inv * (h.position as Vector3)
 		var x := Vector2(l.x, l.y)
-		if absf(l.z) < 0.03 and w.rects.any(func(r: Rect2) -> bool: return r.grow(0.02).has_point(x)) and not w.holes.any(func(q: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(x, q)):
+		if (absf(l.z) < 0.03 or absf(l.z + 0.2) < 0.03) and w.rects.any(func(r: Rect2) -> bool: return r.grow(0.02).has_point(x)) and not w.holes.any(func(q: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(x, q)):
 			return w
 	return null
 
@@ -496,7 +501,7 @@ func _release() -> void:
 		cancel()
 		_spent = false
 		return
-	cutter.mitlaufen()
+	cutter.mitlaufen(auge)
 	_k = -14 # der Arm geht erst in Stellung
 	drawing = false
 	running = true

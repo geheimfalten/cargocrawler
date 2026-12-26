@@ -40,7 +40,8 @@ func _release() -> void:
 		var da := {}
 		for v in _dense(outline(), 0.2):
 			var at := x * Vector3(v.x, v.y, 0)
-			var h := _ray(eye, (at - eye).normalized(), eye.distance_to(at) + 1.0)
+			var von := _start(eye, at)
+			var h := _ray(von, (at - von).normalized(), von.distance_to(at) + maxf(1.0, p.beam_depth))
 			if not h.is_empty() and (h.collider as Node).has_meta("scholle"):
 				da[h.collider] = true
 		if da.size() > 1:

@@ -64,6 +64,7 @@ signal split(title: String, broken: bool)
 
 
 func setup() -> void:
+	mitlauf_ende() # nichts aus dem letzten Ort uebrig lassen
 	seam = Seam.new()
 	seam.level = level
 	level.add_child(seam)
@@ -100,8 +101,9 @@ func _register(n: Node3D, mi: MeshInstance3D) -> Solid:
 
 ## Ab jetzt gelten alle Strahlen fuer den Augenblick dieses Aufrufs: ein loses Teil, das seitdem weggetrieben ist, wird dort
 ## geschnitten, wo die Form damals auf ihm lag.
-func mitlaufen() -> void:
+func mitlaufen(auge := Vector3.INF) -> void:
 	_lauf.clear()
+	Wall.auge = auge
 	_laeuft = true
 	for l in Loot.all:
 		mitlauf(l)
@@ -113,6 +115,7 @@ func mitlaufen() -> void:
 func mitlauf_ende() -> void:
 	_lauf.clear()
 	_laeuft = false
+	Wall.auge = Vector3.INF
 
 
 ## So hat sich ein Teil seit dem Loslassen bewegt. Festes bewegt sich nur mit seinem Schiff.
@@ -173,7 +176,9 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 		if l == skip:
 			continue
 		var x := mitlauf(l)
-		if l.global_position.distance_to(x * mid) > half + l.size * 1.3 + 0.3:
+		var kiste := l.mesh_i.mesh.get_aabb() # manches Modell liegt weit neben seinem Ursprung
+		var kern := l.mesh_i.global_transform * kiste.get_center()
+		if Geometry3D.get_closest_point_to_segment(kern, x * a, x * b).distance_to(kern) > kiste.size.length() * 0.5 + 0.3 and not joined or kern.distance_to(x * mid) > half + kiste.size.length() * 0.5 + 1.5:
 			continue
 		var s: Solid = live.get(l.get_instance_id())
 		if s == null:
@@ -287,7 +292,7 @@ static func _clip(box: AABB, a: Vector3, b: Vector3) -> Array:
 ## vor: Strahl im letzten Tick, falls er schon lief. Ein schneller Hieb ist zwischen zwei Ticks weiter als ein kleines Teil
 ## breit ist, deshalb beginnt und endet die Bahn nicht am ersten und letzten Treffer, sondern einen Strahl davor und danach.
 func _mark(s: Solid, wa: Vector3, wb: Vector3, vor := []) -> void:
-	if s.size * s.mi.global_basis.get_scale().x < 0.035:
+	if s.size * s.mi.global_basis.get_scale().x < 0.02:
 		return
 	s.grain = minf(s.size, 1.2 / s.mi.global_basis.get_scale().x) # auch an riesigen Teilen zaehlt ein kleiner Schnitt
 	var inv := s.mi.global_transform.affine_inverse()
@@ -482,14 +487,20 @@ static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl:
 
 
 func _cables(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
-	for c: Cable in Cable.all.duplicate():
+	var todo := Cable.all.duplicate()
+	while todo.size(): # das abgetrennte Ende kommt noch einmal dran: ein Kabel kann die Schnittflaeche mehrmals queren
+		var c: Cable = todo.pop_back()
 		if c.pts[c.pts.size() / 2].distance_to(a) > 14.0:
 			continue
 		var done := false
 		if sw.size():
 			for i in c.pts.size() - 1:
 				if Slicer.crosses(sw, c.pts[i], c.pts[i + 1]):
+					var bisher := Cable.all.duplicate()
 					c.cut(i, c.pts[i])
+					for neu: Cable in Cable.all:
+						if not bisher.has(neu):
+							todo.push_back(neu)
 					done = true
 					break
 		if not done:

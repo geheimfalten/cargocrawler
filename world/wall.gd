@@ -19,6 +19,7 @@ var kerne: Array = []                       ## [Umriss, Versatz pro Meter Tiefe]
 var last := Vector2.INF
 var last_tick := -9
 var quelle := Vector3.ZERO                  ## von hier kam der Strahl zuletzt
+static var auge := Vector3.INF              ## Fluchtpunkt der laufenden Form. Sonst gilt der Anfang des Strahls
 var queue: Array = []                       ## herausgetrennte Umrisse, die noch gerechnet werden
 var task := -1
 var out := {}
@@ -80,7 +81,7 @@ func hit(a: Vector3, b: Vector3) -> Vector2:
 	var x := p.lerp(q, t)
 	for r in rects:
 		if r.grow(0.3).has_point(Vector2(x.x, x.y)):
-			quelle = a
+			quelle = auge if auge != Vector3.INF else a
 			side = signf(p.z + 0.08)
 			return Vector2(x.x, x.y)
 	return Vector2.INF
@@ -196,7 +197,7 @@ func durch(a: Vector3, d: Vector3) -> float:
 		var m: Vector3 = (c[0] + c[1]) * 0.5
 		if holes.any(func(h: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(Vector2(m.x, m.y), h)):
 			continue
-		weit = maxf(weit, p.distance_to(c[1]))
+		weit = maxf(weit, p.distance_to(c[1]) + (0.02 if v.z > 0.0 else 0.0)) # von hinten muss er vorn wirklich heraus
 	return weit
 
 
@@ -436,7 +437,7 @@ func area(z := 0.0) -> Array:
 func slant(poly: PackedVector2Array) -> Vector2:
 	var m := _box(poly).get_center()
 	var d := (Vector3(m.x, m.y, 0) - inv * quelle).normalized()
-	if absf(d.z) < 0.25:
+	if absf(d.z) < 0.15:
 		return Vector2.ZERO
 	return Vector2(d.x, d.y) / d.z
 
