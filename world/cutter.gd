@@ -33,6 +33,8 @@ class Solid:
 	var zug := 0                  ## zaehlt die Zuege: wartende werden einzeln abgearbeitet, damit jeder auf fertige Flaechen trifft
 	var ebenen: Array = []        ## [Normale, Abstand] der bisherigen Schnitte. Eigene Liste: die Keile selbst aendert der Hintergrundauftrag
 	var frisch := false           ## seit dem letzten Blick durch die Lupe kam etwas dazu
+	var laeuft := false           ## bei der letzten Rechnung lag der freie Strahl noch auf dem Teil
+	var wartet := -1              ## Zug, nach dem das Gitter schon getrennt ist, die Oberflaeche aber noch haelt
 	var stanzen: Array = []       ## geschlossene Formen, die noch zu schneiden sind, in Koordinaten des Teils (Slicer.im_kegel)
 	var schub := Vector3.ZERO     ## dahin treibt ein ausgestanzter Kern: zum Schneider hin oder von ihm weg, nicht gegen den Lochrand
 	var fine := 24.0              ## Zellen entlang der laengsten Seite: grosse Teile brauchen mehr, sonst faellt kein kleines Stueck heraus
@@ -791,7 +793,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if s.fresh.size() or s.dirty or s.stanzen.size():
 			_start(s)
-		elif s.frisch and tick - s.last_tick > 1: # Zug zu Ende
+		elif (s.frisch or s.wartet >= 0) and tick - s.last_tick > 1: # Zug zu Ende
 			_start(s, true)
 	_wandraender()
 	var ende := hot_walls.filter(func(w: Wall) -> bool: return w.bahn.size() > 0 and tick - w.last_tick > 1)
@@ -837,7 +839,7 @@ func _exit_tree() -> void:
 
 
 func busy() -> bool:
-	return jobs.size() > 0 or wall_jobs.size() > 0 or hot.any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch) and is_instance_valid(s.node)) or live.values().any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch) and is_instance_valid(s.node)) or hot_walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
+	return jobs.size() > 0 or wall_jobs.size() > 0 or hot.any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch or s.wartet >= 0) and is_instance_valid(s.node)) or live.values().any(func(s: Solid) -> bool: return (s.fresh.size() > 0 or s.frisch or s.wartet >= 0) and is_instance_valid(s.node)) or hot_walls.any(func(w: Wall) -> bool: return w.queue.size() > 0)
 
 
 func _start(s: Solid, lupe := false) -> void:
@@ -857,6 +859,7 @@ func _start(s: Solid, lupe := false) -> void:
 		ws.push_back(s.draft)
 		every.push_back(s.draft)
 	s.dirty = false
+	s.laeuft = tick - s.last_tick <= 1 and s.c0.size() > 0
 	s.parts = []
 	jobs.push_back(s)
 	s.ready = false
@@ -900,7 +903,9 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	var fuge := minf(0.006 / scl.x, s.size * 0.012)
 	var parts: Array = []
 	var t1 := Time.get_ticks_msec()
-	if hits > 0:
+	if hits > 0 or s.wartet >= 0 and not s.laeuft:
+		var zuege := [s.wartet, s.zug, ws[0].get("zug", s.zug) if ws.size() else s.zug]
+		s.wartet = -1
 		s.comp = Slicer.flood(s.g)
 		var most := 0
 		for k in s.comp:
@@ -910,7 +915,16 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 			# Trennt schon die laufende Bahn, steckt der Strahl noch im letzten Rest: der reisst mit durch. Sonst blieben dort
 			# ganze Flaechen ungeteilt und ragten ueber den Schnitt hinaus.
 			var ganz := every.map(func(w: Dictionary) -> Dictionary: return Slicer.laenger(w, (s.g.cell as float) * 2.0) if w.has("draft") else w)
+			# Der Strahl teilt auch dort, wo das Gitter nichts mehr zu kappen fand: ein Rohr ist oft nur eine Zelle dick
+			for w: Dictionary in s.klein:
+				if w.has("zug") and zuege.has(w.zug):
+					ganz.push_back(w)
 			parts = await Slicer.cut_solid(s.soup, s.g, ganz, now, fuge, pace)
+			# Dasselbe Rohr gilt im Gitter schon als durch, wenn der Strahl erst in seiner Mitte ist. Solange er noch laeuft, faellt
+			# es nicht: Sonst traefe der Rest des Zugs zwei Stuecke, von denen keines weiss, dass es am anderen haengt.
+			if parts.size() and s.laeuft and await Brocken.haut_haelt(parts, ganz, fuge, pace):
+				parts = []
+				s.wartet = zuege[2]
 			if parts.size():
 				s.comp = s.g.comp
 	var bahnen: Array = every + s.klein # die Lupe streicht gleich, was erledigt ist
@@ -1476,7 +1490,7 @@ func _mitnehmen(s: Solid, o: Loot, p := {}) -> void:
 	n.size = o.mesh_i.mesh.get_aabb().get_longest_axis_size()
 	n.fine = s.fine
 	if p.is_empty(): # dasselbe Netz am selben Ort
-		for key: String in ["soup", "g", "wedges", "fresh", "klein", "ebenen", "zug", "frisch", "stanzen"]:
+		for key: String in ["soup", "g", "wedges", "fresh", "klein", "ebenen", "zug", "frisch", "wartet", "stanzen"]:
 			n.set(key, s.get(key))
 		n.last_tick = 0
 	else:

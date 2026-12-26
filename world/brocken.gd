@@ -373,6 +373,27 @@ static func gruppen(v: PackedVector3Array, lang: float, pace: Pace = null, fuge 
 	return [out, nummer.size()]
 
 
+## Haengen zwei Stuecke noch an ihrer Oberflaeche zusammen? Dann teilen sie sich Ecken, an denen kein Schnitt liegt.
+static func haut_haelt(parts: Array, ws: Array, fuge: float, pace: Pace = null) -> bool:
+	var wem := {}
+	for k in parts.size():
+		var v: PackedVector3Array = parts[k].v
+		for i in v.size():
+			if pace and i % 256 == 0 and pace.due():
+				await pace.rest()
+			var p := v[i]
+			if wem.get_or_add(p, k) == k:
+				continue
+			var am_schnitt := false
+			for w: Dictionary in ws:
+				if absf((w.n as Vector3).dot(p) - (w.d as float)) < fuge * 1.5 and Slicer.in_quad(w, p, fuge * 2.0):
+					am_schnitt = true
+					break
+			if not am_schnitt:
+				return true
+	return false
+
+
 static func _wurzel(b: PackedInt32Array, x: int) -> int:
 	while b[x] != x:
 		x = b[x]
