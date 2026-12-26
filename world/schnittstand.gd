@@ -3,7 +3,7 @@ extends RefCounted
 ## Was am Ort zerschnitten ist, ueberlebt den Ortswechsel. Jeder Ort baut sich immer gleich auf; hier steht nur, was danach
 ## anders ist: Loecher und Schlitze in Waenden, feste Teile, Kabel, Halterungen, geflickte Leitungen und lose Stuecke.
 ## Ablauf: anfang() gleich nach dem Aufbau, laden() mit dem Stand vom letzten Besuch, merken() beim Verlassen.
-## Netze und Formen werden nicht kopiert, der Stand haelt sie nur fest. Er gilt bis zum Beenden des Spiels.
+## Netze und Formen werden nicht kopiert, der Stand haelt sie nur fest. speicher.gd schreibt ihn auf die Festplatte.
 ## Angefangene Schnitte an festen Teilen und Beute gehen verloren, solange nichts abgetrennt ist. Schlitze in Waenden bleiben.
 
 const METAS := ["was", "draussen", "schale", "raum", "anteil"]

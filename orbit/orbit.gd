@@ -15,6 +15,8 @@ var karte: CanvasLayer        ## Sternenkarte, Taste M
 
 
 func _ready() -> void:
+	if Speicher.tor(self):
+		return
 	var von := _davor if ort == "orbit" else "" # leer: Spielbeginn im Wrack
 	for q in OS.get_cmdline_user_args():
 		if q.begins_with("ort=") and ORTE.has(q.trim_prefix("ort=")) and _t0:
@@ -306,6 +308,17 @@ func _uebersetzen(ziel: int) -> void:
 
 
 static var _reise_eigen := false
+
+
+## Fenster zu: alles merken und beim naechsten Start hier weitermachen.
+func _bleiben() -> void:
+	_verlassen()
+	if ort == "wrack":
+		_beute_merken()
+	_stand.geld = hud.credits
+	_davor = "orbit"
+	ort = "orbit"
+	get_tree().change_scene_to_file("res://orbit/orbit.tscn")
 
 
 func _verlassen() -> void:

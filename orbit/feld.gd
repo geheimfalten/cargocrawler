@@ -610,12 +610,13 @@ func auslagern(r: Node3D) -> void:
 
 func _dazu(r: Node3D, l: Loot, at: Vector3) -> void:
 	var q := "%s/%d" % [_quelle, _quellen.size()]
+	var dreh := Vector3(rng.randf(), rng.randf(), rng.randf()) # auch fuer Weggenommenes wuerfeln: sonst laege danach ueberall anderes
 	if fort.has(q):
 		_quellen[q] = null
 		l.free()
 		return
 	_quellen[q] = l
-	l.transform = r.global_transform * Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * (TAU if r.offen else 0.0)), at)
+	l.transform = r.global_transform * Transform3D(Basis.from_euler(dreh * (TAU if r.offen else 0.0)), at)
 	add_child(l)
 	l.linear_velocity = r.tempo(l.global_position)
 	l.angular_velocity = r.w

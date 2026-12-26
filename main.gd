@@ -4,7 +4,7 @@ extends Node3D
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
 const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, speicher.gd legt es auf die Festplatte
 static var _davor := "wrack"            ## von diesem Ort kommt man in den Orbit und steht dann bei seinem Schiff
 
 var level: Level
@@ -45,6 +45,8 @@ var _schnitte: Schnittstand     ## was hier zerschnitten ist, bleibt es bis zum 
 
 
 func _ready() -> void:
+	if Speicher.tor(self):
+		return
 	_keys()
 	_environment()
 	add_child(Fx.new())
@@ -236,6 +238,24 @@ func wechseln(ziel: String) -> void:
 	ort = ziel
 	_stand.geld = hud.credits
 	get_tree().change_scene_to_file("res://orbit/orbit.tscn" if ziel == "orbit" else "res://main.tscn")
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_WM_CLOSE_REQUEST and not get_tree().auto_accept_quit:
+		beenden()
+
+
+## Schliessen ist ein Ortswechsel an denselben Ort: Speicher.tor() schreibt danach und macht zu, statt neu aufzubauen.
+func beenden() -> void:
+	if Speicher.ende or level == null:
+		get_tree().quit()
+		return
+	Speicher.ende = true
+	_bleiben()
+
+
+func _bleiben() -> void:
+	wechseln(ort)
 
 
 ## Beute hat je Ort einen festen Schluessel aus Modell und Startplatz. Was beim Gehen fehlt oder zerschnitten ist, kommt beim

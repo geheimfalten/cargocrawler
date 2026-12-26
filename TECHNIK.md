@@ -37,6 +37,10 @@ Stellschrauben stehen oben in `player/player.gd`.
 
 **Körperbau** (`player/koerperbau.gd`): Der Controller hat keine festen Körpermaße. `Koerperbau` nennt Gewicht, Kapseln, Gelenke, Gliedlängen, Kopf, Schwanz, Düse und das Wesen (Tempo, Kraft, Haftung, Wendigkeit). Reichweite, Stand, Bremsweg, Haltwahl, Tragen, Kamera und Fell ergeben sich daraus. Die Vorgaben sind der Marder. Eine neue Figur bringt `ids()`, `build(id)` und `bau()` in einer Modelldatei mit und kommt in `ALLE`. `Player.verwandeln()` wechselt den Körper im laufenden Spiel. Gewicht zählt: Pip wiegt 10 kg und zieht mit höchstens 125 N, der Marder mit rund 970 N. Pip muss also schneiden, was der Marder abreißt.
 
+## Spielstand
+
+`speicher.gd` schreibt `user://spielstand.res`: genau das, was auch einen Ortswechsel überlebt (`FELDER`). `Speicher.tor(self)` steht am Anfang jeder Spielszene, dann ist die alte Szene schon weg und hat alles gemerkt. Schließen ist ein Ortswechsel an denselben Ort. Neuer Zustand: eine Zeile in `FELDER`, Zeitstempel in `_uhren`. Prüfprogramme und Läufe ohne Fenster lesen und schreiben nichts, außer mit `-- speicher=DATEI`. Prüfen: `tools/speicherprobe.gd` (zwei Läufe, Aufruf in der Datei).
+
 ## Triebwerksstrahlen
 
 `world/strahl.gd` (`Strahl`) und `world/strahl.gdshader`: eine Hülle um die Strahlachse (-Z), Form und Helligkeit im Shader aus Umgebungsdruck und Schub. Ein Netz für alle Strahlen.
@@ -138,7 +142,7 @@ Nach einer Änderung neu backen (in Git Bash, im Projektordner):
 
 Offene und stark gewölbte Teile (Cockpit, `truemmer_1` bis `5`, `schubduese`, `reaktor`) brauchen danach `tools/bake_open.gd`. Nach `werft_technik` folgt `tools/bake_werft.gd`. Zum Schluss dreht `tools/bake_wenden.gd` umgestülpte Körper um, sonst bleiben sie beim Schnitt hohl.
 
-Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/NAME.txt`, speichert seine Antwort als Modelldatei und prüft sie.
+Codex läuft hier nur lesend. `tools/codex_job.sh NAME` schickt ihm `auftraege/NAME.txt`, speichert seine Antwort als Modelldatei und prüft sie. `tools/codex_ersetzen.sh NAME` wendet Korrekturen an vorhandenen Modellen an.
 
 ### Ein neues Schiff
 
@@ -164,6 +168,8 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/freischnitt.gd`: freies Schneiden mit dem echten Marder an allen Luken und Türen (`versatz=0` bis `3` ergibt jede Schnittart an jeder Luke). Sucht zu große Bruchstücke, Reste ohne Halt und unsichtbare Wände.
 - `tools/ueberlappung.gd -- paare | kunst | wand | stoss [ort=NAME] [teil=0/3]`: schneidet dort, wo Teile ineinander stecken, und prüft, ob jedes Stück ganz auf einer Seite liegt und das Material gleich bleibt.
 - `tools/loesen.gd -- [ort=NAME] doppelt | teile`: Liegt etwas doppelt am selben Platz? Und bleibt das Material gleich, wenn man jede Sorte zerschneidet und löst?
+- `tools/kabelprobe.gd`: Kosten der Kabel an drei Orten, und ob sie nach einem Stoß heil bleiben. Ab 7 m rechnen sie halb so oft, unsichtbare gar nicht.
+- `tools/vergleich.gd -- alt=ORDNER MODELL ...`: Vorher-nachher-Bild je Modell, heil und durchgeschnitten, jedes Stück in eigener Farbe (mit Fenster).
 - `tools/feuerprobe.gd`: Hält sich das Feuer an seine Regeln? Ersticken, Luftzug, Überspringen, Vakuum, Schwerkraftplatte, Kabel, Leck. Mit `bilder` (braucht eine Grafikkarte) Fotos nach `.tmp`.
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
