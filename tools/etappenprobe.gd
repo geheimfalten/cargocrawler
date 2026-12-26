@@ -1,0 +1,98 @@
+extends SceneTree
+## Etappen aus PLAYTEST.md ueber den echten Spielstart (orbit.tscn), mit Speichern und Neustart dazwischen:
+##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu stand
+##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu ort=4 bei=zug zug
+##   danach jeweils: ... -- speicher=user://probe_etappe.res nochmal [zugda]
+var fehler := 0
+
+
+func ok(t: String, gut: bool) -> void:
+	fehler += 0 if gut else 1
+	print(("  ok      " if gut else "  FEHLER  ") + t)
+
+
+func _initialize() -> void:
+	_los()
+
+
+func warte(n: int) -> void:
+	for k in n:
+		await physics_frame
+
+
+func _da(alt: Node) -> Node:
+	while current_scene == null or current_scene == alt or current_scene.get("p") == null or current_scene.get("rucksack") == null:
+		await process_frame
+	await warte(90)
+	return current_scene
+
+
+func _teile() -> Array:
+	return Loot.all.filter(func(l: Loot) -> bool: return is_instance_valid(l) and l.id.begins_with("sp_") and l.id != "sp_kiste")
+
+
+func _los() -> void:
+	var a := OS.get_cmdline_user_args()
+	change_scene_to_file("res://orbit/orbit.tscn")
+	var m: Node = await _da(null)
+	if "stand" in a:
+		var t := _teile()
+		var kiste: Array = Loot.all.filter(func(l: Loot) -> bool: return l.id == "sp_kiste")
+		ok("Pruefstand steht im normal gestarteten Wrack: %d Teile, %d Kiste" % [t.size(), kiste.size()], t.size() == 6 and kiste.size() == 1)
+		if t.size() == 6 and kiste.size() == 1:
+			ok("nach dem Aufbau haengt alles", t.all(func(l: Loot) -> bool: return l.freeze))
+			m.p.teleport(kiste[0].global_position + Vector3(0, 0.3, -1.2), Basis.IDENTITY)
+			await warte(5)
+			m.p.grabbed.emit(kiste[0])
+			ok("Kiste fuellt den Vorrat: %s" % [Ausruestung.hat], Ausruestung.hat.get("sz_ladung", 0) == 3 and Ausruestung.hat.get("sz_zelle", 0) == 20)
+			var geld: int = m.hud.credits
+			for l: Loot in t:
+				for h in l.mounts.duplicate():
+					l.unmount(h)
+				if l.freeze or l.share >= 0.995:
+					l.queue_free()
+			await warte(60)
+			ok("Praemie: %d Cr" % (m.hud.credits - geld), m.hud.credits - geld == 150)
+		m.wechseln("kontor")
+		var k: Node = await _da(m)
+		ok("beim Haendler noch %d Cr" % k.hud.credits, k.hud.credits == 150)
+		ok("Vorrat reist mit", Ausruestung.hat.get("sz_mine", 0) == 3)
+		k.wechseln("orbit")
+		m = await _da(k)
+		ok("Stand steht nach der Rueckkehr wieder: %d" % _teile().size(), _teile().size() == 6)
+	elif "zug" in a:
+		var r: Node3D = m.level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:zug")[0]
+		ok("Start neben dem Zug, %.1f m" % r.luecke(m.p.com), r.luecke(m.p.com) < 6.0)
+		var s: Array = r.teile.filter(func(x: Variant) -> bool: return is_instance_valid(x.node) and x.node.get_meta("was", "") == "ct_container_blau" and x.node.has_meta("bergung"))
+		m.level.cutter.loosen(s[0], r.tempo(s[0].mi.global_position))
+		await warte(30)
+		var l: Loot = Loot.all.filter(func(x: Loot) -> bool: return x.id == "ct_container_blau" and x.has_meta("bergung") and not x.freeze)[0]
+		var c: Vector3 = m.level.bergung.mitte(l)
+		var raus := (c - r.global_position).normalized()
+		m.p.teleport(c + raus * 1.6, r.global_basis, l.linear_velocity)
+		m.cam.look_at(m.cam.global_position + raus)
+		var neben: Node = m.p.schiff
+		await physics_frame
+		m.operate()
+		ok("B setzt die Boje (im Schiff: %s)" % [neben.titel if neben else "nein"], l.has_meta("boje"))
+		if not l.has_meta("boje"):
+			m.level.bergung.boje(m.level.bergung.mitte(l), raus)
+		for k in 30:
+			m.p.teleport(r.global_transform * Vector3(0, r.halb.y + 2.0, 0), r.global_basis, r.tempo(r.global_position))
+			await warte(30)
+		ok("Geld %d" % m.hud.credits, m.hud.credits > 200)
+		var alt := m
+		m.wechseln("tauschhof")
+		m = await _da(alt)
+		alt = m
+		m.wechseln("orbit")
+		m = await _da(alt)
+	var zug: Array = m.level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:zug")
+	var liste: Array = m.level.bergung.zeilen(zug[0]).map(func(q: Array) -> String: return q[1]) if zug.size() else []
+	print("stand: Geld %d, Zug: %s" % [m.hud.credits, liste])
+	if "zug" in a or "zugda" in a:
+		ok("genau ein Container verkauft und nicht wieder da", liste.filter(func(x: String) -> bool: return x.contains("verkauft")).size() == 1)
+	if "nochmal" in a:
+		ok("nach dem Neustart: %s, %d Cr" % [m.scene_file_path, m.hud.credits], m.hud.credits > 0)
+	print("== %d Fehler ==" % fehler)
+	quit(mini(fehler, 1))
