@@ -4,7 +4,7 @@ extends Node3D
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
 const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "kontor", "kraemer", "tauschhof", "orbit"]
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
+static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, gilt bis zum Beenden des Spiels
 static var _davor := "wrack"            ## von hier ging es mit F4 in den Orbit, dorthin geht es zurueck
 
 var level: Level
@@ -41,6 +41,7 @@ var _still := 0.0
 var _ansatz := Vector3.ZERO     ## Blick beim Ansetzen des freien Schnitts
 var _zug := false               ## seitdem hat die Maus den Strahl bewegt
 var _beute_alle: Array[String] = [] ## Schluessel aller Beute, die der Ort anfangs hat
+var _schnitte: Schnittstand     ## was hier zerschnitten ist, bleibt es bis zum naechsten Besuch
 
 
 func _ready() -> void:
@@ -206,6 +207,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventKey).keycode == KEY_F2:
 			wechseln(ORTE[(ORTE.find(ort) + 1) % ORTE.size()])
 		elif (e as InputEventKey).keycode == KEY_F4 and not e.alt_pressed:
+			# TODO: Diesen Test (F4-Level) rausschneiden, der Orbit sollte inzwischen im Hauptlevel sein.
 			wechseln(_davor if ort == "orbit" else "orbit")
 		elif e.is_action("werfen"):
 			p.throw_held(-cam.global_basis.z)
@@ -245,9 +247,13 @@ func _beute_laden() -> void:
 	if not _beute_zaehlt():
 		return
 	var fort: Dictionary = _stand.fort.get(ort, {})
+	var schnitte: Dictionary = _stand.schnitte.get(ort, {})
+	_schnitte = Schnittstand.new()
+	_schnitte.anfang(level)
+	_schnitte.laden(schnitte)
 	var mal := {}
 	for l: Loot in Loot.all.duplicate():
-		if l.id == "h_turnbeutel": # den verwaltet rucksack.gd
+		if l.id == "h_turnbeutel" or l.has_meta("stueck"): # den Beutel verwaltet rucksack.gd, Stuecke der Schnittstand
 			continue
 		var k := "%s %s" % [l.id, l.global_position.snapped(Vector3.ONE * 0.1)]
 		mal[k] = mal.get(k, 0) + 1
@@ -255,6 +261,7 @@ func _beute_laden() -> void:
 		l.set_meta("beute", k)
 		_beute_alle.push_back(k)
 		if not fort.has(k):
+			_schnitte.form(l, schnitte)
 			continue
 		for m in l.mounts.duplicate(): # wie von Hand geloest, damit Leitungen und Felder es mitbekommen
 			for q: Dictionary in level.brackets.duplicate():
@@ -278,6 +285,7 @@ func _beute_merken() -> void:
 		if not da.has(k):
 			fort[k] = true
 	_stand.fort[ort] = fort
+	_stand.schnitte[ort] = _schnitte.merken(_stand.schnitte.get(ort, {}), da, [p.held, p.traglast.teil, rucksack.beutel])
 
 
 ## Das eigene Schiff: Schiffsteil -> [Titel, kg, Wert, Platz (leer: Steckfach), Fach des Geraets, wo es lose wartet (Bauplan)]

@@ -21,6 +21,7 @@ var has_wall := false
 var fray_a := 0.0
 var fray_b := 0.0
 var calm := 0.0
+var schnitte := []          ## wo dieses Kabel durchtrennt wurde, alle Haelften teilen sich die Liste
 var _mat: ShaderMaterial
 var _mi: MeshInstance3D
 var _tick := 0
@@ -102,6 +103,23 @@ func _ready() -> void:
 	add_child(_mi)
 	_mat.set_shader_parameter("radius", radius)
 	_shape_changed()
+
+
+## Lage aus einem gemerkten Stand (Schnittstand).
+func stellen(p: PackedVector3Array, r: PackedFloat32Array, fest: PackedByteArray, a: float, b: float) -> void:
+	pts = p.duplicate()
+	prev = p.duplicate()
+	rest = r.duplicate()
+	pinned = fest.duplicate()
+	acc = PackedVector3Array()
+	acc.resize(p.size())
+	heat = PackedFloat32Array()
+	heat.resize(p.size())
+	fray_a = a
+	fray_b = b
+	calm = 0.0
+	if _mat:
+		_shape_changed()
 
 
 func _exit_tree() -> void:
@@ -222,6 +240,7 @@ func burn(a: Vector3, b: Vector3, dt: float) -> bool:
 
 
 func cut(i: int, where: Vector3) -> void:
+	schnitte.push_back(where)
 	var n := pts.size()
 	var kick := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized() * 0.022
 	if n - i - 1 >= 3:
@@ -229,6 +248,7 @@ func cut(i: int, where: Vector3) -> void:
 		o.radius = radius
 		o.wall = wall
 		o.has_wall = has_wall
+		o.schnitte = schnitte
 		o.fray_a = 1.0
 		o.fray_b = fray_b
 		for k in range(i + 1, n):
