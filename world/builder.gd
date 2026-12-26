@@ -194,6 +194,7 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 	var base := Color(st.base as String)
 	var alt := Color(st.alt as String)
 	var acc := Color(st.accent as String)
+	var offen := {}
 	for ix in nx:
 		for iy in ny:
 			var c := Vector3((ix + 0.5) * pw - w * 0.5, (iy + 0.5) * ph - h * 0.5, 0)
@@ -202,11 +203,8 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			var small := pw < 0.45 or ph < 0.45
 			if q < 0.07 and attrappen and not small and not hull:
 				_open_panel(k, c, pw, ph, rng)
+				offen[Vector2i(ix, iy)] = true
 				continue
-			# Daemmkern: verbindet die Platte mit dem Blech dahinter. Ohne ihn waeren es zwei Waende mit Luft dazwischen, und ein
-			# ausgeschnittenes Stueck bestuende aus zwei Teilen, die nichts zusammenhaelt
-			k.mat(Color("2b2722"), 0.0, 0.95)
-			k.box(Vector3(pw - 0.02, ph - 0.02, deep - 0.05), 0.0, c + Vector3(0, 0, -(deep + 0.06) * 0.5))
 			k.mat(col, 0.25, st.rough)
 			k.push(c + Vector3(0, 0, -0.03), Vector3(0, 0, 0))
 			k.box(Vector3(pw - 0.016, ph - 0.016, 0.06), 0.012)
@@ -232,6 +230,24 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 						for sy: float in [-1.0, 1.0]:
 							k.push(Vector3(sx * (pw * 0.5 - 0.055), sy * (ph * 0.5 - 0.055), 0.034), Vector3(90, 0, 0)).cyl(0.016 if not hull else 0.04, 0.01, 6, 0.0).pop()
 			k.pop()
+	# Daemmkern: verbindet die Platten mit dem Blech dahinter. Ohne ihn waeren es zwei Waende mit Luft dazwischen, und ein
+	# ausgeschnittenes Stueck bestuende aus zwei Teilen, die nichts zusammenhaelt. Je Feld ohne offene Stelle ein Koerper,
+	# denn jedes Dreieck der Wand kostet beim Schneiden Zeit
+	k.mat(Color("2b2722"), 0.0, 0.95)
+	for iy in ny:
+		for ix in nx:
+			if offen.has(Vector2i(ix, iy)):
+				continue
+			var bx := ix
+			while bx + 1 < nx and not offen.has(Vector2i(bx + 1, iy)):
+				bx += 1
+			var by := iy
+			while by + 1 < ny and range(ix, bx + 1).all(func(x: int) -> bool: return not offen.has(Vector2i(x, by + 1))):
+				by += 1
+			for x in range(ix, bx + 1):
+				for y in range(iy, by + 1):
+					offen[Vector2i(x, y)] = true
+			k.box(Vector3((bx - ix + 1) * pw - 0.02, (by - iy + 1) * ph - 0.02, deep - 0.05), 0.0, Vector3((ix + bx + 1) * 0.5 * pw - w * 0.5, (iy + by + 1) * 0.5 * ph - h * 0.5, -(deep + 0.06) * 0.5))
 
 
 static func _area(c: Vector2, w: float, h: float) -> Rect2:
