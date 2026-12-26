@@ -1099,7 +1099,7 @@ func _halt_ort(two: bool) -> Vector3:
 	return Vector3(-bau.schulter.x - 0.015 * g, bau.schulter.y - 0.17 * g, z - 0.35 * g)
 
 
-func _carry(_dt: float) -> void:
+func _carry(dt: float) -> void:
 	if held and not is_instance_valid(held):
 		held = null
 	if held == null:
@@ -1131,7 +1131,8 @@ func _carry(_dt: float) -> void:
 			_griff_suchen(l, two)
 		var hx := held.global_transform
 		var p := hx * l.griff_ort
-		l.foot = l.foot.lerp(p, 0.4)
+		# Die Pfote faehrt mit dem Teil mit, sonst haengt sie bei Fahrt dahinter und das Teil schwebt vor ihr her
+		l.foot = (l.foot + held.linear_velocity * dt).lerp(p, 0.4)
 		l.foot = s + (l.foot - s).limit_length(l.reach)
 		l.normal = (hx.basis * l.griff_n).normalized()
 		l.griff_um = (hx.basis * l.griff_d).normalized() if l.griff_d != Vector3.ZERO else Vector3.ZERO

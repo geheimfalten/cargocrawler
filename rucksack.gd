@@ -338,8 +338,7 @@ func herausnehmen(i := wahl) -> Loot:
 		inhalt.remove_at(i)
 	if sack:
 		if sack.bewegt(): # es war noch unterwegs hinein
-			sack._weg()
-		sack.herausholen()
+			sack._abbrechen()
 	wahl = clampi(wahl, 0, maxi(0, inhalt.size() - 1))
 	_wiegen()
 	var c: Transform3D = haupt.p.chest.global_transform
@@ -347,6 +346,8 @@ func herausnehmen(i := wahl) -> Loot:
 		haupt.p.drop()
 	_hinaus(l, c * Vector3(-0.1, -0.2, -0.6), haupt.p.vel)
 	haupt.p.grab(l, l.size)
+	if sack and sack.visible and auf:
+		sack.herausholen(l)
 	_neu()
 	return l
 

@@ -1,0 +1,61 @@
+Du bist Animator. Schreibe die Bewegung, mit der eine Figur im Spiel Cargocrawler (Godot 4.4.1, GDScript, Schwerelosigkeit) ein kleines Teil in ihren Rucksack steckt, waehrend sie ihn traegt, und die Gegenbewegung zum Herausholen. Der Spieler nennt die jetzige Bewegung schlecht. Die Bilder zeigen sie: je 12 Zeitpunkte, Reihen 1 und 3 schraeg von vorn, Reihen 2 und 4 dieselben Zeitpunkte von oben (1. Bild Marder, 2. Bild Pip, 3. Bild Mokka).
+
+Was daran schlecht ist:
+1. Der Arm faltet sich zusammen (Pfote nur noch 14 % der Armlaenge von der Schulter), Pfote und Unterarm fahren durch Schulter und Brust.
+2. Das Teil rutscht UEBER den offenen Deckel statt darunter in die Oeffnung, die Pfote steckt im Deckel.
+3. Alles laeuft gleich schnell auf Geraden: kein Ausholen, kein Bogen, kein Druck, kein Nachgeben, keine Ruhe an den wichtigen Stellen.
+4. Nur der Arm lebt. Kopf und Schulter machen nichts.
+5. Am Ende springt die Pfote zurueck.
+
+ACHSEN: Brustraum in Metern. +X rechts, +Y oben (Ruecken), -Z vorn (Kopf). Die Figur schwebt waagerecht wie ein Vierbeiner, der Rucksack liegt auf dem Ruecken. Es arbeitet die LINKE Vorderpfote (Schulter bei x < 0). Rechts sitzt ein Schneidwerkzeug.
+
+MASSE:
+marder: Schulter (-0.155, -0.030, -0.100), Oberarm 0.340, Unterarm 0.340, Kopfansatz (0, 0.035, -0.235), Kopfmitte (0, 0.062, -0.374), Kopfradius 0.12, Brustnetz (-0.216, -0.166, -0.260) bis (0.216, 0.218, 0.260), Halteplatz des Teils vor der Brust (-0.170, -0.200, -0.450), Sackmitte (0, 0.270, 0.100), Sack B x H x L 0.30 x 0.17 x 0.38
+pip: Schulter (-0.125, -0.013, -0.097), Oberarm 0.168, Unterarm 0.177, Kopfansatz (0, 0.036, -0.148), Kopfmitte (0, 0.040, -0.258), Kopfradius 0.14, Brustnetz (-0.147, -0.154, -0.180) bis (0.147, 0.187, 0.190), Halteplatz (-0.133, -0.099, -0.275), Sackmitte (0, 0.222, 0.060), Sack 0.21 x 0.13 x 0.26
+mokka: Schulter (-0.133, -0.024, -0.071), Oberarm 0.194, Unterarm 0.186, Kopfansatz (0, 0.033, -0.126), Kopfmitte (0, 0.038, -0.265), Kopfradius 0.117, Brustnetz samt Schneckenhaus (-0.189, -0.154, -0.164) bis (0.189, 0.385, 0.215), Halteplatz (-0.141, -0.119, -0.267), Sackmitte (0, 0.200, 0.330), Sack 0.24 x 0.13 x 0.23. Zwischen ihrem Kopf und dem Sack steht das Schneckenhaus. Ihr Arm (0.38) reicht gerade bis zur vorderen linken Ecke des Sacks: Sie steckt das Teil seitlich aussen am Haus vorbei hinein, der Rest ist ein Schubs mit den Zehen.
+Beim Marder sitzen zwei Tankkugeln (Radius 0.04) bei (+-0.07, 0.20, -0.14).
+Sack: Achsen wie im Brustraum. Die Oeffnung ist seine VORDERE Stirnseite (z = Sackmitte.z - L/2, Hoehe etwa von unten bis zum Scharnier). Leer ist er auf 0.72 seiner Hoehe zusammengesunken, voll 1.22, seine Unterseite bleibt liegen. Der Deckel haengt am Scharnier an der oberen Vorderkante und liegt geschlossen (Winkel 0) vor der Oeffnung, seine Laenge ist etwa 0.95 H. Positiver Winkel klappt ihn nach vorn und oben: 1.57 waagerecht nach vorn, etwa 2.6 steht er steil hoch und gibt die Oeffnung frei. Mokkas Deckel stoesst unter 2.6 ans Haus und braucht 2.75.
+Pfote: Netz mit Ursprung im Handgelenk, Zehen nach -Z (0.09 lang beim Marder, 0.08 bei den Kleinen), Sohle nach -Y. Zugreifend umfassen die Zehen eine Kante.
+
+LIEFERE EINE DATEI, erste Zeile extends RefCounted, kein class_name, keine Knoten, keine Zufallszahlen, kein Zugriff aufs Spiel. Reine Rechnung im Brustraum. Genau diese Schnittstelle:
+
+func beginnen(d: Dictionary) -> void
+  d enthaelt: figur (String marder/pip/mokka), raus (bool, true: herausholen), schulter (Vector3), ober, unter (float), hals, kopf (Vector3), kopf_r (float), brust (AABB), halt (Vector3), last (float 0 leicht bis 1 schwer fuer diese Figur), teil (Transform3D: wo das Teil beim Start ist, orthonormal), teil_mass (Vector3, Groesse in seinen eigenen Achsen), griff (Vector3: wo die Pfote beim Start ist), griff_b (Basis der Pfote beim Start)
+func dauer() -> float
+  Sekunden. Einstecken etwa 0.9 (leicht) bis 1.7 (schwer), Herausholen etwas kuerzer. Es darf flott sein, aber jede Phase muss lesbar bleiben.
+func stand(t: float, sack: Transform3D, sack_mass: Vector3) -> Dictionary
+  t von 0 bis 1. sack ist die Lage des Sacks in diesem Bild (Ursprung Sackmitte bei voller Hoehe H, er schwingt), sack_mass seine Masse mit der jetzigen Hoehe in y; das Scharnier liegt bei sack * Vector3(0, -H_voll/2 + sack_mass.y, -sack_mass.z/2), H_voll steht als d.hoehe in beginnen. Rueckgabe:
+  pfote: Vector3 Handgelenk
+  pfote_b: Basis der Pfote (orthonormal, -Z Zehen, -Y Sohle)
+  greift: bool, Zehen geschlossen
+  ellbogen: Vector3 Richtung, in die der Ellbogen aus der Linie Schulter-Pfote heraussteht (wird rechtwinklig gemacht)
+  schulter: Vector3 Versatz der Schulter, hoechstens 0.04 beim Marder, 0.025 bei den Kleinen
+  teil: Transform3D des Teils (orthonormal)
+  drin: bool, true sobald das Teil ganz im Sack ist (beim Herausholen: solange es noch drin ist). Dann wird es nicht gezeichnet
+  deckel: float Sollwinkel
+  blick: Vector3 Punkt, zu dem der Kopf schaut, blick_w: float 0..1
+  druck: float 0..1, so stark drueckt die Pfote gerade auf den Sack (staucht ihn)
+  w: float 0..1 Gewicht der ganzen Geste gegen die normale Haltung
+
+EINSTECKEN, so soll es sich lesen:
+a) Antizipation: Teil kurz heranziehen und etwas senken, Blick geht aufs Teil, Schulter sinkt. Der Deckel klappt schon auf (kurzer Ruck, er ist vor der Pfote offen).
+b) Heben: in einem weiten Bogen AUSSEN an Schulter und Hals vorbei nach oben, Ellbogen fuehrt nach aussen und dann nach oben, das Teil dreht sich dabei laengs zur Oeffnung und liegt flach. Kopf dreht sich ein Stueck zur linken Schulter und verfolgt das Teil, weicht dem Arm dabei aus. Schulter kommt mit hoch und nach vorn.
+c) Ansetzen: vor der Oeffnung, UNTER bzw. HINTER dem aufgestellten Deckel, eine kurze lesbare Pause. Leichtes Korrigieren (ein kleiner Winkel, der sich ausrichtet).
+d) Schieben: das Teil gleitet laengs hinein, langsam anfangen, dann druecken; die Pfote folgt bis an die Oeffnung, druck steigt. Schwere Teile brauchen zwei Schuebe mit kurzem Halt dazwischen, leichte einen. Das Teil darf nicht geschrumpft werden: Es ist drin, wenn seine hintere Kante hinter der Oeffnung liegt; ist es laenger als der Sack, zaehlt die Oeffnung minus 1 cm und es wird dort unsichtbar.
+e) Loslassen: Zehen auf, Pfote zieht flach heraus und zurueck, macht dem Deckel Platz.
+f) Deckel faellt zu, ein Klaps mit der flachen Sohle vorn auf den Deckel, Deckel federt nach (kleiner Gegenschwung auf dem Winkel), schwer: zwei Klapse.
+g) Rueckkehr: im Bogen aussen zurueck zum Halteplatz, w laeuft weich auf 0. Kopf schaut wieder nach vorn.
+HERAUSHOLEN: Blick ueber die Schulter, Deckel auf, leere Pfote greift hinein (Pfote darf bis 4 cm in die Oeffnung), kurzes Tasten, Zehen zu, Teil kommt laengs heraus, Bogen aussen herum nach vorn, Deckel faellt von selbst zu. Bei t = 1 liegt das Teil genau auf halt mit der Drehung aus d.teil.basis und w bleibt bis zum Ende 1 (danach uebernimmt das Halten).
+
+REGELN, die ein Pruefprogramm fuer t in 200 Schritten, alle drei Figuren, beide Richtungen, last 0 / 0.5 / 1 und Teile 0.04 x 0.02 x 0.06 bis 0.30 x 0.12 x 0.20 nachrechnet:
+- Abstand Pfote zu (Schulter + schulter) zwischen 0.34 und 0.97 der Armlaenge (nur Mokka darf bis 0.995)
+- Unterarm und Ellbogen (aus Zwei-Glieder-Rechnung mit deiner ellbogen-Richtung) nicht in der Brustkapsel: Kapsel entlang Z durch (0, 0.0, 0) mit Radius 0.62 * halbe Brustbreite; und nicht im Kopf
+- Pfote (Handgelenk) nie im Kopf (Radius + 0.02) und nie im Sackkasten, ausser waehrend d und beim Hineingreifen, dort hoechstens 0.05 tief durch die Oeffnung
+- Pfote springt nicht: Tempo hoechstens 6 Armlaengen je Sekunde, bei t = 0 beginnt sie genau bei griff mit griff_b, das Teil genau bei d.teil
+- Greift die Pfote das Teil, bleibt sie in seinem Raum fest (kein Rutschen), ausser im letzten Schub, wo sie mit der Sohle oder den Zehen gegen seine Hinterkante drueckt
+- Der Deckel ist mindestens 2.4 offen, sobald Teil oder Pfote naeher als 0.1 an der Oeffnung sind, bis die Pfote wieder draussen ist
+- alles stetig, Drehungen ueber slerp mit orthonormalen Basen, keine NaN, auch bei t = 0 und 1
+
+HINWEISE: Baue es mit benannten Schluesselposen je Figur (relativ zu Schulter, Kopf, Sack, Armlaenge gerechnet, nicht als feste Zahlen) und verbinde Positionen mit einer Hermite- oder Catmull-Rom-Kurve ueber die Schluesselzeiten, mit eigener Zeitkurve je Abschnitt. Ueberlappende Bewegung: Kopf fuehrt um etwa 0.06, Schulter um 0.03, Handgelenk zieht 0.04 nach. Pruefe jede Pose selbst gegen Armlaenge und Hindernisse, bevor du antwortest, und klemme zum Schluss sicherheitshalber weich in die erlaubte Armlaenge. GDScript ist streng typisiert: bei Werten aus Dictionary den Typ ausschreiben (var x: float = ...), keine ternaeren Python-Formen, Tabs zum Einruecken. Deutsche Kommentare ohne Umlaute, knapp.
+
+Antworte mit genau einem ```gdscript-Block, der vollstaendigen Datei.

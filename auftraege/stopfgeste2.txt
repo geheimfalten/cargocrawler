@@ -1,0 +1,19 @@
+Sehr gut, das liest sich jetzt. Deine Datei laeuft im Spiel, die Bilder zeigen sie (1. Marder Einstecken, 2. Mokka Einstecken, 3. Marder Herausholen, Aufteilung wie zuvor). Das Pruefprogramm hat 144 Laeufe gerechnet: Freiraum zu Kopf, Brust, Sack und Deckel stimmt ueberall. Verletzt sind nur noch diese Regeln:
+
+  FEHLER  Tempo Pfote                 5013 mal, schlimmster Wert 13.172 bei pip rein last 0.0 Teil 0.13 voll 1.2 t 0.950
+  FEHLER  Tempo Teil                  1091 mal, schlimmster Wert 9.241 bei marder raus last 0.0 Teil 0.12 voll 0.7 t 0.705
+  FEHLER  Drehtempo Pfote rad/s       1262 mal, schlimmster Wert 77.495 bei pip raus last 0.0 Teil 0.13 voll 0.7 t 0.435
+  FEHLER  Tempo Ellbogen               350 mal, schlimmster Wert 192.466 bei marder raus last 0.0 Teil 0.12 voll 0.7 t 0.565
+  FEHLER  Griff rutscht                  6 mal, schlimmster Wert 0.023 bei marder rein last 0.0 Teil 0.20 voll 1.2 t 0.475
+144 Läufe, 5 Regeln verletzt
+
+(Tempo in Armlaengen je Sekunde, Grenze 6. Drehtempo hoechstens 20 rad/s. Ellbogen hoechstens 8 Armlaengen je Sekunde.)
+
+Bitte behebe genau das, ohne die Posen zu verschlechtern:
+1. Pfotentempo: Der Rueckweg nach dem Klaps (t ab 0.85) ist viel zu kurz und wirkt wie ein Sprung, der Hinweg ist an der schnellsten Stelle auch zu flott. Verteile die Zeit nach Weglaenge: Hinweg und Rueckweg bekommen mehr Anteil, der Klaps weniger. Der aeussere Bogen darf enger sein, zurzeit schwingt der Arm weit zur Seite (Pfote bis x = -0.53 beim Marder). Etwa 0.10 Armlaengen naeher am Koerper reicht, solange Kopf und Brust frei bleiben. dauer() darf auf 1.15 (leicht) bis 1.85 (schwer) steigen, bei Pip und Mokka gleich, ihre Wege sind im Verhaeltnis zum Arm laenger.
+2. Drehtempo: Beim Herausholen dreht die Pfote waehrend des Tastens (t 0.405 bis 0.465) um bis zu einer halben Drehung in den Griff. Beginne diese Drehung schon beim Anflug und lass das Tasten in fast fertiger Haltung geschehen. Pruefe auch alle anderen Uebergaenge, bei denen ein Abschnitt kurz und der Winkel gross ist.
+3. Ellbogen: Die Suche nach dem besten Winkel springt von einem Bild zum naechsten auf eine andere Loesung (bis 192 Armlaengen je Sekunde). Mach den Ellbogen stetig: feste Ellbogenrichtungen je Schluesselpose, dazwischen weich gemischt, oder weiche Kosten ohne harte Auswahl. stand() muss ohne Gedaechtnis bleiben (nur von t und dem Sack abhaengig).
+4. Griff rutscht um 2.3 cm beim Marder mit grossen Teilen kurz vor dem Schub (t 0.475): Zehen dort frueher oeffnen oder starr halten.
+5. Beim Ansetzen (t 0.38 bis 0.46) liegt die Pfote des Marders sehr nah ueber dem Hinterkopf. Etwa 3 cm mehr Luft, zum Beispiel weiter links ansetzen.
+
+Schnittstelle, Achsen und alle uebrigen Regeln bleiben. Antworte mit genau einem ```gdscript-Block, der vollstaendigen Datei, ohne Text darin ausser Code und knappen Kommentaren.

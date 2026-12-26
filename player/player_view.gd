@@ -11,9 +11,8 @@ var _m := {}
 var buehne := false              ## Vorschaubild in der Auswahl: keine eigenen Tasten
 var _auswahl: Auswahl
 var geste_k := -1               ## diese Pfote fuehrt gerade der Rucksack (tragesack.gd), -1: keine
-var geste_p := Vector3.ZERO
 var geste_w := 0.0
-var geste_greift := false
+var geste := {}                 ## Haltung aus stopfgeste.gd, im Brustraum: Pfote, Ellbogen, Schulter, Blick
 var _sohle: Array = [0.036, 0.036]
 var _muffe: Array[MeshInstance3D] = []   ## Stoffmuffe mit Polster auf Ellbogen und Knie
 var _hand := [[], [], [], []]      ## je Glied: offene Pfote, zugreifende Pfote
@@ -263,6 +262,9 @@ func _head(dt: float, c: Transform3D) -> void:
 	var licht := dir # die Lampe folgt dem Ziel, auch wenn der Kopf kurz woanders hinschaut
 	if p.gefuehl.blick_w > 0.0:
 		dir = dir.slerp((p.gefuehl.blick - root).normalized(), p.gefuehl.blick_w * 0.6)
+	if geste_k >= 0 and geste.blick_w > 0.0: # ueber die Schulter, aber nur so weit der Hals mitmacht
+		var hin := (c * (geste.blick as Vector3) - root).normalized()
+		dir = dir.slerp(fwd.slerp(hin, minf(1.0, 1.05 / maxf(fwd.angle_to(hin), 0.01))), geste.blick_w)
 	dir = p.gefuehl.kopf_frei(root, dir)
 	var want := Basis.looking_at(dir, c.basis.y.lerp(p.view.y, 0.35 if c.basis.y.dot(p.view.y) > 0.0 else 0.0))
 	var stiff := lerpf(1.5, 11.0 if p.gefuehl.kopf_n == Vector3.ZERO else 20.0, p.tension)
@@ -280,7 +282,8 @@ func _head(dt: float, c: Transform3D) -> void:
 	_ear += _ear_v * minf(dt, 0.033)
 	for s: float in [-1.0, 1.0]:
 		var e: MeshInstance3D = _m.ear_l if s < 0.0 else _m.ear_r
-		e.global_transform = hx * Transform3D(Basis.from_euler(Vector3(_ear.x, _ear.y, -s * bau.ohr_kippen)), Vector3(s * bau.ohr.x, bau.ohr.y, bau.ohr.z))
+		var an: float = geste.ohr if geste_k >= 0 and s < 0.0 else 0.0
+		e.global_transform = hx * Transform3D(Basis.from_euler(Vector3(_ear.x, _ear.y, -s * bau.ohr_kippen - s * an * 0.75)), Vector3(s * bau.ohr.x, bau.ohr.y, bau.ohr.z))
 	_blink -= dt
 	if _blink < -0.13:
 		_blink = randf_range(1.4, 5.0)
@@ -303,11 +306,13 @@ func _limb(k: int, f: float, dt: float) -> void:
 	if l.state == Player.PLANT:
 		ft = l.foot
 	var lage := l.state
-	var geste := geste_w if k == geste_k else 0.0
-	if geste > 0.0:
-		ft = ft.lerp(geste_p, geste)
-		if geste > 0.3:
+	var gw := geste_w if k == geste_k else 0.0
+	if gw > 0.0:
+		ft = ft.lerp(bx * (geste.pfote as Vector3), gw)
+		if gw > 0.3:
 			lage = Player.FREE
+	elif geste_k >= 0 and geste.raus and l.front and lage == Player.WORK and not p.cutting:
+		lage = Player.FREE # das Teil kommt erst noch aus dem Rucksack, die andere Pfote wartet offen
 	# Gelenk so hoch ueber die Flaeche setzen, dass die Ballen aufliegen. Physikalische Pfoten halten schon 0.02 Abstand.
 	var haelt := lage == Player.WORK and p.held != null and not (p.cutting and k == 1)
 	var paw: float = _sohle[0 if l.front else 1]
@@ -319,13 +324,13 @@ func _limb(k: int, f: float, dt: float) -> void:
 	# Freie Pfote dicht ueber einer Flaeche: sie liegt an, statt mit Sohle und Zehen hineinzutauchen
 	var hoch := 1.0
 	var nah := Vector3.ZERO
-	if lage == Player.FREE and regung.an and p.near_n != Vector3.ZERO:
+	if lage == Player.FREE and gw < 0.3 and regung.an and p.near_n != Vector3.ZERO:
 		var h := p._cast(s, ft + (ft - s).normalized() * 0.11 * l.g)
 		if not h.is_empty():
 			nah = h.normal
 			hoch = (ft - h.position).dot(nah) - _sohle[0 if l.front else 1]
 	var ankle := ft + up * paw - nah * minf(hoch, 0.0)
-	var greift := haelt and l.griff_um != Vector3.ZERO or geste > 0.3 and geste_greift
+	var greift: bool = haelt and l.griff_um != Vector3.ZERO or gw > 0.3 and geste.greift
 	var roll := 0.0
 	if regung.an:
 		regung.glied(k, l, lage, greift, bx.basis, s, ft, hoch, dt)
@@ -339,12 +344,22 @@ func _limb(k: int, f: float, dt: float) -> void:
 		# um den Ballen abrollen: der Kontakt bleibt, das Gelenk hebt sich
 		var hebel := Vector3(0, _sohle[0 if l.front else 1], -regung.gelenk(l.front))
 		ankle += _flach[k] * (hebel.rotated(Vector3.RIGHT, -roll) - hebel)
+	if gw > 0.0:
+		s += bx.basis * (geste.schulter as Vector3) * gw
+		ankle = ankle.lerp(bx * (geste.pfote as Vector3), gw)
+		roll *= 1.0 - gw
 	var d := ankle - s
 	var len_ := clampf(d.length(), maxf(0.08 * l.g, absf(l.l1 - l.l2) * 1.02), (l.l1 + l.l2) * 0.998)
 	d = d.normalized()
 	var w := lerp_angle(p.gefuehl.dreh_alt[k], p.gefuehl.dreh[k], f)
 	var elbow := Koerpergefuehl.gelenk(l, bx.basis, s, ankle, w)
 	var pole := Koerpergefuehl.pol(l, bx.basis, d).rotated(d, w)
+	if gw > 0.0:
+		var aus := bx.basis * (geste.ellbogen as Vector3)
+		aus = (aus - d * aus.dot(d)).normalized()
+		pole = pole.rotated(d, pole.signed_angle_to(aus, d) * gw)
+		var ca := clampf((l.l1 * l.l1 + len_ * len_ - l.l2 * l.l2) / (2.0 * l.l1 * len_), -1.0, 1.0)
+		elbow = s + d * (ca * l.l1) + pole * (sqrt(1.0 - ca * ca) * l.l1)
 	var end := s + d * len_
 	var parts: Array = _seg[k]
 	parts[0].global_transform = Transform3D(_down(elbow - s, pole), s)
@@ -384,6 +399,8 @@ func _limb(k: int, f: float, dt: float) -> void:
 	var now := _flach[k] if pw.has_meta("ok") else want
 	pw.set_meta("ok", true)
 	_flach[k] = now.slerp(want, 1.0 - exp(-24.0 * get_process_delta_time())).orthonormalized()
+	if gw > 0.0:
+		_flach[k] = _flach[k].slerp((bx.basis * (geste.pfote_b as Basis)).orthonormalized(), gw).orthonormalized()
 	pw.global_transform = Transform3D(_flach[k].rotated(_flach[k].x, -roll), end)
 
 

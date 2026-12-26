@@ -4,10 +4,13 @@ extends Node3D
 ## - Der Sack wippt nach, je voller, desto traeger. Er wird mit jedem Teil dicker.
 ## - Der Deckel klappt auf, schlaegt zu und huepft bei Stoessen.
 ## - Riemen und Anhaenger sind Pendel: Sie schleppen nach, haengen im Sog und legen sich auf den Ruecken.
-## - stopfen(): Eine Pfote fuehrt das Teil ueber die Schulter in die Oeffnung und klopft den Deckel zu.
+## - stopfen() und herausholen(): Die linke Pfote fuehrt das Teil aussen herum zur Oeffnung oder von dort nach vorn.
+##   Die Bewegung selbst rechnet stopfgeste.gd, hier wird sie nur gestartet, abgebrochen und auf Pfote, Teil und Deckel gelegt.
 
 const MASSE := {"marder": Vector3(0.30, 0.17, 0.38), "pip": Vector3(0.21, 0.13, 0.26), "mokka": Vector3(0.24, 0.13, 0.23)}
 const SATZ := {"jung": "pip", "schneckenkatze": "mokka"}   ## Figur -> Rucksack, alle anderen tragen den des Marders
+const Geste := preload("res://player/stopfgeste.gd")
+const KOPF := {"marder": Vector3(0, 0.062, -0.374), "pip": Vector3(0, 0.040, -0.258), "mokka": Vector3(0, 0.038, -0.265)}
 const SCHRITT := 1.0 / 120.0
 const OFFEN := {"marder": 1.95, "pip": 1.95, "mokka": 2.75} ## rad. Mokkas Deckel muss am Schneckenhaus vorbei
 const HINTEN := {"mokka": 0.03}       ## m: so weit rueckt der Sack vom Haus ab
@@ -65,15 +68,17 @@ var _v_alt := Vector3.ZERO
 var _rest := 0.0
 var _stoff: Material
 var _x := Transform3D.IDENTITY        ## Sack, Achsen wie am Koerper
-# Das Teil, das gerade eingesteckt wird
+# Das Teil, das gerade hinein- oder herauswandert
 var _ding: Loot
+var _raus := false
 var _t := 1.0
 var _dauer := 1.0
-var _von := Vector3.ZERO              ## in der Brust
-var _dreh := Basis.IDENTITY
-var _laengs := Basis.IDENTITY
+var _geste: Geste
+var _stand := {}                      ## Haltung in diesem Bild
+var _rest_w := 1.0                    ## faellt auf 0, wenn die Pfote mittendrin etwas anderes greift
+var _mitte := Transform3D.IDENTITY    ## Mitte des Netzes im Teil
+var _netz_ruhe := Transform3D.IDENTITY
 var _fertig: Callable
-var _pfote := 0
 
 
 func _init(player: Player, v: PlayerView) -> void:
@@ -174,8 +179,15 @@ func folgen(x: Transform3D, dt: float) -> void:
 	# schwerer heisst traeger: weicher aufgehaengt und laenger im Nachschwingen
 	_sack.k = 520.0 / (1.0 + 3.0 * last)
 	_sack.c = 22.0 / (1.0 + 1.6 * last)
-	var weite := lerpf(0.72, 1.22, fuelle)
-	var deckel: float = OFFEN[satz] if offen or _ding and _t > 0.08 and _t < 0.8 else 0.16 * smoothstep(0.7, 1.0, fuelle)
+	var am := _t < 1.0 and _stand.size() > 0
+	var weite := lerpf(0.72, 1.22, fuelle) - (0.13 * float(_stand.druck) if am else 0.0)
+	var deckel: float = 0.16 * smoothstep(0.7, 1.0, fuelle)
+	if offen:
+		deckel = OFFEN[satz]
+	elif am:
+		deckel = maxf(deckel, _stand.deckel)
+	var zieh := 2400.0 if am and not offen else 130.0
+	var zaeh := 88.0 if am and not offen else 12.0
 	for i in zahl: # der Koerper wandert zwischen zwei Bildern mit, sonst bekommen die Pendel lauter kleine Schlaege
 		_x = vor.interpolate_with(jetzt, float(i + 1) / zahl)
 		_sack.schritt(_x, feld, SCHRITT)
@@ -190,12 +202,12 @@ func folgen(x: Transform3D, dt: float) -> void:
 		var ruck := (_sack.v - _v_alt) / SCHRITT
 		_v_alt = _sack.v
 		var hub := clampf(-ruck.dot(_x.basis.z) * 0.5 - ruck.dot(_x.basis.y), -60.0, 60.0)
-		_auf_v += ((deckel - _auf) * (700.0 if deckel < 1.0 and _t < 1.0 else 130.0) - _auf_v * (34.0 if deckel < 1.0 and _t < 1.0 else 12.0) + hub * (1.0 - 0.6 * fuelle)) * SCHRITT
+		_auf_v += ((deckel - _auf) * zieh - _auf_v * zaeh + hub * (1.0 - 0.6 * fuelle)) * SCHRITT
 		_auf += _auf_v * SCHRITT
 		if _auf < 0.0:
 			_auf = 0.0
 			_auf_v = absf(_auf_v) * 0.25
-		_auf = minf(_auf, OFFEN[satz] + 0.25)
+		_auf = minf(_auf, maxf(OFFEN[satz], 2.75) + 0.2)
 	_x = jetzt
 	_zeichnen()
 
@@ -210,12 +222,15 @@ func _auflegen(q: Pendel) -> void:
 		q.v -= _x.basis.y * minf(0.0, q.v.dot(_x.basis.y))
 
 
-func _zeichnen() -> void:
+## Grundplatte des Sacks samt Schwanken, gekippt wird um die Rueckenplatte
+func _platte() -> Transform3D:
 	var hoch := _x.basis.inverse() * _sack.richtung()
-	var kipp := Basis(Quaternion(Vector3.UP, Vector3.UP.slerp(hoch, 0.55).normalized()))
+	return _x * Transform3D(Basis(Quaternion(Vector3.UP, Vector3.UP.slerp(hoch, 0.55).normalized())), Vector3(0, -_mass.y * 0.5, 0))
+
+
+func _zeichnen() -> void:
 	var g := Vector3(1.0 + (_dick - 1.0) * 0.18, _dick, 1.0)
-	var fuss := Vector3(0, -_mass.y * 0.5, 0)
-	var s := _x * Transform3D(kipp, fuss) # gekippt wird um die Rueckenplatte
+	var s := _platte()
 	(_teil.sack as MeshInstance3D).global_transform = s * Transform3D(Basis.from_scale(g), Vector3(0, _mass.y * 0.5 * _dick, 0))
 	(_teil.klappe as MeshInstance3D).global_transform = s * Transform3D(Basis(Vector3.RIGHT, _auf), Vector3(0, _mass.y * _dick, -_mass.z * 0.5))
 	if _teil.has("gestell"): # sein Oben zeigt zum Kopf, die Gurte zum Ruecken
@@ -236,109 +251,118 @@ func _haengen(m: MeshInstance3D, q: Pendel) -> void:
 	m.global_transform = Transform3D(Basis(x, z.cross(x), z), _x * q.an)
 
 
-# --- Einstecken ------------------------------------------------------------------------------------------
+# --- Einstecken und herausholen --------------------------------------------------------------------------
 
 ## Das Teil in die Oeffnung fuehren. fertig wird gerufen, sobald es darin verschwunden ist.
 func stopfen(l: Loot, fertig: Callable) -> void:
 	_abbrechen()
-	_ding = l
 	_fertig = fertig
-	_t = 0.0
-	# Schweres dauert: von einer halben bis gut einer Sekunde, gemessen am eigenen Gewicht
-	_dauer = lerpf(0.65, 1.3, clampf(l.kg / (p.bau.kg * 0.15), 0.0, 1.0))
-	var b := p.chest.global_transform.affine_inverse() * l.global_transform
-	_von = b.origin
-	_dreh = b.basis.orthonormalized()
-	# laengs hinein, die flache Seite nach oben
-	var g := l.mesh_i.mesh.get_aabb().size
-	var achsen := [0, 1, 2]
-	achsen.sort_custom(func(i: int, k: int) -> bool: return g[i] < g[k])
-	var s := [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
-	s[achsen[0]] = Vector3.UP
-	s[achsen[1]] = Vector3.RIGHT
-	s[achsen[2]] = Vector3.BACK
-	_laengs = Basis(s[0], s[1], s[2])
-	if _laengs.determinant() < 0.0:
-		s[achsen[1]] = Vector3.LEFT
-		_laengs = Basis(s[0], s[1], s[2])
-	_pfote = 0 # rechts sitzt der Schneider
 	l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_beginnen(l, false)
 
 
-## Herausnehmen: Deckel auf, die Pfote kommt von dort.
-func herausholen() -> void:
-	_auf_v = 14.0
-	_dick_v -= 2.0
+## Das Teil haelt die Figur schon, es wiegt und stoesst ab sofort vor der Brust. Nur sein Bild kommt noch aus dem Sack.
+func herausholen(l: Loot) -> void:
+	_abbrechen()
+	_fertig = Callable()
+	l.mesh_i.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_beginnen(l, true)
+
+
+func _beginnen(l: Loot, raus: bool) -> void:
+	_ding = l
+	_raus = raus
+	_t = 0.0
+	_rest_w = 1.0
+	_netz_ruhe = l.mesh_i.transform
+	var b := l.mesh_i.mesh.get_aabb()
+	_mitte = _netz_ruhe * Transform3D(Basis.IDENTITY, b.get_center())
+	var c := p.chest.get_global_transform_interpolated().orthonormalized()
+	var pfote: MeshInstance3D = view._seg[0][2]
+	var bau := p.bau
+	var li := p.limbs[0]
+	var teil := c.affine_inverse() * l.global_transform * _mitte
+	_geste = Geste.new()
+	_geste.beginnen({"figur": satz, "raus": raus, "schulter": li.anchor, "ober": li.l1, "unter": li.l2, "hals": bau.hals, "kopf": KOPF[satz], "kopf_r": bau.kopf_r,
+		"brust": (view._m.chest.mesh as Mesh).get_aabb(), "halt": p._halt_ort(p.hands_needed() == 2), "last": clampf(l.kg / (bau.kg * 0.15), 0.0, 1.0), "hoehe": _mass.y,
+		"teil": teil.orthonormalized(), "teil_mass": b.size * _netz_ruhe.basis.get_scale(), "griff": c.affine_inverse() * pfote.global_position, "griff_b": (c.basis.inverse() * pfote.global_basis).orthonormalized()})
+	_dauer = _geste.dauer()
+	_stand = {}
 
 
 func _abbrechen() -> void:
 	if _ding:
 		_weg()
+	_t = 1.0
+	_stand = {}
 	if view:
 		view.geste_k = -1
 
 
+## Das Teil ist angekommen: im Sack verstaut oder in der Pfote.
 func _weg() -> void:
 	var l := _ding
 	_ding = null
-	if is_instance_valid(l):
-		l.mesh_i.scale = Vector3.ONE
-		l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
-		_dick_v += clampf(1.2 + l.kg * 0.35, 1.2, 4.0) # der Sack beult aus und federt
-		_sack.v -= _x.basis.z * -minf(0.5 + l.kg * 0.12, 1.6)
-		if _fertig.is_valid():
-			_fertig.call(l)
+	if not is_instance_valid(l):
+		return
+	l.mesh_i.transform = _netz_ruhe
+	l.mesh_i.visible = true
+	if _raus:
+		l.mesh_i.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+		l.mesh_i.reset_physics_interpolation()
+		return
+	l.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	_dick_v += clampf(0.8 + l.kg * 0.35, 0.8, 4.0) # der Sack beult aus und federt
+	_sack.v += _x.basis.z * minf(0.3 + l.kg * 0.12, 1.4)
+	if _fertig.is_valid():
+		_fertig.call(l)
 
 
 func bewegt() -> bool:
 	return _ding != null
 
 
+func laeuft() -> bool:
+	return _t < 1.0
+
+
 func fuehren(dt: float) -> void:
-	if view == null or _t >= 1.0 or _ding == null and view.geste_k < 0:
+	if view == null or _t >= 1.0:
 		return
 	if _ding and not is_instance_valid(_ding):
 		_ding = null
-	_t += dt / _dauer
-	var c := p.chest.get_global_transform_interpolated()
-	var hin := c.affine_inverse() * _x
-	var seite := -1.0 if _pfote == 0 else 1.0
-	var dick := _mass.y * _dick - _mass.y * 0.5
-	var bau := p.bau
-	var a := Vector3(seite * (maxf(bau.brust.x, bau.schulter.x) + 0.13 * bau.dicke), hin.origin.y * 0.55, minf(hin.origin.z - _mass.z * 0.5, 0.0))
-	var b := hin * Vector3(seite * _mass.x * 0.15, dick + 0.05, -_mass.z * 0.5 - 0.07)
-	if satz == "mokka": # am Haus vorbei von der Seite
-		b = hin * Vector3(seite * (_mass.x * 0.5 + 0.05), dick * 0.5, -_mass.z * 0.5 - 0.02)
-	var rein := hin * Vector3(0, 0, -_mass.z * 0.5 + 0.1)
-	var klopf := hin * Vector3(seite * _mass.x * 0.1, dick + 0.03, -_mass.z * 0.42)
-	var at := a
-	var klein := 1.0
-	if _t < 0.35:
-		var u := smoothstep(0.0, 1.0, _t / 0.35)
-		at = _von.lerp(a, u)
-	elif _t < 0.62:
-		var u := smoothstep(0.0, 1.0, (_t - 0.35) / 0.27)
-		at = a.lerp(b, u) + Vector3(0, sin(u * PI) * 0.05, 0)
-	elif _t < 0.8:
-		var u := (_t - 0.62) / 0.18
-		u *= u
-		at = b.lerp(rein, u)
-		klein = lerpf(1.0, 0.45, u)
-	else: # zweimal auf den Deckel klopfen
-		at = klopf + Vector3(0, absf(cos((_t - 0.8) / 0.2 * PI * 1.5)) * 0.045, 0)
+	if _raus and (_ding == null or p.held != _ding): # fallen gelassen, geworfen oder zerschnitten
+		_abbrechen()
+		return
+	_t = minf(_t + dt / _dauer, 1.0)
+	var c := p.chest.get_global_transform_interpolated().orthonormalized()
+	var platte := c.affine_inverse() * _platte() * Transform3D(Basis.IDENTITY, Vector3(0, _mass.y * 0.5, 0))
+	var vorher := _stand
+	_stand = _geste.stand(_t, platte.orthonormalized(), Vector3(_mass.x, _mass.y * _dick, _mass.z))
+	Geste.nachziehen(vorher, _stand, dt)
+	_stand.raus = _raus
+	_stand.ohr = 0.0
+	if satz == "pip": # grosser Kopf, grosse Ohren: Er schaut kurz hin, dann macht er dem Arm Platz und legt das linke Ohr an
+		var platz := smoothstep(0.08, 0.24, _t) * (1.0 - smoothstep(0.70, 0.9, _t))
+		_stand.blick = (_stand.blick as Vector3).lerp(Vector3(0.75, -0.25, -0.95), platz)
+		_stand.blick_w = maxf(_stand.blick_w, platz)
+		_stand.ohr = platz
+	if not _raus and p.held: # die Pfote hat schon das naechste Teil: Das Halten geht vor
+		_rest_w = move_toward(_rest_w, 0.0, dt / 0.12)
+	var w: float = _stand.w * _rest_w
+	if _raus: # zum Schluss uebernimmt das Halten
+		w *= 1.0 - smoothstep(0.86, 1.0, _t)
 	if _ding:
-		if _t >= 0.8:
+		var bild := c * (_stand.teil as Transform3D) * _mitte.affine_inverse()
+		if _raus:
+			_ding.mesh_i.global_transform = _ding.get_global_transform_interpolated().interpolate_with(bild, w) * _netz_ruhe
+			_ding.mesh_i.visible = not _stand.drin
+		elif _stand.drin:
 			_weg()
 		else:
-			var w := c * Transform3D(_dreh.slerp((hin.basis.orthonormalized() * _laengs).orthonormalized(), smoothstep(0.05, 0.5, _t)), at)
-			_ding.global_transform = w
-			_ding.mesh_i.scale = Vector3.ONE * klein
-	# Die Pfote fasst das Teil von der Schulter aus gesehen vorn an
-	var griff := at
-	if _ding:
-		var s := p.limbs[_pfote].anchor
-		griff = at + (s - at).normalized() * minf(_ding.size * 0.45 * klein, 0.16)
-	view.geste_k = _pfote if _t < 1.0 else -1
-	view.geste_p = c * griff
-	view.geste_w = smoothstep(0.0, 0.14, _t) * (1.0 - smoothstep(0.88, 1.0, _t))
-	view.geste_greift = _ding != null
+			_ding.global_transform = bild
+	view.geste = _stand
+	view.geste_w = w
+	view.geste_k = 0
+	if _t >= 1.0:
+		_abbrechen()
