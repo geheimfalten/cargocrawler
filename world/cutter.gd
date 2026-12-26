@@ -913,6 +913,7 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 			parts = await Slicer.cut_solid(s.soup, s.g, ganz, now, fuge, pace)
 			if parts.size():
 				s.comp = s.g.comp
+	var bahnen: Array = every + s.klein # die Lupe streicht gleich, was erledigt ist
 	var nah := parts.is_empty() and lupe
 	if nah: # nichts Grosses ab: ist es etwas Kleines?
 		parts = await Slicer.lupe(s.soup, s.g, every + s.klein, now, fuge, pace, st)
@@ -924,6 +925,10 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 	if parts.is_empty():
 		if every.size() and st.is_empty(): # ein Kern, der noch am Grund haengt, schwaecht das Teil selbst nicht
 			s.hold = Slicer.hold(s.g, every[every.size() - 1])
+		return
+	var tb := Time.get_ticks_msec()
+	parts = await Brocken.ordnen(parts, s.g.p, s.comp, lang, fuge, bahnen, pace, nah) # was sich nirgends beruehrt, haengt nicht zusammen
+	if parts.is_empty(): # beruehrt sich noch alles: der Schnitt war nicht durch
 		return
 	var t2 := Time.get_ticks_msec()
 	var keep := []
@@ -937,7 +942,7 @@ static func _calc(s: Solid, ws: Array, every: Array, now: float, scl: Vector3, p
 				parts[k]["g"] = await Slicer.inherit(s.g, s.comp, k, parts[k], every, pace)
 	var t3 := Time.get_ticks_msec()
 	await Slicer.finish(parts, scl, keep, pace)
-	parts[0]["zeiten"] = "%d Dreiecke, %d Keile: Kappen %d, Teilen %d, Gitter %d, Abschluss %d ms" % [s.soup.v.size() / 3, every.size(), t1 - t0, t2 - t1, t3 - t2, Time.get_ticks_msec() - t3]
+	parts[0]["zeiten"] = "%d Dreiecke, %d Keile: Kappen %d, Teilen %d, davon Ordnen %d, Gitter %d, Abschluss %d ms" % [s.soup.v.size() / 3, every.size(), t1 - t0, t2 - t1, t2 - tb, t3 - t2, Time.get_ticks_msec() - t3]
 	parts[0]["ms"] = Time.get_ticks_msec() - t0
 	s.parts = parts
 
