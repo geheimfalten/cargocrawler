@@ -612,6 +612,12 @@ func _mantel(holes: Array[PackedVector2Array], kerne: Array, flaeche: Dictionary
 	return f
 
 
+## Nachdem holes und kerne von aussen gesetzt wurden (Spielstand): Restflaeche und Kollision neu rechnen.
+func rebuild() -> void:
+	_flaeche = {0.0: _fuellen(0.0, kerne), -0.2: _fuellen(-0.2, kerne)}
+	_huelle(_mantel(holes, kerne, _flaeche))
+
+
 func _huelle(f: PackedVector3Array) -> void:
 	for c in shapes:
 		c.queue_free()
