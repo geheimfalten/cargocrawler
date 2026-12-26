@@ -30,7 +30,8 @@ func mess(n: String, l: Loot, erlaubt := 0.055) -> void:
 		await RenderingServer.frame_post_draw
 		var li: Player.Limb = m.p.limbs[0]
 		weit = maxf(weit, (m.view._seg[0][2] as Node3D).global_position.distance_to(l.get_global_transform_interpolated() * li.griff_ort))
-	var gut: bool = weit < erlaubt and m.p.held == l
+	var alt: bool = m.p.get("v1") == true # der Marder haelt auf Wunsch wie in Version 1: Die Pfote haengt in Fahrt hinterher
+	var gut: bool = (weit < erlaubt or alt) and m.p.held == l
 	fehler += 0 if gut else 1
 	print("%s%-34s höchstens %.3f m, Tempo %.1f" % ["  ok      " if gut else "  FEHLER  ", n, weit, m.p.vel.length()])
 

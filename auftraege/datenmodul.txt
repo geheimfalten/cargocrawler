@@ -1,0 +1,23 @@
+Lies zuerst MODELL_VORGABEN.md, kit/mesh_kit.gd und models/beispiel.gd vollständig und halte dich daran. Sieh dir models/aufruestung.gd, models/handel_kasse.gd und models/ruine_technik.gd (Archivschrank _verwaltung) an, dazu passt der Stil. Dein Arbeitsbereich ist absichtlich nur lesbar: Schreibe keine Dateien und führe tools/check.ps1 nicht aus. Deine Antwort IST die Datei.
+Datei models/datenmodul.gd: neun Modelle, ids() in dieser Reihenfolge: dm_ausleihe, dm_grundriss, dm_licht, dm_funkbuch, dm_schneider, dm_duesen, dm_pack, dm_scanner, dm_leser.
+
+Die acht Datenmodule sind robuste Steckkassetten aus einem alten Bergbaubetrieb, wie dicke Spielkassetten: Man findet sie treibend im Schiff, trägt sie in der Pfote und schiebt sie in den Leser. Sie werden oft aus nächster Nähe gesehen.
+Gemeinsame Maße, genau einhalten: 0.120 breit (X), 0.034 hoch (Y), 0.160 lang (Z). Kontakte an der Rückseite (+Z): eine zurückgesetzte Leiste mit 12 blanken Kontaktfahnen, von einer Rippe zwischen je drei Fahnen geschützt. Vorn (-Z) der Griff: 0.045 lang, breite Griffrillen, an der Stirnseite ein kleines Schild mit Kurztext, das man auch im eingesteckten Zustand liest (Texthöhe 0.012, lesbar von -Z). Oben (+Y) eine eingelassene Etikettfläche 0.095 x 0.075 mit Papieretikett, zwei bis drei Zeilen Text (label) und einer kleinen erhabenen Zeichnung aus Geometrie. Vier Schrauben unten, Gehäusefuge ringsum, kleine Führungsnuten links und rechts. Ursprung in der Mitte (recenter).
+Jedes Modul hat eigene Farbe, Abnutzung und ein Merkmal, damit man sie auf einen Blick unterscheidet:
+- dm_ausleihe: creme, Kurztext LISTE. Etikett WERKSTATT / AUSLEIHE. Eine Schnur mit kleinem Bleistiftstummel ist seitlich angebunden (innerhalb von 0.02 neben dem Gehäuse, liegt an).
+- dm_grundriss: blaugrau, Kurztext PLAN. Etikett GRUNDRISS. Zeichnung: ein paar Kästchen mit Gängen.
+- dm_licht: gelb, Kurztext LICHT. Etikett LAMPEN / STOLLEN. Zeichnung: Glühbirne. Eine Ecke angeschmolzen.
+- dm_funkbuch: dunkelgrün, Kurztext FUNK. Etikett FUNKBUCH. Zeichnung: Antenne mit zwei Bögen. Ein Streifen Isolierband ums Gehäuse.
+- dm_schneider: orange, Kurztext STRAHL. Etikett SCHNEIDKOPF / PFLEGE. Zeichnung: Düse mit Strahl. Brandspuren an einer Kante.
+- dm_duesen: hellblau, Kurztext SCHUB. Etikett DÜSEN / EINSTELLEN. Zeichnung: Düse mit drei Strichen. Zwei Kabelbinder.
+- dm_pack: braun wie Pappe, Kurztext PACKEN. Etikett RICHTIG / PACKEN. Zeichnung: Rucksack mit Kästchen. Ein Aufkleber halb abgerissen.
+- dm_scanner: violettgrau, Kurztext ECHO. Etikett ECHOLOT / TABELLEN. Zeichnung: drei Bögen über einem Kasten. Ein gesprungenes Sichtfenster an der Seite des Etiketts.
+Dreiecke je Modul 1500 bis 3500.
+
+dm_leser: der Modulleser an der Werkstattwand, Marke Eigenbau aus einem alten Schaltschrank. 0.80 breit (X), 0.62 hoch (Y), 0.20 tief (Z), Rückwand flach bei +Z (z = +0.10), Vorderseite bei z = -0.10. KEIN recenter() am Ende, der Ursprung liegt in der Mitte dieses Quaders, alles bleibt darin.
+Vorn acht echte Schächte in zwei Spalten: Mitten bei x = -0.275 und x = -0.085, y = +0.165, +0.055, -0.055, -0.165. Jeder Schacht ist eine wirklich offene, dunkle Vertiefung 0.132 breit, 0.046 hoch und 0.13 tief (von z = -0.10 bis z = +0.03), mit blankem Blechrahmen und abgeschrägter Einführung. Darin steckt später ein Modul, das 0.05 herausschaut, also dürfen vor den Schächten keine Teile sitzen. Über den Spalten je ein Schild: links BASIS, rechts WERKZEUG (x = -0.275 und x = -0.085, y = 0.25). Neben jedem Schacht rechts (x + 0.082) eine kleine dunkle Fassung für eine Leuchte, 0.012 groß, ohne Leuchten, das Licht macht das Spiel.
+Rechte Hälfte (x von 0.04 bis 0.38): ein kleiner gewölbter Röhrenbildschirm, Glas 0.24 x 0.17 mit Mitte (0.21, 0.09), Glas bei z = -0.085, dunkelgrün mit schwachem Leuchten und ein paar Zeilen aus dünnen Strichen; darunter ein Drehknopf, zwei Kippschalter, ein Lüftungsgitter und ein Schild MODULLESER. Unten ein Kabelstutzen, der in der Rückwand verschwindet. Vier Wandlaschen mit Schrauben, Lack abgestoßen, ein andersfarbiges Ersatzblech.
+Dreiecke 5000 bis 12000.
+
+Keine Firmennamen, keine Hoheitszeichen, keine Flaggen. Baue die gemeinsame Kassette als eine Funktion mit Farbparametern. Jedes Teil muss an seinem Nachbarn anliegen oder in ihn hineinreichen, nichts schwebt.
+Lies den Code vor der Abgabe noch einmal gegen kit/mesh_kit.gd gegen: nur vorhandene Funktionen mit richtiger Reihenfolge der Argumente, jedes push/push_dir/push_x hat ein pop, statische Typen stimmen, Arrays in for-Schleifen sind typisiert. Antworte mit genau einem ```gdscript-Block, der die vollständige Datei enthält, ohne Auslassungen und ohne Text davor oder danach.

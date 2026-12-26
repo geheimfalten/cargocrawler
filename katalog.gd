@@ -19,10 +19,12 @@ const WEIT := 40.0                   ## Abstand der Zeichenkamera
 
 const Wert := preload("res://wert.gd")
 const Laden := preload("res://laden.gd")
+const Leser := preload("res://datenleser.gd")
 static var gefunden: Array[String] = []      ## Fundstuecke, die der Spieler schon in der Hand oder im Blick hatte
 static var papiere: Array[String] = []       ## gelesene Frachtpapiere
 
 var orte := {}                       ## data/orte.json: was es wo gibt, nachgezaehlt mit tools/ortsregister.gd
+var leser: Leser                     ## Modulleser und lose Datenmodule
 var _ziel := {}                      ## Ort -> Name des Ziels auf der Sternenkarte, bei dem er kreist
 var _papier := {}                    ## id -> Eintrag aus data/papiere.json
 var _dinge := {}                     ## id -> Eintrag aus data/items.json
@@ -93,6 +95,9 @@ func _ready() -> void:
 		_fund(id)
 	for id in papiere:
 		_fund(id)
+	for d: Dictionary in Leser.alle():
+		if Leser.steckt(d.id):
+			_fund(d.id)
 	_ordnen()
 	_norm = _schrift(["Bahnschrift", "DIN Alternate", "Arial"], 400)
 	_fett = _schrift(["Bahnschrift", "DIN Alternate", "Arial"], 700)
@@ -121,6 +126,10 @@ func _ready() -> void:
 	if haupt:
 		_schirme_suchen()
 		_papiere_auslegen()
+		leser = Leser.new()
+		leser.haupt = haupt
+		leser.katalog = self
+		haupt.level.add_child(leser)
 
 
 func _schrift(namen: Array, dicke: int) -> SystemFont:
@@ -149,9 +158,8 @@ func _orte_laden() -> void:
 		if not reihe.has(o):
 			reihe.push_back(o)
 	for o: String in reihe:
-		if orte.has(o) and (haupt == null or haupt.ORTE.has(o)): # wohin man noch nicht kommt, steht auch nicht im Katalog
-			var t: Array = daten.orte.get(o, ["", ""])
-			module.push_back({"id": "ort_" + o, "gruppe": "Orte", "ort": o, "name": orte[o].titel, "typ": t[0], "hersteller": "register", "zweck": t[1]})
+		if orte.has(o) and (haupt == null or haupt.ORTE.has(o) or o == "unterschlupf" and Leser.steckt("dm_grundriss")): # wohin man noch nicht kommt, steht auch nicht im Katalog
+			_ort_blatt(o)
 	if ResourceLoader.exists("res://orbit/system.gd"): # die Orte der Sternenkarte
 		var s: Script = load("res://orbit/system.gd")
 		var k := s.get_script_constant_map()
@@ -164,12 +172,20 @@ func _orte_laden() -> void:
 				module.push_back({"id": netz, "gruppe": "Sternenkarte", "himmel": o, "name": o.name, "typ": "", "hersteller": "register", "zweck": o.text})
 
 
+func _ort_blatt(o: String) -> void:
+	var t: Array = daten.orte.get(o, ["", ""])
+	module.push_back({"id": "ort_" + o, "gruppe": "Orte", "ort": o, "name": orte[o].titel, "typ": t[0], "hersteller": "register", "zweck": t[1]})
+
+
 ## Ein Blatt fuer ein Fundstueck oder ein Papier anlegen. Liefert seine Nummer oder -1.
 func _fund(id: String) -> int:
 	var k := nummer(id)
 	if k >= 0:
 		return k
-	if _papier.has(id):
+	var m := Leser.eintrag(id)
+	if m.size():
+		module.push_back({"id": id, "gruppe": "Datenmodule", "dm": m, "wende": true, "name": m.titel, "typ": m.art, "hersteller": m.hersteller, "zweck": m.zweck, "masse": 0.3, "wert": 0})
+	elif _papier.has(id):
 		var p: Dictionary = _papier[id]
 		module.push_back({"id": id, "gruppe": "Papiere", "papier": p, "name": p.titel, "typ": "", "hersteller": "papier", "zweck": ""})
 	elif _dinge.has(id) and ResourceLoader.exists("res://assets/meshes/%s.res" % id):
@@ -185,7 +201,7 @@ func _fund(id: String) -> int:
 ## Liste nach Gruppen: erst die festen, dann was man unterwegs dazugelernt hat.
 func _ordnen() -> void:
 	zeilen = []
-	for g: String in (daten.gruppen as Array) + ["Orte", "Sternenkarte", "Fundstücke", "Papiere"]:
+	for g: String in (daten.gruppen as Array) + ["Orte", "Sternenkarte", "Fundstücke", "Papiere", "Datenmodule"]:
 		var da := range(module.size()).filter(func(k: int) -> bool: return module[k].gruppe == g)
 		if da.size():
 			zeilen.push_back(g)
@@ -215,6 +231,20 @@ func _papiere_auslegen() -> void:
 		l.rotation = Vector3(0.3, float(p.anteil[2]) * TAU, 0.2)
 		l.angular_velocity = Vector3(0.05, 0.12, 0.03)
 		level.add_child(l)
+
+
+## Eingesetzt: Blatt anlegen, beim Grundriss auch das des Unterschlupfs
+func datenmodul(id: String) -> void:
+	_merken(id)
+	if id == "dm_grundriss" and nummer("ort_unterschlupf") < 0 and orte.has("unterschlupf"):
+		_ort_blatt("unterschlupf")
+	_ordnen()
+	_wink.queue_redraw()
+
+
+## Steckt das Modul im Leser? Vorher zeigt das Blatt nur sein Gehaeuse.
+func _lesbar(q: Dictionary) -> bool:
+	return q.has("dm") and Leser.steckt(q.id)
 
 
 # --- Auf- und zuschlagen --------------------------------------------------------------------------
@@ -404,6 +434,9 @@ func _ruhebild() -> void:
 func schirm_auf(n: Node3D) -> void:
 	if offen:
 		return
+	if leser and n == leser.node:
+		leser.bedienen()
+		return
 	var s := _schirm_von(n)
 	if s.is_empty(): # ein Pult ohne eigenes Glas
 		auf()
@@ -478,6 +511,9 @@ func taste(k: Key, echo := false) -> bool:
 			var ding := ding_im_blick()
 			_anlass = ding as Loot if ding is Loot else null
 			auf(_merken(was), was)
+			return true
+		if k == KEY_B and not echo and leser and leser.bereit(): # loslassen genuegt, der Leser greift zu
+			haupt.p.drop()
 			return true
 		return false
 	match k:
@@ -747,7 +783,9 @@ func _zeigen() -> void:
 		var f := _feld(k)
 		if k > 0:
 			f = Rect2(f.get_center() - platz * 0.5 + Vector2(8, -6), platz)
-		_bild[k].visible = not blatt.has("ort") and not blatt.has("papier") and (k == 0 or not blatt.has("himmel"))
+		elif _lesbar(blatt): # oben steht der Inhalt, darunter das Modul
+			f = _feld(1).merge(_feld(3)).grow(-10)
+		_bild[k].visible = not blatt.has("ort") and not blatt.has("papier") and not (_lesbar(blatt) and (k > 0 or blatt.id == "dm_ausleihe")) and (k == 0 or not blatt.has("himmel"))
 		_bild[k].position = f.position
 		_bild[k].size = f.size
 		_sicht[k].size = Vector2i(f.size * 2.0)
@@ -803,6 +841,12 @@ func _wink_malen() -> void:
 			z = "Fehlt deinem Schiff"
 		_wink.draw_string_outline(_norm, Vector2(0, s.y - 66), z, HORIZONTAL_ALIGNMENT_CENTER, s.x, 14, 5, Color(0, 0, 0, 0.55))
 		_wort(_wink, Vector2(0, s.y - 66), z, 14, Color(0.98, 0.87, 0.55), null, s.x, HORIZONTAL_ALIGNMENT_CENTER)
+	var m := Leser.eintrag(_im_modell)
+	if m.size():
+		for z: Array in [["%s   Zuletzt bei %s" % [m.notiz, m.von], 66, Color(0.98, 0.9, 0.72)], ["B oder loslassen: einsetzen" if _nah else "Lesbar im Modulleser, Werkstatt im Unterschlupf", 48, Color(0.5, 0.95, 0.85) if _nah else Color(0.8, 0.86, 0.88)]]:
+			_wink.draw_string_outline(_norm, Vector2(0, s.y - z[1]), z[0], HORIZONTAL_ALIGNMENT_CENTER, s.x, 14, 5, Color(0, 0, 0, 0.55))
+			_wort(_wink, Vector2(0, s.y - z[1]), z[0], 14, z[2], null, s.x, HORIZONTAL_ALIGNMENT_CENTER)
+		return
 	if not _im_modell in papiere and _papier.has(_im_modell):
 		_wink.draw_string_outline(_norm, Vector2(0, s.y - 48), "Tab: lesen", HORIZONTAL_ALIGNMENT_CENTER, s.x, 14, 5, Color(0, 0, 0, 0.55))
 		_wort(_wink, Vector2(0, s.y - 48), "Tab: lesen", 14, Color(0.8, 0.86, 0.88), null, s.x, HORIZONTAL_ALIGNMENT_CENTER)
@@ -818,6 +862,7 @@ var _im_blick := -1
 var _im_modell := ""
 var _im_ding: Loot
 var _im_wert := -1
+var _nah := false       ## die Pfote haelt ein Datenmodul vor den Leser
 var _tick := 0
 
 
@@ -829,7 +874,9 @@ func _physics_process(_dt: float) -> void:
 	var k := nummer(was)
 	var ding := ding_im_blick() as Loot if was != "" else null
 	var w := ding.value if ding else -1
-	if k != _im_blick or was != _im_modell or w != _im_wert:
+	var nah_ := leser != null and leser.bereit()
+	if k != _im_blick or was != _im_modell or w != _im_wert or nah_ != _nah:
+		_nah = nah_
 		_im_ding = ding
 		_im_wert = w
 		_im_modell = was
@@ -870,10 +917,12 @@ func _blatt_malen() -> void:
 	var sp := b.end.x - 12 - 336.0 # Textspalte
 	g.draw_line(Vector2(sp, b.position.y + 12), Vector2(sp, b.end.y - 12), ink, 1.5)
 	var trenn := _feld(1).position.y - 4
-	if not q.has("papier"):
+	if not q.has("papier") and not _lesbar(q):
 		g.draw_line(Vector2(b.position.x + 12, trenn), Vector2(sp, trenn), fein)
 	if q.has("ort"):
 		_plan_malen(g, orte[q.ort], ink, matt, fein)
+	elif _lesbar(q):
+		_dm_malen(g, q.dm, ink, matt, fein)
 	elif q.has("papier"):
 		_papier_malen(g, q.papier, ink, matt, fein)
 	if _gebote.size():
@@ -953,6 +1002,8 @@ func _kopf_malen(g: Control, q: Dictionary, h: Dictionary, at: Vector2, w: float
 		y = _ort_text(g, q.ort, Vector2(at.x, y), w, ink, matt)
 	elif q.has("himmel"):
 		y = _himmel_text(g, q.himmel, Vector2(at.x, y), w, ink, matt)
+	elif q.has("dm"):
+		y = _dm_text(g, q, Vector2(at.x, y), w, ink, matt)
 	elif q.has("papier"):
 		y = _papier_text(g, q.papier, Vector2(at.x, y), w, ink, matt)
 	for z: Array in ([["Bedienen", q.bedienung], ["Wenn es ausfällt", q.ausfall]] if q.has("bedienung") else ([["Im Beutel", q.beutel]] if q.has("beutel") else [])):
@@ -995,7 +1046,7 @@ func _kopf_malen(g: Control, q: Dictionary, h: Dictionary, at: Vector2, w: float
 		_absatz(g, Vector2(at.x, f + 7), "„%s“" % q.werbung, 13, ink, w)
 	var t1 := f + werb + 13
 	g.draw_line(Vector2(at.x - 16, t1), Vector2(at.x + w + 16, t1), fein)
-	var ohne: bool = q.has("ort") or q.has("himmel") or q.has("papier")
+	var ohne: bool = _lesbar(q) or q.has("ort") or q.has("himmel") or q.has("papier")
 	var felder := [] if ohne else [["Maße in m", "%s x %s x %s" % [_zahl(_halb.x * 2), _zahl(_halb.y * 2), _zahl(_halb.z * 2)]], ["Gewicht", ("%s kg" % str(q.masse).trim_suffix(".0").replace(".", ",")) if q.has("masse") else "fest verbaut"], ["Wert heil", ("%d Cr" % q.wert) if q.has("wert") else "Altmetall"]]
 	var sp := [0.0, 134.0, 226.0]
 	for k in felder.size():
@@ -1054,7 +1105,7 @@ func _plan_malen(g: Control, o: Dictionary, ink: Color, matt: Color, fein: Color
 		var f := (a if blick == 0 else c).grow(-14)
 		f.position.y += 12
 		f.size.y -= 12
-		_wort(g, f.position + Vector2(0, -6), "Von der Seite, Bug rechts" if blick == 0 else "Von oben", 12, matt)
+		_wort(g, f.position + Vector2(0, -6), ("Von der Seite" if blatt.ort == "unterschlupf" else "Von der Seite, Bug rechts") if blick == 0 else "Von oben", 12, matt)
 		var h := 1 if blick == 0 else 0
 		var mass := minf(f.size.x / (bis.z - von.z), f.size.y / (bis[h] - von[h]))
 		var mitte := (von + bis) * 0.5
@@ -1074,7 +1125,7 @@ func _plan_malen(g: Control, o: Dictionary, ink: Color, matt: Color, fein: Color
 				continue
 			g.draw_circle(at, 8.0, ink)
 			_wort(g, at + Vector2(-8, 4), str(k + 1), 11, Color(String(daten.hersteller.register.papier)), _fett, 16, HORIZONTAL_ALIGNMENT_CENTER)
-		if haupt and haupt.get("ort") == blatt.ort and f.has_point(p.call(haupt.p.com)):
+		if haupt and haupt.get("ort") == ("wrack" if blatt.ort == "unterschlupf" else blatt.ort) and f.has_point(p.call(haupt.p.com)):
 			g.draw_arc(p.call(haupt.p.com), 6.0, 0, TAU, 20, Color("c0392b"), 2.5, true)
 			_wort(g, (p.call(haupt.p.com) as Vector2) + Vector2(10, 4), "du", 12, Color("c0392b"), _fett)
 
@@ -1104,7 +1155,7 @@ func _ort_text(g: Control, wo: String, at: Vector2, w: float, ink: Color, matt: 
 		_wort(g, Vector2(at.x, y + 13), "Kreist", 13, matt)
 		_wort(g, Vector2(at.x + 72, y + 13), _ziel[wo], 14, ink, null, w - 72)
 		y += 19
-	for z: Array in [["Eingebaut", "%d Module, heil zusammen %d Cr" % [(o.module as Array).size(), geld]], ["Lose", "%d Teile, zusammen %d Cr" % [int(o.lose[0]), int(o.lose[1])] if o.lose[1] > 0 else "nichts von Wert"]]:
+	for z: Array in ([] if (o.module as Array).is_empty() else [["Eingebaut", "%d Module, heil zusammen %d Cr" % [(o.module as Array).size(), geld]]]) + [["Lose", "%d Teile, zusammen %d Cr" % [int(o.lose[0]), int(o.lose[1])] if o.lose[1] > 0 else "nichts von Wert"]]:
 		_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
 		_wort(g, Vector2(at.x + 72, y + 13), z[1], 14, ink)
 		y += 19
@@ -1117,6 +1168,8 @@ func _ort_text(g: Control, wo: String, at: Vector2, w: float, ink: Color, matt: 
 		for z: Array in [["Sucht", ", ".join(will)], ["Kasse", "%d Cr bar" % int(art.kasse)], ["Dein Buch", "%d Cr offen" % b.schulden if b.get("schulden", 0) > 0 else ("%d Cr Gutschrift" % b.gut if b.get("gut", 0) > 0 else "leer")]]:
 			_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
 			y += maxf(19.0, _absatz(g, Vector2(at.x + 72, y), z[1], 14, ink, w - 72) + 2)
+	if (o.module as Array).is_empty():
+		return y
 	y += 7
 	_wort(g, Vector2(at.x, y + 12), "Verbaut" if wo == "eigner" or Wert.daten().haendler.has(wo) else "Was sich auszubauen lohnt", 13, matt)
 	y += 17
@@ -1155,6 +1208,39 @@ func _himmel_text(g: Control, o: Dictionary, at: Vector2, w: float, ink: Color, 
 	y += 5
 	_wort(g, Vector2(at.x, y + 12), "Hinkommen", 13, matt)
 	return y + 16 + _absatz(g, Vector2(at.x, y + 16), "Im Orbit mit M die Sternenkarte öffnen.", 14, ink, w)
+
+
+func _dm_text(g: Control, q: Dictionary, at: Vector2, w: float, ink: Color, matt: Color) -> float:
+	var d: Dictionary = q.dm
+	var y := at.y
+	var drin := _lesbar(q)
+	for z: Array in [["Zuletzt bei", d.von], ["Lag in", d.wo], ["Wirkt", d.wirkt if drin else "erst im Modulleser. Er hängt in der Werkstatt im Unterschlupf."]]:
+		_wort(g, Vector2(at.x, y + 13), z[0], 13, matt)
+		y += maxf(20.0, _absatz(g, Vector2(at.x + 78, y), z[1], 14, ink, w - 78, _fett if z[0] == "Wirkt" and drin else _norm) + 4)
+	return y
+
+
+## Der Inhalt eines Datenmoduls: kurze Eintraege untereinander, wie sie auf dem kleinen Schirm des Lesers standen.
+func _dm_malen(g: Control, d: Dictionary, ink: Color, matt: Color, fein: Color) -> void:
+	var f := _feld(0).merge(_feld(1)).merge(_feld(3)).grow(-16)
+	var y := f.position.y + 4
+	for k in (d.text as Array).size():
+		var e: Array = d.text[k]
+		_wort(g, Vector2(f.position.x, y + 15), e[0], 14, matt, null, 118)
+		var hand: bool = e[0] == "Randnotiz"
+		y += maxf(20.0, _absatz(g, Vector2(f.position.x + 126, y), e[1], 17 if not hand else 16, ink, f.size.x - 130, _hand if hand else _norm)) + 12
+		g.draw_line(Vector2(f.position.x, y - 5), Vector2(f.end.x, y - 5), fein)
+	if d.id == "dm_ausleihe": # wo die anderen liegen
+		y += 14
+		for x: Dictionary in Leser.alle():
+			var da := Leser.steckt(x.id)
+			_wort(g, Vector2(f.position.x, y + 14), x.titel, 14, matt if da else ink)
+			_wort(g, Vector2(f.position.x + 232, y + 14), "zurück" if da else "%s: %s" % [x.von, x.wo], 14, matt if da else ink, null, f.size.x - 232)
+			y += 22
+	_dm_ende = [y, f.end.y if d.id == "dm_ausleihe" else _feld(1).position.y + 14]
+
+
+var _dm_ende := [0.0, 0.0] ## Ende des Textes und des Felds, fuer die Pruefung
 
 
 func _papier_text(g: Control, p: Dictionary, at: Vector2, w: float, ink: Color, matt: Color) -> float:
@@ -1258,7 +1344,7 @@ func _marken_malen() -> void:
 	if _sicht.is_empty():
 		return
 	var q := blatt
-	if q.has("ort") or q.has("papier") or q.has("himmel"):
+	if q.has("ort") or q.has("papier") or q.has("himmel") or _lesbar(q):
 		_reiter.clear()
 		return
 	var ink := Color(String(daten.hersteller[q.hersteller].tinte))

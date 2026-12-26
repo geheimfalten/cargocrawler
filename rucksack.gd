@@ -179,7 +179,7 @@ func masse(l: Loot) -> Array:
 	var g := l.mesh_i.mesh.get_aabb().size
 	var s := [g.x, g.y, g.z]
 	s.sort()
-	return [Vector2i(maxi(1, ceili(s[2] / FELD)), maxi(1, ceili(s[1] / FELD))), 1]
+	return [Vector2i(maxi(1, ceili(s[2] / FELD - 0.05)), maxi(1, ceili(s[1] / FELD - 0.05))), 1]
 
 
 func _belegt(ohne := {}) -> Dictionary:
@@ -352,6 +352,25 @@ func herausnehmen(i := wahl) -> Loot:
 	return l
 
 
+## Ein bestimmtes Teil herausgeben, ohne es in die Pfote zu nehmen (Datenmodule am Leser). null: nicht dabei
+func entnehmen(id: String, at: Vector3) -> Loot:
+	for q in inhalt:
+		for l: Loot in q.teile:
+			if l.id != id:
+				continue
+			if sack and sack.bewegt():
+				sack._abbrechen()
+			(q.teile as Array).erase(l)
+			if (q.teile as Array).is_empty():
+				inhalt.erase(q)
+			wahl = clampi(wahl, 0, maxi(0, inhalt.size() - 1))
+			_hinaus(l, at, haupt.p.vel)
+			_wiegen()
+			_neu()
+			return l
+	return null
+
+
 ## Alles fliegt heraus, etwa wenn es bei offenem Beutel kracht.
 func ausschuetten(at: Vector3, v: Vector3) -> void:
 	for q in inhalt:
@@ -471,7 +490,7 @@ func _physics_process(dt: float) -> void:
 	if beutel == null:
 		return
 	_ort = beutel.global_position
-	(haupt.p as Player).ruecken_kg = beutel.mass if auf else 0.0
+	(haupt.p as Player).ruecken_kg = beutel.mass * Ausruestung.packen() if auf else 0.0
 	_belasten()
 	if auf:
 		_tragen(dt)

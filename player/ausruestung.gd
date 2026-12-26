@@ -8,7 +8,7 @@ const ALLES := {
 	"tragegestell": "Tragegestell",               # ein Modul aussen, Pfoten frei
 	"schneidtiefe": "Tieferer Schneider",         # 3 statt 2 m
 }
-static var hat := {}
+static var hat := {}                 ## auch eingesetzte Datenmodule (dm_..., datenleser.gd): so werden sie mitgespeichert
 
 
 ## true, wenn es neu ist
@@ -20,8 +20,22 @@ static func nimm(id: String) -> bool:
 
 
 static func duesenvorrat() -> float:
-	return 9.0 if hat.has("duesenvorrat") else 6.0
+	return (9.0 if hat.has("duesenvorrat") else 6.0) + (1.0 if hat.has("dm_duesen") else 0.0)
 
 
 static func schneidtiefe() -> float:
-	return 3.0 if hat.has("schneidtiefe") else 2.0
+	return (3.0 if hat.has("schneidtiefe") else 2.0) + (0.25 if hat.has("dm_schneider") else 0.0)
+
+
+## So viel vom Gewicht des Rucksacks spuert die Figur
+static func packen() -> float:
+	return 0.85 if hat.has("dm_pack") else 1.0
+
+
+static func scannerweite() -> float:
+	return 1.33 if hat.has("dm_scanner") else 1.0
+
+
+## Haendler zahlen mehr, wenn man sie richtig anfunkt
+static func ankauf() -> float:
+	return 1.05 if hat.has("dm_funkbuch") else 1.0

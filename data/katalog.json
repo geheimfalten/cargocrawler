@@ -226,7 +226,8 @@
    "ausbau": ["Liegt lose in Werkstatt oder Lager."],
    "notiz": ["Vesely", "Vorläufig. Alle hier sind vorläufig."]}
  ],
-  "orte": {"eigner": ["Eigenes Schiff", "Fünf Plätze für die fünf Teile aus dem Bergenetz."],
+  "orte": {"unterschlupf": ["Basis im Asteroiden", "Werkstatt im Fels, außen dran der Crewtrakt aus Containern. Hier hängt der Modulleser."],
+    "eigner": ["Eigenes Schiff", "Fünf Plätze für die fünf Teile aus dem Bergenetz."],
     "wrack": ["Wrack", "Hangar, Gänge, Crewtrakt und Reaktor. Kreist wie alle anderen, Rempler inbegriffen."],
     "bauart_a": ["Frachter", "Gleiche Bauart wie das Wrack, aber am Stück. Acht große Tanks in der Mitte."],
     "tanker": ["Tanker", "Drei Kugeltanks zwischen Maschine und Leitstand. Viel Rohr, wenig Wohnraum."],

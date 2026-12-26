@@ -110,7 +110,7 @@ func update(cam: Camera3D) -> void:
 	_tick += 1
 	var o := cam.global_position
 	var d := -cam.global_basis.z
-	var far: float = DEPTH[mode] + o.distance_to(p.chest.global_position)
+	var far: float = DEPTH[mode] * Ausruestung.scannerweite() + o.distance_to(p.chest.global_position)
 	if _tick % 12 == 1:
 		_collect(o, d, far)
 	for k in _of.size():

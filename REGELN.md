@@ -79,6 +79,7 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
   - Bisher haben ihn das Prüfschiff, der Kutter und die drei Händlerschiffe.
 - **Turnbeutel (T und C):** Er hängt im Crewtrakt am Haken und fasst zwölf Felder. T steckt ein, C öffnet. Auf den anderen Schiffen treibt einer am Start.
 - **Gewicht des Rucksacks:** Es zählt gegen das eigene Gewicht. Ab 30 Prozent wird man merklich langsamer, dreht träger und braucht mehr Bremsweg, ab 60 Prozent geht Rennen nicht mehr. Unten links stehen Gewicht und Folge. Pip merkt 3 kg, der Marder erst 18.
+- **Datenmodule:** Acht Steckkassetten liegen verstreut auf den Schiffen und im Unterschlupf. Lesbar werden sie erst im Modulleser in der Werkstatt: davorhalten und loslassen, oder B, wenn sie im Rucksack stecken. Eingesetzt bleiben sie dort und bringen dauerhaft etwas, zum Beispiel 25 cm mehr Schneidtiefe. Die Ausleihliste zeigt, wo die übrigen liegen. Verlieren kann man keines.
   - Sein Gewicht bremst, und an engen Stellen kann er hängen bleiben und abrutschen.
   - Kracht es, während er offen ist, fliegt alles heraus. Wird er aufgeschnitten, ebenso.
 - **Bergenetz:** Es zahlt den halben Wert. Die fünf Teile fürs eigene Schiff behält man ohne Bezahlung, jedes weitere wird verkauft. Erinnerungsstücke kauft es nicht.

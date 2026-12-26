@@ -7,6 +7,9 @@ extends SceneTree
 const Wert := preload("res://wert.gd")
 const DATEI := "res://data/orte.json"
 const WRACK := {"hangar": "Hangar", "gang_a": "Gang A", "lager": "Lager", "knoten": "Knoten", "gang_b": "Gang B", "crew": "Crewtrakt", "steig": "Aufstieg", "reaktor": "Reaktorraum"}
+## Raeume des Unterschlupfs: steht mit im Level des Wracks und wird mit ihm gezaehlt
+const BASIS := {"b_raum": "Werkstatt", "b_schleuse": "Schleuse", "b_stollen": "Stollen", "b_kehre": "Kehre", "b_gang2": "Gang", "b_versteck": "", "b_flur": "Flur", "b_schleuse2": "Dock", "b_eck": "Eckraum", "b_k1": "Kabine 1", "b_k2": "Kabine 2",
+	"b_k3": "Kabine 3", "b_k4": "Kabine 4", "b_k5": "Kabine 5", "b_funk": "Funkraum", "b_kueche": "Küche", "b_o_flur": "Flur oben", "b_o_wasch": "Waschraum", "b_o_lager": "Vorratslager", "b_o_wohn": "Aufenthalt", "b_o_ausguck": "Ausguck"}
 ## stand: Preise und der Plan des Orts, aendert sich davon etwas, wird neu gezaehlt. bau: Skripte, die alle Schiffe aufstellen.
 ## Daran arbeitet immer jemand, und die Zahlen bleiben fast immer gleich, deshalb gibt es dafuer nur einen Hinweis.
 const PREISE := ["data/items.json", "data/module.json", "data/handel.json", "wert.gd"]
@@ -19,7 +22,7 @@ const RICHTLINIE := ["world/pruefschiff.gd", "world/einbau.gd"]
 static func alle_orte() -> Array:
 	var out: Array = _main().ORTE.filter(func(o: String) -> bool: return o != "orbit")
 	for o: String in JSON.parse_string(FileAccess.get_file_as_string("res://data/katalog.json")).orte:
-		if not out.has(o):
+		if not out.has(o) and o != "unterschlupf":
 			out.push_back(o)
 	return out
 
@@ -103,7 +106,7 @@ func _los() -> void:
 			var b: AABB = level.rooms[n]
 			q.raeume.push_back([titel[n], _r(b.position), _r(b.end)])
 	for l in Loot.all:
-		if l.has_meta("ware") or l.id == "h_turnbeutel" or l.has_meta("papier") or l.note != "" or l.global_position.length() > 250.0: # weiter weg warten Schiffe auf ihren Auftritt
+		if l.has_meta("ware") or l.id.begins_with("dm_") or l.id == "h_turnbeutel" or l.has_meta("papier") or l.note != "" or l.global_position.length() > 250.0: # weiter weg warten Schiffe auf ihren Auftritt
 			continue
 		if l.is_module and l.value > 0:
 			q.module.push_back([l.id, l.title, l.value, _r(l.global_position), _wo(level, titel, l.global_position)])
@@ -137,6 +140,16 @@ func _los() -> void:
 	var war: Dictionary = alles.get(ort, {})
 	print("  ok      " + ("unverändert" if war.size() and _inhalt(war) == _inhalt(q) else "neu gezählt"))
 	alles[ort] = q
+	if ort == "wrack":
+		var b := {"titel": "Unterschlupf", "raeume": [], "module": [], "lose": [0, 0]}
+		for n: String in BASIS:
+			if level.rooms.has(n):
+				b.raeume.push_back([BASIS[n], _r((level.rooms[n] as AABB).position), _r((level.rooms[n] as AABB).end)])
+		for l in Loot.all:
+			if not l.has_meta("papier") and not l.id.begins_with("dm_") and l.note == "" and _wo(level, BASIS, l.global_position) != "außen":
+				b.lose[0] += 1
+				b.lose[1] += l.value
+		alles["unterschlupf"] = b
 	var zeilen := alles.keys().map(func(k: String) -> String: return "%s: %s" % [JSON.stringify(k), JSON.stringify(alles[k])])
 	var f := FileAccess.open(DATEI, FileAccess.WRITE)
 	f.store_string("{\n" + ",\n".join(PackedStringArray(zeilen)) + "\n}\n")

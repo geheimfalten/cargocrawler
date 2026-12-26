@@ -42,11 +42,11 @@ static func gruppe(id: String, modul := false) -> String:
 
 ## Zahlt der Haendler: Wert x Ankauf x Ort x Saettigung.
 static func faktor(art: Dictionary, g: String, satt := 0.0) -> float:
-	return float(daten().ankauf) * float(art.kauft.get(g, art.sonst)) * pow(float(daten().satt), satt)
+	return Ausruestung.ankauf() * float(daten().ankauf) * float(art.kauft.get(g, art.sonst)) * pow(float(daten().satt), satt)
 
 
 static func verkaeuflich(l: Loot) -> bool:
-	return l.note == "" and not l.has_meta("ware") and not l.has_meta("papier") and l.id not in ["verbraucht", "h_turnbeutel"]
+	return l.note == "" and not l.has_meta("ware") and not l.has_meta("papier") and l.id not in ["verbraucht", "h_turnbeutel"] and not l.id.begins_with("dm_")
 
 
 ## [[Name, Betrag]], das Bergenetz zuerst. buch: was sich die Haendler gemerkt haben (laden.gd).
