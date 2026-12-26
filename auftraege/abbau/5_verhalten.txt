@@ -1,0 +1,42 @@
+Auftrag 5, der Abschluss: das Verhalten. Liefere VIER Dateien, je ein Codeblock mit erster Zeile "# DATEI: pfad": world/abbau_arm.gd, world/abbau_aussen.gd, world/abbau_innen.gd, world/abbau_hand.gd. Deine world/abbaubau.gd ist geprüft und steht unten in der gültigen Fassung: benutze genau ihre Namen in "teile" und im Stellwerk. abbaubau erzeugt abbau_hand.gd als dritten Node, wenn es die Datei gibt.
+Regeln: Jedes Gerät hat eine spürbare Wirkung. Ohne Strom (g.laeuft == false) oder zerschnitten (Netz.heil(node) == false) steht es still. Nichts darf abstürzen, wenn der Spieler ein Teil zerschneidet: vor jedem Zugriff is_instance_valid. Bewegte feste Körper: nach dem Verschieben die box ihres Cutter.Solid nachführen wie in Zusatznetz._schieben. Der Rechner ist schwach: Suchen über Loot.all höchstens alle 6 Ticks, Lidar höchstens 24 Strahlen je Tick, der Fernseher zeichnet höchstens alle 6 Bilder und nur, wenn der Spieler näher als 8 m ist. Keine neuen Dateien außer diesen vier, Shader als String im Code.
+
+abbau_arm.gd: extends ShipArm. Eigene _ready() ohne super (in Godot 4 läuft die geerbte dann nicht): Teile ab_arm_sockel, ab_arm_ober, ab_arm_unter, ab_arm_hand und ab_walze. Überschreibe _bend (nur ein Werkzeug statt zweier Finger, Walzenachse bei y = 0.72 der Hand), grip() (Walze ein und aus), _physics_process und _carry passend. steer darf die Walze an den Fels führen: Ihre Kugel stößt nicht am Fels an, wenn die Walze läuft, sondern dringt höchstens 0.15 m ein. Signal gefraest(ort: Vector3) höchstens zweimal je Sekunde, solange die laufende Walze den Fels berührt.
+abbau_aussen.gd (extends Node, var level: Level, var teile: Dictionary, var werk: Stellwerk):
+- Erz: eine Funktion erz(ort, richtung, art := "") als Loot aus ab_erz_eisen (30 kg, 45 Cr), _nickel (26, 80), _eis (12, 20), _kristall (9, 160), _strahl (22, 240). Nahe einer ab_ader entsteht deren Erz, sonst meist taubes Gestein splitter_1..4 (3 Cr). Höchstens 40 Brocken gleichzeitig, der älteste ohne Meta "erz_behalten" verschwindet nur, wenn er weiter als 25 m weg ist, sonst wartet das Gerät und meldet "Zu viel loses Erz: erst abtransportieren".
+- Bohrer: Gestänge dreht und fährt 1.2 m in den Fels, wirft alle 5 s (schnell: 2.5 s) einen Brocken nach oben schräg Richtung Trichter aus. Schnell wird er heiß und steht nach 40 s für 20 s. Wer das Gestänge berührt, wird weggestoßen (level.player._impulse).
+- Tunnel: Forces.JET mit wechselndem Vorzeichen entlang der Achse, wirkt auf Loot und Marder, bremst quer zur Achse zur Mitte hin (eigene Kraft auf Loot im Rohr, Endtempo höchstens 3 m/s). Ringe leuchten in Laufrichtung nacheinander. Ein zerschnittener Ring unterbricht den Zug ab dort.
+- Korb: Was darin zur Ruhe kommt und Erz ist, wird gewogen und gemerkt (kg, Wert). Mit gelber oder höherer Karte am Leser am Korb wird das Erz verkauft: level.player ist egal, das Geld bucht ein Signal verkauft(cr: int), siehe unten, die Brocken verschwinden. Ist im Funk Kanal Händler eingestellt und der Mast ausgefahren, gibt es den anderthalbfachen Wert.
+- Lidar: Kopf dreht sich, tastet Fels und Umgebung mit Strahlen ab und legt Punkte in ein MultiMesh oder ein Punktnetz (höchstens 3000), sichtbar draußen für 20 s als türkise Punkte und als Karte auf dem Leitstandschirm. Eine getroffene ab_ader oder ein Loot leuchtet orange. Fein findet die verborgene Ader schneller.
+- Rover: klebt auf dem Fels: Strahl von oben entlang seiner eigenen Hochachse, richtet sich weich an der Normalen aus, 0.35 m/s, Fühler und Kopf wippen, Sohle atmet leicht (Skalierung nur des Netzes). Spur aus kl_schleim, höchstens 40 Flecken, Marder und Loot bremsen darauf stark ab. Runde: fährt einen Ring um die Felsmitte. Sammeln: fährt zum nächsten Erz auf oder dicht über dem Fels, zieht es mit dem Greifer in die Luke (höchstens drei), lädt am Trichter ab. Man kann sich an ihm festhalten, denn er ist ein AnimatableBody3D.
+- Mast: drei Glieder klappen in 12 s auf, Reihenfolge von unten, danach blinkt das Positionslicht.
+- Ein Abschnitt je Gerät als kurze Funktion _bohrer(dt), _tunnel(dt) ...
+abbau_innen.gd (gleiche Felder):
+- Funk: Knopf dreht zur Kanalstellung, Frequenzanzeige als Label3D auf dem leeren Feld. Rauschen oder klar, je nach Mast. Händler: nennt den Erzpreis. Leitstelle: nennt den Stand der Station aus echten Werten (Bohrer, Korb, Lecks). Peilung: nennt Richtung und Entfernung zur nächsten ungefundenen Ader, ohne Mast nur "Rauschen". Text über werk.gemeldet.emit und auf einem Label3D, beim Wechsel und danach alle 25 s. Ton: AudioStreamGenerator, leises Rauschen und Morsepieps, laut oder leise. Keine Story erfinden.
+- Fernseher: SubViewport 320 x 240 mit eigener Camera3D (own_world_3d = false), Bild auf einem QuadMesh knapp vor der Bildfläche, Zeilen und leichter Rollfehler im Shader. Kamera Bohrstelle, Tunnel oder hinter den Augen des Rovers. Testbild aus Farbbalken. Bei Stromausfall schrumpft das Bild zu einem Punkt.
+- Schirm: Lidarkarte von oben als Punkte, oder Erzwaage mit Balken je Erzart (Label3D und Quads reichen).
+- Füller: Eine leere Flasche (Loot "o2_flasche" mit Meta "o2" 0.0 bis 1.0), die am Fach losgelassen wird, rastet ein (Muster: world/steckfach.gd), füllt sich in 12 s, Anzeige zählt den Druck, danach löst sich der Hebel und sie ist frei. Voll wiegt sie 15 statt 9 kg und ist 120 statt 40 Cr wert. 300 bar geht schneller, hat aber je Füllung 1 zu 4 die Folge, dass das Ventil abbläst und die Flasche durch den Raum schießt (Loot.vent).
+- Tür: Der Leser am Durchgang macht nach einer gültigen blauen oder höheren Karte die Schleuse auf, nochmaliges Durchziehen zu (werk.stellen auf die Einstellung "Tür").
+- Kartenleser gemeinsam für beide: Eine Karte in der Pfote (level.player.held) wird durch den senkrechten Schlitz gezogen: oben hinein, unten heraus in 0.15 bis 1.6 s, Mitte höchstens 0.12 m vom Schlitz. Zu langsam, zu schnell oder falsche Stufe: rotes Feld und Meldung, was falsch war. Gültig: grünes Feld.
+abbau_hand.gd (gleiche Felder, soll später in jedem Schiff laufen, also nichts aus "teile" voraussetzen):
+- Strahlungsmesser: Solange er in der Pfote ist, steht über seiner Linse bei (0, 0.13, -0.02) ein Hologramm (halb durchsichtig, additiv, türkis bis rot, höchstens 0.35 m groß): eine flache Scheibe mit Ringen, darin je Quelle ein Balken in ihrer Richtung, Höhe nach Stärke, dazu die Zahl in µSv/h. Quellen: Loot ab_erz_strahl, batteriekern, Geräte mit artname "reaktor" (laufend stark, aus schwach), abnehmend mit dem Quadrat der Entfernung, durch Wände (Strahl trifft LAYER_WORLD) auf ein Drittel. Klicken im Takt der Stärke über einen kurzen erzeugten Ton.
+- Navigationsdüse nd_einzel: Loslassen mit der Klebefläche (+Z) nahe (0.12 m) an einem anderen losen Teil ab 8 kg klebt sie fest (Generic6DOFJoint3D starr, Kollision untereinander aus). Nach 1.5 s schiebt sie das Teil 8 s lang mit 160 N in Richtung +Z der Düse, mit Partikeln, dann ist sie leer und löst sich. Meta "ladung" 1.0 bis 0.0. In der Pfote ohne Klebeziel passiert nichts.
+- Handbohrer, Brechhammer, Spreizkeil: Spitze (0, 0, -0.8), (0, 0, -0.75), (0, 0, -0.45) näher als 0.25 m am Fels (Meta "fels" oder ein Netz, dessen Pfad "asteroid_" enthält), solange man sie hält: Funken und Staub, Rückstoß auf den Spieler, nach 4 s (Bohrer), 2.5 s (Hammer) ein kleiner Brocken, der Keil braucht 6 s und liefert zwei große. An Loot "brocken_*" spaltet der Keil diesen in Erz.
+- Felsanker: Spitze am Fels losgelassen, dann hält er fest (freeze, collision_layer mit LAYER_WORLD) und ist ein Haltepunkt.
+- Sauerstoffflasche: Wird sie zerschnitten (share < 0.98 und Meta "o2" > 0.05), bläst sie ab und schießt los (vent), nahe Flammen (Feuer.bei(level).brennt_bei) lodern auf: Feuer.zuenden.
+Das Geld: abbau_aussen hat signal verkauft(cr: int). Verbinde es in nachher() NICHT selbst mit der Hauptszene, sondern erhöhe über level.get_parent().hud.credits, wenn level.get_parent() ein Feld "hud" hat, sonst nichts.
+Statische Typen, keine erfundenen Methoden, typisierte for-Schleifen. Keine Zeichen aus breiten Ziffern.
+
+@@DATEI world/abbaubau.gd
+@@DATEI world/ship_arm.gd
+@@DATEI world/zusatznetz.gd 95 223
+@@DATEI world/steckfach.gd
+@@DATEI world/loot.gd
+@@DATEI world/forces.gd
+@@DATEI world/feuer.gd 20 140
+@@DATEI world/fx.gd
+@@DATEI world/strahlform.gd 1 64
+@@DATEI world/stellwerk.gd 28 200
+@@DATEI world/netz.gd 12 78
+@@DATEI player/player.gd 1040 1140
+@@DATEI kit/look.gd

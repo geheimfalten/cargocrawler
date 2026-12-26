@@ -1,0 +1,22 @@
+Auftrag 2, gleiche Regeln (kein recenter(), Ursprung wie angegeben): models/abbau_fahrzeug.gd.
+Transport, Vermessung und Bewegung:
+- tt_ring (3.4 x 3.4 x 0.5): Ring des Traktorstrahltunnels, Achse entlang Z, Ursprung Mitte, freie Öffnung Durchmesser 2.5. Spulenpakete, vier Emitter innen mit leuchtendem Streifen (türkis 66f2d9, Leuchten 0.8), außen vier Laschen.
+- tt_gestell (3.4 x 1.4 x 3.0): Rohrgestell unter dem Tunnel, zwei Längsrohre entlang Z bei x = ±1.25, y = 0 (Oberkante), Querstreben, zwei Füße bis y = -1.4. Ursprung Mitte Oberkante. Enden schließen aneinander an.
+- tt_trichter (4.2 x 4.2 x 1.8): Einlauftrichter aus Blechfeldern und Rippen, Achse Z, weite Öffnung Durchmesser 4.0 bei z = -0.9, enge Durchmesser 2.5 bei z = +0.9, wirklich hohl und offen.
+- tt_korb (3.0 x 3.0 x 2.6): Sammelkorb aus Stahlrohr und Lochblech, offen bei -Z (Öffnung 2.5), Rückwand mit Gummimatte, Waage mit Anzeige außen. Ursprung Mitte.
+- tt_schalter (0.7 x 1.1 x 0.45): Schaltsäule des Tunnels mit großem Hebel, Bedienseite -Z, Ursprung Mitte Standfläche.
+- li_sockel (0.7 x 1.3 x 0.7): Dreibein mit Elektronikkasten, oben Drehlager genau bei y = 1.3. Ursprung Mitte Standfläche. Bedienfeld -Z.
+- li_kopf (0.55 x 0.5 x 0.4): Lidarkopf, Ursprung im Drehlager, dreht um Y, Spiegelfenster nach -Z mit rotem Glanz, Kühlrippen hinten.
+- kl_rumpf (1.5 x 1.35 x 2.3), kl_kopf (0.6 x 0.55 x 0.6), kl_fuehler (0.1 x 0.5 x 0.1), kl_sohle (1.3 x 0.22 x 2.2), kl_greifer (0.5 x 0.4 x 0.8): KLEBEROVER im Stil deiner Schneckenkatze Mokka. Eine Maschine, kein Tier, aber klar mit ihr verwandt: Schneckenhaus als Druckspeicher und Erzbehälter (HAUS a84f35, Kupfer cf7547, Honig edaa62), Gehäuse in Petrol (465c62) und Creme (f1dfbf), Katzenohren als Kühlbleche, zwei Scheinwerferaugen, Fühler mit Sensorkugeln, eine weiche, gummiartige Klebesohle mit Wellenprofil und Tupfen (76afa4, 487f7c). Ursprünge: kl_rumpf Mitte der Unterkante, vorne -Z, oben hinten im Haus eine offene Ladeluke (Durchmesser 0.6, wirklich hohl). kl_kopf im Halsgelenk, sitzt später am Rumpf bei (0, 0.55, -1.0). kl_fuehler im Fußgelenk, zeigt nach +Y, sitzt am Kopf bei (±0.17, 0.27, -0.05). kl_sohle Mitte, sitzt unter dem Rumpf. kl_greifer im Gelenk, Schaufel nach -Z, sitzt am Rumpf bei (0, 0.15, -1.15).
+- kl_schleim (0.9 x 0.03 x 0.9): glänzender Fleck Kleber, unregelmäßig rund, Ursprung Unterseite. Durchsichtig geht nicht, also helles, feuchtes Türkis.
+- nd_einzel (0.3 x 0.3 x 0.42): kleine Navigationsdüse mit Magnetfuß zum Aufkleben. Ursprung Mitte der Klebefläche, Klebefläche zeigt nach +Z, Düse bläst nach -Z. Kleiner Kugeltank, Ventil, Sicherungsbügel.
+- nd_vierer (0.55 x 0.55 x 0.35): Kreuzblock mit vier Düsen seitlich, Montagefläche +Z bei z = 0.
+- nd_ablage (1.1 x 0.7 x 0.35): Wandhalter mit vier Mulden für nd_einzel, Rücken +Z bei z = 0.175, Ursprung Mitte.
+- ma_fuss (1.3 x 0.9 x 1.3): Mastfuß aus Stahlrohr mit Kurbelwinde und Bedienkasten (-Z), Gelenkachse entlang X genau bei y = 0.8, lichte Weite 0.62. Ursprung Mitte Standfläche.
+- ma_glied (0.6 x 2.9 x 0.6): Gitterglied des ausklappbaren Antennenmasts, geschweißtes Stahlrohr: vier Eckrohre, Diagonalen, Ursprung im unteren Gelenk, oberes Gelenk genau bei y = 2.8, Achsen entlang X, unten Zunge, oben Gabel, damit drei Glieder im Zickzack gefaltet werden können.
+- ma_spitze (1.9 x 2.6 x 0.6): Antennenkopf, Ursprung im Gelenk, läuft nach +Y: drei Peitschenantennen unterschiedlicher Länge nach dem Bild mit dem Fahrzeug, zwei kurze Dipole, Drahtgitterschüssel klein, rotes Positionslicht.
+- ma_abspannung (0.12 x 0.12 x 4.0): Spannseil entlang Z mit Spannschloss.
+Bilder: mood_antennen (Antennen), mood_greifer, mood_kieswerk_alt (Anmutung). Keine Hoheitszeichen, Logos oder Firmennamen daraus. Farben der Schneckenkatze wie in der angegebenen Palette, Formen aus deiner Datei models/figur_schneckenkatze.gd, die Auszüge unten.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/abbau_fahrzeug.gd
+
+@@DATEI models/figur_schneckenkatze.gd 1 330

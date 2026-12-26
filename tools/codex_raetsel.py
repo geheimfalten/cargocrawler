@@ -4,7 +4,7 @@ Codex liest nur. Jede Datei steht in der Antwort als Block, dessen erste Zeile "
 import json, os, re, shutil, subprocess, sys
 
 ORT = "auftraege/raetsel/"
-ERLAUBT = re.compile(r"^(models/raetsel_\w+\.gd|tools/plan_raetsel\w*\.py|world/raetsel\w*\.gd|data/raetsel\w*\.json)$")
+ERLAUBT = re.compile(r"^(models/(raetsel|abbau)_\w+\.gd|world/abbau\w*\.gd|tools/plan_abbau\w*\.py|tools/plan_raetsel\w*\.py|world/raetsel\w*\.gd|data/raetsel\w*\.json)$")
 
 
 def auftrag(p):
@@ -25,8 +25,11 @@ def auftrag(p):
 
 
 def main():
+    global ORT
     n, bilder = sys.argv[1], sys.argv[2:]
     kennung = ORT + "sitzung.txt"
+    if "/" in n: # anderer Ordner, gleiche Sitzung: abbau/1_werkzeug
+        ORT, n = "auftraege/%s/" % n.split("/")[0], n.split("/")[1]
     alt = open(kennung).read().strip() if os.path.exists(kennung) else ""
     cmd = [shutil.which("codex"), "exec"] + (["resume", alt] if alt else ["--no-subagents", "-s", "read-only"]) + ["--json", "-o", ORT + n + ".out"]
     # wie im Codex-Plugin: nie nachfragen, dafuer strikt nur lesen. node_repl aus, weil unklar ist, ob dort die Sandbox gilt

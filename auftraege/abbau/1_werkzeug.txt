@@ -1,0 +1,25 @@
+Neues Vorhaben in derselben Sitzung: eine kleine ABBAUSTATION an einem Asteroiden. Ablauf: (1) bis (3) du modellierst drei Dateien, (4) du baust daraus den Plan und die Bedienung. Regeln wie bisher: nur lesend, deine Antwort IST die Datei, nichts ausführen. MODELL_VORGABEN.md, Baukasten und ein Qualitätsmaß stehen unten im Text.
+
+Anders als sonst: In allen drei Dateien KEIN recenter(). Der Ursprung jedes Teils ist so festgelegt, wie es dasteht, weil sich viele Teile im Spiel bewegen. +Y oben, -Z vorne. Maße Breite x Höhe x Tiefe in m einhalten, Drehachsen exakt.
+
+Auftrag 1: models/abbau_werkzeug.gd, schweres Bergbaugerät, 1980er Untertagebau trifft Raumfahrt. Farben: abgewetztes Bergbaugelb (d39b2a) und Graugrün, schwarze Gelenke, blanker Stahl an den Schneiden, Hydraulikschläuche. Hersteller HBS oder TKM in label().
+- ab_lafette (2.6 x 4.2 x 2.6): Bohrlafette, fest auf dem Fels. Ursprung in der Mitte der Standfläche (y = 0). Vier gespreizte Füße mit Felsankern, die bis y = -0.35 in den Fels reichen, senkrechter Führungsmast aus zwei Schienen bei z = +0.35, Schlauchtrommel, Bedienkasten an der Seite -X mit Anzeige und zwei Hebeln (Vorderseite -Z). Die senkrechte Bohrachse x = 0, z = 0 bleibt auf Durchmesser 0.75 über die ganze Höhe FREI.
+- ab_bohrgestaenge (0.7 x 3.0 x 0.7): dreht sich um Y und fährt an der Lafette auf und ab. Ursprung an der Meißelspitze, läuft nach +Y. Unten Rollenmeißel mit Zähnen, Schnecke, oben Motorkopf (Radius höchstens 0.34).
+- ab_arm_sockel, ab_arm_ober, ab_arm_unter, ab_arm_hand: schwerer Fräsarm. Gelenke genau wie dein früherer Greifarm: Sockel Ursprung Mitte Unterseite, Durchmesser 1.4, dreht um Y, Gabel mit Gelenkachse entlang X bei y = 0.8, lichte Weite 0.44. Oberarm vom Gelenk entlang +Y bis genau y = 3.0, unten 0.42 breit, oben Gabel lichte Weite 0.36, Zylinder auf +Z. Unterarm vom Gelenk bis genau y = 2.7, unten 0.34 breit, Zylinder auf -Z, am Ende Flansch Durchmesser 0.3. Hand: Ursprung Flanschmitte, läuft nach +Y, trägt eine Gabel mit lichter Weite 0.74 in X, Walzenachse entlang X genau bei y = 0.72, dazu Staubschutz halb über der Walze (Seite +Z), Arbeitslampe. Die Walze selbst fehlt.
+- ab_walze (0.70 x 0.62 x 0.62): Fräswalze, Ursprung Mitte, Achse entlang X, spiralig gesetzte Rundschaftmeißel.
+- ab_armpult (0.8 x 1.15 x 0.6): freistehendes Steuerpult mit zwei Knüppeln, Notaus, kleinem Schirm. Ursprung Mitte Standfläche, Bedienseite -Z.
+- ab_handbohrer (0.36 x 0.42 x 1.15): Gesteinsbohrer für beide Pfoten, bewegbar. Ursprung Griffmitte, Bohrer entlang -Z, Spitze bei (0, 0, -0.8). Pressluftflasche, Bügelgriff.
+- ab_brechhammer (0.34 x 0.5 x 1.05): Meißelhammer, Ursprung Griffmitte, Meißelspitze bei (0, 0, -0.75).
+- ab_spreizkeil (0.3 x 0.3 x 0.8): hydraulischer Spaltkeil mit Pumphebel, Ursprung Mitte, Keilspitze bei (0, 0, -0.45).
+- ab_felsanker (0.16 x 0.16 x 0.7): Klebeanker mit Öse, Spitze nach -Z, Ursprung Mitte.
+- ab_schuttschild (2.4 x 1.2 x 0.25): Prallschutz aus Kettengliedern und Rahmen mit zwei Füßen, Ursprung Mitte Standfläche.
+- ab_erz_eisen, ab_erz_nickel, ab_erz_eis, ab_erz_kristall, ab_erz_strahl (jeweils ungefähr 0.45 x 0.38 x 0.42, Ursprung Mitte, 200 bis 900 Dreiecke): Erzbrocken, gebrochener Fels (514e49) mit deutlich verschiedener Ader: rostrot, silbrig, bläuliches Eis, türkise Kristallnadeln, schwarz mit schwach grünem Leuchten.
+- ab_ader (2.2 x 0.35 x 1.6): Erzader zum Aufsetzen auf die Felsoberfläche, flacher unregelmäßiger Rücken, Unterseite 0.15 unter dem Ursprung, gebrochene Kanten, metallische Adern. ab_bohrloch (1.3 x 0.3 x 1.3): Kraterrand aus Schutt, Ursprung Mitte der Unterseite, Mitte offen (Durchmesser 0.8).
+Große Teile 2000 bis 8000 Dreiecke, kleine 300 bis 2500.
+
+Lies den Code vor der Abgabe gegen den Baukasten gegen: nur vorhandene Funktionen in richtiger Argumentreihenfolge, push und pop paarweise, statische Typen, typisierte for-Schleifen, keine breiten Ziffern. Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/abbau_werkzeug.gd
+
+@@DATEI MODELL_VORGABEN.md
+@@DATEI kit/mesh_kit.gd
+@@DATEI models/schiff_greifer.gd 1 420
+@@DATEI models/asteroiden.gd 110 260

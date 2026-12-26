@@ -123,6 +123,33 @@ In Schiffen nach [SCHIFFBAU.md](SCHIFFBAU.md) lässt sich ein ausgebautes Modul 
 
 **Das eigene Schiff** (`tools/plan_eigner.py`) ist ein Kutter mit fünf leeren Plätzen, genau den Teilen von der Bergeliste. Ohne Batteriekern bleibt es dunkel, ohne Navigationscomputer zündet kein Triebwerk. Dazu kommen Cockpit, kleiner Tank und Schubdüse. Ansehen mit `ort=pruefschiff plan=eigner`. Den Weg dorthin im Spiel baut die Levelsitzung ein.
 
+## Die Abbaustation
+
+Ein kleines Schiff neben einem Asteroiden, auf dem jedes Gerät arbeitet. Ansehen mit `ort=pruefschiff plan=abbau`. Modelle und Verhalten stammen von Codex, geprüft mit `tools/abbauprobe.gd` (Rechenlauf, nicht von Hand gespielt).
+
+| Gerät | Wirkung | Grenze |
+|---|---|---|
+| **Bohrlafette** | wirft Erz in den Trichter | schnell: nach 40 s heiß, 20 s Pause. Ab 40 losen Brocken wartet sie |
+| **Fräsarm** | vom Armpult gesteuert, Klick schaltet die Walze | nahe einer Ader kommt deren Erz, sonst meist taubes Gestein |
+| **Traktortunnel** | zieht Loses und den Marder zum Korb oder zurück | ein zerschnittener Ring unterbricht ihn ab dort |
+| **Sammelkorb** | wiegt, gelbe Karte am Leser verkauft | |
+| **Kleberover** | klebt auf dem Fels, sammelt Erz, lädt am Trichter ab. Seine Spur bremst | drei Brocken |
+| **Lidar** | tastet den Fels ab, findet verborgene Adern, Karte auf dem Leitstandschirm | |
+| **Antennenmast** | klappt in 12 s auf | ohne ihn hört man im Funk nur Rauschen |
+| **Funkgerät** | Händler zahlt das Anderthalbfache, Leitstelle nennt den Stand, Peilung zeigt unentdeckte Adern | |
+| **Fernseher** | Livebild von Bohrstelle, Tunnel oder Rover | |
+| **Flaschenfüller** | füllt Sauerstoffflaschen in 12 s, voll sind sie 120 statt 40 Cr wert | bei 300 bar bläst manchmal das Ventil ab |
+| **Kartenleser** | Karte in der Pfote von oben nach unten durchziehen. Blau öffnet das Erzlager | zu schnell, zu langsam oder falsche Stufe wird abgelehnt |
+
+In der Pfote (`world/abbau_hand.gd`, braucht die Station nicht):
+- **Strahlungsmesser:** Hologramm mit Richtung und Stärke jeder Quelle, dazu Klicken.
+- **Navigationsdüse:** mit der Klebefläche an ein loses Teil halten und loslassen, sie schiebt es 8 Sekunden lang.
+- **Handbohrer, Brechhammer, Spreizkeil:** Spitze an den Fels halten, bis Erz abplatzt.
+- **Felsanker:** am Fels loslassen, er hält und dient als Griff.
+- **Sauerstoffflasche:** zerschnitten schießt sie davon und facht Feuer an.
+
+Offen: Eintrag in Ortsliste und Teilekatalog. Die Geräte stehen nur hier, noch nicht als Modulart im Steckbrief.
+
 ## Technik fürs Level
 
 `world/zusatznetz.gd` hängt Technik an beliebigem Ort ans Bordnetz, auch über mehrere Sektionen. Stand 25.12.2026: gebaut, aber noch nicht im Spiel geprüft.
