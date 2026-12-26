@@ -2,15 +2,18 @@ class_name CutTool
 extends RefCounted
 ## Schnittformen und Schnitthilfe. Frei zieht der Spieler den Strahl selbst; Schwert, Rechteck und Kreis zeichnet er vor,
 ## beim Loslassen faehrt der Arm sie ab.
-## Eine Regel fuer alles: Der Strahl ist so lang wie eingestellt, egal was im Weg ist, und schneidet alles, was er beruehrt.
-## Die Form liegt im Bild. Jeder ihrer Punkte ist ein Strahl entlang der Sicht: er beginnt am Marder und endet nach der
-## Strahllaenge. Zusammen ergeben sie den Schnittkoerper, und den bekommt der Cutter am Ende der Fahrt in einem Stueck.
+## Frei und Schwert: Der Strahl ist so lang wie eingestellt, egal was im Weg ist, und schneidet alles, was er beruehrt.
+## Rechteck und Kreis: Der Schnitt beginnt dort, wo die Linie liegt, und geht von da so tief wie eingestellt. Wie weit der Marder
+## weg steht, ist gleich, solange die Linie in Reichweite ist (REICHT). Auch hier wird alles geschnitten, was in der Tiefe liegt.
+## Die Form liegt im Bild, jeder ihrer Punkte ist ein Strahl entlang der Sicht. Zusammen ergeben sie den Schnittkoerper, und den
+## bekommt der Cutter am Ende der Fahrt in einem Stueck.
 
 enum { FREE, SWORD, RECT, CIRCLE }
 const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.07           ## m pro Tick: Schwerthieb, langsam genug, dass man den Strahl fahren sieht
 const LANG := 1.6             ## laenger wird keine Form, im Stand wie im Laufen
+const REICHT := 2.0           ## so weit vor der Schulter darf ein Rechteck oder Kreis liegen
 const DEEP := 3.5             ## weiter wird die Dicke nicht gemessen. Muss ueber der groessten Strahllaenge liegen (Ausruestung.schneidtiefe)
 
 var p: Player
@@ -21,14 +24,16 @@ var mode := FREE
 var drawing := false
 var running := false
 var preview: Array = []       ## [Weltpunkt, geht durch]
-var need := 0.0               ## noetige Strahllaenge an der dicksten Stelle (0 = nichts getroffen)
-var too_far := false          ## der Strahl beruehrt nirgends etwas
+var need := 0.0               ## noetige Tiefe oder Strahllaenge an der dicksten Stelle (0 = nichts getroffen)
+var too_far := false          ## die Form beruehrt nirgends etwas
 var note := ""                ## Meldung fuer die Anzeige, wird dort abgeholt
 var done := 0.0               ## Fortschritt 0..1
 
 var _kamera := Vector3.ZERO
 var _has := false             ## Zeichenebene steht
 var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
+var _ziel: Object             ## was beim Ansetzen unter dem Fadenkreuz lag, null: Luft
+var _grenze := 0.0            ## treibt die Bahn weiter weg als das, bricht die Fahrt ab
 var _treibt := false
 var _v0 := Vector3.ZERO       ## Loot.versatz beim Ansetzen
 var _f := Transform3D.IDENTITY   ## Zeichenebene quer zum Blick, bezogen auf _on
@@ -67,6 +72,11 @@ func cancel() -> void:
 	need = 0.0
 
 
+## Rechteck und Kreis rechnen ab der gezeichneten Linie, Frei und Schwert ab dem Marder.
+func ab_linie() -> bool:
+	return mode == RECT or mode == CIRCLE
+
+
 ## Ein Tick. o, view: Kamera; down: Schneidtaste; roll: Q und E drehen das Rechteck.
 func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 	_tick += 1
@@ -99,17 +109,18 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 		_look()
 
 
-## Die Zeichenebene steht quer zum Blick, am Teil unter dem Fadenkreuz. Ist dort nichts, am Ende des Strahls.
+## Die Zeichenebene steht quer zum Blick, am Teil unter dem Fadenkreuz. Ist dort nichts, am Ende der Reichweite.
 func _find(o: Vector3, view: Basis) -> void:
 	var d := -view.z
 	var ab := maxf(0.4, (p.limbs[1].shoulder() - o).dot(d)) # was zwischen Kamera und Marder schwebt, verdeckt nichts
-	var weit := 0.64 * p.bau.g_arm + p.beam_depth
+	var weit := REICHT if ab_linie() else 0.64 * p.bau.g_arm + p.beam_depth
 	var h := _ray(o + d * ab, d, weit)
 	_on = h.get("collider") as Loot
 	if _on and _on.freeze:
 		_on = null
 	_treibt = _on != null
-	_anker(h.get("collider"))
+	_ziel = h.get("collider")
+	_anker(_ziel)
 	_v0 = _on.versatz if _treibt else Vector3.ZERO
 	var at: Vector3 = h.position if not h.is_empty() else o + d * (ab + weit)
 	_f = _base().affine_inverse() * Transform3D(view.orthonormalized(), at)
@@ -124,7 +135,7 @@ func _find(o: Vector3, view: Basis) -> void:
 
 
 ## Im Orbit haengt die Form auch an einem fahrenden Rumpf (orbit/werkzeug.gd).
-func _anker(_ziel: Object) -> void:
+func _anker(_was: Object) -> void:
 	pass
 
 
@@ -179,7 +190,7 @@ static func _dense(q: PackedVector2Array, gap: float) -> PackedVector2Array:
 
 
 ## Der Schnittkoerper: alle Strahlen durch die Form. In Koordinaten der Zeichenebene (z zum Betrachter) ist das eine Pyramide mit
-## der Spitze im Auge, abgeschnitten bei z0 (Marder) und z1 (Ende des Strahls). Vorschau, Fahrt und Schnitt rechnen alle hiermit.
+## der Spitze im Auge, abgeschnitten bei z0 (vorn) und z1 (hinten). Die eingestellte Tiefe zaehlt ab duese. Vorschau, Fahrt und Schnitt rechnen alle hiermit.
 func _schnittkoerper() -> Dictionary:
 	var x := _base() * _f
 	var inv := x.affine_inverse()
@@ -187,12 +198,71 @@ func _schnittkoerper() -> Dictionary:
 	if auge.z < 0.2: # die Ebene ist hinter die Kamera geraten
 		return {}
 	var s := p.limbs[1].shoulder()
+	if ab_linie():
+		return _ab_linie({"form": x, "auge": auge}, (inv * s).z)
 	var mitte := x * Vector3((_a.x + _b.x) * 0.5, (_a.y + _b.y) * 0.5, 0)
 	var arm := p.reach_to(s, (mitte - s).normalized())
 	var z := (inv * s).z
 	# Der Koerper beginnt an der Schulter, nicht an der Duese: Steht der Marder schraeg vor einer Flaeche, liegt ein Teil der Form
 	# naeher als sein gestreckter Arm. Dort finge der Strahl sonst erst dahinter an und liesse den Kreis offen.
 	return {"form": x, "auge": auge, "z0": minf(z - 0.05, auge.z - 0.15), "z1": minf(z, auge.z - 0.15) - arm - p.beam_depth, "duese": minf(z, auge.z - 0.15) - arm}
+
+
+## Rechteck und Kreis: vorn liegt der Schnitt knapp vor der naechsten Stelle, an der die Linie im Bild etwas beruehrt, hinten so
+## tief wie eingestellt hinter ihrer fernsten Stelle auf dem Teil, an dem gezeichnet wird. So reicht er auch auf einer schraegen
+## Flaeche ringsum tief genug. Was die Linie weiter hinten streift, etwa die Wand hinter einer Kiste, zieht ihn nicht laenger.
+func _ab_linie(k: Dictionary, schulter: float) -> Dictionary:
+	var ring := _ring()
+	var kasten := Rect2(ring[0], Vector2.ZERO)
+	var umfang := 0.0
+	var gross := 0.0
+	for i in ring.size():
+		kasten = kasten.expand(ring[i])
+		umfang += ring[i].distance_to(ring[(i + 1) % ring.size()])
+		gross = maxf(gross, ring[i].distance_to(_a))
+	var orte := []
+	if umfang > 0.05:
+		var zu := ring.duplicate()
+		zu.push_back(ring[0])
+		var dicht := _dense(zu, umfang / 48.0)
+		for i in 12:
+			orte.push_back([dicht[i * (dicht.size() - 1) / 12], true])
+		# auch innen: ragt dort etwas vor, ein Handrad etwa, muss es ganz im Schnittkoerper liegen, sonst haelt es das Stueck fest
+		orte.push_back([kasten.get_center(), false])
+		for i in 4:
+			orte.push_back([kasten.get_center().lerp(ring[i * ring.size() / 4], 0.5), false])
+	var schraeg := gross * 2.5 + 0.1 # steiler als knapp 70 Grad ist es nicht mehr dieselbe Flaeche
+	var von := minf(schulter + 0.25, (k.auge as Vector3).z - 0.15)
+	var bis := minf(schulter - REICHT, -schraeg)
+	var ziel: Object = _ziel if is_instance_valid(_ziel) else null
+	var vorn := 0.0
+	var da := false
+	var auf := PackedFloat32Array() # Tiefen der Linie auf dem Teil
+	for q: Array in orte:
+		var a := _punkt(k, q[0], von)
+		var b := _punkt(k, q[0], bis)
+		var h := _ray(a, (b - a).normalized(), a.distance_to(b))
+		if h.is_empty():
+			continue
+		var z := ((k.form as Transform3D).affine_inverse() * (h.position as Vector3)).z
+		var eigen: bool = ziel == null or h.collider == ziel
+		if not q[1] and not eigen: # schwebt frei in der Form, die Linie beruehrt es nicht
+			continue
+		vorn = maxf(vorn, z) if da else z
+		da = true
+		if q[1] and eigen:
+			auf.push_back(z)
+	var um := 0.0 if ziel else vorn # in der Luft angesetzt: dann zaehlt das Naechste, das die Linie beruehrt
+	var tief := INF
+	for z in auf:
+		if absf(z - um) < schraeg:
+			tief = minf(tief, z)
+	if tief == INF:
+		tief = um
+	k["z0"] = minf(vorn + 0.1, (k.auge as Vector3).z - 0.15)
+	k["duese"] = minf(tief, k.z0 - 0.05)
+	k["z1"] = k.duese - p.beam_depth
+	return k
 
 
 ## Punkt v der Form in der Tiefe z, Welt
@@ -301,9 +371,9 @@ func _release() -> void:
 		_spent = false
 		return
 	if too_far:
-		note = "Der Strahl berührt nichts: näher heran oder länger stellen"
+		note = "In Reichweite ist dort nichts: näher heran" if ab_linie() else "Der Strahl berührt nichts: näher heran oder länger stellen"
 	elif need > p.beam_depth + 0.01 and need < DEEP:
-		note = ("Geht nicht durch: Strahl von %.1f m nötig" % (ceilf(need * 10.0) / 10.0)).replace(".", ",")
+		note = ("Geht nicht durch: %s von %.1f m nötig" % ["Tiefe" if ab_linie() else "Strahl", ceilf(need * 10.0) / 10.0]).replace(".", ",")
 	if mode == SWORD: # schnell, aber ungenau
 		_b = _a + (_b - _a).rotated(randfn(0.0, 0.025)) * randf_range(1.0, 1.06)
 	_path = _dense(outline(), SLASH if mode == SWORD else STEP)
@@ -311,12 +381,14 @@ func _release() -> void:
 	_ende.clear()
 	_flaeche.clear()
 	_wer.clear()
+	_grenze = p.beam_depth + 3.0
 	for v in _path:
 		var von := _punkt(_koerper, v, _koerper.z0)
 		var ende := _punkt(_koerper, v, _koerper.z1)
 		var h := _ray(von, (ende - von).normalized(), von.distance_to(ende))
 		_von.push_back(von)
 		_ende.push_back(ende)
+		_grenze = maxf(_grenze, ende.distance_to(p.limbs[1].shoulder()) + 1.5)
 		_flaeche.push_back(h.position if not h.is_empty() else ende)
 		_wer.push_back(h.get("collider"))
 	cutter.mitlaufen(_kamera)
@@ -331,7 +403,7 @@ func _release() -> void:
 func _run() -> void:
 	var i := maxi(_k, 0)
 	var x := _wohin(_wer[i])
-	if p.tension < 0.4 or (x * _ende[i]).distance_to(p.limbs[1].shoulder()) > p.beam_depth + 3.0:
+	if p.tension < 0.4 or (x * _ende[i]).distance_to(p.limbs[1].shoulder()) > _grenze:
 		_end(true)
 		return
 	p.cutting = true

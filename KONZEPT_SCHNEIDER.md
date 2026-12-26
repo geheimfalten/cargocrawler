@@ -6,6 +6,8 @@ Stand: 26.12.2026. Gebaut, aber im Spiel noch nicht bestätigt: fester Strahl, A
 
 **Der Strahl ist genau so lang wie eingestellt und zerschneidet alles, was er berührt, dort, wo er es berührt.** Er macht keinen Unterschied, ob er etwas trifft oder nicht (vom Autor entschieden, 26.12.2026). Umschließt eine Linie ein Stück und der Strahl reicht hindurch, ist es ab.
 
+**Bei Rechteck und Kreis beginnt der Schnitt an der gezeichneten Linie** und geht von dort so tief wie eingestellt (Idee des Autors, 26.12.2026). Wie weit der Marder weg steht, spielt bis 2 m keine Rolle. Freischnitt und Schwert bleiben beim Strahl ab dem Marder.
+
 Bekannt bleibt:
 - Alles ist schneidbar, in jedem Winkel. Nichts ist verboten, jeder Schnitt hat Folgen.
 - Rechte Maustaste schneidet, das Mausrad stellt die Tiefe, 1 bis 4 wählen die Form, Q und E drehen das Rechteck.
@@ -25,10 +27,10 @@ Jede Linie wird zu einem Körper im Raum. Er entsteht aus vier Angaben:
 |---|---|
 | **Linie** | was du auf dem Bildschirm ziehst |
 | **Blickpunkt** | die Kamera. Der Körper verläuft genau entlang deiner Sicht, auch schräg und von hinten |
-| **Vorderseite** | kurz vor dem Marder. Was zwischen ihm und der Kamera schwebt, bleibt heil |
-| **Rückseite** | das Ende des Strahls: Marder plus eingestellte Strahllänge |
+| **Vorderseite** | Rechteck und Kreis: 10 cm vor der nächsten Stelle, die die Linie berührt. Schwert: kurz vor dem Marder. Was davor schwebt, bleibt heil |
+| **Rückseite** | Rechteck und Kreis: Linie plus eingestellte Tiefe. Schwert: Marder plus eingestellte Strahllänge |
 
-Die Strahllänge ist für die ganze Form gleich und hängt nicht davon ab, was im Weg ist. Wer weiter weg steht, braucht einen längeren Strahl. Was hinter dem Ziel liegt und erreicht wird, wird mitgeschnitten.
+Tiefe und Strahllänge gelten für die ganze Form. Beim Schwert braucht einen längeren Strahl, wer weiter weg steht. Was hinter dem Ziel liegt und erreicht wird, wird mitgeschnitten.
 
 ### Zwei Arten zu schneiden
 
@@ -146,6 +148,6 @@ Jeder Schritt ist für sich spielbar und ein eigener Commit.
 
 ## Entscheidet der Autor
 
-1. **Tiefe:** entschieden, siehe oben. Der Strahl selbst ist die Schnitttiefe.
+1. **Tiefe:** entschieden, siehe oben. Frei und Schwert: der Strahl selbst. Rechteck und Kreis: ab der Linie.
 2. **Freischnitt schließen:** Soll Loslassen nahe der Startmarke den Ring schließen? Vorschlag: ja, auf 8 cm.
 3. **Kreis kleiner:** Radius 0,8 statt 1,6 m? Vorschlag: ja, größere Kreise reichen ohnehin über den Arm hinaus.
