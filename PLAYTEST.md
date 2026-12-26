@@ -33,7 +33,7 @@ Danach springen alle über drei Inseln durchs Freie. Ein harter Stoß kostet 2 S
 
 ### 2 Schneidprüfstand
 
-Dreh dich im Hangar um. An der Rückwand stehen sechs Stationen, die Zahl auf dem Schild ist die Taste. Geh sie von links nach rechts durch:
+Dreh dich im Hangar um. An der Rückwand stehen sechs Stationen, die Zahl auf dem Schild ist die Taste. Geh sie von rechts nach links durch, die 1 ist ganz rechts:
 
 - **1 Frei:** die vier Halter an den Ecken durchtrennen
 - **2 Schwert:** die Stange in einem Hieb teilen

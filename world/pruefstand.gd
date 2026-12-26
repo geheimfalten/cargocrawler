@@ -93,7 +93,7 @@ func _physics_process(_dt: float) -> void:
 			l.set_meta("sold", true)
 	if not _begruesst and tool.p.com.distance_to(VORN + Vector3(-1.0, 0, 0)) < 5.5:
 		_begruesst = true
-		tool.note = "Schneidprüfstand: sechs Stationen von links nach rechts, die Zahl ist die Taste"
+		tool.note = "Schneidprüfstand: sechs Stationen von rechts nach links, die Zahl ist die Taste"
 	for z: Array in _ziele:
 		if z[3] or not _geschafft(z[0], z[1]):
 			continue
