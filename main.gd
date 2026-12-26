@@ -752,7 +752,7 @@ func _net() -> void:
 				l.set_meta("behalten", true)
 				hud.say(l.title + " bleibt für dein Schiff")
 				if hud.done.size() == Hud.NEEDS.size():
-					hud.say("Alle Teile da. F2 bringt dich zu deinem Schiff, dort setzt du sie ein.", 8.0)
+					hud.say("Alle Teile da. Dein Schiff schwebt nahe der Anselm Frey: hineinfliegen, B drücken und sie einsetzen.", 8.0)
 		elif not l.has_meta("sold"):
 			l.set_meta("sold", true)
 			hud.credits += netzpreis(l)
