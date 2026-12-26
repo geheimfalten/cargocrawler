@@ -524,6 +524,8 @@ func _find_way() -> void:
 				best_s = s
 				best = q
 				durch = open_ >= 0.98
+	if durch and gang.an and not bau.marder and _sweep(here, best * look * 1.7, bau.schlupf) > 0.98:
+		gang.loch = 0.5 # geht dahinter wirklich weiter, nicht nur schraeg an einer Wand entlang
 	steer = steer.lerp(best, 0.45).normalized() if steer != Vector3.ZERO else best
 
 
@@ -577,7 +579,7 @@ func _set_goal(_dt: float) -> void:
 			goal -= near_n * minf(0.0, goal.dot(near_n))
 	elif brake or cutting:
 		goal = Vector3.ZERO
-		if brake and not cutting and not bau.marder and held == null and planted() < 2 and vel.length() < 1.3 and near_d < 1.6 and near_d > CLEAR * hoch * 0.7:
+		if brake and not cutting and (gang.an or not bau.marder) and held == null and planted() < 2 and vel.length() < 1.3 and near_d < 1.6 and near_d > CLEAR * hoch * 0.7:
 			goal = -near_n * 0.6 # Festhalten heisst anfassen: kurze Beine muessen dafuer erst hin
 	elif vel.length() < 1.3 and near_d < (1.0 if bau.marder else 0.8):
 		goal = Vector3.ZERO # sich festhalten
@@ -595,7 +597,7 @@ func _set_goal(_dt: float) -> void:
 		var into := -goal.dot(threat_n)
 		if into > ok and (has_wish() or into > 4.0):
 			goal += threat_n * (into - ok)
-		if vn > 1.4 and threat_d / vn < 0.75 and narrow < 0.5:
+		if vn > 1.4 and threat_d / vn < 0.75 and narrow < 0.5 and not (gang.an and gang.loch > 0.0 and not bau.marder):
 			land = 1.0
 	landing = move_toward(landing, land, _dt * (9.0 if land > landing else 3.0))
 
@@ -639,7 +641,7 @@ func _limbs(dt: float) -> void:
 				if l.cool <= 0.0 and tension > 0.45 and (tick + l.id) % 2 == 0:
 					if not _try_shove(l):
 						var urgent := threat_d < 1.2 and vel.dot(threat_n) < -0.8
-						if urgent or swinging < 2:
+						if urgent or swinging < (3 if gang.an and gang.fuehrt() else 2):
 							if _find_hold(l):
 								swinging += 1
 			SWING:
@@ -805,6 +807,7 @@ func _find_hold(l: Limb) -> bool:
 	l.local = l.on.global_transform.affine_inverse() * l.target
 	l.from_rel = l.foot - l.shoulder()
 	if gang.an:
+		gang.hebt(l)
 		gang.tritt(l)
 	return true
 
@@ -851,7 +854,7 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	var trav := goal.normalized() if goal.length() > 0.2 else Vector3.ZERO
 	var done := len_ > l.reach * 1.0
 	if has_wish():
-		done = done or (len_ > l.reach * (float(gang.w.kleben) if gang.an and gang.frei() > 0.5 else 0.88) and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
+		done = done or (len_ > l.reach * (gang.kleben(l) if gang.an and gang.frei() > 0.5 else 0.88) and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
 	elif len_ < 0.12 * l.g:
 		done = true
 	if done:
@@ -860,6 +863,7 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 		l.cool = 0.02
 		if gang.an and r.dot(trav) > 0.0:
 			l.schleif = gang.schleifen()
+			l.schleif = maxf(0.0, l.schleif + gang.im_schritt(l, l.schleif))
 		return
 	var nn := l.normal
 	var v_rel := vel

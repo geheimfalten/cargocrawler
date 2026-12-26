@@ -215,7 +215,7 @@ func _process(dt: float) -> void:
 		str = p.gang.streck
 		var hb := h.basis.orthonormalized()
 		_h_weg = (hb.z * str * 0.07 + hb.x * p.gang.wiege * 0.05 + hb.y * minf(str, 0.0) * -0.03) * p.bau.abstand
-		h.basis = h.basis * Basis(Vector3.RIGHT, str * 0.2) * Basis(Vector3.BACK, p.gang.wiege * -0.1)
+		h.basis = h.basis * Basis(Vector3.RIGHT, str * 0.11) * Basis(Vector3.BACK, p.gang.wiege * -0.1)
 	_h_dreh = h.basis
 	var lang := 1.0 # Taille: so viel laenger als in Ruhe
 	_m.chest.global_transform = c

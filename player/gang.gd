@@ -4,6 +4,7 @@ extends RefCounted
 ## - der Koerper haelt eine Hoehe, aus der die Pfoten wirklich auf dem Boden stehen,
 ## - gestreckte Beine schleifen nach und werden flach vorgezogen,
 ## - Schub und Drehung bauen sich auf, statt sofort voll da zu sein,
+## - die Beine folgen einem Takt (kreuzweise, in Spruengen, taenzelnd), der sich an den Schritten selbst ausrichtet,
 ## - Tritte, die er nicht sieht, machen ihn in schwierigen Manoevern unsicher.
 ## Vor Gefahr, in der Enge und beim Festhalten tritt alles zurueck. `-- ohnegang` schaltet es ab.
 
@@ -17,6 +18,19 @@ const WERTE := {
 	"schneckenkatze": {"hoehe": 0.79, "schleif": 0.05, "kleben": 0.97, "schwung": Vector2(0.27, 0.19), "hub": 0.055, "ducken": 0.07, "aufbau": 0.24, "wucht": 1.05, "traege": 0.85, "nerv": 0.6, "ruecken": 0.5, "huefte": 1.0},
 }
 
+## Platz jedes Beins im Takt: vorn links, vorn rechts, hinten links, hinten rechts. Langsam und schnell.
+const TAKT := {
+	"anzug": [[0.0, 0.5, 0.56, 0.06], [0.0, 0.07, 0.5, 0.54]],             # ruhiger Kreuzgang, Mardersprung
+	"jung": [[0.0, 0.5, 0.5, 0.0], [0.0, 0.03, 0.45, 0.45]],               # federnder Trab, Huepfer
+	"schneckenkatze": [[0.0, 0.5, 0.66, 0.16], [0.0, 0.5, 0.62, 0.12]],    # Schritt-Schritt-Pause, auch schnell
+}
+const WARTEN := 0.08              ## s: hoechstens so viel frueher oder spaeter loest sich ein Bein, damit der Takt stimmt
+var im_takt := true
+var takt := 0.0                   ## 0..1, laeuft mit den Schritten
+var periode := 0.6                ## s fuer eine ganze Schrittfolge, gemessen
+var _plan: Array = TAKT.anzug
+var _schnell := false
+var _hob := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var p: Player
 var an := false
 var w: Dictionary = WERTE.anzug
@@ -26,6 +40,8 @@ var blick := Vector3.ZERO         ## die Pfote, der er gerade nicht traut
 var streck := 0.0                 ## Ruecken: 1 gestreckt, -1 gerundet
 var wiege := 0.0                  ## Huefte: -1 links, 1 rechts
 var _duck := 0.0
+var loch := 0.0                   ## s: eben hat er eine Oeffnung gefunden, der Rand daneben ist kein Landeplatz
+var _stockt := 0.0
 var _eng := 0.0                   ## vor ihm wird es eng: schon vor dem Loch zaehlt nur noch das Durchkommen
 var _richtung := Vector3.ZERO
 var _bekannt: Array[Vector3] = [] ## Stellen, die er gesehen hat, bezogen auf _worauf
@@ -40,6 +56,8 @@ func _init(player: Player) -> void:
 func waehlen(id: String) -> void:
 	an = p.v1 and WERTE.has(id) and not OS.get_cmdline_user_args().has("ohnegang")
 	w = WERTE.get(id, WERTE.anzug)
+	_plan = TAKT.get(id, TAKT.anzug)
+	im_takt = not OS.get_cmdline_user_args().has("ohnetakt")
 	schub = 1.0
 	unsicher = 0.0
 	streck = 0.0
@@ -76,11 +94,16 @@ func schritt(dt: float) -> void:
 		return
 	unsicher = maxf(0.0, unsicher - dt * 0.9)
 	_eng = maxf(0.0, _eng - dt * 1.6)
-	if p.tick % 3 == 1 and p.has_wish():
+	loch = maxf(0.0, loch - dt)
+	# Er will weiter und kommt nicht voran: alles Schoene weglassen, bis es wieder laeuft
+	_stockt = _stockt + dt if p.has_wish() and p.vel.length() < 0.3 * p.goal.length() else 0.0
+	if _stockt > 0.35:
+		_eng = 2.4
+	if p.bau.marder and p.tick % 3 == 1 and p.has_wish(): # die Kleinen zielen selbst auf Loecher (_find_way)
 		var dick := minf(0.36 * p.bau.dicke, hoehe() * 0.75)
 		var weit := p.wish.normalized() * (0.9 * p.bau.gross + p.vel.length() * 0.25)
 		if p._sweep(p.chest.global_position, weit, dick) < 1.0:
-			_eng = 1.3
+			_eng = 2.4 # haelt an, bis auch das Becken durch ist
 	# Anspannen, dann abdruecken: nur beim Anlaufen und bei einer deutlich neuen Richtung
 	if p.has_wish():
 		var r := p.wish.normalized()
@@ -97,7 +120,44 @@ func schritt(dt: float) -> void:
 		_duck -= dt
 	else:
 		schub = move_toward(schub, 1.0, dt / float(w.aufbau))
+	takt = fposmod(takt + dt / periode, 1.0)
+	var v := p.vel.length() / p.bau.tempo
+	_schnell = v > (4.6 if _schnell else 5.4)
 	_koerper(dt)
+
+
+## Gibt gerade der Takt die Folge vor? Sonst entscheidet jedes Bein fuer sich.
+func fuehrt() -> bool:
+	return im_takt and unsicher <= 0.5 and p.held == null and p.has_wish() and frei() > 0.5 and not dringend()
+
+
+## Das Bein will los. So viel laenger (plus) oder kuerzer (minus) soll es noch schleifen, damit es zu seinem Platz im Takt abhebt.
+func im_schritt(l: Player.Limb, schleift: float) -> float:
+	if schleift <= 0.0 or not fuehrt():
+		return 0.0
+	var platz: float = _plan[1 if _schnell else 0][l.id]
+	var zu_spaet := fposmod(takt + schleift / periode - platz + 0.5, 1.0) - 0.5
+	return clampf(-zu_spaet * periode, -WARTEN, WARTEN)
+
+
+## So weit streckt sich das Bein, bevor es loslaesst. Ist es im Takt spaet dran, laesst es frueher los.
+func kleben(l: Player.Limb) -> float:
+	var weit: float = w.kleben
+	if not fuehrt():
+		return weit
+	var platz: float = _plan[1 if _schnell else 0][l.id]
+	var zu_spaet := fposmod(takt - platz + 0.5, 1.0) - 0.5
+	return weit - clampf(zu_spaet * 1.2, 0.0, 0.16) if zu_spaet < 0.4 else weit
+
+
+## Das Bein hebt ab: Dauer der Schrittfolge messen und den Takt ein Stueck zu den Beinen hin ruecken
+func hebt(l: Player.Limb) -> void:
+	var her := p.time - _hob[l.id]
+	_hob[l.id] = p.time
+	if her > 0.25 and her < 1.2:
+		periode = lerpf(periode, her, 0.2)
+	var platz: float = _plan[1 if _schnell else 0][l.id]
+	takt = fposmod(takt - (fposmod(takt - platz + 0.5, 1.0) - 0.5) * 0.12, 1.0)
 
 
 ## So kraeftig druecken die Beine: erst wenig, nach dem Ducken ueber das Uebliche hinaus, bis das Tempo stimmt
@@ -153,7 +213,7 @@ func tritt(l: Player.Limb) -> void:
 		return
 	unsicher = minf(1.0, unsicher + 0.4 * minf(schwer, 1.0) * float(w.nerv))
 	blick = l.target
-	if unsicher > 0.4 and int(p.stats.plants) % 2 == 0 and frei() > 0.5 and not dringend() and p.planted() > 0:
+	if unsicher > 0.4 and (p.tick * 7 + l.id * 3) % 5 < 2 and frei() > 0.5 and not dringend() and p.planted() > 0:
 		l.tastet = 1
 
 
@@ -190,6 +250,8 @@ func _koerper(dt: float) -> void:
 			hinten += z * 0.5
 	var tempo := smoothstep(0.6, 2.5, p.vel.length())
 	var ziel := clampf((hinten - vorn - p.bau.abstand * 1.15) / (0.7 * p.limbs[0].reach), -1.0, 1.0) * tempo
+	if p.near_h > hoehe() * 1.8 or p.near_n == Vector3.ZERO: # im Flug nur sanft lang
+		ziel *= 0.4
 	if _duck > 0.0:
 		ziel = -0.8
 	streck = lerpf(streck, ziel * float(w.ruecken), 1.0 - exp(-14.0 * dt))
