@@ -173,8 +173,15 @@ func _process(dt: float) -> void:
 	var gross: float = haupt.jetzt / deg_to_rad(20.0)
 	schein.global_basis = _nach(welt * p)
 	schein.light_color = (alt.schein as Color).lerp(neu.schein, x)
-	schein.light_energy = (0.05 + 0.5 * voll) * minf(gross, 1.4)
+	# Er wirft keinen Schatten: in geschlossenen Raeumen des Wracks bleibt er aus, in offenen ist er schwach
+	schein.visible = feld.sight.lit
+	schein.light_energy = (0.05 + 0.5 * voll) * minf(gross, 1.4) * (1.0 if feld.sight.where == "" else 0.2)
 	env.ambient_light_energy = 0.07 + 0.1 * licht
+	var zeigen: bool = feld.sight.out # aus einem Raum ohne Sicht nach draussen ist nichts davon zu sehen
+	if visible != zeigen:
+		visible = zeigen
+	if not zeigen:
+		return
 	for i in _saetze.size():
 		for q: Dictionary in _saetze[i].dinge:
 			var r: float = FERN * sin(q.jetzt)

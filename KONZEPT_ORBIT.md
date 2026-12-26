@@ -138,11 +138,11 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | Frostmond | Containerträger |
 | Hohlmond | Prüfschiff |
 
-Aus den Orten führt F4 zurück in den Orbit, im eigenen Schiff auch das Brückenpult.
+Aus den Orten führt F4 zurück in den Orbit, im eigenen Schiff auch das Brückenpult. `orbit/ausgang.gd` ersetzt F4: Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit. Gebaut und einzeln geprüft, in `main.gd` noch nicht angeschlossen.
 
 **Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei und liegt nicht mehr im Dock. B führt hinein. Vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
 
-**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht. Ohne eigenes Schiff gilt dafür das, in dem man zuletzt war, am Anfang das Startschiff.
+**Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte im Wrack und in den großen Schiffen, an den kleinen Schiffen auf den Ringen noch nicht. Ohne eigenes Schiff gilt dafür das, in dem man zuletzt war, am Anfang das Startschiff.
 
 ## Technische Umsetzung
 

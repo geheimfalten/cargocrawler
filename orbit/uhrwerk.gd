@@ -220,6 +220,7 @@ func _besuch(bei: Schiff) -> void:
 				s.gier = s.w
 				s.lage = _lage(s)
 				s.v = bei.v
+				_paare_zahl = -1
 				s.schub_v = Vector3.ZERO
 				s.r_v = 0.0
 				best = s
@@ -332,50 +333,71 @@ func _nach(s: Schiff, dt: float) -> void:
 	s.schub_v += (hin + s.ziel.v - s.v).limit_length(1.0) * 0.35 * dt
 
 
-func _treffen(dt: float) -> void:
+## Paare, die sich in der naechsten halben Sekunde beruehren koennten. Nur die werden jeden Tick genau geprueft.
+var _paare: Array = []
+var _paare_zahl := -1
+var _paare_seit := 0
+
+
+func _paare_suchen() -> void:
+	_paare.clear()
+	_paare_zahl = schiffe.size()
+	_paare_seit = 0
 	for i in schiffe.size():
+		var a := schiffe[i]
 		for j in range(i + 1, schiffe.size()):
-			var a := schiffe[i]
 			var b := schiffe[j]
 			if a.fest and b.fest:
 				continue
-			var d := b.lage.origin - a.lage.origin
-			var nah := a.halb.length() + b.halb.length() + ABSTAND
-			if d.length_squared() > nah * nah:
-				continue
-			var q := luecke(a, b)
-			var g: float = q[0]
-			var n: Vector3 = q[1]
-			var ga := 0.0 if a.fest else 1.0 if b.fest else b.masse / (a.masse + b.masse)
-			var tempo := (a.v - b.v).dot(n)
-			if g < 0.0 and tempo < 0.02 and not _gesperrt(a, b): # nur aneinander entlanggestreift
-				_sperre[_paar(a, b)] = zeit + 20.0
-				if a.ziel == b or a.halten == 0.0:
-					a.ziel = null
-				if b.ziel == a or b.halten == 0.0:
-					b.ziel = null
-			if g < -0.03: # Drehen kann Ecken ineinanderschieben: weich herausgleiten
-				var raus := n * minf(-g * 2.0, 1.2) * dt
-				a.schub -= raus * ga
-				b.schub += raus * (1.0 - ga)
-			if _gesperrt(a, b) or a.fest or b.fest: # auseinandergleiten, die Mitte wird immer umfahren
-				if g < ABSTAND:
-					var weg := clampf((ABSTAND - g) * 0.12, 0.0, 0.5) + tempo
-					if weg > 0.0:
-						var schieb := n * minf(weg * 1.5, 1.2) * dt
-						if g < 0.25: # hier wird es eng: sofort loesen
-							schieb = n * maxf(tempo + 0.2, 0.0)
-						a.schub_v -= schieb * ga
-						b.schub_v += schieb * (1.0 - ga)
-				continue
-			if g > 0.0:
-				# Ohne Kurs weichen sie einander ein wenig aus, zu wenig, um jeden Rempler zu vermeiden
-				if g < 7.0 and tempo > 0.05 and not (a.ziel == b and a.halten == 0.0) and not (b.ziel == a and b.halten == 0.0):
-					var weich := n * minf(tempo * tempo / (2.0 * maxf(g, 0.5)), AUSWEICHEN) * dt
-					a.schub_v -= weich * ga
-					b.schub_v += weich * (1.0 - ga)
-				continue
-			_stoss(a, b, n, tempo, ga)
+			var nah := a.halb.length() + b.halb.length() + ABSTAND + 6.0
+			if a.lage.origin.distance_squared_to(b.lage.origin) < nah * nah:
+				_paare.push_back([a, b])
+
+
+func _treffen(dt: float) -> void:
+	_paare_seit += 1
+	if _paare_zahl != schiffe.size() or _paare_seit > 30:
+		_paare_suchen()
+	for paar: Array in _paare:
+		var a: Schiff = paar[0]
+		var b: Schiff = paar[1]
+		var d := b.lage.origin - a.lage.origin
+		var nah := a.halb.length() + b.halb.length() + ABSTAND
+		if d.length_squared() > nah * nah:
+			continue
+		var q := luecke(a, b)
+		var g: float = q[0]
+		var n: Vector3 = q[1]
+		var ga := 0.0 if a.fest else 1.0 if b.fest else b.masse / (a.masse + b.masse)
+		var tempo := (a.v - b.v).dot(n)
+		if g < 0.0 and tempo < 0.02 and not _gesperrt(a, b): # nur aneinander entlanggestreift
+			_sperre[_paar(a, b)] = zeit + 20.0
+			if a.ziel == b or a.halten == 0.0:
+				a.ziel = null
+			if b.ziel == a or b.halten == 0.0:
+				b.ziel = null
+		if g < -0.03: # Drehen kann Ecken ineinanderschieben: weich herausgleiten
+			var raus := n * minf(-g * 2.0, 1.2) * dt
+			a.schub -= raus * ga
+			b.schub += raus * (1.0 - ga)
+		if _gesperrt(a, b) or a.fest or b.fest: # auseinandergleiten, die Mitte wird immer umfahren
+			if g < ABSTAND:
+				var weg := clampf((ABSTAND - g) * 0.12, 0.0, 0.5) + tempo
+				if weg > 0.0:
+					var schieb := n * minf(weg * 1.5, 1.2) * dt
+					if g < 0.25: # hier wird es eng: sofort loesen
+						schieb = n * maxf(tempo + 0.2, 0.0)
+					a.schub_v -= schieb * ga
+					b.schub_v += schieb * (1.0 - ga)
+			continue
+		if g > 0.0:
+			# Ohne Kurs weichen sie einander ein wenig aus, zu wenig, um jeden Rempler zu vermeiden
+			if g < 7.0 and tempo > 0.05 and not (a.ziel == b and a.halten == 0.0) and not (b.ziel == a and b.halten == 0.0):
+				var weich := n * minf(tempo * tempo / (2.0 * maxf(g, 0.5)), AUSWEICHEN) * dt
+				a.schub_v -= weich * ga
+				b.schub_v += weich * (1.0 - ga)
+			continue
+		_stoss(a, b, n, tempo, ga)
 
 
 func _stoss(a: Schiff, b: Schiff, n: Vector3, tempo: float, ga: float) -> void:
@@ -440,8 +462,16 @@ static func _stelle(a: Schiff, b: Schiff) -> Vector3:
 	return p
 
 
+var _regie_seit := 0
+
+
 ## Sorgt fuer Gelegenheiten und dafuer, dass das Feld nie einschlaeft.
 func _regie(dt: float, bei: Schiff) -> void:
+	_regie_seit += 1
+	if _regie_seit < 6:
+		return
+	dt *= _regie_seit
+	_regie_seit = 0
 	if bei:
 		var da := false
 		for s in schiffe:

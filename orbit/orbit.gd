@@ -261,6 +261,11 @@ func operate() -> void:
 	super()
 
 
+## Nur das Wrack merkt sich Beute und Schnitte wie die Orte in main.tscn, die Schiffe auf den Ringen fuehren feld.gd fort.
+func _beute_zaehlt() -> bool:
+	return level.anselm != null or ort == "wrack"
+
+
 func wechseln(ziel: String) -> void:
 	if ziel == "orbit" or ziel == _davor and ziel == "wrack": # F4: hier ist man schon draussen
 		hud.say("Du bist schon im Orbit. Flieg hinaus, oder nimm mit M ein Ziel in die Karte", 4.0)

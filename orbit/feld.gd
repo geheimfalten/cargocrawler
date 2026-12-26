@@ -180,6 +180,7 @@ func _wrack_bauen() -> void:
 				n.free()
 		elif n is MultiMeshInstance3D and n.has_meta("draussen"):
 			_guertel.push_back(n)
+			n.multimesh.mesh = _grob(n.multimesh.mesh)
 	if nach_wrack.is_valid():
 		nach_wrack.call()
 
@@ -634,7 +635,7 @@ func _licht() -> void:
 	for v in Uhrwerk.RINGE.size(): # Splitter ziehen mit ihrem Ring: so sieht man die Stroemung
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = load("res://assets/meshes/splitter_%d.res" % (v + 1))
+		mm.mesh = _grob(load("res://assets/meshes/splitter_%d.res" % (v + 1)))
 		mm.instance_count = 110
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
@@ -646,6 +647,43 @@ func _licht() -> void:
 			sight.add(mi, "")
 		_splitter.push_back(mi)
 		_splitter_setzen(v)
+
+
+static var _grobe := {}
+
+
+## Grobe Fassung eines Brockens fuer die vielen kleinen und fernen: gleiche Form, rund ein Viertel der Dreiecke. MultiMesh waehlt
+## selbst keine groebere Stufe, solange die Kamera mitten im Feld ist.
+static func _grob(m: Mesh) -> Mesh:
+	if _grobe.has(m):
+		return _grobe[m]
+	var a := m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var farbe: Variant = a[Mesh.ARRAY_COLOR]
+	var ix: Variant = a[Mesh.ARRAY_INDEX]
+	var g := m.get_aabb().get_longest_axis_size() / 4.5
+	var summe := {}
+	for p in v:
+		var k := Vector3i((p / g).round())
+		var q: Vector4 = summe.get(k, Vector4.ZERO)
+		summe[k] = q + Vector4(p.x, p.y, p.z, 1.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = ix.size() if ix else v.size()
+	for i in range(0, n, 3):
+		var e := [0, 1, 2].map(func(j: int) -> int: return ix[i + j] if ix else i + j)
+		var k := e.map(func(j: int) -> Vector3i: return Vector3i((v[j] / g).round()))
+		if k[0] == k[1] or k[1] == k[2] or k[0] == k[2]:
+			continue
+		var p := k.map(func(z: Vector3i) -> Vector3: return Vector3(summe[z].x, summe[z].y, summe[z].z) / summe[z].w)
+		var no := ((p[2] - p[0]) as Vector3).cross(p[1] - p[0]).normalized()
+		for j in 3:
+			st.set_normal(no)
+			if farbe:
+				st.set_color(farbe[e[j]])
+			st.add_vertex(p[j])
+	_grobe[m] = st.commit()
+	return _grobe[m]
 
 
 func _splitter_setzen(v: int) -> void:
@@ -661,13 +699,15 @@ func _physics_process(dt: float) -> void:
 	Forces.clock += dt
 	if anlage:
 		anlage.schritt(dt)
+	_nahe = koerper.filter(func(r: Node3D) -> bool: return r.nah and r != anselm)
 	for l in Loot.all:
 		if l.freeze:
 			continue
-		if anselm and Anselm.bereich(l.global_position):
-			if l.sleeping and (_tick + l.get_index()) % 30 != 0:
-				continue
-			var a := Forces.accel_at(l.global_position)
+		if anselm and l.sleeping and (_tick + l.get_index()) % 30 != 0:
+			continue
+		var ort_: Vector3 = l.global_position
+		if anselm and Anselm.bereich(ort_):
+			var a := Forces.accel_at(ort_)
 			if a.length_squared() > 0.01:
 				l.apply_central_force(a * l.mass)
 			if l.vent.length_squared() > 1.0:
@@ -688,7 +728,12 @@ func _physics_process(dt: float) -> void:
 		l.apply_central_force((zug if zug != Vector3.ZERO else _treibt(l)) * l.mass)
 
 
+var _nahe: Array = []           ## Ruempfe mit echten Teilen, je Tick einmal gesucht
+
+
 func _schwere(p: Vector3) -> Vector3:
+	if anselm:
+		return Vector3.ZERO
 	for r in koerper:
 		if r.mond.size() and r.nah:
 			return Monde.zug(r.mond, p - r.global_position)
@@ -698,8 +743,8 @@ func _schwere(p: Vector3) -> Vector3:
 ## In einem Schiff faehrt Loses mit, draussen nimmt es die Stroemung mit.
 func _treibt(l: Loot) -> Vector3:
 	var p := l.global_position
-	for r in koerper:
-		if r.nah and r.global_position.distance_squared_to(p) < 500.0:
+	for r in _nahe:
+		if r.global_position.distance_squared_to(p) < 500.0:
 			if r.drin(p):
 				return r.mitnahme(p)
 			if r.luecke(p) < 2.0:
@@ -712,6 +757,8 @@ func _treibt(l: Loot) -> Vector3:
 func _process(dt: float) -> void:
 	if anselm:
 		super(dt)
+		if not sight.out:
+			return
 		for n: Node3D in _guertel: # steht still am Himmel, waehrend die Anselm sich darunter dreht
 			n.transform = Transform3D(uhr.welt.basis, uhr.welt.origin) * Transform3D.IDENTITY.scaled(Vector3.ONE * 2.0)
 	for v in _splitter.size():
