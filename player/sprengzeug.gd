@@ -6,6 +6,7 @@ extends Node3D
 
 const MEISTE := 6             ## so viele Ladungen und Minen haften gleichzeitig
 const RING := 0.35            ## m, Radius der Schnittladung
+const VOR := 0.6              ## m: so weit darf vorstehen, was der Ring neben seiner Flaeche noch mitnimmt
 const SPLITTER := 32
 const WEIT := 6.0             ## m, so weit fliegen die Splitter der Mine
 const BOLZEN := 40.0          ## m/s
@@ -169,7 +170,7 @@ func _knall(q: Dictionary) -> void:
 	else:
 		for i in 28:
 			ring.push_back(Vector2.from_angle(TAU * i / 28.0) * RING)
-	_ausstanzen(x, ring, linien, 0.4 if q.mine else q.tief, n * 2.2 if q.mine else -n * 1.4, 0.55 if q.mine else 0.3)
+	_ausstanzen(x, ring, linien, 0.4 if q.mine else q.tief, n * 2.2 if q.mine else -n * 1.4, 0.55 if q.mine else 0.3, _vorn(x, ring, q.an))
 	if q.mine:
 		_splittern(x.origin + n * 0.06, n)
 	_druck(x.origin + n * 0.05, 4.0 if q.mine else 2.5, 4.0 if q.mine else 2.5)
@@ -177,19 +178,36 @@ func _knall(q: Dictionary) -> void:
 	Feuer.bei(tool.cutter.level).zuenden(x.origin, 1.0)
 
 
+## So weit vor der Flaeche muss der Schnitt beginnen: vor allem, was unter der Linie liegt, auch wenn es weiter vorsteht als das
+## Teil, an dem die Ladung haftet. Innen zaehlt nur dieses Teil selbst, was dort frei schwebt, beruehrt die Linie nicht.
+func _vorn(x: Transform3D, ring: PackedVector2Array, an: Variant) -> float:
+	var weit := 0.0
+	var orte := [[Vector2.ZERO, false]]
+	for i in ring.size():
+		orte.push_back([ring[i], true])
+		orte.push_back([ring[i] * 0.5, false])
+	for q: Array in orte:
+		var v: Vector2 = q[0]
+		var h := tool._ray(x * Vector3(v.x, v.y, VOR), -x.basis.z, VOR)
+		if h.size() and (q[1] or is_instance_valid(an) and h.collider == an):
+			weit = maxf(weit, (x.affine_inverse() * (h.position as Vector3)).z)
+	return weit + 0.1
+
+
 ## Rohrfoermiger Schnitt senkrecht zur Flaeche. linien zerteilen danach, was darin liegt. stoss: Tempo der Stuecke
-func _ausstanzen(x: Transform3D, ring: PackedVector2Array, linien: Array[PackedVector2Array], tief: float, stoss: Vector3, streuung: float) -> void:
+func _ausstanzen(x: Transform3D, ring: PackedVector2Array, linien: Array[PackedVector2Array], tief: float, stoss: Vector3, streuung: float, vorn := 0.1) -> void:
 	var c := tool.cutter
 	var kasten := Rect2(ring[0], Vector2.ZERO)
 	for v in ring:
 		kasten = kasten.expand(v)
-	var k := {"form": x, "auge": Vector3(0, 0, AUGE), "z0": 0.1, "z1": -tief, "duese": 0.0}
+	var k := {"form": x, "auge": Vector3(0, 0, AUGE), "z0": vorn, "z1": -tief, "duese": 0.0}
 	var da := {}
 	for l: Variant in c.pieces: # koennen schon geloescht sein
 		if is_instance_valid(l):
 			da[l.get_instance_id()] = true
 	c.mitlaufen(x * (k.auge as Vector3))
 	c.waende_vormerken(k, ring)
+	c.waende_schlitzen(k, ring)
 	var skip: Node3D = tool.p.held
 	c.schneiden(k, ring, true, skip)
 	for l in linien:
@@ -203,7 +221,7 @@ func _ausstanzen(x: Transform3D, ring: PackedVector2Array, linien: Array[PackedV
 		var sw := Slicer.wedge(CutTool._punkt(k, u, k.z0), CutTool._punkt(k, u, k.z1), b, a)
 		c._cables(a, b, sw, 1.0)
 		c._brackets(a, b, sw, 1.0)
-	_folgen.push_back({"bis": _takt + 480, "da": da, "ort": x.origin, "weit": kasten.size.length() * 0.5 + 0.25, "k": k, "linien": linien, "stoss": stoss, "streuung": streuung})
+	_folgen.push_back({"bis": _takt + 480, "da": da, "ort": x.origin, "ende": x * Vector3(0, 0, -tief), "weit": kasten.size.length() * 0.5 + 0.25, "k": k, "linien": linien, "stoss": stoss, "streuung": streuung})
 
 
 ## Neue Stuecke am Ort eines Schnitts fliegen weg. Eine Wandplatte zerspringt erst jetzt, vorher war sie noch Teil der Wand.
@@ -220,7 +238,7 @@ func _folgen_pruefen() -> void:
 			f.da[l.get_instance_id()] = true
 			var kiste := l.mesh_i.mesh.get_aabb()
 			var mitte := l.mesh_i.global_transform * kiste.get_center()
-			if l.freeze or mitte.distance_to(f.ort) > (f.weit as float) + 0.5 or kiste.get_longest_axis_size() > (f.weit as float) * 2.5:
+			if l.freeze or mitte.distance_to(Geometry3D.get_closest_point_to_segment(mitte, f.ort, f.ende)) > (f.weit as float) + 0.5 or kiste.get_longest_axis_size() > (f.weit as float) * 2.5:
 				continue
 			if (f.linien as Array).size() and l.id == "wandplatte" and not l.has_meta("zersprungen"):
 				l.set_meta("zersprungen", true)

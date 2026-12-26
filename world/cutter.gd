@@ -327,7 +327,8 @@ func waende_vormerken(k: Dictionary, form: PackedVector2Array) -> void:
 		var voll := 0.0
 		var durch := 0.0
 		for r in w.rects:
-			for q in Geometry2D.intersect_polygons(poly, _schatten(k, lage, r, 0.0, -INF, INF)):
+			# was vor dem Schnittkoerper liegt, zaehlt nicht: bei einer Ladung waere das die Wand gegenueber
+			for q in Geometry2D.intersect_polygons(poly, _schatten(k, lage, r, 0.0, -INF, k.z0)):
 				voll += absf(Wall.area2(q))
 				for tief in Geometry2D.intersect_polygons(q, _schatten(k, lage, r, 0.0, k.z1, k.z0)):
 					for ganz in Geometry2D.intersect_polygons(tief, _schatten(k, lage, r.grow(4.0), -0.17, k.z1, k.z0)):
@@ -361,6 +362,52 @@ func waende_vormerken(k: Dictionary, form: PackedVector2Array) -> void:
 	for w: Wall in plan:
 		if not zu_kurz.has([w.cell, w.hull]) and (plan[w] as Array).size():
 			_stanzwand[w] = [plan[w], []]
+
+
+## Waende, die eine geschlossene Form nicht glatt durchstoesst, bekommen Schlitze entlang der Linie. Bei Rechteck und Kreis zieht
+## sie der fahrende Strahl, eine Ladung hat keinen. Nach waende_vormerken und vor schneiden aufrufen.
+func waende_schlitzen(k: Dictionary, form: PackedVector2Array) -> void:
+	var a := PackedVector3Array()
+	var b := PackedVector3Array()
+	for i in form.size() + 2: # etwas Ueberstand, damit sich der Ring schliesst
+		a.push_back((k.form as Transform3D) * _im_kegel(k, form[i % form.size()], k.z0))
+		b.push_back((k.form as Transform3D) * _im_kegel(k, form[i % form.size()], k.z1))
+	var grob := AABB(a[0], Vector3.ZERO)
+	for i in a.size():
+		grob = grob.expand(a[i]).expand(b[i])
+	for w in level.walls:
+		if w.away or w.los or _stanzwand.has(w):
+			continue
+		var hier := w.inv * grob
+		if not w.rects.any(func(r: Rect2) -> bool: return AABB(Vector3(r.position.x - 0.3, r.position.y - 0.3, -0.2), Vector3(r.size.x + 0.6, r.size.y + 0.6, 0.25)).intersects(hier)):
+			continue
+		var war := false
+		var da := false
+		for i in a.size():
+			var h := w.hit(a[i], b[i])
+			if i > 0 and (h == Vector2.INF or not war) and w.quer(a[i - 1], b[i - 1], a[i], b[i]):
+				w.am_rand = true
+				da = true
+			if h == Vector2.INF:
+				if war:
+					w.raus(a[i], b[i])
+				war = false
+				continue
+			if war:
+				w.draw(h)
+			elif i > 0:
+				w.rein(h, a[i - 1], b[i - 1])
+			else:
+				w.last = h
+			if (w._rand(h)[0] as float) < 0.0:
+				w.am_rand = true
+			war = true
+			da = true
+		if da:
+			w.last_tick = tick
+			w.nachsehen = tick + 2
+			if not hot_walls.has(w):
+				hot_walls.push_back(w)
 
 
 func _waende_stanzen() -> void:
