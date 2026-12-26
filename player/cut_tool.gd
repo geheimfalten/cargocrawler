@@ -163,6 +163,12 @@ func outline() -> PackedVector2Array:
 	return out
 
 
+## Die geschlossene Form ohne den Ueberstand am Ende
+func _ring() -> PackedVector2Array:
+	var q := outline()
+	return q.slice(1, 5) if mode == RECT else q.slice(0, q.size() - 2)
+
+
 static func _dense(q: PackedVector2Array, gap: float) -> PackedVector2Array:
 	var out := PackedVector2Array([q[0]])
 	for k in q.size() - 1:
@@ -300,6 +306,8 @@ func _release() -> void:
 		_flaeche.push_back(h.position if not h.is_empty() else ende)
 		_wer.push_back(h.get("collider"))
 	cutter.mitlaufen(_kamera)
+	if mode != SWORD:
+		cutter.waende_vormerken(_koerper, _ring())
 	_k = -14 # der Arm geht erst in Stellung
 	drawing = false
 	running = true
@@ -345,8 +353,7 @@ func _wohin(n: Variant) -> Transform3D:
 
 func _end(broken: bool) -> void:
 	if not broken and mode != SWORD: # geschlossene Form: der Ueberstand am Ende gehoert nur zur Fahrt
-		var q := outline()
-		cutter.schneiden(_koerper, q.slice(1, 5) if mode == RECT else q.slice(0, q.size() - 2), true, p.held)
+		cutter.schneiden(_koerper, _ring(), true, p.held)
 	elif _k > 1: # offene Linie, beim Abbruch so weit, wie der Arm gekommen ist
 		cutter.schneiden(_koerper, _path.slice(0, _k), false, p.held)
 	running = false

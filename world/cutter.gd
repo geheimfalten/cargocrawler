@@ -60,6 +60,7 @@ var _pairs: Array = []        ## frisch getrennte Haelften: erst nach kurzer Zei
 
 var _lauf := {}               ## Loot-Id -> Bahn einer Form, bezogen auf das Teil: jedes treibende Teil nimmt seine Schnittlinie mit
 var _laeuft := false
+var _stanzwand := {}          ## Wand -> [Umrisse, Strahlen der Fahrt]: wird am Ende einer geschlossenen Form ausgestanzt
 var _bewegt := false          ## auch feste Teile fahren (Orbit)
 
 signal split(title: String, broken: bool)
@@ -115,6 +116,19 @@ func mitlaufen(auge := Vector3.INF) -> void:
 
 
 func mitlauf_ende() -> void:
+	for w: Wall in _stanzwand: # abgebrochen: die Schlitze bis hierher bleiben
+		var war := false
+		for q: Array in _stanzwand[w][1]:
+			var h := w.hit(q[0], q[1])
+			if h != Vector2.INF:
+				if war:
+					w.draw(h)
+				else:
+					w.last = h
+			war = h != Vector2.INF
+		if not hot_walls.has(w):
+			hot_walls.push_back(w)
+	_stanzwand.clear()
 	_lauf.clear()
 	_laeuft = false
 	Wall.auge = Vector3.INF
@@ -160,6 +174,9 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 	if not _laeuft: # eine Form bekommen die Teile am Ende in einem Stueck, siehe schneiden()
 		_teile_streifen(a, b, joined, skip)
 	for w in level.walls:
+		if _stanzwand.has(w): # bekommt ihr Loch am Ende in einem Stueck
+			_stanzwand[w][1].push_back([a, b])
+			continue
 		var h := w.hit(a, b)
 		if joined and (h == Vector2.INF or w.last_tick != tick - 1) and w.quer(last_a, last_b, a, b):
 			w.am_rand = true
@@ -227,6 +244,8 @@ func _lebend(l: Loot) -> Solid:
 ## zu: geschlossen, das Innere wird ausgestanzt. Sonst ist es ein offener Schnitt: je gerades Stueck der Linie eine Schnittflaeche.
 ## Gerechnet wird in den Koordinaten jedes Teils, dort, wo die Form beim Loslassen auf ihm lag. Danach ist es gleich, wohin es treibt.
 func schneiden(k: Dictionary, linie: PackedVector2Array, zu: bool, skip: Node3D) -> void:
+	if zu:
+		_waende_stanzen()
 	var zug: PackedVector2Array = linie if zu else Wall._dp(linie)
 	var rahmen := Wall._box(zug)
 	var teile: Array[Solid] = []
@@ -283,6 +302,121 @@ func schneiden(k: Dictionary, linie: PackedVector2Array, zu: bool, skip: Node3D)
 ## Vom Netz eines Teils auf die Zeichenebene der Form, so wie es beim Loslassen lag.
 func _lage_in(k: Dictionary, n: Node3D, mi: MeshInstance3D) -> Transform3D:
 	return (k.form as Transform3D).affine_inverse() * mitlauf(n).affine_inverse() * mi.global_transform
+
+
+## Welche Waende eine geschlossene Form ganz durchstoesst, steht schon beim Loslassen fest. Jede bekommt genau ihren Anteil,
+## auch ueber Raumecken und bei flachem Blick, wo ein gezogener Schlitz den Uebergang zur Nachbarwand verfehlt.
+## Reicht der Strahl an einer Wand eines Raums nicht durch, bleibt es dort bei Schlitzen: das Stueck haengt dann noch fest.
+func waende_vormerken(k: Dictionary, form: PackedVector2Array) -> void:
+	_stanzwand.clear()
+	var poly := form.duplicate()
+	if Wall.area2(poly) < 0.0:
+		poly.reverse()
+	var auge: Vector3 = (k.form as Transform3D) * (k.auge as Vector3)
+	var plan := {}
+	var zu_kurz := {}
+	for w in level.walls:
+		if w.away or w.los:
+			continue
+		var lage := (k.form as Transform3D).affine_inverse() * w.xf
+		var von := w.inv * auge
+		if absf(von.z) < 0.03:
+			continue
+		var voll := 0.0
+		var durch := 0.0
+		for r in w.rects:
+			for q in Geometry2D.intersect_polygons(poly, _schatten(k, lage, r, 0.0, -INF, INF)):
+				voll += absf(Wall.area2(q))
+				for tief in Geometry2D.intersect_polygons(q, _schatten(k, lage, r, 0.0, k.z1, k.z0)):
+					for ganz in Geometry2D.intersect_polygons(tief, _schatten(k, lage, r.grow(4.0), -0.17, k.z1, k.z0)):
+						durch += absf(Wall.area2(ganz))
+		if voll < 0.0005:
+			continue
+		if durch < voll * 0.98:
+			if durch > 0.0005 or voll > 0.02:
+				zu_kurz[[w.cell, w.hull]] = true
+			continue
+		# etwas ueber den Wandrand hinaus, bei schraegem Blick weiter: hinten ist das Stueck versetzt
+		w.quelle = auge
+		var umrisse: Array[PackedVector2Array] = []
+		for r in w.rects:
+			var weit := 0.08
+			for q in Geometry2D.intersect_polygons(poly, _schatten(k, lage, r, 0.0, -INF, INF)):
+				weit = maxf(weit, 0.08 + w.slant(_auf_wand(k, lage, q)).length() * 0.2)
+			for q in Geometry2D.intersect_polygons(poly, _schatten(k, lage, r.grow(weit), 0.0, -INF, INF)):
+				var neu := _auf_wand(k, lage, q)
+				var i := 0
+				while i < umrisse.size():
+					var m := Geometry2D.merge_polygons(umrisse[i], neu).filter(func(x: PackedVector2Array) -> bool: return not Geometry2D.is_polygon_clockwise(x))
+					if m.size() == 1:
+						neu = m[0]
+						umrisse.remove_at(i)
+						i = 0
+					else:
+						i += 1
+				umrisse.push_back(neu)
+		plan[w] = umrisse.filter(func(q: PackedVector2Array) -> bool: return absf(Wall.area2(q)) > 0.0025)
+	for w: Wall in plan:
+		if not zu_kurz.has([w.cell, w.hull]) and (plan[w] as Array).size():
+			_stanzwand[w] = [plan[w], []]
+
+
+func _waende_stanzen() -> void:
+	for w: Wall in _stanzwand:
+		for q: PackedVector2Array in _stanzwand[w][0]:
+			w.queue.push_back(Wall._simple(q))
+			w.blobs.push_back(q)
+		w.last_tick = tick
+		w.am_rand = true
+		w.nachsehen = tick + 2
+		w.side = signf((w.inv * w.quelle).z + 0.08)
+		if not hot_walls.has(w):
+			hot_walls.push_back(w)
+	_stanzwand.clear()
+
+
+## Ein Rechteck der Wand in der Tiefe z, vom Auge auf die Zeichenebene geworfen. Es zaehlt nur, was zwischen den Tiefen
+## hinten und vorn der Form liegt.
+static func _schatten(k: Dictionary, lage: Transform3D, r: Rect2, z: float, hinten: float, vorn: float) -> PackedVector2Array:
+	var e: Vector3 = k.auge
+	var p: Array[Vector3] = []
+	for q: Vector2 in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+		p.push_back(lage * Vector3(q.x, q.y, z))
+	for g: Array in [[minf(vorn, e.z - 0.05), 1.0], [hinten, -1.0]]:
+		if absf(g[0]) == INF:
+			continue
+		var neu: Array[Vector3] = []
+		for i in p.size():
+			var a := p[i]
+			var b := p[(i + 1) % p.size()]
+			var da: float = (g[0] - a.z) * g[1]
+			var db: float = (g[0] - b.z) * g[1]
+			if da >= 0.0:
+				neu.push_back(a)
+			if (da >= 0.0) != (db >= 0.0):
+				neu.push_back(a.lerp(b, da / (da - db)))
+		p = neu
+	var aus := PackedVector2Array()
+	for q in p:
+		var v := e + (q - e) * (e.z / (e.z - q.z))
+		aus.push_back(Vector2(v.x, v.y))
+	if aus.size() > 2 and Wall.area2(aus) < 0.0:
+		aus.reverse()
+	return aus if aus.size() > 2 else PackedVector2Array()
+
+
+## Umriss von der Zeichenebene auf die Vorderseite der Wand geworfen
+static func _auf_wand(k: Dictionary, lage: Transform3D, q: PackedVector2Array) -> PackedVector2Array:
+	var zurueck := lage.affine_inverse()
+	var a := zurueck * (k.auge as Vector3)
+	var aus := PackedVector2Array()
+	for v in q:
+		var x := zurueck * Vector3(v.x, v.y, 0)
+		x = a + (x - a) * (a.z / (a.z - x.z))
+		aus.push_back(Vector2(x.x, x.y))
+	if Wall.area2(aus) < 0.0:
+		aus.reverse()
+	return aus
 
 
 ## Punkt der Zeichenebene, entlang der Sicht in die Tiefe z geschoben
