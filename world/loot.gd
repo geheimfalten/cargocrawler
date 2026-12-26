@@ -172,6 +172,13 @@ static func _im_material(w: Wall, x: Vector2) -> bool:
 	return false
 
 
+## Duenne, schnelle Stuecke rutschten sonst durch Waende. Fuer alle waere es zu teuer. Das Level ruft es je Schritt.
+func wegrechnung() -> void:
+	var schnell := linear_velocity.length_squared() > flink
+	if schnell != continuous_cd:
+		continuous_cd = schnell
+
+
 func _physics_process(dt: float) -> void:
 	_wand_zeit -= dt
 	var tief := 0.0

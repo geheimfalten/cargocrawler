@@ -27,6 +27,37 @@ func has_mesh(id: String) -> bool:
 	return ResourceLoader.exists("res://assets/meshes/%s.res" % id)
 
 
+## Handgeraete, die an einem Ort liegen: [Modell, Titel, kg, Wert, Text, Meta]. Fluege und Raetsel geben ihnen Arbeit.
+const HANDGERAETE := {
+	"wrack": [["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."]],
+	"geologe": [["ab_handbohrer", "Handbohrer", 18.0, 140, "Spitze an den Fels halten."], ["ab_felsanker", "Felsanker", 2.0, 12, "Am Fels loslassen, dann hält er."]],
+	"labor": [["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."]],
+	"bergung": [["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["ab_brechhammer", "Brechhammer", 14.0, 110, "Spitze an den Fels halten."]],
+	"tanker": [["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."]]}
+
+
+## Strahlungsmesser, Duesen, Bohrer und Flaschen wirken in jedem Schiff (world/abbau_hand.gd). ort: legt dort auch welche hin.
+func handgeraete(ort := "") -> Node:
+	if has_meta("hand"):
+		return get_meta("hand")
+	var h: Node = (load("res://world/abbau_hand.gd") as GDScript).new()
+	h.set("level", self)
+	set_meta("hand", h)
+	add_child(h)
+	var w := RandomNumberGenerator.new()
+	w.seed = hash(ort)
+	var namen: Array = rooms.keys().filter(func(r: String) -> bool: return not r.begins_with("tuer") and not r.begins_with("zw") and (rooms[r] as AABB).get_shortest_axis_size() > 2.0)
+	for q: Array in HANDGERAETE.get(ort, []):
+		if namen.is_empty() or not has_mesh(q[0]):
+			continue
+		var b: AABB = (rooms[namen[w.randi() % namen.size()]] as AABB).grow(-0.7)
+		var l := Loot.make(q[0], q[1], q[2], q[3], q[4])
+		l.position = b.position + b.size * Vector3(w.randf(), w.randf_range(0.2, 0.8), w.randf())
+		l.set_meta("ramsch", true)
+		add_child(l)
+	return h
+
+
 ## Liegt dieser Weltpunkt im Material des Teils? Zwei Strahlen muessen ungerade oft durch seine Oberflaeche gehen.
 static func steckt_in(mi: MeshInstance3D, at: Vector3) -> bool:
 	var p := mi.global_transform.affine_inverse() * at

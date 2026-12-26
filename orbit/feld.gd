@@ -216,6 +216,7 @@ func _leer_bauen() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	handgeraete()
 
 
 func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
@@ -728,6 +729,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if anselm and l.sleeping and (_tick + l.get_index()) % 30 != 0:
 			continue
+		l.wegrechnung()
 		var ort_: Vector3 = l.global_position
 		if anselm and Anselm.bereich(ort_):
 			var a := Forces.accel_at(ort_)

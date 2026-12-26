@@ -4767,5 +4767,146 @@
    1.0
   ],
   "rang": 24.0
+ },
+ "fernseher": {
+  "modell": "tv_roehre",
+  "titel": "Fernseher",
+  "kg": 21.0,
+  "wert": 95.0,
+  "bau": "modul",
+  "halter": [
+   [
+    -0.4,
+    -0.26,
+    0.34
+   ],
+   [
+    -0.4,
+    0.26,
+    0.34
+   ],
+   [
+    0.4,
+    -0.26,
+    0.34
+   ],
+   [
+    0.4,
+    0.26,
+    0.34
+   ]
+  ],
+  "anschluesse": {
+   "netz": {
+    "art": "kabel",
+    "p": [
+     0.0,
+     0.337000012397766,
+     0.0
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "braucht": {
+   "strom": "netz"
+  },
+  "einstellungen": {
+   "Programm": {
+    "stufen": [
+     "aus",
+     "außen",
+     "Heck",
+     "Raum",
+     "Testbild"
+    ],
+    "folge": [
+     "schwarzer Schirm",
+     "Blick auf dein Schiff von vorn",
+     "Blick auf die Triebwerke",
+     "Blick in den ersten Raum",
+     "Farbbalken"
+    ],
+    "start": 1.0
+   }
+  },
+  "zerlegen": [
+   "Kabel lösen",
+   "Halterungen trennen"
+  ],
+  "last": 1.0,
+  "rang": 49.0
+ },
+ "fueller": {
+  "modell": "o2_fueller",
+  "titel": "Flaschenfüller",
+  "kg": 74.0,
+  "wert": 240.0,
+  "bau": "modul",
+  "halter": [
+   [
+    -0.55,
+    0.2,
+    0.26
+   ],
+   [
+    -0.55,
+    1.5,
+    0.26
+   ],
+   [
+    0.55,
+    0.2,
+    0.26
+   ],
+   [
+    0.55,
+    1.5,
+    0.26
+   ]
+  ],
+  "anschluesse": {
+   "netz": {
+    "art": "kabel",
+    "p": [
+     0.350000023841858,
+     1.70000004768372,
+     0.100000001490116
+    ],
+    "n": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "braucht": {
+   "strom": "netz"
+  },
+  "einstellungen": {
+   "Druck": {
+    "stufen": [
+     "150 bar",
+     "200 bar",
+     "300 bar"
+    ],
+    "folge": [
+     "füllt in 12 s",
+     "füllt in 12 s",
+     "füllt in 8 s, manchmal bläst das Ventil ab"
+    ],
+    "start": 1.0
+   }
+  },
+  "zerlegen": [
+   "Flaschen herausnehmen",
+   "Kabel lösen",
+   "Halterungen trennen"
+  ],
+  "last": 5.0,
+  "rang": 66.0
  }
 }

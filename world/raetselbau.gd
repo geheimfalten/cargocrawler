@@ -60,6 +60,59 @@ func nachher() -> void:
 
 	werk._alt = ""
 	werk.rechnen()
+	_lager()
+	_etappe()
+
+
+## Der Schacht ist so eng, dass niemand zwischen stehenden Blättern hindurchpasst. Klemmt etwas Schweres den Rotor fest,
+## reißt er nach zwei Sekunden aus dem Lager und treibt lose im Schacht.
+func _lager() -> void:
+	var takt := Timer.new()
+	takt.wait_time = 0.5
+	takt.autostart = true
+	_l.add_child(takt)
+	var klemmt := {"mal": 0}
+	takt.timeout.connect(func() -> void:
+		var g: Netz.Geraet = _l.netz.geraete["rr_luefter"]
+		klemmt.mal = int(klemmt.mal) + 1 if g.sperre == "blockiert" else 0
+		if int(klemmt.mal) < 4:
+			return
+		takt.stop()
+		for t: Zusatznetz.Teil in _z.teile:
+			if t.name != "rr_luefter" or not is_instance_valid(t.rotor):
+				continue
+			for s in _l.cutter.fixed.duplicate():
+				if s.node == t.rotor and s.task < 0:
+					Fx.sparks(t.rotor.global_position, Vector3.BACK)
+					_l.netz.gemeldet.emit("Der Rotor reißt aus dem Lager")
+					_l.cutter.loosen(s, Vector3(0, 0, 0.4)))
+
+
+## Etappe fuer den Playtest: Jeder Raum zaehlt, sobald man im naechsten steht, und der Zettel sagt, auf welchem Weg.
+## Nach dem Frachtraum gibt es die erste Praemie, wer weitergeht, bekommt am Ende die zweite.
+func _etappe() -> void:
+	if Schichtzettel.erledigt("raetsel"):
+		return
+	var z := Schichtzettel.neu(_l, "raetsel", "Rätselschiff", 500)
+	var werk := _l.netz as Stellwerk
+	var in_ := func(raum: String) -> bool:
+		return is_instance_valid(_l.player) and (_l.rooms[raum] as AABB).has_point(_l.player.com)
+	z.schritt("Am Lüfter vorbei: mit etwas Schwerem blockieren oder den Rotor herausschneiden", in_.bind("maschine"), Callable(), 0, func() -> String:
+		var g: Netz.Geraet = werk.geraete["rr_luefter"]
+		if g.sperre != "":
+			return "Rotor raus" if g.sperre == "Rotor fehlt" else g.sperre
+		return "gegen den Wind" if g.laeuft else "ohne Strom")
+	var leck := func() -> bool:
+		return not _l.netz.lecks.values().any(func(x: Variant) -> bool: return is_instance_valid(x) and (_l.rooms["pumpen"] as AABB).grow(0.4).has_point((x as Node3D).global_position))
+	z.schritt("Pumpenraum: das Leck stoppen", leck, Callable(), 0, func() -> String:
+		return "Ventil zu" if not (werk.geraete["ventil"] as Netz.Geraet).an else "Leitung geflickt oder leer")
+	z.schritt("Durch die verklemmte Tür in den Frachtraum", in_.bind("lade"), Callable(), 150, func() -> String:
+		return "mit offenem Leck" if not leck.call() else "Leck war zu")
+	for q: Array in [["hals", "An den Containern vorbei in den Halsgang"], ["kuehl", "Krankenstation: am Fels vorbei in den Kühlraum"], ["automatik", "Kühlraum: den Weg in den Automatikraum finden"],
+			["leit", "Automatikraum: durch die Tür, die auf Bewegung zugeht"], ["bruecke", "Schleusenraum: Strom auf die Schleuse bringen, dann in die Brücke"]]:
+		z.schritt(q[1], in_.bind(q[0]))
+	z.schritt("Ausleger: den Bordcomputer in die Pfote bekommen", func() -> bool:
+		return is_instance_valid(_l.player) and _l.player.held is Loot and (_l.player.held as Loot).id == "bordcomputer")
 
 
 # --------------------------------------------------------------------

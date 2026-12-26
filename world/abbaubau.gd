@@ -64,7 +64,38 @@ func nachher() -> void:
 	_l.set_meta("abbau_teile", teile)
 	_bedienung("res://world/abbau_aussen.gd")
 	_bedienung("res://world/abbau_innen.gd")
-	_bedienung("res://world/abbau_hand.gd")
+	var hand := _l.handgeraete()
+	hand.set("teile", teile)
+	hand.set("_aussen", teile.get("aussen"))
+	_schicht()
+
+
+## Etappe fuer den Playtest: eine kurze Schicht vom Einschalten bis zum Verkauf (PLAYTEST.md).
+const SOLL := 60.0
+
+
+func _schicht() -> void:
+	if Schichtzettel.erledigt("abbau"):
+		return
+	var z := Schichtzettel.neu(_l, "abbau", "Kurze Schicht", 120)
+	var an := func(name_: String) -> bool: return (_werk.geraete[name_] as Netz.Geraet).laeuft
+	z.schritt("Durch die Luke hinaus: B an der Bohrlafette, Gang langsam oder schnell",
+		func() -> bool: return an.call("bohrer") and _werk.stufe("bohrer", "Gang", 0) > 0)
+	z.schritt("Schaltsäule am Trichter: Zug zum Korb",
+		func() -> bool: return an.call("tunnel") and _werk.stufe("tunnel", "Zug", 0) == 1)
+	z.schritt("Blaue Karte vom Funkgerät im Leitstand am Leser neben der Bugtür durchziehen",
+		func() -> bool: return _werk.stufe("erzlager", "Tür", 0) == 1)
+	z.schritt("Gelbe Karte aus der Brücke holen",
+		func() -> bool: return is_instance_valid(_l.player) and _l.player.held is Loot and (_l.player.held as Loot).id in ["sc_karte_gelb", "sc_karte_rot"])
+	z.schritt("Warten, bis genug Erz im Korb liegt",
+		func() -> bool: return float(teile.get("korb_kg", 0.0)) >= SOLL,
+		func() -> String: return "%d von %d kg" % [roundi(float(teile.get("korb_kg", 0.0))), roundi(SOLL)])
+	var verkauft := {"cr": 0}
+	(teile["aussen"] as Node).connect("verkauft", func(cr: int) -> void: verkauft.cr = cr)
+	z.schritt("Gelbe Karte am Korb von oben nach unten durchziehen",
+		func() -> bool: return verkauft.cr > 0,
+		func() -> String: return "Mast oben und Funk auf Händler: anderthalbfacher Preis",
+		0, func() -> String: return "%d Cr" % verkauft.cr)
 
 
 func _bedienung(pfad: String) -> void:

@@ -438,6 +438,11 @@ func _fernseher(dt: float) -> void:
 	var nach := Vector3.ZERO
 	var oben := Vector3.UP
 
+	if teile.has("blicke"): # als Modul auf einem anderen Schiff: feste Kameras
+		_kamera.global_transform = teile.blicke[programm]
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return
+
 	match programm:
 		1:
 			var b := _teil("bohrer")

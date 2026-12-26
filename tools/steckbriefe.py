@@ -112,13 +112,19 @@ art("fuehler_waerme", "rt_fuehler_waerme", "Wärmefühler", 0.9, 45, oben(0.28),
 art("fuehler_leck", "rt_fuehler_leck", "Leckfühler", 1.1, 55, oben(0.25), halter=[[0, 0, 0.08]], braucht=netz("netz"), fuehler="leck", einstellungen=FEIN("meldet nur Lecks", "meldet Lecks und viel freien Treibstoff", "meldet jeden Tropfen"), zerlegen=["Kabel lösen", "Halterung trennen"])
 art("warnleuchte", "rt_warnleuchte", "Warnleuchte", 1.6, 40, oben(0.28), halter=[[0, 0, 0.1]], braucht=strom("netz"), einstellungen={"Licht": stufen(("aus", "dunkel"), ("ein", "dreht sich, 1 kW"), start=0)}, zerlegen=["Kabel lösen", "Halterung trennen"])
 
+# --- Aus der Abbaustation (world/abbau_innen.gd macht ihr Verhalten, auf jedem Schiff) -------------------------
+art("fernseher", "tv_roehre", "Fernseher", 21, 95, oben(0.4), halter=ecken(0.4, 0.26, 0.34), braucht=strom("netz"),
+    einstellungen={"Programm": stufen(("aus", "schwarzer Schirm"), ("außen", "Blick auf dein Schiff von vorn"), ("Heck", "Blick auf die Triebwerke"), ("Raum", "Blick in den ersten Raum"), ("Testbild", "Farbbalken"), start=1)}, zerlegen=["Kabel lösen", "Halterungen trennen"])
+art("fueller", "o2_fueller", "Flaschenfüller", 74, 240, {"netz": ("kabel", (0.35, 1.7, 0.1), Y)}, halter=[[x, y, 0.26] for x in (-0.55, 0.55) for y in (0.2, 1.5)], braucht=strom("netz"),
+    einstellungen={"Druck": stufen(("150 bar", "füllt in 12 s"), ("200 bar", "füllt in 12 s"), ("300 bar", "füllt in 8 s, manchmal bläst das Ventil ab"))}, zerlegen=["Flaschen herausnehmen", "Kabel lösen", "Halterungen trennen"])
+
 # --- Verbrauch, Rang und Vorrat -----------------------------------------------------------------------------
 # last: kW, eine Zahl oder je Stufe der ersten Einstellung (bei Triebwerken: Schub). Reicht der Strom nicht, faellt der hoechste Rang zuerst aus.
 LAST = {"kran": (8, 90), "schwerkraftplatte": ([0, 6, 12], 85), "triebwerk": ([6, 8, 12], 80), "steuerduese": (2, 75), "pumpe": ([4, 8, 16], 70), "flutlicht": (4, 65), "tormotor": (4, 60), "luftaufbereiter": ([3, 6, 12], 55),
         "pflanzregal": ([0, 4], 50), "funkgeraet": (3, 45), "rettungskapsel": (2, 40), "cockpit": (2, 38), "verwaltung": (3, 36), "speicher": (4, 30), "kursrechner": (2, 28), "steuercomputer": (3, 25), "netzpult": (1, 20), "luftpult": (1, 20),
         "ladepult": (1, 20), "kranpult": (1, 20), "brueckenpult": (2, 18), "wasseraufbereiter": ([3, 6, 12], 12), "reaktorpult": (1, 10), "verteiler": (2, 5),
         "presse": (6, 68), "leuchtschild": ([0, 1], 64), "grossanzeige": (3, 48), "laufschrift": (1, 47), "kassentor": (1, 46), "waage": (2, 35), "kasse": (1, 34), "warnleuchte": ([0, 1], 24), "automatik": (2, 22),
-        "fuehler_bewegung": (0.2, 16), "fuehler_waerme": (0.2, 15), "fuehler_leck": (0.2, 14)}
+        "fernseher": (1, 49), "fueller": (5, 66), "fuehler_bewegung": (0.2, 16), "fuehler_waerme": (0.2, 15), "fuehler_leck": (0.2, 14)}
 for n, (l, r) in LAST.items():
     A[n]["last"], A[n]["rang"] = l, r
 # vorrat: kg im vollen Tank. Er zaehlt zum Gewicht und zum groessten Teil des Werts.

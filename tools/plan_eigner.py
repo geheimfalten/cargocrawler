@@ -35,6 +35,8 @@ an_wand("v2", "verteiler", "bruecke", "backbord", 14.6, y=0.6, titel="Verteiler 
 an_wand("steuer", "steuercomputer", "bruecke", "backbord", 16.4)
 im_raum("cockpit", "cockpit", "bruecke", 1.35, 15.4, leer=True)
 an_wand("kurs", "kursrechner", "bruecke", "steuerbord", 18.4, voll=0)
+an_wand("fernseher", "fernseher", "bruecke", "steuerbord", 14.75, y=1.2)
+an_wand("fueller", "fueller", "maschine", "backbord", 10.3)
 an_wand("p_bruecke", "brueckenpult", "bruecke", "bug", 0, steuert=["triebwerk_sb", "triebwerk_bb", "duese"])
 for n in ("reaktor", "tank_1", "pumpe", "vz", "wassertank", "reserve", "cockpit"):
     gestell(n)
@@ -50,7 +52,7 @@ verlege("wassertank", "wasser.roh")
 verlege("wasser.rein", "reaktor")
 verlege("reserve", "duese")
 for a, b in (("reaktor", "schrank"), ("schrank", "v1"), ("schrank", "d1"), ("d1", "v1b"), ("v1", "d_bb"), ("v1b", "d_sb"), ("v1b", "pumpe"), ("v1", "wasser"), ("v1", "v2"), ("v1", "d_heck"), ("d_heck", "duese"),
-             ("v2", "akku"), ("v2", "steuer"), ("v2", "kurs"), ("v2", "p_bruecke"), ("v2", "cockpit")):
+             ("v2", "akku"), ("v2", "steuer"), ("v2", "kurs"), ("v2", "p_bruecke"), ("v2", "cockpit"), ("v2", "fernseher"), ("v1", "fueller")):
     verlege(a, b)
 flickzeug(-0.5, -0.4, 14.6)
 beute("maschine", "mechanik", 3)

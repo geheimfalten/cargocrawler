@@ -124,6 +124,7 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	handgeraete(schiff)
 	lose_frei()
 	_dauer("Schneiden")
 	_netz()
@@ -131,12 +132,41 @@ func _ready() -> void:
 		zusatz.nachher()
 	if kran:
 		kran.arm.enlist()
+	_bordgeraete()
 	_dauer("Netz")
 	_sitze()
 	_leicht()
 	_dauer("Halterungen")
 	Builder.attrappen = true
 	build_ms = Time.get_ticks_msec() - t0
+
+## Fernseher und Flaschenfueller haben ihr Verhalten von der Abbaustation. Je Schiff wirkt eines davon.
+func _bordgeraete() -> void:
+	if has_meta("abbau_teile"):
+		return
+	var teile := {}
+	for g: Netz.Geraet in netz.geraete.values():
+		var s: Stellwerk.Stellung = werk.stellungen.get(g.name)
+		if s and s.artname in ["fernseher", "fueller"] and g.name == s.artname and g.node:
+			teile[s.artname] = g.node
+	if teile.is_empty():
+		return
+	var b := ship_box
+	var m := b.get_center()
+	var raum: AABB = rooms[plan.d.raeume[0][0]]
+	# beide Aussenkameras auf der Sonnenseite
+	teile["blicke"] = [Transform3D(), _blick(Vector3(m.x - b.size.x * 0.55, m.y + b.size.y * 0.75, b.position.z - b.size.z * 0.12), m), _blick(Vector3(m.x - b.size.x * 0.45, m.y + b.size.y * 0.5, b.end.z + b.size.z * 0.28), m + Vector3(0, 0, b.size.z * 0.2)),
+		_blick(raum.position + raum.size * Vector3(0.5, 0.93, 0.05), raum.get_center() - Vector3(0, raum.size.y * 0.25, 0))]
+	var n: Node = (load("res://world/abbau_innen.gd") as GDScript).new()
+	n.set("level", self)
+	n.set("teile", teile)
+	n.set("werk", werk)
+	add_child(n)
+
+
+static func _blick(von: Vector3, nach: Vector3) -> Transform3D:
+	return Transform3D(Basis.looking_at(nach - von, Vector3.UP), von)
+
 
 ## Wie lange jeder Abschnitt des Aufbaus dauert, gelesen von tools/raetselbild.gd.
 func _dauer(was: String) -> void:

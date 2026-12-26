@@ -148,7 +148,13 @@ In der Pfote (`world/abbau_hand.gd`, braucht die Station nicht):
 - **Felsanker:** am Fels loslassen, er hält und dient als Griff.
 - **Sauerstoffflasche:** zerschnitten schießt sie davon und facht Feuer an.
 
-Im Teilekatalog stehen alle Geräte in der Gruppe Abbau. Offen: Sie stehen nur hier, noch nicht als Modulart im Steckbrief.
+Im Teilekatalog stehen alle Geräte in der Gruppe Abbau.
+
+**In jedem Schiff:** Die Handgeräte wirken überall. Einige liegen im Wrack, im Geologie-, Labor- und Bergungsschiff und im Tanker (`HANDGERAETE` in `world/baukasten.gd`).
+
+**Als Module:** Fernseher und Flaschenfüller stehen im Steckbrief und lassen sich ausbauen und einsetzen. Im eigenen Schiff ist je eines verbaut, beide brauchen den Batteriekern. Je Schiff wirkt ein Gerät je Art, es muss im Plan `fernseher` oder `fueller` heißen.
+
+**Aufgaben:** `world/schichtzettel.gd` zeigt oben rechts den nächsten Schritt, stoppt die Zeit und zahlt einmal eine Prämie. Benutzt von Abbaustation und Rätselschiff, geprüft mit `tools/schichtprobe.gd`.
 
 ## Technik fürs Level
 

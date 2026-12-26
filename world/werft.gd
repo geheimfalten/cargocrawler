@@ -54,6 +54,7 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	handgeraete(schiff)
 	lose_frei()
 	_netz()
 	nach.nachher()

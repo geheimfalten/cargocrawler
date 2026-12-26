@@ -88,6 +88,7 @@ func _ready() -> void:
 	cutter.level = self
 	add_child(cutter)
 	cutter.setup()
+	handgeraete("wrack")
 	lose_frei()
 	_netz()
 	_folgen()
@@ -1186,9 +1187,7 @@ func _physics_process(dt: float) -> void:
 			continue
 		if l.sleeping and (_tick + l.get_index()) % 30 != 0:
 			continue
-		var schnell := l.linear_velocity.length_squared() > l.flink
-		if schnell != l.continuous_cd: # duenne, schnelle Stuecke rutschten sonst durch Waende. Fuer alle waere es zu teuer
-			l.continuous_cd = schnell
+		l.wegrechnung()
 		var a := Forces.accel_at(l.global_position)
 		if a.length_squared() > 0.01:
 			l.apply_central_force(a * l.mass)
