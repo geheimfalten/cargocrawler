@@ -58,6 +58,8 @@ class Limb:
 	var cool := 0.0
 	var item: RigidBody3D
 	var shove_dir := Vector3.ZERO
+	var schleif := 0.0         ## s: so lange gleitet die Pfote noch nach (gang.gd)
+	var tastet := 0            ## 1: tippt erst an und setzt dann neu
 	var griff_um := Vector3.ZERO ## Zugreifende Pfote: Richtung der Zehen ueber die Kante (Welt), ZERO: flach
 	var griff_ort := Vector3.ZERO ## Griffpunkt am Gehaltenen (lokal)
 	var griff_n := Vector3.ZERO
@@ -103,6 +105,7 @@ var stun := 0.0
 var ground_n := Vector3.ZERO
 var near_n := Vector3.ZERO     ## naechste Flaeche: Normale
 var near_d := 9.0
+var near_h := 9.0              ## wirklicher Abstand zu dieser Flaeche, ohne Vorliebe fuer die Bauchseite
 var threat_n := Vector3.ZERO
 var threat_d := 99.0
 var threat_p := Vector3.ZERO
@@ -130,6 +133,7 @@ var tail_prev: PackedVector3Array = []   # Verlet-Vorposition
 var tail_draw: PackedVector3Array = []   # fuer die Interpolation
 var traglast := Traglast.new(self)         ## Modul am Tragegestell, leer ohne Aufruestung
 var gefuehl := Koerpergefuehl.new(self)   ## haelt Glieder, Kopf und Rumpf auseinander
+var gang := Gang.new(self)                ## Hoehe, Schleifen, Traegheit, unsichere Tritte
 var _vel_last := Vector3.ZERO
 var _space: PhysicsDirectSpaceState3D
 var _pin: PinJoint3D
@@ -169,6 +173,7 @@ func _ready() -> void:
 	_ray.exclude = _probe.exclude
 	_schwanz_neu()
 	add_child(traglast)
+	gang.waehlen(figur if figur != "" else Figure.wahl())
 
 
 func _v1_waehlen() -> void:
@@ -253,6 +258,7 @@ func verwandeln(neu: Koerperbau, an := Vector3.INF) -> void:
 		l.foot_v = v
 	_schwanz_neu()
 	_vel_last = v
+	gang.waehlen(figur if figur != "" else Figure.wahl())
 
 
 ## Wo hat ein anderer Koerper Platz, hier oder einen halben Schritt daneben? INF: nirgends.
@@ -464,11 +470,13 @@ func _feel_walls() -> void:
 			if bias < near_d:
 				near_d = bias
 				near_n = h.normal
+				near_h = (com - h.position).dot(near_n)
 		dist.push_back(len_)
 	var fh := _cast(com, com + f * 1.5)
 	if not fh.is_empty() and com.distance_to(fh.position) < near_d - 0.35 * weit:
 		near_d = com.distance_to(fh.position)
 		near_n = fh.normal
+		near_h = (com - fh.position).dot(near_n)
 	if near_d > 1.7:
 		near_n = Vector3.ZERO
 	var c := Vector3.ZERO
@@ -560,9 +568,12 @@ func _set_goal(_dt: float) -> void:
 			var along := 1.0 - absf(d.dot(near_n))
 			var away := d.dot(near_n)
 			if away < 0.55 and near_d < 1.6:
-				goal -= near_n * clampf((near_d - CLEAR * hoch - sperrig) * 2.2 / hoch, -1.6, 1.3) * along
+				var zu_hoch := near_d - CLEAR * hoch - sperrig
+				if gang.an:
+					zu_hoch = lerpf(zu_hoch, near_h - gang.hoehe(), gang.frei())
+				goal -= near_n * clampf(zu_hoch * 2.2 / hoch, -1.6, 1.3) * along
 		goal += centre * 4.0 * narrow
-		if near_n != Vector3.ZERO and near_d < 0.6 * hoch:
+		if near_n != Vector3.ZERO and (near_d < 0.6 * hoch if not gang.an or gang.frei() < 0.5 else near_h < 0.75 * gang.hoehe()):
 			goal -= near_n * minf(0.0, goal.dot(near_n))
 	elif brake or cutting:
 		goal = Vector3.ZERO
@@ -572,6 +583,8 @@ func _set_goal(_dt: float) -> void:
 		goal = Vector3.ZERO # sich festhalten
 		if not bau.marder and planted() < 2 and near_n != Vector3.ZERO and near_d > CLEAR * hoch * 0.7:
 			goal = -near_n * 0.5 # kurze Beine: erst noch heran
+		elif gang.an and near_n != Vector3.ZERO and gang.frei() > 0.5 and near_h > gang.hoehe() + 0.04:
+			goal = -near_n * minf((near_h - gang.hoehe()) * 2.0, 0.4) # sich hinstellen statt auf Zehenspitzen schweben
 	else:
 		goal = vel          # treiben lassen: der Impuls bleibt erhalten
 	# Vor einer Wand nur so schnell sein, wie Duesen und Beine noch abfangen koennen
@@ -590,6 +603,7 @@ func _set_goal(_dt: float) -> void:
 # --- Gliedmassen -------------------------------------------------------------------------
 
 func _limbs(dt: float) -> void:
+	gang.schritt(dt)
 	var n := planted()
 	var swinging := 0
 	ground_n = Vector3.ZERO
@@ -602,6 +616,8 @@ func _limbs(dt: float) -> void:
 		ground_n = (ground_n / n)
 	# Welche Beschleunigung sollen die Beine liefern?
 	var need := (goal - vel) * 9.0
+	if gang.an and need.dot(goal) > 0.0:
+		need *= gang.kraft()
 	if goal != vel:
 		need -= field
 	var cap := LEG * (1.35 if sprint else 1.0) * bau.kraft
@@ -616,6 +632,8 @@ func _limbs(dt: float) -> void:
 			l.cool = 0.25
 		_fade_out(l, dt)
 		match l.state:
+			FREE when l.schleif > 0.0:
+				_limb_schleif(l, dt)
 			FREE:
 				_limb_float(l, dt)
 				if l.cool <= 0.0 and tension > 0.45 and (tick + l.id) % 2 == 0:
@@ -671,6 +689,20 @@ func _rest_pose(l: Limb) -> Vector3:
 	return gefuehl.fang(l, a.lerp(b, fast) * l.g)
 
 
+## Das Bein ist ausgestreckt: die Pfote gleitet ohne Kraft hinterher, bis sie vorgezogen wird.
+func _limb_schleif(l: Limb, dt: float) -> void:
+	l.schleif -= dt
+	if not is_instance_valid(l.on) or gang.dringend():
+		l.schleif = 0.0
+		return
+	var s := l.shoulder()
+	var at := l.on.global_transform * l.local + (vel - l.normal * vel.dot(l.normal)) * 0.72 * dt
+	at = s + (at - s).limit_length(l.reach * 0.99)
+	l.local = l.on.global_transform.affine_inverse() * at
+	l.foot = at
+	l.foot_v = _vel_at(l.body, s)
+
+
 ## Freies Glied: federt weich zur Ruhehaltung und schleppt nach (schlaff bei wenig Spannung).
 func _limb_float(l: Limb, dt: float) -> void:
 	var s := l.shoulder()
@@ -711,6 +743,8 @@ func _find_hold(l: Limb) -> bool:
 		return false
 	var b := l.body.global_basis
 	var dur := lerpf(0.2, 0.11, clampf(vel.length() / 6.0, 0.0, 1.0))
+	if gang.an and not danger and not gang.dringend():
+		dur = gang.dauer(dur)
 	var s := l.shoulder() + vel * dur * 0.9
 	var out := (b.x * l.side * 0.75 - b.y * 0.8).normalized()
 	var trav := goal.normalized() if want_move else (vel.normalized() if vel.length() > 0.3 else Vector3.ZERO)
@@ -719,6 +753,8 @@ func _find_hold(l: Limb) -> bool:
 	if near_n != Vector3.ZERO:
 		dirs.push_back(-near_n + trav * ahead)
 		dirs.push_back(-near_n + b.x * l.side * 0.45)
+		if gang.an and want_move and not l.front:
+			dirs.push_back(-near_n + trav * 0.75)
 	if danger:
 		dirs.push_back(-threat_n + b.x * l.side * 0.3 + b.y * (0.2 if l.front else -0.3))
 		dirs.push_back(-threat_n + vel.normalized() * 0.5)
@@ -742,6 +778,8 @@ func _find_hold(l: Limb) -> bool:
 		var score := 0.7 - absf(len_ / l.reach - 0.72) * 0.8
 		score -= maxf(0.0, 0.45 - hn.dot(-r / len_)) * 1.2     # streifender Kontakt haelt schlecht
 		score -= maxf(0.0, -(b.inverse() * r).x * l.side - 0.06 * l.g) * 2.6 / l.g  # Beine nicht ueberkreuzen
+		if gang.an and not danger: # Beine unter den Koerper, nicht zur Seite
+			score -= maxf(0.0, (b.inverse() * r).x * l.side - 0.05 * l.g) * 1.8 * gang.frei() / l.g
 		if want_move:
 			score += maxf(0.0, trav.dot(hn)) * 0.7             # Abstossen moeglich
 			score += clampf(r.dot(trav) / l.reach, -0.3, 0.7) * (0.8 if l.front else 0.5)
@@ -766,6 +804,8 @@ func _find_hold(l: Limb) -> bool:
 	l.on = hit.collider
 	l.local = l.on.global_transform.affine_inverse() * l.target
 	l.from_rel = l.foot - l.shoulder()
+	if gang.an:
+		gang.tritt(l)
 	return true
 
 
@@ -775,13 +815,19 @@ func _limb_swing(l: Limb, _dt: float) -> void:
 		return
 	l.target = l.on.global_transform * l.local
 	var s := l.shoulder()
+	if gang.an and l.dur - l.t > 0.07 and gang.dringend(): # jetzt zaehlt Halt: den Rest des Schritts abkuerzen
+		l.from_rel = l.foot - s
+		l.t = 0.0
+		l.dur = 0.07
 	var u := clampf(l.t / l.dur, 0.0, 1.0)
 	var e := u * u * (3.0 - 2.0 * u)
-	l.foot = (s + l.from_rel).lerp(l.target, e) + (l.normal * 0.07 * l.g + gefuehl.weich[l.id] * 1.3) * sin(PI * u)
+	l.foot = (s + l.from_rel).lerp(l.target, e) + (l.normal * (gang.hub(l) if gang.an else 0.07 * l.g) + gefuehl.weich[l.id] * 1.3) * sin(PI * u)
 	l.foot = s + (l.foot - s).limit_length(l.reach)
 	l.foot_v = vel
 	if u >= 1.0:
 		if s.distance_to(l.target) <= l.reach * 1.02:
+			if gang.an and gang.nachsetzen(l):
+				return
 			l.state = PLANT
 			l.t = 0.0
 			l.foot = l.target
@@ -805,13 +851,15 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	var trav := goal.normalized() if goal.length() > 0.2 else Vector3.ZERO
 	var done := len_ > l.reach * 1.0
 	if has_wish():
-		done = done or (len_ > l.reach * 0.88 and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
+		done = done or (len_ > l.reach * (float(gang.w.kleben) if gang.an and gang.frei() > 0.5 else 0.88) and r.dot(trav) > 0.0) or (l.t > 0.9 and grip == null)
 	elif len_ < 0.12 * l.g:
 		done = true
 	if done:
 		_release_fade(l)
 		l.state = FREE
 		l.cool = 0.02
+		if gang.an and r.dot(trav) > 0.0:
+			l.schleif = gang.schleifen()
 		return
 	var nn := l.normal
 	var v_rel := vel
@@ -930,6 +978,8 @@ func _jets(_dt: float) -> void:
 	if brake and _bremskraft() > 0.0:
 		cap = maxf(cap, _bremskraft())
 		a *= 2.5
+	if gang.an and has_wish() and a.dot(goal) > 0.0:
+		cap *= lerpf(0.4, 1.0, minf(gang.kraft(), 1.0))
 	jet_a = a.limit_length(cap)
 	_push_all(jet_a)
 
@@ -981,13 +1031,17 @@ func _orient(dt: float) -> void:
 	# Der freie Schwanz hilft beim Drehen
 	var tail_help := lerpf(1.35, 1.0, narrow)
 	var zaeh := bau.wendig / (1.0 + 0.7 * beladen())
+	var ruhig := 1.0
+	if gang.an and not gang.dringend():
+		ruhig = lerpf(1.0, float(gang.w.traege), gang.frei())
+		zaeh *= lerpf(1.0, ruhig, 0.6)
 	_turn(chest, tgt, 46.0 * zaeh, 11.5 * sqrt(zaeh), 34.0 * tail_help * zaeh, dt)
 	# Das Becken folgt der Wirbelsaeule
 	var spine := (chest.global_transform * Vector3(0, 0, 0.2 * bau.rumpf) - pelvis.global_position)
 	var pf := (spine.normalized() * 0.6 - chest.global_basis.z).normalized()
 	var pu := chest.global_basis.y
 	pu -= pf * pu.dot(pf)
-	_turn(pelvis, Basis.looking_at(pf, pu.normalized()), 30.0 * bau.wendig, 9.0 * sqrt(bau.wendig), 30.0 * bau.wendig, dt)
+	_turn(pelvis, Basis.looking_at(pf, pu.normalized()), 30.0 * bau.wendig * ruhig * ruhig, 9.0 * sqrt(bau.wendig) * ruhig, 30.0 * bau.wendig, dt)
 
 
 ## Weiche Grenzen der Taille: Gegenmoment je Achse (Beugen, Seite, Verdrehen), gleich gross und entgegengesetzt auf Brust
