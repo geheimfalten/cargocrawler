@@ -18,6 +18,8 @@ var holes: Array[PackedVector2Array] = []   ## was wirklich fehlt
 var kerne: Array = []                       ## [Umriss, Versatz pro Meter Tiefe] der Loecher, nicht am Wandrand gestutzt: schraeg geschnitten, schraeg offen
 var last := Vector2.INF
 var last_tick := -9
+var bahn := PackedVector2Array()             ## freier Zug: Weg auf dieser Wand
+var ring := false                           ## in diesem Zug hat sich ein Schlitz geschlossen
 var quelle := Vector3.ZERO                  ## von hier kam der Strahl zuletzt
 static var auge := Vector3.INF              ## Fluchtpunkt der laufenden Form. Sonst gilt der Anfang des Strahls
 var queue: Array = []                       ## herausgetrennte Umrisse, die noch gerechnet werden
@@ -334,6 +336,23 @@ func stoff(p: Vector3) -> int:
 	return 0
 
 
+## Beim freien Zug wandert die Pfote mit, deshalb trifft der Schlitz in der hinteren Wand seinen Anfang um Zentimeter nicht.
+## Hat sich der Ring vorn geschlossen, wird er auch hier geschlossen.
+func schliessen() -> void:
+	var weg := 0.0
+	var best := 0.12
+	var ziel := Vector2.INF
+	for i in range(bahn.size() - 2, -1, -1):
+		weg += bahn[i].distance_to(bahn[i + 1])
+		var ab := bahn[i].distance_to(bahn[-1])
+		if weg > 0.4 and ab < best:
+			best = ab
+			ziel = bahn[i]
+	if ziel != Vector2.INF:
+		last = bahn[-1]
+		draw(ziel)
+
+
 ## Schlitz bis zum neuen Punkt ziehen. Neue Kerne landen in queue.
 func draw(to: Vector2) -> void:
 	var d := to - last
@@ -372,6 +391,7 @@ func draw(to: Vector2) -> void:
 	for c in cores:
 		if absf(area2(c)) > 0.0025:
 			c.reverse()
+			ring = true
 			queue.push_back(_simple(c))
 
 

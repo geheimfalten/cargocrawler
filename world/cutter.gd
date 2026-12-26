@@ -209,6 +209,11 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
 				w.last = h
 		if not w.am_rand and (w._rand(h)[0] as float) < 0.0:
 			w.am_rand = true
+		if not _laeuft: # Formen treffen ihren Anfang von selbst
+			if not joined or w.last_tick < tick - 1:
+				w.bahn.clear()
+				w.ring = false
+			w.bahn.push_back(h)
 		w.last_tick = tick
 		if not hot_walls.has(w):
 			hot_walls.push_back(w)
@@ -560,6 +565,14 @@ func _physics_process(dt: float) -> void:
 		elif s.frisch and tick - s.last_tick > 1: # Zug zu Ende
 			_start(s, true)
 	_wandraender()
+	var ende := hot_walls.filter(func(w: Wall) -> bool: return w.bahn.size() > 0 and tick - w.last_tick > 1)
+	if ende.any(func(w: Wall) -> bool: return w.ring):
+		for w: Wall in ende:
+			if not w.ring:
+				w.schliessen()
+	for w: Wall in ende:
+		w.bahn.clear()
+		w.ring = false
 	for w in hot_walls:
 		if w.queue.size() and w.mi.mesh.get_surface_count() == 0: # von dieser Wand ist nichts mehr da
 			w.queue.clear()
