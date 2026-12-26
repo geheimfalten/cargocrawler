@@ -1,6 +1,6 @@
 # Konzept: Orbit und Sonnensystem
 
-Stand: 25.12.2026. Im Spiel mit F4 erreichbar, der Code liegt in `orbit/`. Turnbeutel, Geld und Verkauf sind angeschlossen.
+Stand: 25.12.2026. Das Spiel beginnt hier, im Hangar der Anselm Frey. Der Code liegt in `orbit/`. Turnbeutel, Geld und Verkauf sind angeschlossen.
 
 ## Worum es geht
 
@@ -138,7 +138,7 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | Frostmond | Containerträger |
 | Hohlmond | Prüfschiff |
 
-Aus den Orten führt F4 zurück in den Orbit, im eigenen Schiff auch das Brückenpult. `orbit/ausgang.gd` ersetzt F4: Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit. Gebaut und einzeln geprüft, in `main.gd` noch nicht angeschlossen.
+Zurück geht es durch Wegfliegen: Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit (`orbit/ausgang.gd`). Im eigenen Schiff geht es auch am Brückenpult.
 
 **Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei und liegt nicht mehr im Dock. B führt hinein. Vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
 

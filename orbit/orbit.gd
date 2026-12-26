@@ -1,6 +1,6 @@
 extends "res://main.gd"
-## Orbit mit Uhrwerk. Im Spiel mit F4 oder F2 erreichbar, allein: godot --path . res://orbit/orbit.tscn
-## K schickt das naechste Schiff auf Rammkurs (nur zum Testen), F4 fuehrt zurueck zum Schiff, F2 zum naechsten Ort.
+## Orbit mit Uhrwerk. Hier beginnt das Spiel, im Hangar der Anselm Frey. Von anderen Schiffen fuehrt orbit/ausgang.gd zurueck.
+## K schickt das naechste Schiff auf Rammkurs (nur zum Testen), F2 springt zum naechsten Ort.
 
 const Feld := preload("res://orbit/feld.gd")
 const Marder := preload("res://orbit/marder.gd")
@@ -267,7 +267,7 @@ func _beute_zaehlt() -> bool:
 
 
 func wechseln(ziel: String) -> void:
-	if ziel == "orbit" or ziel == _davor and ziel == "wrack": # F4: hier ist man schon draussen
+	if ziel == "orbit": # hier ist man schon draussen
 		hud.say("Du bist schon im Orbit. Flieg hinaus, oder nimm mit M ein Ziel in die Karte", 4.0)
 		return
 	_verlassen()
