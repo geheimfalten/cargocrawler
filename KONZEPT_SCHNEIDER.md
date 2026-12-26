@@ -111,6 +111,7 @@ Verdeckte Folgen verrät weiterhin nur der Scanner. Er behält damit seine Aufga
 | Form umschließt ein Teil ganz, ohne es zu berühren | das Teil bleibt heil, aber seine Halterungen und Kabel im Schnittkörper werden durchtrennt |
 | Stück hängt an einer Halterung | es ist abgetrennt, bleibt aber hängen, bis die Halterung durch ist |
 | Splitter unter 2 cm | werden Funken, keine Teile |
+| Doppelwand, Rohrbündel, alles mit Luft dazwischen | Zusammen hängt nur, was sich berührt oder ineinandersteckt. Nähe allein verbindet nichts. Wie Modelle dafür gebaut sein müssen, steht in `MODELL_VORGABEN.md`, Abschnitt „Zusammenhalt“ |
 | Teil bewegt sich schneller als 3 m/s weg | sein Schnitt endet an der erreichten Stelle, die anderen laufen weiter |
 | Kabel, das mehrmals gekreuzt wird | an jeder Stelle durch |
 

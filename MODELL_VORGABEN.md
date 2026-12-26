@@ -14,6 +14,33 @@ klare Silhouetten, kraeftige Akzentfarben der Hersteller. Kein Spielzeug-Look, k
 - Statische Typen verwenden. `for x: float in [-1, 1]` braucht den Typ. Keine Lambdas, keine externen Dateien.
 - Keine deckungsgleichen Flaechen (Flimmern): Aufgesetztes steht mindestens 0.0005 m vor (bei Teilen ueber 1 m: 0.004 m).
 
+## Zusammenhalt: jedes Modell wird zerschnitten
+Im Spiel ist alles schneidbar, auch innen. Der Schneider kennt keine Bauteile, nur Koerper. Er rechnet so:
+**Was sich beruehrt oder ineinander steckt, haengt zusammen. Was durch Luft getrennt ist, haengt nicht zusammen**, egal wie nah es ist.
+Als Beruehrung gelten hoechstens 2 bis 4 mm Abstand (0,2 % der Modelllaenge, mindestens 1,5 mm). Daraus folgt:
+
+- **Nichts schwebt.** Jeder Koerper beruehrt einen anderen. Tragende Verbindungen stecken 5 bis 10 mm ineinander, Aufgesetztes
+  (Schilder, Schrauben, Leuchten) liegt auf oder steckt etwas in der Flaeche. Ein schwebendes Teil faellt nach dem Schnitt einzeln ab.
+- **Was getrennt sein soll, hat Luft.** Mindestens 10 mm zwischen Teilen, die nicht verbunden sind, etwa Rohr und Nachbarrohr.
+- **Nur geschlossene Koerper.** Jedes Blech hat Vorder- und Rueckseite und eine Dicke, mindestens 10 mm, Waende 20 bis 60 mm, Rohre und Gehaeuse ab 5 mm. Keine
+  offenen Flaechen, keine Flaechen ohne Rueckseite. Normalen zeigen nach aussen, in einem Hohlraum also in den Hohlraum.
+- **Hohles ist wirklich hohl.** Rohre und Behaelter haben eine Aussenhaut, eine Innenhaut und am offenen Ende einen Ring dazwischen.
+  Ein voller Zylinder ist voll und zeigt nach dem Schnitt eine volle Schnittflaeche.
+- **Doppelwand = zwei Waende plus Abstandhalter.** Zwei eigene geschlossene Platten, dazwischen der Hohlraum, und sichtbare Stege oder
+  Bolzen, die in BEIDE Platten 10 mm hineinragen. Abstand der Stege hoechstens 0,8 m, dazu ein Rahmen am Rand. Ohne Stege sind es zwei
+  lose Platten. Ein Ausschnitt zwischen zwei Stegen faellt heraus, einer ueber einem Steg haengt noch an der hinteren Wand.
+- **Buendel = Einzelteile plus Halter.** Rohre und Kabel beruehren einander nicht. Schellen oder Traeger beruehren jedes Teil des
+  Buendels, eine an jedem Ende und dazwischen hoechstens alle 1,5 m.
+- **Hohlraeume sind Raeume.** Was darin liegt (Leitung, Daemmung, Kasten), ist mit einem Halter an EINER Wand befestigt.
+- **Nicht doppelt bauen.** Keine zwei Koerper am selben Platz und keine deckungsgleichen Flaechen. Ein Teil, das ganz in einem anderen
+  steckt, ist nach dem Schnitt sichtbar: weglassen oder den aeusseren Koerper hohl bauen.
+
+`tools/check.ps1` prueft das mit. Teile, die weniger als 20 mm (bei Modellen ueber 2 m: 1 % der Laenge) schweben, rueckt das Backen
+von selbst heran, das meldet ein `Hinweis`. Was weiter weg schwebt, ist ein `FEHLER`: Halter oder Steg bauen, nicht nur verschieben.
+
+Kurze Probe beim Bauen: In Gedanken quer und laengs durchschneiden. Welche Stuecke bleiben, und was haelt jedes davon?
+Im Abschlussbericht steht je Modell ein Satz dazu: was traegt, was ist hohl, was haelt die Teile zusammen.
+
 ## Qualitaet
 - Die Silhouette muss das Ding sofort erkennbar machen. Danach 2 bis 4 passende Details: Schrauben, Fugen, Griffe, Anschluesse,
   Aufdruck mit `label()` (Hersteller oder Typ, kurz), Leuchtpunkte.

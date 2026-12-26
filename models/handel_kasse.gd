@@ -700,6 +700,7 @@ static func _tauschtisch(k: MeshKit) -> void:
 		_stange(k, HELLGRUEN, Vector3(x, -0.377, 0.430), Vector3(x, 0.070, -0.435), 0.024, 10)
 		_b(k, MESSING, Vector3(x, -0.153, 0), Vector3(0.066, 0.113, 0.113), 0.007)
 		_c(k, EISEN, Vector3(s * 0.871, -0.153, 0), X, 0.044, 0.058, 14)
+		_b(k, STAHL, Vector3(s * 0.790, -0.246, 0), Vector3(0.050, 0.110, 0.070), 0.005) # traegt die untere Strebe
 
 	for z: float in [-0.499, 0.499]:
 		_b(k, EISEN, Vector3(0, 0.112, z), Vector3(1.620, 0.091, 0.101), 0.009)
