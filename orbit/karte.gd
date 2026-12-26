@@ -225,6 +225,15 @@ func _process(dt: float) -> void:
 	_oben.queue_redraw()
 
 
+## Was man dort betreten kann. Das eigene Schiff ist, sobald es fliegt, immer dort, wo man selbst ist.
+func _an_bord(nr: int) -> String:
+	var flug: bool = haupt.level.flug
+	var namen: Array = System.an_bord(nr, flug).map(func(q: String) -> String: return System.BORD[q].name + (" (Händler)" if System.BORD[q].has("haendler") else ""))
+	if flug and nr == haupt.level.ort:
+		namen.push_back(System.BORD.eigner.name)
+	return ", ".join(namen)
+
+
 func _knopf() -> Rect2:
 	var g := _oben.size
 	return Rect2(g.x - 372, g.y - 96, 330, 46)
@@ -240,11 +249,12 @@ func _malen() -> void:
 	_oben.draw_string(f, Vector2(42, 82), "Alle Namen sind Arbeitstitel", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.68, 0.72))
 	for k in System.ORTE.size(): # Liste links
 		var o: Dictionary = System.ORTE[k]
-		var r := Rect2(34, 104 + k * 34, 330, 30)
+		var r := Rect2(34, 104 + k * 46, 400, 42)
 		if k == wahl:
 			_oben.draw_rect(r, Color(0.3, 0.75, 0.7, 0.22))
 			_oben.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), teal)
-		_oben.draw_string(f, r.position + Vector2(14, 21), o.name + ("  (hier)" if k == hier else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE if k == wahl else Color(0.72, 0.78, 0.8))
+		_oben.draw_string(f, r.position + Vector2(14, 18), o.name + ("  (hier)" if k == hier else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE if k == wahl else Color(0.72, 0.78, 0.8))
+		_oben.draw_string(f, r.position + Vector2(14, 35), _an_bord(k), HORIZONTAL_ALIGNMENT_LEFT, 380, 13, Color(1, 0.86, 0.6, 1.0 if k == wahl else 0.7))
 		_marken.push_back([r, k])
 	var weg: Vector2 = Vector2.INF
 	for k in System.ORTE.size(): # Marken am Himmel
@@ -272,9 +282,6 @@ func _malen() -> void:
 	_oben.draw_multiline_string(f, kasten.position + Vector2(20, 64), o.text, HORIZONTAL_ALIGNMENT_LEFT, 330, 15, 3, Color(0.8, 0.86, 0.88))
 	var wracks: int = (o.schiffe as Array).filter(func(q: Array) -> bool: return String(q[0]).begins_with("wrack")).size()
 	_oben.draw_string(f, kasten.position + Vector2(20, 136), ("Mond mit Basis, " if o.has("weite") else "") + "%d große Wracks, %d Schiffe" % [wracks, (o.schiffe as Array).filter(func(q: Array) -> bool: return System.SCHIFFE.has(q[0])).size()], HORIZONTAL_ALIGNMENT_LEFT, 330, 14, Color(1, 0.86, 0.6))
-	var hd: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return String(q[0]).begins_with("haendler"))
-	if hd.size():
-		_oben.draw_string(f, kasten.position + Vector2(20, 156), "Händler: " + System.HAENDLER[String(hd[0][0]).get_slice(":", 1)], HORIZONTAL_ALIGNMENT_LEFT, 330, 14, Color(1, 0.86, 0.6))
 	if _hinweis != "":
 		_oben.draw_multiline_string(f, kasten.position + Vector2(20, 176), _hinweis, HORIZONTAL_ALIGNMENT_LEFT, 330, 14, 2, Color(1, 0.55, 0.4))
 	var b := _knopf()

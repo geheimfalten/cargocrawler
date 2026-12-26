@@ -23,6 +23,7 @@ static var samen := 1
 static var ort := 0
 static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
+static var mein := ""            ## Name des Schiffs, in dem man zuletzt war: dort liegt die Ladung, solange das eigene nicht fliegt
 static var fracht: Array = []   ## [Daten, Lage]: Ladung im eigenen Schiff, waehrend man beim Haendler oder im Wrack ist
 var koerper: Array = []
 var eigen: Node3D               ## das selbst gebaute Schiff, null solange es nicht fliegt
@@ -42,7 +43,7 @@ signal angekommen(ort: int)
 static func bahnen(u: RefCounted, nr: int) -> Array:
 	var o: Dictionary = System.ORTE[nr]
 	var out := []
-	for q: Array in [[o.mitte, -1, 0.0]] + o.schiffe:
+	for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(nr, flug):
 		out.push_back([q[0], bahn(u, q[0], q[1], q[2])])
 	if flug: # zuletzt, damit die Beute der anderen ihre Nummern behaelt
 		out.push_back(["eigen", bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
@@ -51,7 +52,7 @@ static func bahnen(u: RefCounted, nr: int) -> Array:
 
 ## Mitte der groessten Luecke auf einem Ring
 static func luecke_im_ring(o: Dictionary, ring: int) -> float:
-	var w: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return q[1] == ring).map(func(q: Array) -> float: return fposmod(q[2], TAU))
+	var w: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return q[1] == ring and q[0] != "bord:eigner").map(func(q: Array) -> float: return fposmod(q[2], TAU))
 	w.sort()
 	var best := 0.0
 	var weit := 0.0
@@ -66,9 +67,16 @@ static func luecke_im_ring(o: Dictionary, ring: int) -> float:
 static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCounted:
 	var puffer := Vector3.ONE * Rumpf_.FENDER
 	if art == "huette":
-		return u.dazu("Altes Wrack", MITTE + Vector3.ONE * Rumpf_.DICKE + puffer, 400.0, ring, winkel)
-	if art.begins_with("haendler:"):
-		return u.dazu(System.HAENDLER[art.get_slice(":", 1)], Vector3(2.2, 1.8, 4.2) + Vector3.ONE * Rumpf_.DICKE + puffer, 160.0, ring, winkel)
+		return u.dazu(System.BORD.wrack.name, MITTE + Vector3.ONE * Rumpf_.DICKE + puffer, 400.0, ring, winkel)
+	if art.begins_with("bord:"):
+		var h := System.BORD_INNEN + Vector3.ONE * Rumpf_.DICKE
+		var ganz := h + puffer
+		var kl := [[Vector3.ZERO, h + puffer]]
+		for q: Array in System.aufbauten(art.get_slice(":", 1), h):
+			var um: Vector3 = q[1] + q[3]
+			kl.push_back([um, q[2]])
+			ganz = ganz.max(um.abs() + q[2])
+		return u.dazu(System.BORD[art.get_slice(":", 1)].name, ganz, 160.0, ring, winkel, kl)
 	if art == "eigen": # Rumpf, vorn die Kanzel, hinten die Duesen, oben der Tank
 		var h := System.EIGEN + Vector3.ONE * Rumpf_.DICKE
 		return u.dazu("Dein Schiff", Vector3(h.x + 0.45, h.y + 1.0, h.z + 2.4), 80.0, ring, winkel, [[Vector3.ZERO, h + puffer],
@@ -156,7 +164,11 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		if zu and art == "kahn":
 			r.teil(MeshKit.new().box(Vector3(0.14, 1.5, 1.5)), Vector3(1.94, 0, 1.75), "huellenfeld")
 		r.bergekorb()
+		if art == "huette":
+			r.bord = "wrack"
+			r.schild(System.BORD.wrack.schild)
 	elif art == "eigen":
+		r.bord = "eigner"
 		r.innen = System.EIGEN
 		r.huette(1.4)
 		r.bergekorb()
@@ -167,11 +179,13 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 			r.modell("schubduese", Transform3D(Basis.IDENTITY, Vector3(x, 0, h.z + 0.62)), [], false, "huellenfeld")
 	elif art == "platte":
 		r.platte(PLATTE)
-	elif art.begins_with("haendler:"):
-		r.innen = Vector3(2.2, 1.8, 4.2)
+	elif art.begins_with("bord:"):
+		r.innen = System.BORD_INNEN
 		r.huette(1.4)
-		r.haendler = teil
-		r.schild((System.HAENDLER[teil] as String).to_upper().replace("Ä", "AE"))
+		r.bord = teil
+		r.schild(System.BORD[teil].schild)
+		for q: Array in System.aufbauten(teil, r.halb):
+			r.modell(q[0], Transform3D(Basis.IDENTITY, q[1]), [], false, "huellenfeld")
 	elif art.begins_with("wrack:"):
 		if not _plaene.has(teil):
 			_plaene[teil] = Wracks.plan(teil)
@@ -200,7 +214,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		eigen = r
 		if langsam: # beim Start legt orbit.gd die Ladung hinein
 			auslagern(r)
-	elif r.haendler != "":
+	elif art.begins_with("bord:"):
 		pass
 	elif r.innen != Vector3.ZERO:
 		_kisten(r, 7)
@@ -253,10 +267,12 @@ func losfliegen(ziel: int) -> String:
 	if ziel == ort:
 		return "Da bist du schon"
 	var r: Node3D = player.schiff
-	if r == null or r.innen == Vector3.ZERO or not r.drin(player.com):
+	if r and r.bord == "eigner" and r != eigen and r.drin(player.com):
+		return "Dein Schiff fliegt noch nicht. Bau erst alle fünf Teile ein und starte beide Triebwerke"
+	if r == null or r.korb.size.x == 0.0 or not r.drin(player.com):
 		return "Steig erst in ein Schiff mit Bergekorb"
 	if r.bahn.fest:
-		return "Das alte Wrack fliegt nirgendwohin"
+		return "Die Anselm Frey fliegt nirgendwohin. Nimm ein Schiff auf den Ringen"
 	uhr.eigen = r.bahn
 	r.bahn.ziel = null
 	reise = {"t": 0.0, "ziel": ziel, "dir": -r.global_basis.z, "liste": [], "schiff": r, "tempo": 0.0, "weg": false, "alt": ort, "baut": 0}
@@ -290,7 +306,7 @@ func _reisen(dt: float) -> void:
 		var o: Dictionary = System.ORTE[ort]
 		_mitte_setzen(o.get("weite", 0.0))
 		uhr.versatz = dir * WEIT
-		for q: Array in [[o.mitte, -1, 0.0]] + o.schiffe:
+		for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(ort, flug):
 			reise.liste.push_back(q)
 		if flug and reise.schiff != eigen:
 			eigen = null
@@ -337,7 +353,7 @@ var _geholt := {}
 
 func _vorrat_holen(ziel: int) -> void:
 	var o: Dictionary = System.ORTE[ziel]
-	var arten: Array = [o.mitte] + (o.schiffe as Array).map(func(q: Array) -> String: return q[0])
+	var arten: Array = [o.mitte] + System.schiffe(ziel, flug).map(func(q: Array) -> String: return q[0])
 	var plaene := _plaene.duplicate()
 	_geholt = {}
 	var auch: Array = ["cockpit", "tank", "schubduese"] if flug else []
@@ -352,6 +368,8 @@ func _vorrat_holen(ziel: int) -> void:
 			elif art.begins_with("mond:"):
 				neu[art] = plaene[art] if plaene.has(art) else Monde.plan(teil)
 				ids.append_array(neu[art].teile.map(func(q: Dictionary) -> String: return q.id))
+			elif art.begins_with("bord:"):
+				ids.append_array((System.BORD[teil].get("auf", []) as Array).map(func(q: Array) -> String: return q[0]))
 			elif art.begins_with("ding:") or art.begins_with("fels:"):
 				ids.push_back(teil)
 		_geholt = {"plaene": neu, "netze": Rumpf_.vorbereiten(ids)})
@@ -485,6 +503,12 @@ func einlagern(mein: Node3D) -> void:
 
 
 func auslagern(r: Node3D) -> void:
+	if fracht.size(): # das Schiff steht fuer das eigene: seine Kisten kaemen sonst bei jedem Wechsel zur Ladung dazu
+		for q: String in _quellen.keys():
+			var x: Variant = _quellen[q]
+			if is_instance_valid(x) and r.drin(x.global_position):
+				_quellen.erase(q)
+				x.free()
 	for q: Array in fracht:
 		var l: Loot = Beutel.aus_daten(q[0])
 		var lage: Transform3D = q[1]

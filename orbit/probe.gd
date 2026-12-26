@@ -3,6 +3,7 @@ extends SceneTree
 ## halt, lauf, schnitt [still], sprung [starr] [vorhalten], kisten [hart], klemm, schaden; mit Fenster: tempo [still], bilder
 ## Gemessen wird am Kahn (a), gerammt vom Schlepper (b). Das Uhrwerk allein prueft uhrprobe.gd.
 const Feld := preload("res://orbit/feld.gd")
+const System := preload("res://orbit/system.gd")
 var m: Node
 var p: Player
 var t := 0
@@ -700,7 +701,7 @@ func handel() -> bool:
 		k.set_meta("gelegt", Engine.get_physics_frames())
 	if t == 120:
 		print("handel: Korb zahlt %d Cr, Beutel da %s" % [m.hud.credits - int(d.geld), Loot.all.any(func(x: Variant) -> bool: return x.id == "h_turnbeutel")])
-		print("handel: Haendler am Ort: %s" % [l.koerper.filter(func(r: Node3D) -> bool: return r.haendler != "").map(func(r: Node3D) -> String: return r.titel)])
+		print("handel: Haendler am Ort: %s" % [l.koerper.filter(func(r: Node3D) -> bool: return System.BORD.get(r.bord, {}).has("haendler")).map(func(r: Node3D) -> String: return r.titel)])
 		var b: Array = l._quellen.keys().filter(func(q: String) -> bool: return is_instance_valid(l._quellen[q]))
 		d.b = b.size()
 		var tb: Loot = m.rucksack.beutel if is_instance_valid(m.rucksack.beutel) else Loot.all.filter(func(x: Variant) -> bool: return x.id == "h_turnbeutel")[0]

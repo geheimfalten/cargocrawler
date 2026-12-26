@@ -2,6 +2,7 @@ extends SceneTree
 ## Orbit -> Haendler -> Orbit mit echtem Szenenwechsel: Kommen Ladung, Geld und fehlende Beute richtig an?
 ## godot --headless --fixed-fps 60 --path . -s orbit/wechselprobe.gd
 const Feld := preload("res://orbit/feld.gd")
+const System := preload("res://orbit/system.gd")
 var t := 0
 var geld := 0
 var n := 0
@@ -22,13 +23,13 @@ func _physics_process(_dt: float) -> bool:
 	var m := current_scene
 	if t == 60:
 		m.hud.credits = 777
-		var h: Node3D = m.level.koerper.filter(func(r: Node3D) -> bool: return r.haendler != "")[0]
+		var h: Node3D = m.level.koerper.filter(func(r: Node3D) -> bool: return System.BORD.get(r.bord, {}).has("haendler"))[0]
 		n = _im_schiff(m)
 		orte = m.level._quellen.size()
 		m.p.teleport(h.global_position, h.global_basis)
 	if t == 90:
 		var s: Node3D = m.p.schiff
-		print("wechsel: im Schiff %s, eigenes %s mit %d Stueck Ladung, Hinweis %s" % [s.titel if s else "-", m.eigenes().titel if m.eigenes() else "-", n, "da" if s and s.haendler != "" and s.drin(m.p.com) else "FEHLT"])
+		print("wechsel: im Schiff %s, eigenes %s mit %d Stueck Ladung, Hinweis %s" % [s.titel if s else "-", m.eigenes().titel if m.eigenes() else "-", n, "da" if s and s.bord != "" and s.drin(m.p.com) else "FEHLT"])
 		m.operate()
 	if t == 200:
 		print("wechsel: Szene %s, Geld %d, eingelagert %d, weg %d von %d" % [m.scene_file_path, m.hud.credits, Feld.fracht.size(), Feld.fort.size(), orte])

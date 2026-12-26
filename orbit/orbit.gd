@@ -13,6 +13,7 @@ var karte: CanvasLayer        ## Sternenkarte, Taste M
 
 
 func _ready() -> void:
+	var von := _davor if ort == "orbit" else "" # leer: die Szene laeuft allein
 	ort = "orbit" # auch wenn die Szene allein gestartet wurde
 	_keys()
 	_environment()
@@ -22,7 +23,11 @@ func _ready() -> void:
 		Feld.fort = _stand.orbit.fort
 		Feld.fracht = _stand.orbit.fracht
 		Feld.Anlagen.stand = _stand.orbit.anlagen
+		Feld.mein = _stand.orbit.get("mein", "")
 	Feld.flug = _stand.flug or "flug" in OS.get_cmdline_user_args() # flug: zum Ansehen
+	var wo: int = Feld.System.wo(von, Feld.flug)
+	if wo >= 0: # man kommt dort heraus, wo man von Bord gegangen ist
+		Feld.ort = wo
 	for q in OS.get_cmdline_user_args(): # ort=6 beginnt gleich dort
 		if q.begins_with("ort="):
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
@@ -39,7 +44,10 @@ func _ready() -> void:
 	p.ruempfe = level.koerper
 	add_child(p)
 	level.player = p
-	if level.eigen:
+	var aus: Array = level.koerper.filter(func(r: Node3D) -> bool: return von != "" and r.bord == von)
+	if aus.size():
+		a = aus[0]
+	elif level.eigen:
 		a = level.eigen
 	elif a.innen == Vector3.ZERO: # nicht ueberall steht etwas Begehbares in der Mitte: dann beginnt es im ersten Schiff
 		a = level.koerper.filter(func(r: Node3D) -> bool: return r.innen != Vector3.ZERO)[0]
@@ -80,9 +88,8 @@ func _ready() -> void:
 	rucksack = preload("res://orbit/beutel.gd").new()
 	rucksack.haupt = self
 	add_child(rucksack)
-	if a.korb.size.x > 0.0: # das Startschiff gehoert einem, auch wenn man noch nicht darin war
-		_eigenes = a
-	level.auslagern(a)
+	_eigenes = _lager(a)
+	level.auslagern(_eigenes)
 	if rucksack.gepaeck.is_empty() and level.has_mesh("h_turnbeutel"): # im ersten Schiff haengt einer, falls man noch keinen hat
 		var l := Loot.make("h_turnbeutel", "Turnbeutel", 0.4, 4)
 		l.position = a.global_transform * Vector3(-0.6, 0.2, a.innen.z * 0.5)
@@ -106,7 +113,16 @@ func _ready() -> void:
 		r.stoss.connect(_krach.bind(r))
 	if not bot and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. M: Sternenkarte. F4: zurück. K: Rammkurs zum Testen. F1: Hilfe" % level.System.ORTE[level.ort].name, 8.0)
+	hud.say("%s. Flieg in ein Schiff und drück B, um an Bord zu gehen. M: Sternenkarte. F1: Hilfe" % level.System.ORTE[level.ort].name, 8.0)
+
+
+## Wo die Ladung liegt: im eigenen Schiff, sonst in dem, das man zuletzt benutzt hat, sonst im Startschiff.
+func _lager(a: Node3D) -> Node3D:
+	if level.eigen:
+		return level.eigen
+	var mit: Array = level.koerper.filter(func(r: Node3D) -> bool: return r.korb.size.x > 0.0)
+	var alt: Array = mit.filter(func(r: Node3D) -> bool: return r.titel == Feld.mein)
+	return alt[0] if alt.size() else a if a.korb.size.x > 0.0 else mit[0]
 
 
 func _krach(stufe: int, _tempo: float, _wo: Vector3, r: Node3D) -> void:
@@ -189,10 +205,13 @@ func eigenes() -> Node3D:
 	return _eigenes if is_instance_valid(_eigenes) else null
 
 
-## B: im Haendlerschiff an Bord gehen, an einer Anlage nachsehen, was fehlt.
+## B: im Wrack, im eigenen Schiff und in jedem Schiff mit Schild an Bord gehen, an einer Anlage nachsehen, was fehlt.
 func operate() -> void:
-	if p.schiff and p.schiff.haendler != "" and p.schiff.drin(p.com):
-		wechseln(p.schiff.haendler)
+	if p.schiff and p.schiff.bord != "" and p.schiff.drin(p.com):
+		if level.reise.size():
+			hud.say("Erst ankommen, dann an Bord gehen", 3.0)
+			return
+		wechseln(p.schiff.bord)
 		return
 	if desk.has("geraet") and level.anlage and level.netz.geraete.has((desk.geraet as Netz.Geraet).name) and not (p.held is Loot):
 		var g: Netz.Geraet = desk.geraet
@@ -203,9 +222,11 @@ func operate() -> void:
 
 func wechseln(ziel: String) -> void:
 	var mein := eigenes()
+	if mein:
+		Feld.mein = mein.titel
 	level.einlagern(mein)
 	level.abschied(mein)
-	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand}
+	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand, "mein": Feld.mein}
 	super(ziel)
 
 
@@ -242,8 +263,8 @@ func _melden(dt: float) -> void:
 	if p.schiff:
 		z += "\nHier: " + p.schiff.titel
 	eigenes()
-	if p.schiff and p.schiff.haendler != "":
-		z += "\nB: an Bord gehen" if p.schiff.drin(p.com) else "\nHändler, hinein durch die Luke"
+	if p.schiff and p.schiff.bord != "":
+		z += "\nB: an Bord gehen" if p.schiff.drin(p.com) else "\nHinein durch die Luke"
 	if level.anlage:
 		for q: Array in level.anlage.zeilen():
 			z += "\n%s %s" % ["●" if q[1] else "○", q[0]]
@@ -254,6 +275,9 @@ func _melden(dt: float) -> void:
 		if r != p.schiff:
 			nah.push_back([r.luecke(p.com), r])
 	nah.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	for q: Array in nah.slice(3): # was man betreten kann, sieht man von ueberall
+		if q[1].bord != "":
+			hud.places.push_back([q[1].titel, q[1].global_position, 9.0])
 	var blick := -cam.global_basis.z
 	var ziel: Node3D = null
 	var bw := 0.8

@@ -71,7 +71,7 @@ Das heutige Feld ist ein Ort von neun. Alle Namen sind Arbeitstitel.
 
 | Ort | Am Himmel | Wahrzeichen in der Mitte |
 |---|---|---|
-| Gürtel am Ringplaneten | Ringplanet, zwei Monde | altes Wrack (Platzhalter) |
+| Gürtel am Ringplaneten | Ringplanet, zwei Monde | Wrack der Anselm Frey (Zugang) |
 | Orbit um den Eismond | Eismond, dahinter der Ringplanet | Eisfänger |
 | Orbit um den Vulkanmond | Vulkanmond, gelber Staub | Schwefelturm |
 | Sonnenspiegel | Glutplanet, große Sonne | Spiegel |
@@ -122,9 +122,23 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 **Verkaufen:** Im Heck von Kahn, Schlepper und Tender steht ein Bergekorb. Er zahlt wie das Bergenetz den halben Wert und behält Schiffsteile. Er nimmt nur, was man selbst hineinlegt, keine Ladung, die hineintreibt.
 
-**Händler:** Kontor am Ringplaneten, Krämer am Eismond, Tauschhof im Asteroidengürtel. Sie ziehen als Schiff mit auf den Ringen. Wer durch die Luke fliegt und B drückt, ist an Bord. F4 führt zurück ins Feld.
+**Die Karte, die alles verbindet:** Das Spiel beginnt im Wrack. Von dort und von jedem anderen Ort geht es in den Orbit, und man kommt neben dem Ort heraus, an dem man war. Im Orbit steht für jeden Ort ein kleines Schiff mit Schild und eigenem Aufbau. Durch die Luke hinein, B drücken, schon ist man an Bord. Die Sternenkarte (M) zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`.
 
-**Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei. Man kommt darin an, vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
+| Ziel | An Bord gehen |
+|---|---|
+| Gürtel am Ringplaneten | Wrack der Anselm Frey (Mitte), Dein Schiff im Dock, Kontor |
+| Eismond | Krämer, Tanker |
+| Vulkanmond | Frachter nach Bauart Anselm |
+| Sonnenspiegel | Laborschiff |
+| Asteroidengürtel | Tauschhof, Bergungsschiff |
+| Relais am Rand | Vermessungsboot |
+| Grubenmond | Geologieschiff |
+| Frostmond | Containerträger |
+| Hohlmond | Prüfschiff |
+
+Aus den Orten führt F4 zurück in den Orbit, im eigenen Schiff auch das Brückenpult.
+
+**Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei und liegt nicht mehr im Dock. B führt hinein. Vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
 
 **Was gemerkt wird, bis man das Spiel beendet:** Geld, Beutel, Ladung im eigenen Schiff, mitgenommene Beute und der Zustand der Anlagen. Schnitte noch nicht. Ohne eigenes Schiff gilt dafür das, in dem man zuletzt war, am Anfang das Startschiff.
 
