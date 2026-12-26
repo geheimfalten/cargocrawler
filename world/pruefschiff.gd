@@ -85,6 +85,10 @@ func _ready() -> void:
 	_lights()
 	_umgebung()
 	_shadow_walls()
+	var zusatz: RefCounted = null # eigene Einbauten eines Plans, etwa world/raetselbau.gd: vorher() stellt, nachher() schliesst an
+	if plan.d.has("zusatz"):
+		zusatz = (load("res://world/%s.gd" % plan.d.zusatz) as GDScript).new()
+		zusatz.vorher(self)
 	_zusammen()
 	sight = Sight.new()
 	add_child(sight)
@@ -103,6 +107,8 @@ func _ready() -> void:
 	add_child(cutter)
 	cutter.setup()
 	_netz()
+	if zusatz:
+		zusatz.nachher()
 	if kran:
 		kran.arm.enlist()
 	_sitze()
@@ -457,7 +463,10 @@ func _stuetze(q: Dictionary) -> void:
 	var d := Vector3(q.dir[0], q.dir[1], q.dir[2])
 	var hin := an - p
 	var l := hin.length()
-	hin = (hin - d * hin.dot(d)).normalized()
+	hin = hin - d * hin.dot(d)
+	if hin.length() < 0.001: # der Halt liegt genau in Laufrichtung: irgendeine Querrichtung
+		hin = d.cross(Vector3.UP if absf(d.y) < 0.9 else Vector3.RIGHT)
+	hin = hin.normalized()
 	var r: float = q.r
 	var xf := Transform3D(Basis(d, -hin, d.cross(-hin)).orthonormalized(), p) # x laengs, -y zur Wand
 	var k := MeshKit.new()

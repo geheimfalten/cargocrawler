@@ -1,0 +1,22 @@
+Auftrag 6, der letzte Schliff. Das Schiff steht: Lampen, Lüfter und Kran laufen, Raum 5 und 6 warten auf die Drahtspule, die Schleuse in Raum 7 ist gesperrt, das Bruchloch ist offen und durch den Hals sieht man bis in die Krankenstation. Die Bilder zeigen den Stand.
+
+Noch fünf Meldungen der Planprüfung:
+  FEHLER abzweig_2.r -> ventil.a: kein Weg gefunden zwischen [-1.43, -0.05, 29.6] und [4.25, -0.05, 31.33]
+  FEHLER Kabel d_akku3.r -> v3.o4 ist 13.7 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [1.82, 2.86, 45.55]
+  FEHLER Kabel v7.u2 -> steuer_7.netz ist 12.1 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [1.85, 6.42, 91.31]
+  FEHLER steuer_7 steckt in p_reaktor
+  FEHLER v4.o1-> laeuft durch v4 bei [-1.862, 0.83, 57.3965]
+
+1. abzweig_2 -> ventil.a: Gib feste Zwischenpunkte an. Die Leitung muss die Steuerbordwand (x 3.25 bis 3.45) senkrecht durchqueren, bei s 31.33 zwischen Spant 30.0 und 33.25, und vor dem Anschluss ventil.a genug Platz lassen. Weiche den Pumpenleitungen über die Höhe aus. Wenn es so nicht geht, dreh das Ventil oder schieb es um bis zu 0.6 m in s.
+2. d_akku3 -> v3.o4: eine weitere Zwischendose oder v3 näher heran.
+3. steuer_7 und p_reaktor: beide auseinanderrücken, steuer_7 so, dass sein Kabel unter 11 m bleibt.
+4. v4.o1: Das Lampenkabel zum Hals erst vom Verteiler weg nach vorn (x) oder nach oben führen, dann zur Wand.
+
+Dazu zwei Kleinigkeiten nach dem Augenschein:
+5. Raum 1: Im Schacht ist es so dunkel, dass man weder Lüfter noch Hüllenplatte erkennt. Setz eine Arbeitslampe (arbeitslampe(abgang, raum, punkte)) hinter den Lüfter, ab s 12.6 an die Schachtdecke, versorgt aus V1. So steht der Rotor im Gegenlicht und das Licht geht mit dem gekappten Kabel aus.
+6. Raum 5: Der Wassertank verdeckt noch immer die Mitte. Schieb ihn mit der Längsachse an die Steuerbordwand, oder lass ihn samt Leitung weg und stell den Luftaufbereiter ohne Wasser hin, falls die Planprüfung das zulässt.
+
+Ändere sonst nichts. Liefere tools/plan_raetsel.py vollständig, world/raetselbau.gd nur, wenn du es ändern musst, gleiche Form wie zuvor.
+@@DATEI tools/plan_raetsel_huelle.py

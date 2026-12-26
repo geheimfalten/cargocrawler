@@ -1,0 +1,48 @@
+Auftrag 4, der Abschluss: Du vollendest die acht Rätselräume. Deine 50 Modelle sind geprüft und gebacken. Ich habe alles dazwischen und außenrum gezeichnet (fünf Schnittblätter als Bilder) und als Bauplan der Hülle angelegt (tools/plan_raetsel_huelle.py, unten). Jetzt entsteht daraus ein betretbares Schiff.
+
+Alles, was du brauchst, steht unten im Text. Du kannst hier keine Dateien nachlesen. Fehlt dir etwas, sag es am Schluss, statt es zu erfinden.
+
+Liefere ZWEI Dateien, jede in einem eigenen Codeblock, erste Zeile jeweils "# DATEI: pfad":
+
+(1) tools/plan_raetsel.py: Fester Plan mit dem Baukasten.
+    from plan_raetsel_huelle import *      (bringt schiffbau, ort() und huelle() mit)
+    huelle(); P["zusatz"] = "raetselbau"; dann Module, Lampen, Leitungen, Dinge, Beute, am Ende fertig().
+    - Raum 1 (maschine): reaktor (art "reaktor") als Quelle mit wassertank und wasseraufbereiter, Schaltschrank, Verteiler V1 mit Licht. Raum 2 (pumpen): tank, pumpe, ventil im Zwischenraum bzw. an der Steuerbordwand, Verteiler, Licht. Raum 3 (lade): kran an der Decke (rz=180, arm und park wie im Beispiel), kranpult, zwei schwerkraftplatten, Verteiler, Licht. Raum 5 (kuehl): Verteiler, luftaufbereiter, Licht. Raum 7 (schleuse): akkubank variante eigenbau, zwei wasseraufbereiter (einer eigenbau), reaktorpult, Verteiler. Licht in jedem Raum, der welches haben soll.
+    - Stammkabel nach Blatt 5: neun Dosen im Zwischenraum bei STAMM, je höchstens 11 m Kabel, jede Dose mit einem Balken (balken) an Raumwand oder Spant. Nutze verlege(). Kabel zu Lüfter, Tür und Schleuse gehören in Datei 2.
+    - Einrichtung aus den Rissen (tools/raeume_story.py) als ding(...) über ort("4", u, w, h) in Schiffsmaß. Nur Dinge, die feststehen. Drehung: im Riss ry=-90 heißt Rücken an der Rückwand (w=0). Raum 7 und 8 sind gespiegelt: aus ry wird 180-ry.
+    - Dazu deine eigenen Modelle: Schacht, Mund, Zargen, Schilder an jeder Tür, Handläufe im Halsgang, Kriechroste und Kabelrinnen im Zwischenraum an KRIECH und STAMM.
+    - ding() nimmt nur eine Drehung um y. Was anders gedreht oder verkleinert steht, kommt in Datei 2.
+    Der Plan soll möglichst ohne Verstoß durch pruefen() gehen. Ich lasse ihn laufen und schicke dir die Meldungen.
+
+(2) world/raetselbau.gd: extends RefCounted, ohne class_name. func vorher(l: Level) -> void und func nachher() -> void. Der Haken in world/pruefschiff.gd ruft vorher() vor sight.setup() und cutter.setup(), nachher() nach _netz(). Punkte in Schiffsmaß rechnet l.plan.p(x, y, s) in die Welt um. Achtung: z der Welt = mitte - s.
+    - Raum 1: Zusatznetz.luefter im Schacht bei s 11.8, bläst zum Heck (Achse +Z der Welt), gross 1.58, am selben Kabel wie das Licht von Raum 1. Deine Hüllplatte (14 kg) und Splitter als Loot davor.
+    - Raum 2: rr_rohrleck, Leck.neu mit "sprit", etwa 25 Tropfen über Feuer.bei(l).dazu(ort, tempo, radius, false), rr_klemmtuer als Loot mit Halterungen an der Tür zu Raum 3.
+    - Raum 3: Container als Loot (gelb quer vor der Tür, 1400 kg, wenigstens zwei lose kleine 120 kg), Batteriekern als Loot.
+    - Raum 4: Fels (asteroid_5, Größe 0.62) als l.stueck, verkeilt mit rr_klemmspant und rr_bruchkranz. Der Fels hängt über l.trag.tie nur am Klemmspant, dieser an der Raumwand (tie mit null). Spalt zur Steuerbordwand 42 cm auf einer Seite des Schranks, siehe Blatt 4.
+    - Raum 5: rund 46 lose Kisten als Loot (rr_kuehlkiste, j_frachtkiste, l_ladung ...), fester Zufall, keine zwei ineinander, eine davon offen mit navcomputer (9 kg, 380 Cr). Bruch im Lampenkabel: das Licht ist zu Beginn aus, die Drahtspule bringt es zurück.
+    - Raum 6: Schleuse, automatikraum.gd (Rechner, Bewegungsfühler, Warnleuchte, Regel: meldet er, dann Tür zu, danach wieder auf), treibender Eimer als Loot mit kleiner Geschwindigkeit. Türkabel durch den Zwischenraum. Strom kommt über denselben Anschluss wie das Licht von Raum 5, also erst nach dem Flicken.
+    - Raum 7: Schleuse am Netz der Akkubank, Bruchstelle im Kabel zum Stamm.
+    - Raum 8: Ausleger aus deinen Feldern (l.stueck), jedes Feld über trag.tie nur mit dem Nachbarn verbunden, das erste nur über die zwei unteren Halterungen mit dem Rumpf. Bordcomputer als Loot, 24 kg, 900 Cr, vier Halterungen am Kopf. Treibstoffleitung am Untergurt. Bordcomputer und Halterungen: l._halterung(loot, xf, "halterung").
+    - Außenweg vom Bruchloch auf den Rücken: Handläufe und Leinen nach Blatt 1 und 4.
+    Schreibe kurze Funktionen je Raum, Statisches typisiert, keine erfundenen Methoden: benutze nur, was unten steht.
+
+Alles Lose, das man greifen kann, ist Loot.make(id, titel, kg, wert, info) mit l.add_child. Alles Feste ist l.stueck(...) und braucht l.trag.tie(knoten, null, ort), wenn es an einer Raumwand hängt. Texte im Spiel deutsch mit Umlauten, sachlich und kurz. Keine Zeichen aus breiten Ziffern.
+
+@@LAUF tools/raetsel_masse.py
+@@DATEI tools/plan_raetsel_huelle.py
+@@DATEI tools/schiffbau.py
+@@DATEI tools/plan_kutter.py
+@@DATEI tools/plan_pruefschiff.py 68 200
+@@DATEI tools/raeume_story.py
+@@DATEI world/zusatznetz.gd
+@@DATEI automatikraum.gd
+@@DATEI world/leck.gd
+@@DATEI world/feuer.gd
+@@DATEI world/tragwerk.gd
+@@DATEI world/forces.gd
+@@DATEI world/loot.gd
+@@DATEI world/baukasten.gd
+@@DATEI world/bauplan.gd 1 80
+@@DATEI world/pruefschiff.gd 1 125
+@@DATEI world/pruefschiff.gd 285 400
+@@DATEI world/netz.gd

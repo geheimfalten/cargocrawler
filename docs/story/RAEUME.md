@@ -1,6 +1,6 @@
 # Rätselräume für den Storymodus
 
-Entwurf, noch nichts davon ist gebaut oder im Spiel erprobt. Acht Räume, jeder mit einer anderen Art von Hindernis und drei oder vier Wegen.
+Entwurf. Als eigenes Schiff gebaut, aber noch nicht gespielt (siehe [Das Rätselschiff](#das-rätselschiff)). Acht Räume, jeder mit einer anderen Art von Hindernis und drei oder vier Wegen.
 Die Sprüche unter „Spur“ sind Platzhalter, Geschichte und Texte schreibt der User.
 
 ![Übersicht](raeume/0_uebersicht.jpg)
@@ -27,7 +27,40 @@ Die Sprüche unter „Spur“ sind Platzhalter, Geschichte und Texte schreibt de
 - **7 Fünfundzwanzig Kilowatt:** Kommt der Strom aus Raum 1, laufen Brücke und Ausleger (8) dauerhaft. Mit der Akkubank allein geht nach der Tür das Licht aus.
 - **8 Am letzten Halter:** Treibt der Ausleger mitsamt Computer davon, ist er nicht verloren: Dann beginnt die Suche im Orbit.
 
-## Was noch zu bauen ist
+## Das Rätselschiff
+
+Alle acht Räume hängen in einem Schiff von 100 m Länge zusammen. Codex hat 61 Teile dafür modelliert und die Räume eingerichtet, die Hülle und die Schnitte sind von Claude.
+
+Ansehen, in PowerShell im Projektordner:
+
+    & "$env:APPDATA\craft-anything\engines\godot\Godot_v4.4.1-stable_win64.exe" --path . -- ort=pruefschiff plan=raetsel
+
+![Bilder aus dem Spiel](raetselschiff/bilder.jpg)
+
+| Blatt | Zeigt |
+|---|---|
+| [Längsschnitt](schnitte/1_laengsschnitt.jpg) | Heck, Bug, Turm und den ganzen Weg |
+| [Grundrisse](schnitte/2_grundrisse.jpg) | Decks, Zwischenräume, Stammkabel |
+| [Querschnitte](schnitte/3_querschnitte.jpg) | sechs Stellen quer durchs Schiff |
+| [Anschlüsse](schnitte/4_anschluesse.jpg) | wo Räume, Hülle und Wege aufeinandertreffen |
+| [Leitungen](schnitte/5_leitungen.jpg) | wer an welchem Kabel hängt |
+
+| Datei | Inhalt |
+|---|---|
+| `tools/plan_raetsel_huelle.py` | Räume, Türen, Rumpf, Turm |
+| `tools/plan_raetsel.py` | Geräte, Leitungen, Einrichtung. Aufruf prüft und schreibt `data/schiffe/raetsel.json` |
+| `world/raetselbau.gd` | Lüfter, Leck, Fels, Kisten, Türregel, Ausleger |
+| `tools/schnitte.py` | zeichnet die fünf Schnittblätter |
+| `tools/raetselbild.gd` | baut das Schiff auf und fotografiert jeden Raum |
+
+**Abweichungen von den Rissen**
+
+- Raum 3: Zwei Container übereinander sind 5,20 m hoch, der Raum nur 5 m. Der rote steht deshalb daneben.
+- Raum 7: Der Reaktor steht in Raum 1 und läuft dort schon. „Reaktor auf Zeit“ (Weg D) bringt deshalb noch nichts.
+- Raum 7 und 8 sind gegenüber dem Riss gespiegelt, weil sie über dem Bug zum Heck zurücklaufen.
+- Raum 8: Die Treibstoffleitung hat einen endlosen Vorrat und schiebt den abgetrennten Ausleger noch nicht an.
+
+## Was laut Entwurf noch zu bauen war
 
 - **1 Gegenwind:** Schacht im Heck. Lüfter, Kabelstrecke und Verteiler sind fertig, aber noch nicht im Spiel erprobt.
 - **2 Funkenflug:** Raum und Leck. Tropfen, Flammen, Ventil und Flicken gibt es schon.

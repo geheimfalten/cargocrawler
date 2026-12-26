@@ -1,0 +1,14 @@
+Auftrag 7: Es fehlen nur noch zwei Stellen, das Schiff baut sich ohne Fehler auf.
+  FEHLER d_pult7.l -> p_reaktor.netz: kein Weg gefunden zwischen [-1.01, 6.57, 96.35] und [3.0, 6.26, 91.0]
+  FEHLER v3.o2-> laeuft durch d_akku3b bei [1.6, 3.23, 45.8154]
+  FEHLER d_akku3b.l->v3.o4 trifft v3.o2-> bei [-1.1667, 3.245, 45.55], Abstand 0.034
+  FEHLER p_reaktor bekommt kein strom an p_reaktor.netz
+  FEHLER p_reaktor bekommt kein daten an p_reaktor.netz
+  FEHLER p_reaktor ist nirgends angeschlossen
+  FEHLER p_reaktor.netz bleibt offen
+
+1. d_akku3b sitzt im Lampenkabel v3.o2. Rück die Dose mindestens 0.5 m zur Seite oder 0.6 m tiefer und führ d_akku3b.l -> v3.o4 mit wenigstens 0.1 m Abstand am Lampenkabel vorbei.
+2. p_reaktor ist seit dem Umbau nicht mehr angeschlossen. Verbinde p_reaktor.netz wieder mit einem freien Abgang im Raum (etwa d_pult7), ohne steuer_7 zu berühren. Strom und Daten kommen über dasselbe Kabel.
+
+Ändere sonst nichts. Antworte diesmal NICHT mit der ganzen Datei, sondern mit einem einzigen ```python-Block, erste Zeile "# DATEI: tools/plan_raetsel_flicken.py", der eine Liste FLICKEN = [(alt, neu), ...] enthält. alt ist jeweils ein Textstück, das in tools/plan_raetsel.py genau einmal vorkommt, neu ersetzt es.
+@@DATEI tools/plan_raetsel.py

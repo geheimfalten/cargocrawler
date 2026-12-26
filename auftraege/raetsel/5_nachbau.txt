@@ -1,0 +1,100 @@
+Auftrag 5: Dein Schiff baut sich im Spiel beim ersten Mal ohne einen einzigen Fehler auf. Sehr gut. Die zwei Bilder zeigen jeden Raum. Jetzt fehlen die Verstöße der Planprüfung und ein paar Rätsel, die noch nicht greifen. Liefere beide Dateien vollständig neu, gleiche Form wie zuvor (zwei Blöcke, "# DATEI: tools/plan_raetsel.py" und "# DATEI: world/raetselbau.gd"). Was hier nicht genannt ist, bleibt unverändert.
+
+An der Hülle habe ich zwei eigene Fehler behoben: das Bruchloch war im Rumpf an der falschen Stelle (Lochmaße gelten im Maß des Rumpfteils), und die Räume im Bug gehören jetzt zum Rumpfteil "bug".
+
+PLANPRÜFUNG, Ursachen:
+a) Stamm "kein Weg": Der Halter jeder Dose läuft schräg in Längsrichtung bis zum nächsten Spant und sperrt mit seinem Quader genau den Kabelweg. Setze die neun Dosen deshalb direkt an Spanten: s = 20.125, 30.0, 39.875, 49.75, 57.025, 66.9, 76.65, 86.525, 96.275. Dann reicht ein kurzer Balken quer nach außen (gleiches s). Der Hals zwischen 49.75 und 57.025 bleibt von Hand geführt, die Naht liegt bei 53.4. Achte bei d9 darauf, dass dein Kabel in den Steigschacht (s 94.6 bis 95.8) weiter passt.
+b) Zu lange Kabel (über 11 m): Verteiler der Räume 1, 2 und 5 sitzen an Backbord, der Stamm an Steuerbord. Setze in den Räumen 1, 2 und 5 je eine Dose an die Steuerbordwand oder oben in den Raum und verlege in zwei Stücken. Ebenso eine Zwischendose für v3.u3 -> d_pult3 und v7.u4 -> d_bruecke.
+c) v4.o2 und v4.o4: beide Lampenkabel laufen auf derselben Bahn. Eins davon an einen anderen Abgang oder in anderer Höhe und Lage führen.
+d) v7.u3 und v7.u4 treffen v7.u1: Reihenfolge ändern oder Zwischenpunkte setzen.
+e) wasser_7b.rein bleibt offen: häng einen waermetauscher (Anschlüsse ein, aus, beide Wasser, leitet nur, Halterungen wie im Steckbrief 1.6 x 1.9 breit) dahinter oder lass beide Aufbereiter parallel arbeiten, wenn du einen Verbraucher findest.
+f) "d_licht5 bekommt kein strom" ist gewollt, weil die Bruchstelle in Datei 2 liegt. Nimm diese eine Meldung und "d9 ist nirgends angeschlossen", falls sie bleibt, bewusst aus: In mit_zusatz() die Anschlüsse vor der Prüfung kurz ergänzen oder die Meldung danach aus bau.fehler entfernen, mit Kommentar.
+
+RÄTSEL:
+g) Raum 1: Der Reaktor läuft nicht an, weil sein Wasseraufbereiter Strom braucht, den erst der Reaktor liefert. Führe das Kühlwasser direkt vom Wassertank zum Reaktor (wassertank.wasser -> reaktor.kuehlung) und lass den Aufbereiter in Raum 1 weg. Dann sind auch die Räume 2 bis 4 hell.
+h) Raum 7: Die Schleuse hat schon Strom, weil die Aufbereiter auf "normal" stehen. Stelle in nachher() beide auf "hoch": (_l.netz as Stellwerk).stellen(geraet, "Durchfluss", 2). Bilanz: Akkubank 25 kW, Aufbereiter 12 + 10, Verteiler 2, Reaktorpult 1. Damit fallen Schleuse (3 kW, Rang 22) und Steuercomputer (3 kW, Rang 25) aus. Steht ein Aufbereiter auf niedrig (3 kW), reicht es für beide. Kein weiterer Verbraucher darf das stören.
+i) Raum 2 und 3: Brennen die Kabel an der Rückwand von Raum 2 durch, muss der Kran stehen. Führe die Einspeisung von Raum 3 deshalb nicht vom Stamm, sondern von v2 aus an der Backbordwand des Pumpenraums entlang durch die Wand nach Raum 3. Das ersetzt auch deine Notiz 6. Die Akkubank mit dem Batteriekern bleibt der zweite Weg.
+j) Der Schlüssel "Licht" der Warnleuchte ist richtig (Stufen aus, ein).
+k) Wassertanks in Raum 5 und 7 (2 x 2 x 3,8 m) stehen sehr im Weg. In Raum 7 gehört er an die Steuerbordwand bei der Bugwand, ohne den Steigschacht (x -0.6 bis 0.6, s 94.6 bis 95.8) zuzustellen. In Raum 5 darf die Mitte nicht verdeckt sein. Wenn es ohne Tank geht, umso besser: Der Luftaufbereiter in Raum 5 braucht Wasser nur, wenn sein Steckbrief es verlangt.
+
+Meldungen der Planprüfung:
+  FEHLER Kabel v1.o4 -> d1.u ist 12.9 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [2.65, 1.65, 15.85]
+  FEHLER d1.r -> d2.l: kein Weg gefunden zwischen [4.91, 2.75, 19.41] und [4.91, 2.75, 28.09]
+  FEHLER d2.r -> d3.l: kein Weg gefunden zwischen [4.91, 2.75, 28.91] und [4.91, 2.75, 37.59]
+  FEHLER d3.r -> d4.l: kein Weg gefunden zwischen [4.91, 2.75, 38.41] und [4.91, 2.75, 47.09]
+  FEHLER d8.r -> d9.l: kein Weg gefunden zwischen [4.91, 2.75, 85.91] und [4.91, 2.75, 94.59]
+  FEHLER Kabel d2.u -> v2.o1 ist 16.5 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [3.45, 0.96, 32.1]
+  FEHLER Kabel v3.u3 -> d_pult3.o ist 15.3 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [-3.89, -0.08, 39.5]
+  FEHLER Kabel d7.u -> v5.o1 ist 17.6 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [4.0, 1.73, 80.4]
+  FEHLER Kabel v7.u4 -> d_bruecke.u ist 12.2 m lang, erlaubt sind 11.0
+         Vorschlag: eine Dose bei [1.44, 6.37, 90.61]
+  FEHLER v4.o4-> trifft v4.o2-> bei [-1.358, 1.335, 57.3965], Abstand 0.000
+  FEHLER v4.o4-> trifft v4.o2-> bei [0.646, 1.63, 57.3965], Abstand 0.000
+  FEHLER v4.o4-> trifft v4.o2-> bei [0.646, 1.63, 57.3965], Abstand 0.000
+  FEHLER v7.u3->p_reaktor.netz trifft v7.u1->wasser_7a.netz bei [-3.1885, 6.6335, 92.116], Abstand 0.000
+  FEHLER v7.u4->d_bruecke.u trifft v7.u1->wasser_7a.netz bei [-3.1885, 6.69, 91.948], Abstand 0.000
+  FEHLER pumpe bekommt kein strom an pumpe.netz
+  FEHLER v2 bekommt kein strom an v2.o1
+  FEHLER d_licht5 bekommt kein strom an d_licht5.r
+  FEHLER wasser_7b.rein bleibt offen
+  FEHLER d3 ist nirgends angeschlossen
+  FEHLER d9 ist nirgends angeschlossen
+
+Stand der Geräte beim Aufbau:
+rr_sprit8      Druckleitung Ausleger      laeuft true  
+v1             Verteiler V1               laeuft false  
+schrank        Schaltschrank              laeuft true  
+wasser_1       Wasseraufbereiter          laeuft false  
+reaktor        Reaktor                    laeuft false  
+wassertank     Kühlwassertank             laeuft true  
+d_luft         Abzweig Lüfter und Licht   laeuft true  
+tank_2         Treibstofftank             laeuft true  
+pumpe          Treibstoffpumpe            laeuft false  
+v2             Verteiler V2               laeuft false  
+ventil         Absperrventil Treibstoff   laeuft true  
+abzweig_2      Treibstoffabzweig          laeuft true  
+v3             Verteiler V3               laeuft false  
+p_kran         Kransteuerung              laeuft false  
+akku_3         Notversorgung Kran         laeuft false  
+steuer_3       Kransteuerung              laeuft false  
+kran           Frachtkran                 laeuft false  
+platte_1       Schwerkraftplatte 1        laeuft false  
+platte_2       Schwerkraftplatte 2        laeuft false  
+d_kran         Einspeisung Frachtraum     laeuft true  
+v4             Verteiler Krankenstation   laeuft false  
+v5             Verteiler V5               laeuft false  
+luft_5         Luftaufbereiter            laeuft false  
+wassertank_5   Brauchwasser Kühlraum      laeuft true  
+d_licht5       Licht und Automatik        laeuft false  
+akku_7         Akkubank 25 kW             laeuft true  
+v7             Verteiler V7               laeuft true  
+wasser_7a      Wasseraufbereiter 1        laeuft true  
+wasser_7b      Wasseraufbereiter 2        laeuft true  
+p_reaktor      Reaktorpult                laeuft true  
+steuer_7       Zentralcomputer            laeuft true  
+wassertank_7   Wasservorrat Turm          laeuft true  
+d_bruecke      Licht Brücke               laeuft true  
+d1             Stammdose 1                laeuft true  
+d2             Stammdose 2                laeuft true  
+d3             Stammdose 3                laeuft true  
+d4             Stammdose 4                laeuft true  
+d5             Stammdose 5                laeuft true  
+d6             Stammdose 6                laeuft true  
+d7             Stammdose 7                laeuft true  
+d8             Stammdose 8                laeuft true  
+d9             Stammdose 9                laeuft true  
+d_pult3        Krananschluss              laeuft true  
+d_luft5        Luftversorgung             laeuft true  
+rr_luefter     Schachtlüfter              laeuft false  
+rr_tuer6       Tür zum Leitstand          laeuft false  
+rr_schleuse7   Schleuse zur Brücke        laeuft true  
+rr_pc6         Automatikrechner           laeuft false  
+rr_fuehler6    Bewegungsfühler            laeuft false  
+rr_warnung6    Warnleuchte                laeuft false  
+
+@@DATEI tools/plan_raetsel_huelle.py
+@@DATEI world/stellwerk.gd 60 150

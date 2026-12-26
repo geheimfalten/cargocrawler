@@ -1,0 +1,21 @@
+Auftrag 3, gleiche Regeln: models/raetsel_turm.gd, Turm, Ausleger und alles, was die Räume verbindet (Räume 7, 8 und die Wege dazwischen).
+rr_ausleger_feld (2.2 x 2.1 x 3.0, Fachwerkfeld entlang Z: vier Gurte, Diagonalen, Pfosten, Enden schließen nahtlos aneinander an, innen für eine Figur frei),
+rr_ausleger_fuss (2.4 x 2.3 x 0.9, Wandanschluss: unten zwei heile orange Halterungen, oben zwei abgerissene mit Bruchkante, Rücken bei +Z an der Hülle),
+rr_ausleger_kopf (2.4 x 2.1 x 1.6, Endfeld mit Wiege für den bordcomputer, vier Klemmbacken, Maß aus data/masse.json),
+rr_halter_ganz (0.5 x 0.5 x 0.7) und rr_halter_riss (0.5 x 0.5 x 0.5) (orange Halterung einzeln, heil und abgerissen),
+rr_leitungsschelle (0.3 x 0.3 x 0.12, Schelle für ein Treibstoffrohr mit Radius 0.07, offen entlang Z),
+rr_handlauf (2.0 x 0.16 x 0.12, Haltestange entlang X mit drei Füßen, Rücken bei +Z),
+rr_haltebuegel (0.4 x 0.14 x 0.14, einzelner Griff, Rücken bei +Z),
+rr_leine (0.12 x 0.12 x 3.0, gespanntes Sicherungsseil entlang Z mit Karabinern an beiden Enden),
+rr_brueckenbogen (5.0 x 0.7 x 0.5, gebogener Deckenträger der Brücke mit Kabelkanal und Leuchtleiste),
+rr_brueckenpult_rand (2.4 x 1.0 x 0.8, Seitenkonsole mit Tasten, Hebeln, Becherhalter),
+rr_akkuwarnung (0.6 x 0.45 x 0.03, handgemaltes Schild: 25 KW, MEHR NICHT),
+rr_sparschild (0.6 x 0.45 x 0.03, Schild: ERST DENKEN, DANN DUSCHEN),
+rr_wandflicken (1.2 x 1.0 x 0.06, aufgeschweißte Blechplatte mit Naht, verrät eine schwache Stelle),
+rr_spantrahmen (2.0 x 2.2 x 0.25, Durchstieg im Spant eines Zwischenraums, Öffnung mindestens 0.9 x 1.2, Kanten gebördelt),
+rr_kriechrost (1.0 x 0.06 x 2.0, Laufrost für Zwischenräume),
+rr_kabelrinne (0.35 x 0.14 x 2.0, offene Kabelwanne entlang Z mit gelben Kabeln),
+rr_raum_1 bis rr_raum_8 (0.9 x 0.32 x 0.03, emaillierte Türschilder mit Nummer und Wort: 1 LUFTSCHACHT, 2 PUMPEN, 3 FRACHT, 4 KRANKENSTATION, 5 KÜHLRAUM, 6 AUTOMATIK, 7 SCHLEUSE, 8 AUSLEGER, zwischen Heck, Bug und Turm verschiedene Farben),
+rr_wegpfeil (0.7 x 0.28 x 0.03, Pfeil nach rechts), rr_notizzettel (0.22 x 0.28 x 0.01, leerer Zettel mit Klebestreifen), rr_schraubenglas (0.12 x 0.18 x 0.12).
+Prüfe in kit/mesh_kit.gd, ob label() Umlaute kann, sonst UE schreiben. Dazu höchstens vier weitere Modelle, die dir für den Weg durch alle acht Räume fehlen.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/raetsel_turm.gd

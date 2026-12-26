@@ -1,0 +1,20 @@
+Auftrag 2, gleiche Regeln wie eben: models/raetsel_heck.gd, Heck (Räume 1, 2, 3).
+rr_schacht (1.9 x 1.9 x 2.0, gerades Stück eines begehbaren Lüftungsschachts entlang Z, innen frei 1.6 x 1.6, vier Wände aus gesicktem Blech, Flansch an beiden Enden, durchgehend offen),
+rr_schacht_mund (2.3 x 2.3 x 0.5, Einlauftrichter am Schachtende mit Schraubenkranz, Öffnung 1.6 x 1.6),
+rr_schachtgitter (1.7 x 1.7 x 0.12, Schutzgitter, eine Ecke herausgebogen),
+rr_huellplatte (1.2 x 0.9 x 0.08, abgerissene Hüllenplatte, gut als Wurfstück zu erkennen, Griffspuren, Aufschrift 14 KG),
+rr_rohrleck (1.2 x 0.6 x 0.4, geschweißtes T-Stück einer roten Treibstoffleitung, Rohrradius 0.07, Achse entlang X, Abzweig nach +Y, klaffender Riss an der Naht, Flicken vom letzten Mal daneben),
+rr_klemmtuer (1.5 x 2.0 x 0.16, verzogenes Türblatt, unten eingeknickt, Fenster, Klinke, sichtbare Riegel an beiden Seiten),
+rr_klemmzarge (1.9 x 2.3 x 0.36, passender Rahmen, Öffnung 1.5 x 2.0, warngestreift),
+rr_brandfleck (1.6 x 1.2 x 0.02, flacher verrußter Fleck mit unregelmäßigem Rand für die Wand),
+rr_feuerschild (0.7 x 0.5 x 0.03, Warnschild offene Flamme verboten, darunter von Hand ein kleiner Zusatz: AUCH DU),
+rr_kranschiene (4.0 x 0.36 x 0.5, Laufschiene entlang X mit zwei Deckenhaltern, Oberseite Halter bei +Y, Enden schließen nahtlos aneinander an),
+rr_laufkatze (1.3 x 0.9 x 1.1, Kranwagen mit vier Rollen, Motor, Seiltrommel, passt unter rr_kranschiene),
+rr_krangreifer (1.6 x 1.3 x 1.6, Greifspinne mit vier gebogenen Fingern, offen, Aufhängung oben Mitte),
+rr_kranpult (1.1 x 1.3 x 0.7, Steuerpult mit zwei Kreuzhebeln, Taster HEBEN SENKEN, dunkle Anzeige, Fuß unten),
+rr_kernfach (0.8 x 0.9 x 0.5, Wandkasten für einen batteriekern, leer, Kontakte sichtbar, Mulde passend zum Maß von batteriekern in data/masse.json, Status rot),
+rr_containerkufe (2.4 x 0.45 x 0.3, Stahlkufe, auf der ein Container steht, entlang X, Zurrösen),
+rr_schwereschild (0.7 x 0.5 x 0.03, Warnschild Schwerkraft: Pfeil nach unten und Figur, die fällt),
+rr_ladungsnetz (2.2 x 1.8 x 0.12, zerrissenes Zurrnetz an Haken).
+Dazu höchstens vier weitere Modelle, die in den Räumen 1 bis 3 sicher fehlen.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/raetsel_heck.gd
