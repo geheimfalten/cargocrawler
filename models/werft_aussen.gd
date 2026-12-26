@@ -787,4 +787,4 @@ static func _handlauf(k: MeshKit) -> void:
 	for s: float in [-1.0, 1.0]:
 		_zylinder(k, Vector3(s * 0.61, 0.134, 0), Vector3.RIGHT, 0.026, 0.30, GUMMI, 16, 0.004)
 		for t: float in [-1.0, 1.0]:
-			_zylinder(k, Vector3(s * 0.61 + t * 0.146, 0.134, 0), Vector3.RIGHT, 0.026, 0.022, OCKER, 16, 0.003)
+			_zylinder(k, Vector3(s * 0.61 + t * 0.146, 0.134, 0), Vector3.RIGHT, 0.0275, 0.022, OCKER, 16, 0.003)

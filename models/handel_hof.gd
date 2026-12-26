@@ -206,13 +206,13 @@ static func _schrottpresse(k: MeshKit) -> void:
 	_b(k, EISEN, Vector3(0, -0.181, 0.677), Vector3(1.41, 1.05, 0.354), 0.019)
 	for i: int in range(7):
 		var x := -0.51 + 0.17 * i
-		_b(k, STAHL, Vector3(x, -0.19, 0.51), Vector3(0.137, 0.88, 0.02), 0.006)
-		_b(k, DUNKEL, Vector3(x, -0.189, 0.498), Vector3(0.017, 0.695, 0.006), 0.002)
+		_b(k, STAHL, Vector3(x, -0.19, 0.505), Vector3(0.137, 0.88, 0.02), 0.006)
+		_b(k, DUNKEL, Vector3(x, -0.189, 0.493), Vector3(0.017, 0.695, 0.006), 0.002)
 
 	for s: float in [-1.0, 1.0]:
 		var x := s * 0.827
 		_b(k, ROT, Vector3(x, -0.149, 0.045), Vector3(0.454, 1.397, 1.54), 0.031)
-		_b(k, EISEN, Vector3(s * 0.668, -0.175, -0.108), Vector3(0.136, 1.018, 1.218), 0.014)
+		_b(k, EISEN, Vector3(s * 0.663, -0.175, -0.108), Vector3(0.136, 1.018, 1.218), 0.014)
 		_b(k, GRUEN, Vector3(s * 1.039, -0.147, 0.036), Vector3(0.093, 1.093, 1.272), 0.022)
 		for z: float in [-0.507, 0.515]:
 			_b(k, STAHL, Vector3(s * 1.062, -0.135, z), Vector3(0.076, 1.22, 0.084), 0.009)

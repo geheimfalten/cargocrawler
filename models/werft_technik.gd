@@ -333,12 +333,12 @@ static func _pumpe(k: MeshKit) -> void:
 
 
 static func _ventil(k: MeshKit) -> void:
-	_c(k, TREIB, Vector3.ZERO, Z, 0.16, 0.50, 24, 0.004)
+	_c(k, TREIB, Vector3.ZERO, Z, 0.16, 0.47, 24, 0.004)
 	for s: float in [-1.0, 1.0]:
 		var z := s * 0.192
 		_c(k, EISEN, Vector3(0, 0, z), Z, 0.30, 0.072, 28, 0.009)
-		_c(k, TREIB, Vector3(0, 0, s * 0.232), Z, 0.227, 0.034, 24, 0.005)
-		_c(k, GUMMI, Vector3(0, 0, s * 0.242), Z, 0.137, 0.014, 20, 0.002)
+		_c(k, TREIB, Vector3(0, 0, s * 0.230), Z, 0.227, 0.034, 24, 0.005)
+		_c(k, GUMMI, Vector3(0, 0, s * 0.243), Z, 0.137, 0.014, 20, 0.002)
 		for i: int in 8:
 			var a := TAU * (float(i) + 0.5) / 8.0
 			_bolt(k, Vector3(cos(a) * 0.257, sin(a) * 0.257, s * 0.228), Z * s, 0.018)

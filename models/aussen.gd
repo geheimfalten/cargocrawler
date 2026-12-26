@@ -192,7 +192,7 @@ static func _bruecke(k: MeshKit) -> void:
 
 static func _bugplatte(k: MeshKit) -> void:
 	var keil := PackedVector2Array([
-		Vector2(-7, 2), Vector2(7, 2),
+		Vector2(-7, 1.98), Vector2(7, 1.98), # 2 cm hinter der Rueckplatte
 		Vector2(7, 1.01), Vector2(6.51, 0.48),
 		Vector2(1.12, -1.62), Vector2(-1.12, -1.62),
 		Vector2(-6.51, 0.48), Vector2(-7, 1.01)
@@ -226,10 +226,10 @@ static func _bugplatte(k: MeshKit) -> void:
 	for i: int in range(4):
 		var y := (i - 1.5) * 2.18
 		_blech(k, STAHL, Vector3(0, y, -1.73), Vector3(1.87, 2.09, 0.54), 0.19)
-		_blech(k, DUNKEL, Vector3(0, y, -1.937), Vector3(0.62, 1.74, 0.12), 0.052)
+		_blech(k, DUNKEL, Vector3(0, y, -1.952), Vector3(0.62, 1.74, 0.12), 0.052)
 	for s: float in [-1.0, 1.0]:
 		_blech(k, ORANGE, Vector3(s * 1.025, 0, -1.735), Vector3(0.18, 8.22, 0.22), 0.072)
-	_warnband(k, Vector3(0, 3.22, -1.985), 1.34, 0.35, 5)
+	_warnband(k, Vector3(0, 3.22, -2.012), 1.34, 0.35, 5)
 
 
 # Kantenschutz

@@ -19,6 +19,11 @@ Vorher 1295 Stellen in 237 Modellen, mit der Berührungsprüfung (`world/brocken
 | `od_ringschuerfer` | 4 % | 30 mm |
 | `ge_probenkarussell` | 2 % | 67 mm |
 
+Durchgesehen am 26.12.2026 anhand der Baumaße, ohne neue Messung:
+
+- `gt_kopf` und `os_pumpe` sind **Fehlmessungen**. Der Pumpenring (z −0,305 bis −0,171) steckt im Gehäuse, das bei −0,259 endet, der Reglerknopf ebenso in seiner Scheibe. Beide berühren sich also, die Auswertung tastet dort zu grob ab.
+- Die übrigen vier passen zur Klebe-Regel: Was unter 1 % der Oberfläche und 15 % der Länge misst und höchstens 2 cm entfernt ist, bleibt am Nachbarn (`KLEBT` in `world/brocken.gd`). Im Einzelnen nicht nachgerechnet.
+
 **Vorher betroffen, die stärksten zuerst:**
 
 | Modell | Stellen | Anteil | Luft |
@@ -267,7 +272,7 @@ Vorher 1295 Stellen in 237 Modellen, mit der Berührungsprüfung (`world/brocken
 - **Raumwände:** Zwischen Platte und Blech waren 11 cm Luft. Seit 98f2a16 füllt sie ein fester Kern (`world/builder.gd`).
 - **Volle Körper ineinander:** kommt oft vor und sieht im Schnitt doppelt aus, hält aber zusammen.
 
-**Deckungsgleiche Flächen** (Modelle über 40 cm, Anteil der Oberfläche). Sie können flimmern:
+**Deckungsgleiche Flächen** (Modelle über 40 cm, Anteil der Oberfläche). Sie können flimmern. `bugplatte`, `hl_kassentor`, `hl_schrottpresse`, `f_handlauf` und `f_ventil` sind seit dem 26.12.2026 korrigiert, die Anteile stammen von vorher. Bei den `x_kreuz`-Teilen liegen Schnittflächen ineinander steckender Körper aufeinander: gleiche Farbe, gleiche Richtung, also kein sichtbares Flimmern, sie bleiben so.
 
 | Modell | Anteil |
 |---|---|

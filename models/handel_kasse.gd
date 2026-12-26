@@ -498,7 +498,7 @@ static func _kassentor(k: MeshKit) -> void:
 		_b(k, GRUEN, Vector3(x, 0, -0.203), Vector3(0.270, 1.938, 0.066), 0.014)
 		_b(k, GRUEN, Vector3(x, 0, 0.203), Vector3(0.270, 1.938, 0.066), 0.014)
 		# Edelstahlleisten an der Durchflugkante.
-		_b(k, BLANK, Vector3(s * 0.866, 0, 0), Vector3(0.032, 1.902, 0.390), 0.005)
+		_b(k, BLANK, Vector3(s * 0.861, 0, 0), Vector3(0.032, 1.902, 0.390), 0.005)
 		for z: float in [-0.226, 0.226]:
 			_b(k, GUMMI, Vector3(x, 0, z), Vector3(0.149, 1.729, 0.032), 0.009)
 			for i: int in 6:
@@ -518,8 +518,8 @@ static func _kassentor(k: MeshKit) -> void:
 				_bolzen(k, Vector3(x + dx, y, 0.241), Z, 0.010)
 
 	# Unterer Anschlag und oberer Quertraeger greifen nur ausserhalb der Oeffnung.
-	_b(k, EISEN, Vector3(0, -1.075, 0), Vector3(2.296, 0.250, 0.443), 0.017)
-	_b(k, STAHL, Vector3(0, -0.973, 0), Vector3(1.712, 0.046, 0.423), 0.006)
+	_b(k, EISEN, Vector3(0, -1.075, 0), Vector3(2.286, 0.250, 0.443), 0.017)
+	_b(k, STAHL, Vector3(0, -0.968, 0), Vector3(1.712, 0.046, 0.423), 0.006)
 	_b(k, GRUEN, Vector3(0, -1.081, -0.219), Vector3(1.706, 0.154, 0.044), 0.010)
 	_b(k, GRUEN, Vector3(0, -1.081, 0.219), Vector3(1.706, 0.154, 0.044), 0.010)
 	for i: int in 11:
@@ -529,7 +529,7 @@ static func _kassentor(k: MeshKit) -> void:
 			_b(k, SENF, Vector3.ZERO, Vector3(0.061, 0.115, 0.010), 0.002)
 			k.pop()
 
-	_b(k, EISEN, Vector3(0, 1.050, 0), Vector3(2.296, 0.200, 0.438), 0.016)
+	_b(k, EISEN, Vector3(0, 1.050, 0), Vector3(2.286, 0.200, 0.438), 0.016)
 	_b(k, GRUEN, Vector3(0, 1.054, 0), Vector3(1.776, 0.188, 0.462), 0.012)
 	_stutzen(k, 1.150)
 
