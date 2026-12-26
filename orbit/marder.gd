@@ -128,6 +128,9 @@ func _jets(dt: float) -> void:
 	var leer := frei()
 	if leer: # draussen korrigiert die Duese nur, der Sprung kommt aus den Beinen
 		cap = minf(cap * SCHWACH, gas * vorrat / dt)
+	if brake and not leer and not _steht and _bremskraft() > 0.0: # die Kleinen halten staerker dagegen, draussen zaehlt weiter der Vorrat
+		cap = maxf(cap, _bremskraft())
+		a *= 2.5
 	jet_a = a.limit_length(cap)
 	_push_all(jet_a)
 	if leer:
