@@ -25,6 +25,13 @@ Wasser gehört dazu, im Behälter vereinfacht simuliert. Regeln der Umsetzung: E
 
 `auftraege/klein/10_handel_a.txt` (Alteisenmann-Teile), `11_handel_b.txt` (Kolonialwaren-Teile), `12_stoffe.txt` (Erde und Wasser). Danach: Plan und Risszeichnung der beiden Schiffe, dann das Verhalten (Erde bröselt, Wasserblasen, Saugen, Sichtrohre, Handelswaage, Fangnetze).
 
+## Gebaut (27.12.2026)
+
+- 34 Teile von Codex, gebacken: `models/ut_handel_a.gd` (Alteisenmann, 11), `ut_handel_b.gd` (Kolonialwaren, 12), `ut_stoffe.gd` (Erde und Wasser, 11).
+- Die losen Teile im Fangnetz (`ut_fangnetz_voll`) bleiben absichtlich lose: Der Teileprüfer meldet dort ein schwebendes Stück, das ist gewollt.
+- Pläne `tools/plan_haendler.py` (Alteisenmann 34 m, Kolonialwaren 24 m), Blatt `docs/bilder/haendler_riss.png`. Im Schnitt sieht man die Klapptheke und die Markise von Kolonialwaren nicht, sie hängen auf der abgeschnittenen Bordseite.
+- Spielideen (32 Questitems, 50 weiße Items, 22 Rätsel): `docs/SPIELIDEEN.md`.
+
 ## Offen
 
 Verhalten für Erde und Wasser, Waage, Preise und Funkwerbung sind noch nicht gebaut, bisher nur Konzept und Aufträge.

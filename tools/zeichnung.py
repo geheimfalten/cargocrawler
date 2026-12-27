@@ -1,5 +1,5 @@
 """Macht aus den Durchgaengen von tools/zeichnung.gd die beschrifteten Risszeichnungen.
-python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5|blatt6|blatt7 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
+python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5|blatt6|blatt7|blatt8 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
 import json
 import sys
 
@@ -583,10 +583,47 @@ def luxus(ziel):
     b.sichern(ziel)
 
 
+HANDEL = [("alteisen", (60, 230), "Alteisenmann", "34 m. Offene Sortiermulden unter Magnetbügeln, an den Bordwänden lose Fangnetze voller Teile.", (130, 1600)),
+          ("kolonial", (2780, 260), "Kolonialwaren", "24 m. Die Seitenwand ist die Ladentheke, drinnen Regale voll Ramsch.", (2860, 1600))]
+
+
+def haendler(ziel):
+    import plan_haendler as H
+    b = Blatt([(n, o) for n, o, *_ in HANDEL])
+    b.kopf("Händlerschiffe", "Entwurf. Sie kaufen, was man abschneidet, und verkaufen, was sich sonst niemand wünscht.")
+    for name, ort, titel, zeile, (tx, ty) in HANDEL:
+        plan = json.load(open(f"data/schiffe/hd_{name}.json", encoding="utf8"))
+        p = META["bilder"][name]["punkte"]
+        da = []
+        for k, (id, gname, was) in enumerate(H.HTEILE, 1):
+            if id in p:
+                da.append(f"{k} {gname}")
+                x, y = punkt(name, id, ort)
+                dx, dy = PLATZ.get((name, k), (0, 78))
+                b.marke(x + dx, y + dy, k, 26, von=(x, y))
+        for k, q in enumerate(plan["raeume"]):
+            b.marke(*punkt(name, q[0], ort), "ABCDEFGH"[k], 25, dunkel=True)
+        b.text(tx, ty, titel, 76, "SemiBold")
+        b.text(tx, ty + 86, zeile, 45, leise=True)
+        b.text(tx, ty + 144, "   ".join("ABCDEFGH"[k] + " " + q[1] for k, q in enumerate(plan["raeume"])), 40)
+        zeilen, z = [], ""
+        for t in da:
+            if len(z) + len(t) > 70:
+                zeilen.append(z)
+                z = ""
+            z += ("   " if z else "") + t
+        for i, z in enumerate(zeilen + [z]):
+            b.text(tx, ty + 198 + i * 50, z, 40, leise=True)
+    b.massstab(130, 3300, 70, "10 m, Alteisenmann")
+    b.massstab(1100, 3300, 84, "10 m, Kolonialwaren")
+    b.farben(4230, 3000)
+    b.sichern(ziel)
+
+
 PLATZ = {("hauer", 14): (60, 70), ("hauer", 3): (-14, 84), ("hauer", 2): (-40, 84), ("hauer", 16): (70, -70), ("hauer", 10): (70, -50), ("hauer", 7): (80, -50), ("schuett", 9): (70, -60), ("werfter", 9): (70, -60), ("werfter", 7): (80, -50), ("werfter", 13): (62, 50), ("werfter", 12): (-50, 84), ("werfter", 3): (56, -60),
          ("spaeher", 9): (70, -60), ("spaeher", 4): (-62, 40), ("sprenger", 9): (70, -60), ("sprenger", 18): (84, 40)}
 OHNE = {("schuett", "maschine")}
 
 if __name__ == "__main__" and sys.argv[2:] != ["roh"]:
-    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png", "blatt6": "docs/bilder/rohrboote_riss.png", "blatt7": "docs/bilder/yacht_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
-    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote, "blatt6": rohrboote, "blatt7": luxus}[BLATT](aus)
+    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png", "blatt6": "docs/bilder/rohrboote_riss.png", "blatt7": "docs/bilder/yacht_riss.png", "blatt8": "docs/bilder/haendler_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
+    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote, "blatt6": rohrboote, "blatt7": luxus, "blatt8": haendler}[BLATT](aus)

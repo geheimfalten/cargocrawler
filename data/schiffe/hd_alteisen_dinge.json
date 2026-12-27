@@ -1,0 +1,142 @@
+[
+ {
+  "id": "f_akkubank",
+  "r": "technik",
+  "p": [
+   -2.825,
+   -0.75,
+   3.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_kondensator",
+  "r": "technik",
+  "p": [
+   0.5,
+   -1.0,
+   2.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_waermepumpe",
+  "r": "technik",
+  "p": [
+   2.83,
+   -1.1,
+   5.0
+  ],
+  "w": 90
+ },
+ {
+  "id": "ut_monitorwand",
+  "r": "kontor",
+  "p": [
+   -2.83,
+   -1.7,
+   28.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_funktisch",
+  "r": "kontor",
+  "p": [
+   1.2,
+   -1.7,
+   27.6
+  ],
+  "w": 90
+ },
+ {
+  "id": "s_steuerpult",
+  "r": "kabine",
+  "p": [
+   -0.3,
+   -1.225,
+   32.28
+  ],
+  "w": 180
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "kabine",
+  "p": [
+   -0.3,
+   -1.05,
+   31.4
+  ],
+  "w": 180
+ },
+ {
+  "id": "ut_ruheplatz",
+  "r": "kabine",
+  "p": [
+   -2.38,
+   -1.7,
+   30.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_verteiler",
+  "r": "technik",
+  "p": [
+   2.5,
+   -0.2,
+   6.628
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "technik",
+  "p": [
+   0.0,
+   1.61,
+   4.0
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "kontor",
+  "p": [
+   2.5,
+   -0.2,
+   29.228
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "kontor",
+  "p": [
+   0.0,
+   1.61,
+   28.1
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "kabine",
+  "p": [
+   2.1,
+   -0.2,
+   32.428
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "kabine",
+  "p": [
+   0.0,
+   1.61,
+   31.2
+  ],
+  "w": 0
+ }
+]
