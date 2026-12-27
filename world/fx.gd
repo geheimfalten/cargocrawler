@@ -57,30 +57,6 @@ func _make(n: int, life: float, c: Color, s: float, v: float, energy: float) -> 
 	return p
 
 
-## Druckstrahl in Flammen: an der Oeffnung blau und russfrei, erst weiter draussen gelb.
-static func blaue_wurzel(p: GPUParticles3D) -> void:
-	var g := Gradient.new()
-	g.offsets = PackedFloat32Array([0.0, 0.18, 0.45, 1.0])
-	g.colors = PackedColorArray([Color(0.25, 0.7, 2.6, 0.7), Color(0.7, 0.8, 1.7, 0.6), Color(2.6, 1.05, 0.22, 0.55), Color(0.7, 0.12, 0.0, 0.0)])
-	var m := p.process_material as ParticleProcessMaterial
-	(m.color_ramp as GradientTexture1D).gradient = g
-	m.scale_min = 1.6
-	m.scale_max = 3.2
-	# weiche runde Schwaden statt Funken
-	var rund := Gradient.new()
-	rund.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-	var bild := GradientTexture2D.new()
-	bild.gradient = rund
-	bild.fill = GradientTexture2D.FILL_RADIAL
-	bild.fill_from = Vector2(0.5, 0.5)
-	bild.fill_to = Vector2(0.5, 0.0)
-	bild.width = 32
-	bild.height = 32
-	var stoff := (p.draw_pass_1 as QuadMesh).material as StandardMaterial3D
-	stoff.albedo_texture = bild
-	stoff.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-
-
 func _fire(l: Array[GPUParticles3D], k: int, at: Vector3, dir: Vector3) -> void:
 	var p := l[k % l.size()]
 	p.global_transform = Transform3D(MeshKit.basis_y(dir if dir.length() > 0.01 else Vector3.UP), at)

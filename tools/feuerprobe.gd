@@ -1,6 +1,6 @@
 extends SceneTree
 ## Feuer in Mikroschwerkraft: haelt es sich an seine Regeln?
-##   godot --headless --fixed-fps 60 --path . -s tools/feuerprobe.gd -- [bilder]
+##   godot --headless --fixed-fps 60 --path . -s tools/feuerprobe.gd -- [bilder | flammen]
 var m
 var f: Feuer
 var bad := 0
@@ -28,6 +28,10 @@ func _initialize() -> void:
 	root.add_child(m)
 	for k in 30: await physics_frame
 	f = Feuer.bei(m.level)
+	if OS.get_cmdline_user_args().has("flammen"):
+		await flammen()
+		quit()
+		return
 	if OS.get_cmdline_user_args().has("bilder"):
 		await bilder()
 		quit()
@@ -136,6 +140,38 @@ func _initialize() -> void:
 	leck.queue_free()
 	for k in 1500: await physics_frame
 	say(not f.tropfen.any(func(y) -> bool: return y.brennt), "ist das Leck zu, geht das Feuer von selbst aus (%d Tropfen uebrig)" % f.tropfen.size())
+	# 9 Stichflamme: Wand, Russ, Marder, Teile, Ende, Vakuum
+	leer()
+	var l3 := Leck.neu(m.level, Vector3(-2.6, 0.9, -5.5), Vector3(0.75, 1, 0.15).normalized(), "sprit")
+	for k in 5: await physics_frame
+	l3.zuenden()
+	var sf := l3.flamme
+	var ding := Loot.make("sp_kiste", "Kiste", 6.0, 0)
+	ding.position = l3.global_position + l3.global_basis.y * 1.2
+	m.level.add_child(ding)
+	var gebrannt := false
+	for k in 120:
+		await physics_frame
+		gebrannt = gebrannt or ding.has_meta("zunge")
+	say(sf.treffer.size() > 0 and absf(sf.treffer.position.y - 3.5) < 0.2 and sf._rand[0] > 1.0, "die Stichflamme laeuft an der Decke %.1f m weit auseinander" % sf._rand[0])
+	say(gebrannt, "was im Strahl ist, brennt mit")
+	var fleck: Decal = sf._russ
+	say(fleck != null and fleck.albedo_mix > 0.2, "und hinterlaesst Russ")
+	m.p.teleport(l3.global_position + l3.global_basis.y * 1.5, Basis.IDENTITY)
+	for k in 3: await physics_frame # com gilt erst nach dem naechsten Tick
+	var vor: Vector3 = m.p.com
+	for k in 40: await physics_frame
+	say(m.p.com.distance_to(vor) > 0.3, "sie draengt den Marder hinaus (%.1f m)" % m.p.com.distance_to(vor))
+	m.p.teleport(Vector3(5.5, 2.5, 6.0), Basis.IDENTITY)
+	l3.queue_free()
+	for k in 300: await physics_frame
+	say(not is_instance_valid(sf) and is_instance_valid(fleck) and not ding.has_meta("zunge"), "Leck zu: Flamme weg, Russ bleibt")
+	var l4 := Leck.neu(m.level, Vector3(-40, 30, 40), Vector3.UP, "sprit")
+	await physics_frame
+	l4.zuenden()
+	say(not l4.brennt, "im Vakuum zuendet kein Leck")
+	l4.queue_free()
+	leer()
 	for y in f.tropfen:
 		if not y.p.is_finite() or y.p.length() > 200.0: say(false, "Tropfen bei %s" % y.p)
 	print("== feuer: %d Fehler" % bad)
@@ -187,3 +223,51 @@ func bilder() -> void:
 	leck.queue_free()
 	for k in 150: await physics_frame
 	await foto.call("7_danach")
+
+
+## Stichflammen: frei, gegen eine Wand, mit Teil im Strahl, danach. Dazu die Zeit der Grafikkarte.
+func flammen() -> void:
+	m.hud.visible = false
+	m.view.visible = false
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.fov = 70
+	m.p.teleport(Vector3(5.5, 2.5, 6.0), Basis.IDENTITY)
+	cam.make_current()
+	RenderingServer.viewport_set_measure_render_time(root.get_viewport_rid(), true)
+	var foto := func(name_: String) -> void:
+		var ms := 0.0
+		for k in 20:
+			await process_frame
+			ms += RenderingServer.viewport_get_measured_render_time_gpu(root.get_viewport_rid()) / 20.0
+		print("%s: Grafik %.1f ms" % [name_, ms])
+		root.get_texture().get_image().save_png("res://.tmp/flamme_%s.png" % name_)
+	var o := Vector3(-3, -0.6, 0.5)
+	cam.look_at_from_position(Vector3(-0.2, -0.4, 3.6), Vector3(-1.4, 0.8, -4))
+	await foto.call("0_ohne")
+	var decke := Leck.neu(m.level, Vector3(-2.6, 0.9, -5.5), Vector3(0.75, 1, 0.15).normalized(), "sprit")
+	var frei := Leck.neu(m.level, Vector3(-3.6, -0.9, -3.5), Vector3(1, 0.04, 0.1).normalized(), "sprit")
+	for k in 60: await physics_frame
+	decke.zuenden()
+	frei.zuenden()
+	for k in 40: await physics_frame
+	await foto.call("1_jung")
+	for k in 150: await physics_frame
+	var kiste := Loot.make("sp_kiste", "Kiste", 6.0, 0)
+	kiste.position = Vector3(-1.8, -0.8, -3.3)
+	m.level.add_child(kiste)
+	for k in 40: await physics_frame
+	await foto.call("2_voll")
+	cam.look_at_from_position(Vector3(0.6, 1.7, -3.2), Vector3(-1.0, 3.3, -5.2))
+	await foto.call("3_decke")
+	cam.look_at_from_position(Vector3(0.6, -0.7, -3.2), Vector3(-3.6, -0.9, -3.5))
+	await foto.call("4_von_vorn")
+	cam.look_at_from_position(Vector3(-0.2, -0.4, 3.6), Vector3(-1.4, 0.8, -4))
+	decke.queue_free()
+	frei.queue_free()
+	for k in 25: await physics_frame
+	await foto.call("5_zu")
+	for k in 200: await physics_frame
+	await foto.call("6_russ")
+	cam.look_at_from_position(Vector3(0.6, 1.7, -3.2), Vector3(-1.0, 3.3, -5.2))
+	await foto.call("7_russ_nah")

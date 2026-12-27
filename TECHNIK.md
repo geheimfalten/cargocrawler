@@ -105,7 +105,7 @@ Grundregel: **Alles lässt sich in jedem Winkel zerschneiden**, auch Systeme. Es
 ## Werkzeuge
 
 - **Abreißen:** `_tug()` in `player/player.gd` misst, wie stark Beine und Düse gegen die Arme ziehen. `_rip()` in `main.gd` vergleicht das mit der Festigkeit aus `GRIP`.
-- **Feuer** (`world/feuer.gd`, `world/feuer.gdshader`): verwaltet höchstens 28 Tropfen je Ort, ohne eigene Körper, mit einem Wandstrahl je Tropfen. Jede Flamme hat einen Luftvorrat, den Strömung auffüllt (`_brennen`). Drei Lichter wandern zu den nächsten Flammen. Lecks (`world/leck.gd`) geben Tropfen ab.
+- **Feuer** (`world/feuer.gd`, `world/feuer.gdshader`): verwaltet höchstens 28 Tropfen je Ort, ohne eigene Körper, mit einem Wandstrahl je Tropfen. Jede Flamme hat einen Luftvorrat, den Strömung auffüllt (`_brennen`). Drei Lichter wandern zu den nächsten Flammen. Lecks (`world/leck.gd`) geben Tropfen ab. Brennt ein Leck, übernimmt `world/stichflamme.gd`: ein Blatt um die Strahlachse (`flamme.gdshader`), vier Querschnitte für den Blick von vorn (`flammenkopf.gdshader`), an der Wand drei Lagen (`wandfeuer.gdshader`), deren Reichweite alle 10 Ticks in 16 Richtungen gemessen wird, dazu Ruß als Decal (höchstens 8). Alle teilen sich ein einmal gerechnetes Rauschbild. In Shadern nie die Zeit mal eine Richtung vom Mittelpunkt weg rechnen, das wächst und zerfällt zu Strahlen: zwei Phasen überblenden.
 - **Fackeln:** `world/flare.gd`, hängen an gewöhnlichen losen Teilen und treiben deshalb mit jeder Strömung.
 - **Scanner:** `world/scanner.gd` streut Punkte auf jedes Netz (einmal berechnet) und zeichnet sie durch alles hindurch.
 
@@ -176,7 +176,7 @@ Haben sich Räume, Einrichtung oder Leitungen geändert, die Rohre neu verlegen:
 - `tools/loesen.gd -- [ort=NAME] doppelt | teile`: Liegt etwas doppelt am selben Platz? Und bleibt das Material gleich, wenn man jede Sorte zerschneidet und löst?
 - `tools/kabelprobe.gd`: Kosten der Kabel an drei Orten, und ob sie nach einem Stoß heil bleiben. Ab 7 m rechnen sie halb so oft, unsichtbare gar nicht.
 - `tools/vergleich.gd -- alt=ORDNER MODELL ...`: Vorher-nachher-Bild je Modell, heil und durchgeschnitten, jedes Stück in eigener Farbe (mit Fenster).
-- `tools/feuerprobe.gd`: Hält sich das Feuer an seine Regeln? Ersticken, Luftzug, Überspringen, Vakuum, Schwerkraftplatte, Kabel, Leck. Mit `bilder` (braucht eine Grafikkarte) Fotos nach `.tmp`.
+- `tools/feuerprobe.gd`: Hält sich das Feuer an seine Regeln? Ersticken, Luftzug, Überspringen, Vakuum, Schwerkraftplatte, Kabel, Leck. Mit `bilder` oder `flammen` (braucht eine Grafikkarte) Fotos nach `.tmp`, `flammen` misst auch die Grafikzeit.
 - `tools/test_cut.gd` und `tools/cutplay.gd`: Schnitte in Zufallswinkeln durch einzelne Modelle und 42 Fälle im echten Level.
 - `tools/schiffe.gd`: Bahn, Anhalten, Einsteigen, Pult, Greifarm, Ladung und Schaden (`flug`, `bord`, `arm`, `schaden`).
 - `tools/wrackprobe.gd`: Wrack (`strom`, `wasser`, `sprit`, `probeschnitt`, `halt`, `gang`). Der Probeschnitt nimmt jede Leitung einzeln heraus und nennt, was ausfällt.

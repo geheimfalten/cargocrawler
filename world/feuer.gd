@@ -64,6 +64,7 @@ func _ready() -> void:
 	_form.height = 2.0
 	_stoff = ShaderMaterial.new()
 	_stoff.shader = preload("res://world/feuer.gdshader")
+	_stoff.set_shader_parameter("rauschen", Stichflamme.rauschen())
 	_nass = StandardMaterial3D.new()
 	_nass.albedo_color = Color(0.86, 0.5, 0.36, 0.72)
 	_nass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

@@ -93,15 +93,11 @@ static func _ignite(l: Loot) -> void:
 	o.light_energy = 6.0
 	o.omni_range = 8.0
 	l.add_child(o)
-	var p := Fx.me._make(60, 0.6, Color(1.0, 0.5, 0.16), 0.14, 5.0, 6.0)
-	p.get_parent().remove_child(p)
-	p.one_shot = false
-	p.explosiveness = 0.0
-	l.add_child(p)
-	Fx.blaue_wurzel(p)
+	var p := Stichflamme.zunge()
 	p.transform = Transform3D(MeshKit.basis_y(-l.vent.normalized()), Vector3.ZERO)
-	(p.process_material as ParticleProcessMaterial).spread = 14.0
-	p.emitting = true
+	p.set_instance_shader_parameter("laenge", 1.9)
+	p.set_instance_shader_parameter("dicke", 0.8)
+	l.add_child(p)
 	var tw := l.create_tween()
 	tw.tween_property(o, "light_energy", 0.0, 4.0)
 	tw.tween_callback(p.queue_free)

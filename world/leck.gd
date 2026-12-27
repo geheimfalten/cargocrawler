@@ -7,7 +7,7 @@ var medium := ""
 var brennt := false
 var _p: GPUParticles3D
 var _f: Forces
-var _licht: OmniLight3D
+var flamme: Stichflamme
 var level: Level
 var _tropft := 0.6
 
@@ -75,7 +75,6 @@ func _physics_process(dt: float) -> void:
 		var quer := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5)
 		Feuer.bei(level).dazu(global_position + global_basis.y * 0.35 + quer * 0.12, global_basis.y * randf_range(0.5, 1.3) + quer * 0.7, randf_range(0.03, 0.065), brennt)
 	if brennt:
-		_licht.light_energy = randf_range(4.0, 6.5)
 		return
 	var nah := Flare.all.any(func(f: Flare) -> bool: return is_instance_valid(f.body) and f.body.global_position.distance_to(global_position) < 1.8)
 	var pl := level.player
@@ -88,15 +87,13 @@ func _physics_process(dt: float) -> void:
 
 
 func zuenden() -> void:
+	if brennt or level.sight and level.sight.room_at(global_position + global_basis.y * 0.3, 0.6) == "": # draussen fehlt die Luft
+		return
 	brennt = true
-	_strahl(Color(1.0, 0.5, 0.16), 0.17, 6.0)
-	Fx.blaue_wurzel(_p)
+	_p.emitting = false
+	flamme = Stichflamme.an(level, self)
 	Feuer.bei(level).zuenden(global_position + global_basis.y * 0.6, 0.9)
 	_f.strength *= 2.5
-	_licht = OmniLight3D.new()
-	_licht.light_color = Color(1.0, 0.6, 0.25)
-	_licht.omni_range = 8.0
-	add_child(_licht)
 	for l in Loot.all: # Stichflamme
 		var d := l.global_position - global_position
 		if d.length() < 3.0 and not l.freeze:

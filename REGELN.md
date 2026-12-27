@@ -54,6 +54,7 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - **Treibstoff** aus einer offenen Leitung bildet schwebende Tropfen. Sie treiben mit jeder Strömung, haften an Wänden und fließen zusammen.
 - **In stiller Luft** ist eine Flamme eine ruhige blaue Kugel. Nach etwa neun Sekunden erstickt sie an ihrem eigenen Abgas, der Rest des Treibstoffs bleibt und kann wieder Feuer fangen.
 - **Im Luftzug** (Leck, Sog, schnelle Bewegung) brennt sie groß und gelb, bis nichts mehr da ist.
+- **Eine brennende Leitung** wird zur Stichflamme, fast vier Meter lang. Trifft sie auf eine Wand oder Decke, läuft das Feuer dort flach nach allen Seiten, denn es folgt dem Schwung des Strahls. Sie schiebt dich weg, brennt Kabel durch, zündet Teile an, die danach noch drei Sekunden Flammen nachziehen, und hinterlässt Ruß.
 - **Über einer Schwerkraftplatte** steigt die Flamme auf wie bei einer Kerze und brennt weiter.
 - **Draußen im Vakuum** geht jede Flamme aus, und Treibstoff verdampft. Nur die Magnesiumfackel brennt auch dort.
 - Feuer springt von Tropfen zu Tropfen, schlägt in ein Leck zurück, entzündet undichte Tanks und brennt **Kabel** in ein bis zwei Sekunden durch.
