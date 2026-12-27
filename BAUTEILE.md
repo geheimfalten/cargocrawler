@@ -61,11 +61,16 @@ Alle 18 stehen in der Modulmesse (`ort=pruefschiff plan=messe`, gleich am Eingan
 |---|---|
 | Laser-Türme, Raketenwerfer, Flak und CIWS, Munitionsförderung, Zielcomputer | Keine Waffen (KONZEPT_HANDEL.md). Es gibt keine Gegner, und der Ton bleibt alltäglich |
 | Deflektorschilde, Regenerations-Bojen, ECM und Störsender, Täuschkörper, Reaktivblöcke | hängen am Kampf, ohne Beschuss keine Aufgabe |
-| Warp-Kerne, Sprungantriebe | Man reist mit Schiffen im selben Sonnensystem. Ein Sprung nähme dem Orbit die Aufgabe |
 | Trägheitsdämpfer | Trägheit ist der Kern der Steuerung |
 | Antimaterie-, Fusions- und Ionentechnik | passt nicht zur gebrauchten Industrie. Ein Spaltreaktor reicht |
 | Heilung und Moral | Medizin zum Benutzen ist ausgeschlossen, eine Crew mit Werten gibt es nicht |
 | Dekompression | bewusst später: Druckzonen kommen erst im Forschungsschiff |
+
+## Wieder aufgenommen
+
+| Aus der Liste | Stand |
+|---|---|
+| Warp-Kerne, Sprungantriebe | zuerst gestrichen, am 27.12.2026 auf Wunsch des Users zurück: Gereist wird künftig über FTL-Module. Modelle in `models/sprung.gd`, Ablauf als Vorschlag in KONZEPT_SPRUNG.md, im Spiel noch nichts eingebaut |
 
 ## Die Design-Dimensionen der Liste
 
