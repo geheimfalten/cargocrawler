@@ -1,5 +1,5 @@
 """Macht aus den Durchgaengen von tools/zeichnung.gd die beschrifteten Risszeichnungen.
-python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
+python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
 import json
 import sys
 
@@ -450,10 +450,61 @@ def bergflotte(ziel):
     b.sichern(ziel)
 
 
+KLEIN = [  # Ansicht, Platz, Name, Zeile, Platz des Namens
+    ("packesel", (60, 230), "Packesel", "22 m. Ein ganzer Container, mit vier Gurten auf den Zurrrahmen gespannt.", (130, 1330)),
+    ("greifer", (2500, 230), "Greifer", "18 m. Der Arm sitzt auf dem Dach, unterm Rumpf wartet ein leerer Zurrrahmen.", (2580, 1480)),
+    ("flicker", (40, 1700), "Flickkahn", "15 m. Schweißarm an der Schiene, Werkzeug außen, Platz für einen Halbcontainer.", (130, 2640)),
+    ("karren", (1740, 1720), "Karren", "14 m. Halber Container auf dem Rücken, kleiner Arm.", (1810, 2640)),
+    ("geruest", (3340, 1700), "Gerüstkahn", "12 m. Gestänge mit Lampen und Winde um einen Halbcontainer.", (3410, 2640)),
+]
+TEILE = [("ut_zurrrahmen", "Zurrrahmen", "hält einen Container"), ("ut_zurrrahmen_halb", "Halber Zurrrahmen", "für einen Halbcontainer"), ("ut_schweissarm_schiene", "Schweißarm", "fährt an der Schiene"),
+         ("ut_greifarm_klein", "Kleiner Greifarm", "packt Kisten und Brocken"), ("ut_arm_sockel", "Armsockel", "dreht den großen Arm"), ("ut_geruest_feld", "Gerüstfeld", "trägt Lampen und Werkzeug"),
+         ("ut_anbau_winde", "Winde", "zieht Lasten an Bord"), ("ut_anbau_werkzeugbrett", "Werkzeugbrett", "Zangen und Schlüssel"), ("ut_anbau_kabeltrommel", "Kabeltrommel", "Strom nach draußen"),
+         ("ut_lampe_strahler", "Strahler", "leuchtet die Arbeitsstelle aus"), ("ut_lampe_rundum", "Rundumlicht", "warnt beim Schwenken"), ("ut_schweissgeraet", "Schweißgerät", "Naht und Flickplatte")]
+
+
+def kleinboote(ziel):
+    b = Blatt([(n, o) for n, o, *_ in KLEIN])
+    b.kopf("Kleine Arbeitsboote", "Entwurf. Eine Kabine, viel Werkzeug, ein Container angeschnallt oder Platz für einen. Der Lack ist nie ganz, die Bleche sind aus anderen Schiffen.")
+    for name, ort, titel, zeile, (tx, ty) in KLEIN:
+        plan = json.load(open(f"data/schiffe/kb_{name}.json", encoding="utf8"))
+        p = META["bilder"][name]["punkte"]
+        da = []
+        for k, (id, gname, _) in enumerate(TEILE, 1):
+            if id in p:
+                da.append(f"{k} {gname}")
+                x, y = punkt(name, id, ort)
+                dx, dy = PLATZ.get((name, k), (0, 78))
+                b.marke(x + dx, y + dy, k, 26, von=(x, y))
+        for k, q in enumerate(plan["raeume"]):
+            b.marke(*punkt(name, q[0], ort), "ABCDEFGH"[k], 25, dunkel=True)
+        b.text(tx, ty, titel, 76, "SemiBold")
+        b.text(tx, ty + 86, zeile, 45, leise=True)
+        b.text(tx, ty + 144, "   ".join("ABCDEFGH"[k] + " " + q[1] for k, q in enumerate(plan["raeume"])), 40)
+        zeilen, z = [], ""
+        for t in da:
+            if len(z) + len(t) > 70:
+                zeilen.append(z)
+                z = ""
+            z += ("   " if z else "") + t
+        for i, z in enumerate(zeilen + [z]):
+            b.text(tx, ty + 198 + i * 50, z, 40, leise=True)
+    b.text(130, 3030, "Wie sie arbeiten", 78, "SemiBold")
+    for k, (n, t) in enumerate([("Packesel", "fährt Container von Dock zu Dock"), ("Karren", "bringt Halbcontainer ins Gerüst"), ("Gerüstkahn", "baut um den Container auf"), ("Flickkahn", "schweißt und flickt vor Ort"), ("Greifer", "holt Wracks und Brocken")]):
+        x = 130 + k * 700
+        b.d.rounded_rectangle((x, 3130, x + 590, 3290), 22, (250, 251, 250), b.ink, 5)
+        b.text(x + 295, 3175, n, 54, "SemiBold", anchor="mm")
+        b.text(x + 295, 3245, t, 38, leise=True, anchor="mm")
+    b.massstab(130, 3380, 38, "10 m, Packesel und Greifer")
+    b.massstab(900, 3380, 42, "10 m, kleine Boote")
+    b.farben(4230, 3000)
+    b.sichern(ziel)
+
+
 PLATZ = {("hauer", 14): (60, 70), ("hauer", 3): (-14, 84), ("hauer", 2): (-40, 84), ("hauer", 16): (70, -70), ("hauer", 10): (70, -50), ("hauer", 7): (80, -50), ("schuett", 9): (70, -60), ("werfter", 9): (70, -60), ("werfter", 7): (80, -50), ("werfter", 13): (62, 50), ("werfter", 12): (-50, 84), ("werfter", 3): (56, -60),
          ("spaeher", 9): (70, -60), ("spaeher", 4): (-62, 40), ("sprenger", 9): (70, -60), ("sprenger", 18): (84, 40)}
 OHNE = {("schuett", "maschine")}
 
 if __name__ == "__main__" and sys.argv[2:] != ["roh"]:
-    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
-    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte}[BLATT](aus)
+    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
+    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote}[BLATT](aus)
