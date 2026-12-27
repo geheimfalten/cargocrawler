@@ -1,0 +1,16 @@
+AUFTRAG 9 models/lx_kabelbaum.gd: KABELBÄUME FÜR SLEEKE, SAUBERE INNENRÄUME (Luxusyacht, aber auch für jedes aufgeräumte Schiff): hinter Verkleidungen und Paneelen verlegt, nur sichtbar, wenn man ein Paneel abnimmt. Weißer, ziviler Look wie bei lx_innen.gd (Perlweiß f4f4f0, Hellgrau c9ced0, dunkle Fugen 2a2f33), die Bündel selbst technisch ordentlich: Adern in Signalfarben (Strom gelb e8b43c, Daten cyan 58b8c8, Wasser blau 4a86c8, Treibstoff rot c6483a, Masse grün/gelb), gebündelt mit Kabelbindern und Clips, in geraden Bahnen, Biegungen mit Radius, jeder Strang aus einzelnen Adern (Einzelkörper, 6 bis 14 mm), Stecker, Verteilerdosen, Schlaufen als Zugentlastung. DESIGN (kurz vorab als Kommentarblock am Dateianfang): wie ein Kabelbaum hinter glatten Paneelen geführt wird: Kabelschienen in Leichtbauprofilen, Quertraversen, Knotenboxen an den Paneelecken, Klappen zum Wartungszugang.
+WICHTIG, ABREISSBAR: Jede Verkleidung ist ein EIGENES Teil mit Schnellverschlüssen (vier bis sechs Clips oder Quarter-Turn-Verschlüsse als eigene kleine Körper an den Kanten, diese Verschlüsse sind die Halterungen, die der Spieler durchtrennt oder löst, dann fällt das Paneel ab), nichts ist mit dem Paneel verschmolzen. Hinter dem Paneel liegt der Kabelweg wirklich frei und vollständig (nicht nur aufgeklebt). Ursprung Mitte Standfläche, Rücken (Montagefläche, Wand) bei +Z, Vorderseite nach -Z. Jede Datei steht für sich, dieselbe Struktur wie ut_fracht.gd (ids() und build(id)). Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/lx_kabelbaum.gd".
+- lx_paneel_wand (1.2 x 2.4 x 0.06): Wandpaneel, glatt, Fugenlinien, zwei Aussparungen für Leuchtstreifen, sechs Clips an den Kanten.
+- lx_paneel_wand_klein (0.6 x 1.2 x 0.06): kleines Wartungspaneel mit Griffmulde und vier Quarter-Turn-Verschlüssen.
+- lx_paneel_decke (1.2 x 0.06 x 2.4): Deckenpaneel mit Lampenausschnitt, sechs Clips (Ursprung Mitte, liegt waagrecht).
+- lx_paneel_boden (1.2 x 0.05 x 1.2): begehbares Bodenpaneel mit Gummiauflage, vier Verschlüsse.
+- lx_paneel_sockel (2.4 x 0.2 x 0.06): Sockelleiste, abnehmbar, Schnappverschlüsse.
+- lx_kabelbaum_wand (1.2 x 2.4 x 0.14): vollständiger Kabelbaum für ein Wandfeld hinter lx_paneel_wand: senkrechte Hauptschiene mit Strom, Daten und Wasser, zwei waagrechte Abzweige zu Dosen, Verteilerbox, Clips, Kabelbinder.
+- lx_kabelbaum_decke (1.2 x 0.14 x 2.4): Kabelbaum in der Decke: zwei Längsstränge, Lampenabgänge mit Steckern, Querverbinder.
+- lx_kabelbaum_boden (1.2 x 0.12 x 1.2): Kabelbaum unterm Boden mit Treibstoffleitung (Rohr, rot markiert) neben den Adern.
+- lx_kabelbaum_ecke (0.5 x 2.4 x 0.5): Eckführung: senkrechter Strang mit Biegeradien, Knotenbox, Wartungsklappe.
+- lx_kabelkanal_sleek (2.4 x 0.12 x 0.08): flache, unauffällige Kabelrinne mit Deckel (Deckel eigenes abnehmbares Teil mit Clips), darin ein Bündel sichtbar, wenn der Deckel fehlt (zweites Modell ohne Deckel: lx_kabelkanal_sleek_offen).
+- lx_knotenbox (0.3 x 0.3 x 0.12): Verteilerbox mit Klappdeckel und acht Steckern, LED.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

@@ -1,0 +1,7 @@
+AUFTRAG 8 (nur Ideen, KEINE Datei, KEIN Code, kein gdscript-Block): Sammle Inspirationen für HÄNDLERSCHIFFE in unserem Spiel (kleine Raumschiff-Welt im Mikroschwerkraft-Alltag, Ton alltäglich statt düster, Arbeits- und Handelsboote, rostig bis sauber). Wir haben schon Werft- und Arbeitsboote (Packesel, Karren, Flickkahn, Greifer, Gerüstkahn, Schlepper, Rohrlader, Rohrkäfer, Mastkahn) und eine weiße Luxusyacht in Arbeit. Antworte als Text auf Deutsch, höchstens 900 Wörter, gegliedert in:
+1. Zwölf Händlertypen (Name, Größe, Besatzung, was sie verkaufen oder kaufen, ein auffälliges Merkmal des Rumpfes).
+2. Je drei Beispiele für Ladung und wie sie am Schiff sichtbar ist (Container, Tanks, Kisten, Lebendes, Ersatzteile, Kuriositäten).
+3. Aufbauten und Anbauten, die ein Händlerschiff erkennbar machen (Marktstand, Waage, Auslagen, Schilder, Funkwerbung).
+4. Wie ein Handel im Spiel aussehen könnte: Andocken, Feilschen, Schneiden und Verpacken als Handelsware, Preise, Betrugsmöglichkeiten.
+5. Fünf Ideen, die wir als Nächstes modellieren könnten, mit den dafür fehlenden Einzelteilen.
+Nichts ausführen, nur schreiben.
