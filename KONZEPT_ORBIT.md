@@ -14,6 +14,7 @@ Der Orbit ist ein **Uhrwerk mit Spielregeln, keine Physiksimulation**. Physik gi
 - An Bord darf es unordentlich werden.
 - Der Schatten des Planeten bringt die Nacht.
 - Der Marder rettet sich bei einem Zusammenstoß am besten in ein Loch und schaut zu.
+- **Unerwünscht (27.12.2026):** der Levelwechsel durch Wegfliegen vom Schiff, mit Standbild beim Laden. Er stellt keinen Orbit dar. So ist es derzeit noch gebaut (`orbit/ausgang.gd`), der Ersatz ist offen. Nicht weiter darauf aufbauen.
 
 Zahlen sind Startwerte zum Ausprobieren.
 
@@ -146,7 +147,7 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | Frostmond | Containerträger |
 | Hohlmond | Prüfschiff |
 
-Zurück geht es durch Wegfliegen: Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit (`orbit/ausgang.gd`). Im eigenen Schiff geht es auch am Brückenpult.
+Zurück geht es derzeit durch Wegfliegen (vom Autor nicht gewünscht, siehe oben): Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit (`orbit/ausgang.gd`). Im eigenen Schiff geht es auch am Brückenpult.
 
 **Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei und liegt nicht mehr im Dock. B führt hinein. Vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
 
