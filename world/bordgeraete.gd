@@ -8,39 +8,40 @@ extends Node3D
 
 const KW_PUFFER := 60.0                ## so viel traegt die Kondensatorbank bei einer Spitze
 const PUFFER_S := 20.0
+const BUCHSE := Vector3.UP              ## die gelbe Buchse, die auf den Modellen oben sitzt
 const FASST := 0.75                    ## m, so nah muss etwas am Einwurf sein
 
 ## last: kW, rang: wird bei Ueberlast in dieser Reihenfolge abgeworfen. an: Anschluesse als Anteil der halben Kiste.
 const ARTEN := {
-	"nm_kondensator": {"titel": "Kondensatorbank", "last": 0.0, "rang": 3, "an": {"netz": Vector3(1, 0.4, 0)}},
-	"nm_sicherung": {"titel": "Sicherungsblock", "last": 0.0, "rang": 2, "an": {"ein": Vector3(1, 0, 0), "aus": Vector3(-1, 0, 0)}, "fach": ["nm_sicherungspatrone", Vector3(0, -0.1, -0.2)],
+	"nm_kondensator": {"titel": "Kondensatorbank", "last": 0.0, "rang": 3, "an": {"netz": BUCHSE}},
+	"nm_sicherung": {"titel": "Sicherungsblock", "last": 0.0, "rang": 2, "an": {"ein": BUCHSE, "aus": Vector3(-1, 0, 0)}, "fach": ["nm_sicherungspatrone", Vector3(0, -0.1, -0.2)],
 		"einstellungen": {"Nennleistung": {"stufen": ["5 kW", "25 kW", "50 kW"], "folge": ["brennt früh durch, schützt am besten", "reicht für wenige Geräte", "trägt fast alles"], "start": 1}}},
-	"nm_umschalter": {"titel": "Umschalter", "last": 0.0, "rang": 2, "an": {"a": Vector3(-1, 0.6, 0), "b": Vector3(-1, -0.6, 0), "aus": Vector3(1, 0, 0)},
+	"nm_umschalter": {"titel": "Umschalter", "last": 0.0, "rang": 2, "an": {"a": Vector3(-1, 0.6, 0), "b": Vector3(-1, -0.6, 0), "aus": BUCHSE},
 		"einstellungen": {"Zuleitung": {"stufen": ["A", "B", "selbsttätig"], "folge": ["nur Zuleitung A", "nur Zuleitung B", "nimmt B, sobald A tot ist"], "start": 2}}},
-	"nm_zerfallsbatterie": {"titel": "Zerfallsbatterie", "last": 0.0, "rang": 1, "an": {"netz": Vector3(1, -0.3, 0)}, "liefert": 12.0},
-	"nm_waermepumpe": {"titel": "Wärmepumpe", "last": [0.0, 9.0], "rang": 40, "an": {"netz": Vector3(1, 0.3, 0)},
+	"nm_zerfallsbatterie": {"titel": "Zerfallsbatterie", "last": 0.0, "rang": 1, "an": {"netz": BUCHSE}, "liefert": 12.0},
+	"nm_waermepumpe": {"titel": "Wärmepumpe", "last": [0.0, 9.0], "rang": 40, "an": {"netz": BUCHSE},
 		"einstellungen": {"Betrieb": {"stufen": ["aus", "ein"], "folge": ["pumpt nicht", "kühlt den Reaktor am selben Netz eine Stufe stärker, 9 kW"], "start": 1}}},
 	"nm_klappradiator": {"titel": "Klappradiator", "last": 1.0, "rang": 42, "an": {"netz": Vector3(1, 0, 0.6)},
 		"einstellungen": {"Flügel": {"stufen": ["eingeklappt", "ausgeklappt"], "folge": ["kühlt nicht, ist geschützt", "kühlt den Reaktor am selben Netz, draußen dreimal so gut wie drinnen"], "start": 1}}},
-	"nm_kreisel": {"titel": "Kreiselblock", "last": [0.0, 6.0], "rang": 62, "an": {"netz": Vector3(0.7, -0.8, 0.7)},
+	"nm_kreisel": {"titel": "Kreiselblock", "last": [0.0, 6.0], "rang": 62, "an": {"netz": BUCHSE},
 		"einstellungen": {"Drehzahl": {"stufen": ["aus", "ein"], "folge": ["läuft langsam aus", "Loses in der Nähe kommt zur Ruhe, 6 kW"], "start": 1}}},
 	"nm_radar": {"titel": "Suchradar", "last": 4.0, "rang": 64, "an": {"netz": Vector3(0.8, -0.7, 0)},
 		"einstellungen": {"Reichweite": {"stufen": ["40 m", "90 m", "160 m"], "folge": ["nur das Nächste", "die Umgebung", "auch weit Entferntes"], "start": 1}}},
 	"nm_prallschild": {"titel": "Prallschild", "last": 0.0, "rang": 1, "an": {}},
 	"nm_magnetgreifer": {"titel": "Magnetgreifer", "last": [0.0, 5.0], "rang": 58, "an": {"netz": Vector3(0.4, 0.9, 0)},
 		"einstellungen": {"Magnet": {"stufen": ["aus", "ein"], "folge": ["lässt los", "zieht Metall aus drei Metern an und hält es, 5 kW"], "start": 1}}},
-	"nm_teiledrucker": {"titel": "Teiledrucker", "last": 9.0, "rang": 60, "an": {"netz": Vector3(1, -0.5, 0.4)},
+	"nm_teiledrucker": {"titel": "Teiledrucker", "last": 9.0, "rang": 60, "an": {"netz": BUCHSE},
 		"einstellungen": {"Vorlage": {"stufen": ["Drahtspule", "Schlauchkupplung", "Sicherungspatrone", "CO2-Patrone"], "folge": ["braucht 3 kg Schrott", "braucht 3 kg Schrott", "braucht 1 kg Schrott", "braucht 6 kg Schrott"], "start": 0}}},
-	"nm_sortierer": {"titel": "Erzsortierer", "last": 5.0, "rang": 61, "an": {"netz": Vector3(1, -0.4, 0.4)}},
-	"nm_co2filter": {"titel": "CO2-Filter", "last": 2.0, "rang": 25, "an": {"netz": Vector3(1, 0.5, 0)}, "fach": ["nm_co2patrone", Vector3(0.18, -0.25, -0.12)]},
-	"nm_sauerstofferzeuger": {"titel": "Sauerstofferzeuger", "last": 7.0, "rang": 30, "an": {"netz": Vector3(1, 0.5, 0)}},
+	"nm_sortierer": {"titel": "Erzsortierer", "last": 5.0, "rang": 61, "an": {"netz": BUCHSE}},
+	"nm_co2filter": {"titel": "CO2-Filter", "last": 2.0, "rang": 25, "an": {"netz": BUCHSE}, "fach": ["nm_co2patrone", Vector3(0.18, -0.25, -0.12)]},
+	"nm_sauerstofferzeuger": {"titel": "Sauerstofferzeuger", "last": 7.0, "rang": 30, "an": {"netz": BUCHSE}},
 	"nm_loeschanlage": {"titel": "Löschanlage", "last": 0.0, "rang": 1, "an": {},
 		"einstellungen": {"Auslösung": {"stufen": ["gesperrt", "bei Feuer", "jetzt"], "folge": ["löscht nie", "löscht, sobald es in der Nähe brennt", "ein Stoß sofort"], "start": 1}}},
 	"nm_zuggeraet": {"titel": "Zuggerät", "last": 0.0, "rang": 1, "an": {},
 		"einstellungen": {"Anzeige": {"stufen": ["Zug", "Bestwert"], "folge": ["was gerade daran zieht", "der stärkste Zug bisher"], "start": 0}}},
-	"nm_drohnenbucht": {"titel": "Drohnenbucht", "last": 3.0, "rang": 28, "an": {"netz": Vector3(1, -0.3, 0.3)},
+	"nm_drohnenbucht": {"titel": "Drohnenbucht", "last": 3.0, "rang": 28, "an": {"netz": BUCHSE},
 		"einstellungen": {"Auftrag": {"stufen": ["warten", "flicken"], "folge": ["die Drohne bleibt zu Hause", "die Drohne flickt Kabel, je Bruch eine Drahtspule"], "start": 1}}},
-	"nm_zeitschaltuhr": {"titel": "Zeitschaltuhr", "last": 0.0, "rang": 2, "an": {"ein": Vector3(1, 0, 0), "aus": Vector3(-1, 0, 0)},
+	"nm_zeitschaltuhr": {"titel": "Zeitschaltuhr", "last": 0.0, "rang": 2, "an": {"ein": BUCHSE, "aus": Vector3(-1, 0, 0)},
 		"einstellungen": {"Takt": {"stufen": ["5 s", "20 s", "60 s"], "folge": ["schaltet alle 5 Sekunden um", "schaltet alle 20 Sekunden um", "schaltet jede Minute um"], "start": 0}}}}
 const ANSCHLUSS := {"netz": "Strom", "ein": "Eingang", "aus": "Ausgang", "a": "Zuleitung A", "b": "Zuleitung B"}
 
@@ -332,7 +333,10 @@ func _aufbauen(x: Ding) -> void:
 ## Weltpunkt eines eigenen Anschlusses
 func buchse(x: Ding, port: String) -> Vector3:
 	var b := x.l.mesh_i.mesh.get_aabb()
-	return x.l.global_transform * (b.get_center() + b.size * 0.5 * (ARTEN["nm_" + x.art].an[port] as Vector3) * Vector3(1.03, 1, 1))
+	var an: Vector3 = ARTEN["nm_" + x.art].an[port]
+	if an == BUCHSE:
+		return x.l.global_transform * Vector3(0, b.end.y + 0.02, 0.05)
+	return x.l.global_transform * (b.get_center() + b.size * 0.5 * an * Vector3(1.03, 1, 1))
 
 
 # --- Kabel ------------------------------------------------------------------------------------------------
