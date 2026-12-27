@@ -18,13 +18,14 @@ const BLATT := {
 		"werfter": ["bb_werfter", Vector3(0, 0.6, 17.0), 42.0, 1800, 960, "riss"], "sprenger": ["bb_sprenger", Vector3(0, 0.3, 7.2), 58.0, 1300, 860, "riss"]},
 	"blatt5": {"packesel": ["kb_packesel", Vector3(0, 0.4, 11.0), 74.0, 2000, 1050, "riss"], "greifer": ["kb_greifer", Vector3(0, 3.0, 9.0), 66.0, 1800, 1500, "riss"], "flicker": ["kb_flicker", Vector3(0, 0.2, 7.6), 88.0, 1500, 980, "riss"],
 		"schlepper": ["kb_schlepper", Vector3(0, 0.4, 6.5), 74.0, 1200, 900, "riss"], "karren": ["kb_karren", Vector3(0, 0.2, 7.0), 88.0, 1400, 940, "riss"], "geruest": ["kb_geruest", Vector3(0, 0.4, 6.0), 88.0, 1400, 980, "riss"]},
-	"blatt6": {"rohrlader": ["kb_rohrlader", Vector3(0, 0.6, 8.4), 100.0, 2100, 1300, "riss"], "kaefer": ["kb_kaefer", Vector3(0, 1.0, 5.5), 130.0, 1700, 1300, "riss"], "mastkahn": ["kb_mastkahn", Vector3(0, 1.0, 6.3), 118.0, 1800, 1300, "riss"]}}
+	"blatt6": {"rohrlader": ["kb_rohrlader", Vector3(0, 0.6, 8.4), 100.0, 2100, 1300, "riss"], "kaefer": ["kb_kaefer", Vector3(0, 1.0, 5.5), 130.0, 1700, 1300, "riss"], "mastkahn": ["kb_mastkahn", Vector3(0, 1.0, 6.3), 118.0, 1800, 1300, "riss"]},
+	"blatt7": {"yacht": ["lx_yacht", Vector3(0, 0.2, 13.0), 124.0, 3900, 2100, "riss"]}}
 ## Schiffsmarder zum Groessenvergleich: Ort, Drehung um y, Neigung
 const MARDER := {"bauart_a": [[Vector3(1.75, 0.45, 45.9), 0.0, -0.05], [Vector3(0.6, -1.2, 26.2), 0.5, 0.25], [Vector3(-0.2, 2.5, 55.6), -0.9, 0.3]], "tanker": [[Vector3(1.2, 6.9, 30), 0.3, 0.1]], "traeger": [[Vector3(2.3, 2.6, 30.5), 0.2, 0.2]], "bergung": [[Vector3(1.2, 1.4, 21.4), 0.9, 0.2]],
 	"vermesser": [[Vector3(0.2, -0.2, 8.4), 0.4, 0.1]], "geologe": [[Vector3(0.4, 0.4, 14.2), 0.5, 0.1]], "labor": [[Vector3(0.4, 0.2, 14.0), 0.4, 0.1]],
 	"bb_grube": [[Vector3(-1.4, 1.2, 15.0), 0.6, 0.2], [Vector3(-1.4, -2.4, 45.2), 0.9, 0.1], [Vector3(-1.6, 1.9, 40.2), -0.5, 0.2]], "bb_spaeher": [[Vector3(0.0, 0.1, 6.4), 0.5, 0.1]], "bb_hauer": [[Vector3(-1.0, -1.8, 24.0), 0.4, 0.1]],
 	"bb_schuett": [[Vector3(2.3, 7.2, 24.0), 0.3, 0.1], [Vector3(-0.4, -2.0, 47.4), 0.6, 0.1]], "bb_werfter": [[Vector3(1.0, 2.0, 17.6), 0.5, 0.2]], "bb_sprenger": [[Vector3(0.2, 0.2, 6.6), 0.5, 0.1]],
-	"kb_packesel": [[Vector3(0.0, -0.3, 16.0), 0.4, 0.1]], "kb_karren": [[Vector3(0.0, -0.3, 10.2), 0.4, 0.1]], "kb_flicker": [[Vector3(0.0, -0.3, 11.0), 0.4, 0.1]], "kb_greifer": [[Vector3(0.0, -0.3, 13.0), 0.4, 0.1]], "kb_geruest": [[Vector3(0.0, -0.3, 9.6), 0.4, 0.1]], "kb_schlepper": [[Vector3(0.0, -0.3, 8.0), 0.4, 0.1]]}
+	"kb_packesel": [[Vector3(0.0, -0.3, 16.0), 0.4, 0.1]], "kb_karren": [[Vector3(0.0, -0.3, 10.2), 0.4, 0.1]], "kb_flicker": [[Vector3(0.0, -0.3, 11.0), 0.4, 0.1]], "kb_greifer": [[Vector3(0.0, -0.3, 13.0), 0.4, 0.1]], "kb_geruest": [[Vector3(0.0, -0.3, 9.6), 0.4, 0.1]], "kb_schlepper": [[Vector3(0.0, -0.3, 8.0), 0.4, 0.1]], "lx_yacht": [[Vector3(0.9, -1.4, 19.4), 0.3, 0.1]]}
 
 var world: Node3D
 var vp: SubViewport

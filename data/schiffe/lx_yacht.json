@@ -1,0 +1,1106 @@
+{
+ "titel": "Weiße Yacht",
+ "mitte": 12.5,
+ "steg": 0.3,
+ "feldmass": 3.4,
+ "ebene": 0.9,
+ "form": [
+  [
+   0,
+   3.0,
+   1.8,
+   0.9,
+   0
+  ],
+  [
+   2,
+   4.2,
+   2.2,
+   1.2,
+   0
+  ],
+  [
+   18,
+   4.2,
+   2.2,
+   1.2,
+   0
+  ],
+  [
+   22.5,
+   3.3,
+   1.9,
+   1.1,
+   -0.1
+  ],
+  [
+   26,
+   1.8,
+   1.1,
+   0.7,
+   -0.3
+  ]
+ ],
+ "spanten": [
+  0.4,
+  2.0,
+  5.0,
+  8.0,
+  11.0,
+  14.0,
+  17.0,
+  20.0,
+  23.0
+ ],
+ "felder": [
+  0,
+  2.0,
+  5.0,
+  8.0,
+  11.0,
+  14.0,
+  17.0,
+  20.0,
+  22.5,
+  24.2,
+  26
+ ],
+ "deck": [],
+ "raeume": [
+  [
+   "technik",
+   "Technik",
+   -3.4,
+   -1.5,
+   1.0,
+   3.4,
+   1.7,
+   4.4,
+   "reaktor"
+  ],
+  [
+   "schlaf1",
+   "Schlafzimmer links",
+   -3.8,
+   -1.5,
+   5.0,
+   -0.3,
+   1.7,
+   9.4,
+   "kabine"
+  ],
+  [
+   "schlaf2",
+   "Schlafzimmer rechts",
+   0.3,
+   -1.5,
+   5.0,
+   3.8,
+   1.7,
+   9.4,
+   "kabine"
+  ],
+  [
+   "salon",
+   "Salon und Küche",
+   -3.8,
+   -1.5,
+   10.0,
+   3.8,
+   1.7,
+   17.4,
+   "crew"
+  ],
+  [
+   "cockpit",
+   "Cockpit",
+   -3.1,
+   -1.5,
+   18.0,
+   3.1,
+   1.7,
+   21.8,
+   "schiff"
+  ]
+ ],
+ "tueren": [
+  [
+   -2.6,
+   -1.45,
+   4.4,
+   -1.4,
+   0.6,
+   5.0
+  ],
+  [
+   -2.6,
+   -1.45,
+   9.4,
+   -1.4,
+   0.7,
+   10.0
+  ],
+  [
+   1.4,
+   -1.45,
+   9.4,
+   2.6,
+   0.7,
+   10.0
+  ],
+  [
+   -0.6,
+   -1.45,
+   17.4,
+   0.6,
+   0.7,
+   18.0
+  ]
+ ],
+ "luken": [],
+ "oeffnungen": [
+  [
+   "bugfenster",
+   -3.0,
+   -0.8,
+   21.8,
+   3.0,
+   1.6,
+   22.3,
+   "bug"
+  ]
+ ],
+ "kaesten": [
+  [
+   -3.6,
+   -1.7,
+   0.8,
+   3.6,
+   1.9,
+   4.6000000000000005
+  ],
+  [
+   -4.0,
+   -1.7,
+   4.8,
+   -0.09999999999999998,
+   1.9,
+   9.6
+  ],
+  [
+   0.09999999999999998,
+   -1.7,
+   4.8,
+   4.0,
+   1.9,
+   9.6
+  ],
+  [
+   -4.0,
+   -1.7,
+   9.8,
+   4.0,
+   1.9,
+   17.599999999999998
+  ],
+  [
+   -3.3000000000000003,
+   -1.7,
+   17.8,
+   3.3000000000000003,
+   1.9,
+   22.0
+  ]
+ ],
+ "leitungen": [
+  [
+   "strom",
+   "s_technik",
+   "s_schlaf1",
+   0.06,
+   [
+    [
+     -0.5,
+     1.0,
+     2.7
+    ],
+    [
+     -0.5,
+     1.0,
+     7.2
+    ]
+   ]
+  ],
+  [
+   "strom",
+   "s_schlaf1",
+   "s_schlaf2",
+   0.06,
+   [
+    [
+     -0.5,
+     1.0,
+     7.2
+    ],
+    [
+     -0.5,
+     1.0,
+     7.7
+    ]
+   ]
+  ],
+  [
+   "strom",
+   "s_schlaf2",
+   "s_salon",
+   0.06,
+   [
+    [
+     -0.5,
+     1.0,
+     7.2
+    ],
+    [
+     -0.5,
+     1.0,
+     13.7
+    ]
+   ]
+  ],
+  [
+   "strom",
+   "s_salon",
+   "s_cockpit",
+   0.06,
+   [
+    [
+     -0.5,
+     1.0,
+     13.7
+    ],
+    [
+     -0.5,
+     1.0,
+     19.9
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_technik",
+   "d_schlaf1",
+   0.035,
+   [
+    [
+     -0.28,
+     1.0,
+     2.7
+    ],
+    [
+     -0.28,
+     1.0,
+     7.2
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_schlaf1",
+   "d_schlaf2",
+   0.035,
+   [
+    [
+     -0.28,
+     1.0,
+     7.2
+    ],
+    [
+     -0.28,
+     1.0,
+     7.7
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_schlaf2",
+   "d_salon",
+   0.035,
+   [
+    [
+     -0.28,
+     1.0,
+     7.2
+    ],
+    [
+     -0.28,
+     1.0,
+     13.7
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_salon",
+   "d_cockpit",
+   0.035,
+   [
+    [
+     -0.28,
+     1.0,
+     13.7
+    ],
+    [
+     -0.28,
+     1.0,
+     19.9
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_technik",
+   "w_schlaf1",
+   0.05,
+   [
+    [
+     -0.74,
+     1.0,
+     2.7
+    ],
+    [
+     -0.74,
+     1.0,
+     7.2
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_schlaf1",
+   "w_schlaf2",
+   0.05,
+   [
+    [
+     -0.74,
+     1.0,
+     7.2
+    ],
+    [
+     -0.74,
+     1.0,
+     7.7
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_schlaf2",
+   "w_salon",
+   0.05,
+   [
+    [
+     -0.74,
+     1.0,
+     7.2
+    ],
+    [
+     -0.74,
+     1.0,
+     13.7
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_salon",
+   "w_cockpit",
+   0.05,
+   [
+    [
+     -0.74,
+     1.0,
+     13.7
+    ],
+    [
+     -0.74,
+     1.0,
+     19.9
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw1",
+   0.06,
+   [
+    [
+     2.4,
+     -1.3,
+     1.9
+    ],
+    [
+     2.4,
+     -1.3,
+     0.55
+    ],
+    [
+     -5.0,
+     -1.2,
+     0.55
+    ],
+    [
+     -5.0,
+     -1.2,
+     0.1
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw2",
+   0.06,
+   [
+    [
+     2.4,
+     -1.3,
+     1.9
+    ],
+    [
+     2.4,
+     -1.3,
+     0.55
+    ],
+    [
+     5.0,
+     -1.2,
+     0.55
+    ],
+    [
+     5.0,
+     -1.2,
+     0.1
+    ]
+   ]
+  ]
+ ],
+ "aussen": [
+  [
+   "lx_fluegel_breit",
+   0,
+   -1.85,
+   15.5,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_heckflosse",
+   -3.3,
+   2.0,
+   5.2,
+   0,
+   0,
+   14
+  ],
+  [
+   "lx_turbine_flach",
+   -5.0,
+   -1.2,
+   8.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_heckflosse",
+   3.3,
+   2.0,
+   5.2,
+   0,
+   0,
+   -14
+  ],
+  [
+   "lx_turbine_flach",
+   5.0,
+   -1.2,
+   8.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_ftl_ring",
+   0,
+   0,
+   0.2,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_antenne_gross",
+   -1.8,
+   2.1,
+   9.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_sensorleiste",
+   1.6,
+   2.2,
+   12.8,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_scheinwerferarray",
+   0,
+   1.9,
+   24.6,
+   0,
+   180,
+   0
+  ],
+  [
+   "lx_zusatztank_extern",
+   2.2,
+   -2.7,
+   15.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_zusatztank_extern",
+   -2.2,
+   -2.7,
+   15.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_luke_rund",
+   4.28,
+   0.2,
+   13.0,
+   0,
+   90,
+   0
+  ],
+  [
+   "lx_einstiegsrampe",
+   4.4,
+   -2.3,
+   14.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "lx_landebein",
+   -2.6,
+   -2.8,
+   7.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_landebein",
+   2.6,
+   -2.8,
+   7.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_landebein",
+   -2.6,
+   -2.8,
+   18.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "lx_landebein",
+   2.6,
+   -2.8,
+   18.0,
+   0,
+   0,
+   0
+  ]
+ ],
+ "technik": [],
+ "module": [
+  {
+   "name": "tank",
+   "id": "tank",
+   "titel": "Treibstofftank",
+   "kg": 38,
+   "wert": 260,
+   "p": [
+    2.4,
+    -1.3,
+    2.8
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "ecken": [
+    [
+     0.05,
+     0.52,
+     0.6
+    ],
+    [
+     0.05,
+     0.52,
+     -0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     -0.6
+    ]
+   ],
+   "halter": "halterung",
+   "info": "Speist die Triebwerke."
+  }
+ ],
+ "geraete": [
+  {
+   "n": "quelle",
+   "t": "Akkubank",
+   "ding": [
+    "f_akkubank",
+    "technik"
+   ],
+   "gibt": {
+    "strom": "s_technik"
+   },
+   "faecher": {
+    "id": "batteriekern",
+    "p": [
+     [
+      -0.8,
+      0.15,
+      -0.05
+     ],
+     [
+      0,
+      0.15,
+      -0.05
+     ],
+     [
+      0.8,
+      0.15,
+      -0.05
+     ]
+    ],
+    "voll": 2
+   }
+  },
+  {
+   "n": "v_technik",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "technik"
+   ],
+   "braucht": {
+    "strom": "s_technik"
+   },
+   "licht": [
+    "technik"
+   ]
+  },
+  {
+   "n": "v_schlaf1",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "schlaf1"
+   ],
+   "braucht": {
+    "strom": "s_schlaf1"
+   },
+   "licht": [
+    "schlaf1"
+   ]
+  },
+  {
+   "n": "v_schlaf2",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "schlaf2"
+   ],
+   "braucht": {
+    "strom": "s_schlaf2"
+   },
+   "licht": [
+    "schlaf2"
+   ]
+  },
+  {
+   "n": "v_salon",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "salon"
+   ],
+   "braucht": {
+    "strom": "s_salon"
+   },
+   "licht": [
+    "salon"
+   ]
+  },
+  {
+   "n": "v_cockpit",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "cockpit"
+   ],
+   "braucht": {
+    "strom": "s_cockpit"
+   },
+   "licht": [
+    "cockpit"
+   ]
+  },
+  {
+   "n": "tank",
+   "t": "Treibstofftank",
+   "gibt": {
+    "sprit": "t"
+   },
+   "ist": "tank"
+  },
+  {
+   "n": "rechner",
+   "t": "Bordrechner",
+   "gibt": {
+    "daten": "d_cockpit"
+   },
+   "braucht": {
+    "strom": "s_cockpit"
+   },
+   "mit": [
+    "v_cockpit"
+   ]
+  },
+  {
+   "n": "triebwerk_1",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "lx_turbine_flach",
+    -5.0,
+    -1.2,
+    8.0,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw1",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "triebwerk_2",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "lx_turbine_flach",
+    5.0,
+    -1.2,
+    8.0,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw2",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "p_kanzel",
+   "t": "Steuerpult",
+   "ding": [
+    "lx_cockpitpult_breit",
+    "cockpit"
+   ],
+   "pult": "schalter",
+   "steuert": [
+    "triebwerk_1",
+    "triebwerk_2"
+   ],
+   "braucht": {
+    "strom": "s_cockpit",
+    "daten": "d_cockpit"
+   }
+  }
+ ],
+ "nachtrag": [],
+ "laengs": [],
+ "glas": [
+  [
+   0,
+   20
+  ],
+  [
+   1,
+   20
+  ],
+  [
+   2,
+   20
+  ],
+  [
+   1,
+   22.5
+  ],
+  [
+   3,
+   11
+  ],
+  [
+   7,
+   11
+  ],
+  [
+   3,
+   14
+  ],
+  [
+   7,
+   14
+  ],
+  [
+   3,
+   8
+  ],
+  [
+   7,
+   8
+  ]
+ ],
+ "streifen": [],
+ "bruch": [
+  1.2,
+  22.5,
+  2.4,
+  20.0
+ ],
+ "zw": [
+  [
+   0.4,
+   4.9
+  ],
+  [
+   9.6,
+   10.0
+  ],
+  [
+   17.4,
+   18.0
+  ],
+  [
+   22.6,
+   25.2
+  ]
+ ],
+ "marken": [
+  [
+   "lx_fluegel_breit",
+   0,
+   -1.85,
+   15.5
+  ],
+  [
+   "lx_heckflosse",
+   -3.3,
+   1.997,
+   5.2
+  ],
+  [
+   "lx_turbine_flach",
+   -5.0,
+   -1.2,
+   8.0
+  ],
+  [
+   "lx_heckflosse",
+   3.3,
+   1.997,
+   5.2
+  ],
+  [
+   "lx_turbine_flach",
+   5.0,
+   -1.2,
+   8.0
+  ],
+  [
+   "lx_ftl_ring",
+   0,
+   0.0,
+   0.2
+  ],
+  [
+   "lx_antenne_gross",
+   -1.8,
+   2.1,
+   9.0
+  ],
+  [
+   "lx_sensorleiste",
+   1.6,
+   2.2,
+   12.8
+  ],
+  [
+   "lx_scheinwerferarray",
+   0,
+   1.9,
+   24.6
+  ],
+  [
+   "lx_zusatztank_extern",
+   2.2,
+   -2.689,
+   15.0
+  ],
+  [
+   "lx_zusatztank_extern",
+   -2.2,
+   -2.689,
+   15.0
+  ],
+  [
+   "lx_luke_rund",
+   4.28,
+   0.2,
+   13.0
+  ],
+  [
+   "lx_bett_doppel",
+   -2.4,
+   -1.15,
+   7.2
+  ],
+  [
+   "lx_bett_doppel",
+   2.4,
+   -1.15,
+   7.2
+  ],
+  [
+   "lx_gitterglaswand",
+   -0.3,
+   -0.3,
+   7.2
+  ],
+  [
+   "lx_gitterglaswand",
+   0.3,
+   -0.3,
+   7.2
+  ],
+  [
+   "lx_schiebetuer",
+   -2.0,
+   -0.35,
+   9.95
+  ],
+  [
+   "lx_schiebetuer",
+   2.0,
+   -0.35,
+   9.95
+  ],
+  [
+   "lx_kuechenzeile_lux",
+   -3.415,
+   -1.0,
+   15.2
+  ],
+  [
+   "lx_sofa_salon",
+   1.8,
+   -1.099,
+   13.0
+  ],
+  [
+   "lx_bad_modul",
+   -2.8,
+   -0.4,
+   11.2
+  ],
+  [
+   "lx_cockpitpult_breit",
+   0.0,
+   -0.95,
+   20.6
+  ],
+  [
+   "lx_pilotensitz_luxus",
+   -0.9,
+   -0.85,
+   19.4
+  ],
+  [
+   "lx_pilotensitz_luxus",
+   0.9,
+   -0.85,
+   19.4
+  ],
+  [
+   "lx_cockpitfront_glas",
+   0,
+   -0.3,
+   21.9
+  ],
+  [
+   "nm_kondensator",
+   0.5,
+   -0.8,
+   2.2
+  ]
+ ],
+ "farben": [
+  "f4f4f0",
+  "e8e4d8",
+  "c9ced0",
+  "f0f0ec",
+  "dfe3e2"
+ ],
+ "start": [
+  0,
+  0,
+  19.0
+ ],
+ "entwurf": true
+}

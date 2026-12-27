@@ -1,5 +1,5 @@
 """Macht aus den Durchgaengen von tools/zeichnung.gd die beschrifteten Risszeichnungen.
-python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5|blatt6 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
+python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5|blatt6|blatt7 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
 import json
 import sys
 
@@ -549,10 +549,44 @@ def rohrboote(ziel):
     b.sichern(ziel)
 
 
+LUXTEILE = [("lx_fluegel_breit", "Breiter Flügel", "trägt Turbinen und Rumpf"), ("lx_heckflosse", "Heckflosse", "mit Seitenruder"), ("lx_turbine_flach", "Flache Turbine", "leise, breit, weiß"),
+            ("lx_ftl_ring", "Sprungantrieb", "kompakter Ring am Heck"), ("lx_antenne_gross", "Große Antenne", "Fernverbindung"), ("lx_sensorleiste", "Science-Leiste", "Linse, Spektrometer, Strahlung"),
+            ("lx_scheinwerferarray", "Scheinwerferarray", "sieben Lichter am Bug"), ("lx_zusatztank_extern", "Zusatztank", "außen, abwerfbar"), ("lx_luke_rund", "Einstiegsluke", "rund, mit Rampe"),
+            ("lx_cockpitfront_glas", "Glasfront", "Blick wie aus einem Fenster"), ("lx_cockpitpult_breit", "Breites Pult", "zwei Sitze nebeneinander"), ("lx_kuechenzeile_lux", "Küche", "Stein, Induktion"),
+            ("lx_bett_doppel", "Doppelbett", "eins je Schlafzimmer"), ("lx_gitterglaswand", "Gitterglaswand", "Metallgitter mit Glas"), ("lx_schiebetuer", "Schiebetür", "elektrisch, mit Sensor"), ("lx_sofa_salon", "Sofa", "im Salon"), ("lx_bad_modul", "Bad", "Nasszelle")]
+
+
+def luxus(ziel):
+    b = Blatt([("yacht", (120, 260))])
+    b.kopf("Weiße Yacht", "Entwurf. Ziviles Luxusschiff: GFK-Formen aus Stahl, breite Flügel, Heckflossen, flache Turbinen, Glasfront und viel Platz zum Gehen.")
+    plan = json.load(open("data/schiffe/lx_yacht.json", encoding="utf8"))
+    p = META["bilder"]["yacht"]["punkte"]
+    da = []
+    for k, (id, gname, was) in enumerate(LUXTEILE, 1):
+        if id in p:
+            da.append((k, gname, was))
+            x, y = punkt("yacht", id, (120, 260))
+            dx, dy = PLATZ.get(("yacht", k), (0, 78))
+            b.marke(x + dx, y + dy, k, 26, von=(x, y))
+    for k, q in enumerate(plan["raeume"]):
+        b.marke(*punkt("yacht", q[0], (120, 260)), "ABCDEFGH"[k], 25, dunkel=True)
+    b.text(130, 2330, "Räume", 60, "SemiBold")
+    for k, q in enumerate(plan["raeume"]):
+        b.text(130, 2420 + k * 56, "ABCDEFGH"[k] + "  " + q[1], 44)
+    b.text(1100, 2330, "Teile", 60, "SemiBold")
+    for i, (k, g, w) in enumerate(da):
+        col, row = divmod(i, 7)
+        b.text(1100 + col * 1300, 2420 + row * 56, f"{k}  {g}", 44)
+        b.text(1100 + col * 1300 + 520, 2420 + row * 56, w, 40, leise=True)
+    b.massstab(130, 3300, 108, "10 m")
+    b.farben(4230, 3000)
+    b.sichern(ziel)
+
+
 PLATZ = {("hauer", 14): (60, 70), ("hauer", 3): (-14, 84), ("hauer", 2): (-40, 84), ("hauer", 16): (70, -70), ("hauer", 10): (70, -50), ("hauer", 7): (80, -50), ("schuett", 9): (70, -60), ("werfter", 9): (70, -60), ("werfter", 7): (80, -50), ("werfter", 13): (62, 50), ("werfter", 12): (-50, 84), ("werfter", 3): (56, -60),
          ("spaeher", 9): (70, -60), ("spaeher", 4): (-62, 40), ("sprenger", 9): (70, -60), ("sprenger", 18): (84, 40)}
 OHNE = {("schuett", "maschine")}
 
 if __name__ == "__main__" and sys.argv[2:] != ["roh"]:
-    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png", "blatt6": "docs/bilder/rohrboote_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
-    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote, "blatt6": rohrboote}[BLATT](aus)
+    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png", "blatt6": "docs/bilder/rohrboote_riss.png", "blatt7": "docs/bilder/yacht_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
+    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote, "blatt6": rohrboote, "blatt7": luxus}[BLATT](aus)
