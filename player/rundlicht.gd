@@ -10,10 +10,10 @@ static func neu(p_: Player) -> Rundlicht:
 	var l := Rundlicht.new()
 	l.p = p_
 	l.light_color = Color(1.0, 0.93, 0.82)
-	l.light_energy = 0.9
+	l.light_energy = 0.45
 	l.light_specular = 0.15
 	l.omni_range = 7.5
-	l.omni_attenuation = 1.1
+	l.omni_attenuation = 0.4 # flach: im Raum hell, ohne den Anzug zu ueberstrahlen
 	l.shadow_enabled = false
 	return l
 
