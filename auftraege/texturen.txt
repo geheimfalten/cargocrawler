@@ -1,0 +1,110 @@
+Du lieferst die fehlenden Materialtexturen für ein Bergungsspiel in Schwerelosigkeit (Godot 4.4.1). Bisher teilen sich alle Modelle eine einzige Schmutztextur (assets/grunge.png, Rauschen). Blech, Lack, Gummi, Stoff und Fels unterscheiden sich nur in Farbe und Glanz. Das soll sich ändern. Der Shader steht am Ende dieses Auftrags. Benutze keine Werkzeuge, antworte direkt.
+
+GESUCHT ist EIN Python-Skript tools/texturen.py. Es erzeugt mit numpy und Pillow (sonst nichts, kein scipy, kein Netz, keine Eingabebilder) zwei Bilder:
+
+  assets/stoff_a.png, 1024 x 1024, RGB:  R = Blech gebürstet,  G = Walzstahl/Guss,  B = Lack auf Stahl
+  assets/stoff_b.png, 1024 x 1024, RGB:  R = Gummi,  G = Gewebe,  B = Fels
+
+Jeder Kanal ist eine eigene Graustufentextur: ein Höhen- und Tönungsbild. 128 (0,5) heißt "Farbe unverändert", dunkler heißt Vertiefung oder Schmutz, heller heißt erhaben oder abgerieben. Der Mittelwert jedes Kanals liegt zwischen 0,48 und 0,52, die Standardabweichung zwischen 0,07 und 0,15, und höchstens 1 % der Bildpunkte liegen unter 0,08 oder über 0,92.
+
+Maßstab: 1024 Bildpunkte sind im Spiel 1,25 m. Man sieht die Flächen aus 0,3 bis 6 m Abstand. Details unter 2 Bildpunkten flimmern, also weglassen. Große Flecken über 300 Bildpunkte verraten die Kachel, also schwach halten.
+
+Was die Kanäle zeigen sollen, gebrauchte Industrie, nichts Neues, nichts Sauberes:
+1. Blech gebürstet: feine Schliffspuren in U-Richtung, unterschiedlich lang und kräftig, dazwischen einzelne quer laufende Kratzer und ein paar kleine Druckstellen. Darf nicht wie Holzmaserung aussehen.
+2. Walzstahl/Guss: unruhige Walzhaut, feine Poren, flache Hammerschlag-Dellen, vereinzelte Schlackepunkte.
+3. Lack auf Stahl: leichte Orangenhaut, wenige Läufer und Nasen, kleine Abplatzer mit hellem Rand, feine Haarrisse an wenigen Stellen. Insgesamt ruhig, denn diese Fläche ist überall.
+4. Gummi: matte feinkörnige Haut, flache Falten, kleine Risse, eingetretener Staub in Vertiefungen.
+5. Gewebe: grobes Segeltuch in Leinwandbindung, Fadenabstand 8 Bildpunkte, einzelne dickere Fäden, abgeriebene Stellen, ein paar ausgefranste Zugfäden. Die Bindung muss an der Kachelkante genau aufgehen (1024 ist durch 8 teilbar).
+6. Fels: Regolith und Bruchgestein: grobe Körnung in mehreren Größen, Bruchkanten, kleine Einschlagmulden mit hellem Rand, dunkle Spalten.
+
+Technische Bedingungen:
+- Nahtlos kachelbar in beide Richtungen: alles auf dem Torus rechnen (periodisches Rauschen über FFT oder Gitter mit Modulo, Striche und Kratzer mit Umlauf). Die Differenz zwischen erster und letzter Zeile/Spalte darf nicht größer sein als zwischen zwei Nachbarn im Bild.
+- Deterministisch: fester Startwert, zweimal ausgeführt entstehen dieselben Bytes.
+- Laufzeit unter 60 Sekunden auf einem schwachen Rechner, also numpy-Felder statt Pixelschleifen. Schleifen über einige hundert Kratzer sind in Ordnung.
+- Die Kanäle sind untereinander unabhängig, sonst sieht man dasselbe Muster auf verschiedenen Stoffen.
+- Ausführung mit "python tools/texturen.py" im Projektordner. Am Ende gibt das Skript je Kanal Name, Mittelwert, Standardabweichung, Anteil der Ausreißer und das Verhältnis Nahtsprung zu normalem Nachbarsprung aus und endet mit Code 1, wenn eine Bedingung verletzt ist.
+- Mit "python tools/texturen.py vorschau" schreibt es zusätzlich .tmp/texturen_vorschau.png: alle sechs Kanäle als 2 x 2 gekachelte Felder von 512 Bildpunkten, 3 x 2 angeordnet, mit Namen.
+- Kommentare auf Deutsch, knapp. Eine Funktion je Stoff.
+
+ANTWORT: genau ein Codeblock mit dem vollständigen Skript, davor und danach höchstens drei Sätze.
+
+----- kit/surface.gdshader -----
+shader_type spatial;
+// Ein Material fuer alles: Farbe, Metall, Rauheit, Leuchten und Kantenabrieb stecken im Mesh.
+uniform sampler2D grunge : repeat_enable, filter_linear_mipmap, hint_default_white; // R Schmutz, G Kratzer, B Korn
+uniform float tex_scale = 0.6;
+uniform float grime = 0.55;
+uniform float wear = 0.8;
+uniform float glow_boost = 3.0;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float lack = 0.0;       // 1: warme Lackflaechen blaettern ab und wirken verbeult (Bauteile ut_..., Look.lack)
+global uniform float cut_clock;
+varying vec3 opos;
+varying vec3 onor;
+
+void vertex() {
+	opos = VERTEX * tex_scale;
+	onor = NORMAL;
+}
+
+vec3 tri(sampler2D t, vec3 p, vec3 w) {
+	return texture(t, p.zy).rgb * w.x + texture(t, p.xz).rgb * w.y + texture(t, p.xy).rgb * w.z;
+}
+
+vec3 tril(sampler2D t, vec3 p, vec3 w, float lod) { // weichgezeichnet: ergibt Flecken statt Koernung
+	return textureLod(t, p.zy, lod).rgb * w.x + textureLod(t, p.xz, lod).rgb * w.y + textureLod(t, p.xy, lod).rgb * w.z;
+}
+
+void fragment() {
+	vec3 w = pow(abs(onor), vec3(4.0));
+	w /= (w.x + w.y + w.z);
+	vec3 g = texture(grunge, opos.zy).rgb * w.x + texture(grunge, opos.xz).rgb * w.y + texture(grunge, opos.xy).rgb * w.z;
+	vec3 base = pow(COLOR.rgb, vec3(2.2)) * tint;
+	float metal = UV2.x;
+	float rough = UV2.y;
+	float edge = UV.y;
+	float dirt = smoothstep(0.35, 0.8, g.r) * grime;
+	base *= mix(1.0, 0.42, dirt);
+	base *= 0.88 + 0.24 * g.b;
+	rough = clamp(rough + dirt * 0.25 + (g.b - 0.5) * 0.16, 0.08, 1.0);
+	float bare = clamp(edge * smoothstep(0.3, 0.62, g.g + g.b * 0.25) + smoothstep(0.86, 0.96, g.g) * 0.55, 0.0, 1.0) * wear;
+	bare *= step(UV.x, 0.01);
+	base = mix(base, mix(base * 1.9 + 0.02, vec3(0.52, 0.53, 0.55), 0.55), bare);
+	float peel = 0.0;
+	if (lack > 0.0) {
+		// Lack ist, was warm gefaerbt, nicht metallisch und nicht leuchtend ist
+		float paint = smoothstep(0.1, 0.26, COLOR.r - COLOR.b) * (1.0 - smoothstep(0.35, 0.55, metal)) * (1.0 - step(0.05, UV.x)) * lack;
+		vec3 gl = tril(grunge, opos * 0.3 + 3.7, w, 3.0);
+		vec3 gm = tril(grunge, opos * 0.8 + 1.3, w, 2.0);
+		float n = 0.5 + (gl.r - 0.5) * 2.4 + (gm.g - 0.5) * 1.2 + (g.b - 0.5) * 0.04; // grosse Flecken, etwas Kleinkram
+		float flake = smoothstep(0.76, 0.8, n) * paint;            // hier fehlt der Lack
+		float rim = (smoothstep(0.7, 0.76, n) - smoothstep(0.76, 0.82, n)) * paint; // aufgeworfener Rand
+		float streak = smoothstep(0.55, 0.8, tril(grunge, vec3(opos.x * 2.0, opos.y * 0.2, opos.z * 2.0) + 5.1, w, 2.0).g) * paint * 0.4; // Rostfahnen
+		vec3 rust = mix(vec3(0.15, 0.05, 0.022), vec3(0.27, 0.11, 0.045), gm.b);
+		rust = mix(rust, vec3(0.4, 0.4, 0.4), smoothstep(0.9, 0.97, n) * 0.5); // ganz unten blankes Blech
+		base = mix(base, base * 0.74, streak * (1.0 - flake));
+		base = mix(base * mix(1.0, 1.35, rim), rust, flake);
+		rough = mix(rough, 0.82, flake);
+		metal = mix(metal, 0.3, flake);
+		peel = max(flake, rim * 0.6);
+		// Dellen: weiches Hoehenfeld, Steigung aus drei Nachbarproben im Objektraum (Bildschirm-Ableitungen wuerden blockig)
+		vec3 po = opos * 0.23 + 9.1;
+		float h0 = tril(grunge, po, w, 2.0).r;
+		vec3 grad = vec3(tril(grunge, po + vec3(0.03, 0.0, 0.0), w, 2.0).r - h0, tril(grunge, po + vec3(0.0, 0.03, 0.0), w, 2.0).r - h0, tril(grunge, po + vec3(0.0, 0.0, 0.03), w, 2.0).r - h0) / 0.03;
+		grad -= onor * dot(grad, onor);
+		NORMAL = normalize(NORMAL - (VIEW_MATRIX * MODEL_MATRIX * vec4(grad, 0.0)).xyz * (0.012 / max(tex_scale, 0.05)) * (1.0 + paint));
+	}
+	ALBEDO = base;
+	METALLIC = mix(metal, 0.85, bare * 0.8);
+	ROUGHNESS = mix(rough, 0.38, bare);
+	SPECULAR = 0.45;
+	EMISSION = pow(COLOR.rgb, vec3(2.2)) * UV.x * glow_boost;
+	if (UV.x > 3.5) { // frische Schnittflaeche: glueht und kuehlt ab, darunter geschmolzenes Metall
+		float heat = exp(-max(cut_clock - UV2.x, 0.0) * 0.55);
+		float grain = 0.55 + 0.45 * sin(opos.x * 160.0 + g.r * 9.0) * sin(opos.y * 170.0 + opos.z * 150.0 + g.b * 7.0);
+		ALBEDO = mix(vec3(0.05, 0.052, 0.058), vec3(0.2, 0.19, 0.18), grain * g.b);
+		METALLIC = 0.7;
+		ROUGHNESS = 0.45;
+		EMISSION = mix(vec3(0.9, 0.12, 0.01), vec3(1.0, 0.75, 0.35), heat) * heat * (1.6 + 1.8 * grain);
+	}
+}

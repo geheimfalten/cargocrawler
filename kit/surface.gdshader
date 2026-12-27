@@ -1,6 +1,9 @@
 shader_type spatial;
 // Ein Material fuer alles: Farbe, Metall, Rauheit, Leuchten und Kantenabrieb stecken im Mesh.
 uniform sampler2D grunge : repeat_enable, filter_linear_mipmap, hint_default_white; // R Schmutz, G Kratzer, B Korn
+uniform sampler2D stoff_a : repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white; // R Blech, G Walzstahl, B Lack (tools/texturen.py)
+uniform sampler2D stoff_b : repeat_enable, filter_linear_mipmap_anisotropic, hint_default_white; // R Gummi, G Gewebe, B Fels
+uniform float stoff = 0.0;      // Staerke der Stofftexturen, 0: nur Schmutz (Figur)
 uniform float tex_scale = 0.6;
 uniform float grime = 0.55;
 uniform float wear = 0.8;
@@ -24,6 +27,11 @@ vec3 tril(sampler2D t, vec3 p, vec3 w, float lod) { // weichgezeichnet: ergibt F
 	return textureLod(t, p.zy, lod).rgb * w.x + textureLod(t, p.xz, lod).rgb * w.y + textureLod(t, p.xy, lod).rgb * w.z;
 }
 
+// Hoehe des Stoffs auf einer Ebene: k waehlt den Kanal, Ableitungen von aussen, weil im Zweig gelesen wird
+float hoehe(bool zweite, vec3 k, vec2 p, vec2 dx, vec2 dy) {
+	return dot(zweite ? textureGrad(stoff_b, p, dx, dy).rgb : textureGrad(stoff_a, p, dx, dy).rgb, k);
+}
+
 void fragment() {
 	vec3 w = pow(abs(onor), vec3(4.0));
 	w /= (w.x + w.y + w.z);
@@ -36,6 +44,38 @@ void fragment() {
 	base *= mix(1.0, 0.42, dirt);
 	base *= 0.88 + 0.24 * g.b;
 	rough = clamp(rough + dirt * 0.25 + (g.b - 0.5) * 0.16, 0.08, 1.0);
+	if (stoff > 0.0 && UV.x < 0.05) {
+		// Welcher Stoff: rau und unmetallisch ist Fels (ohne Abrieb), Gummi (dunkel) oder Gewebe, sonst entscheidet das Metall
+		bool rau = metal < 0.12 && UV2.y > 0.77;
+		vec3 k = vec3(0.0, 0.0, 1.0);
+		vec3 q = opos / tex_scale * 0.8; // 1,25 m je Kachel
+		float kraft = 1.2;
+		if (rau) {
+			if (wear < 0.01) {
+				q = opos * 0.8;
+				kraft = 1.3;
+			} else if (dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722)) < 0.25) {
+				k = vec3(1.0, 0.0, 0.0);
+				kraft = 2.0;
+			} else {
+				k = vec3(0.0, 1.0, 0.0);
+				q *= 2.5;
+				kraft = tex_scale > 3.0 ? 0.4 : 1.0; // Kleinkram ist oft Papier
+			}
+		} else if (metal > 0.7) {
+			k = vec3(1.0, 0.0, 0.0);
+			kraft = 1.7;
+		} else if (metal > 0.5) {
+			k = vec3(0.0, 1.0, 0.0);
+			kraft = 1.5;
+		}
+		vec3 qx = dFdx(q);
+		vec3 qy = dFdy(q);
+		float h = hoehe(rau, k, q.zy, qx.zy, qy.zy) * w.x + hoehe(rau, k, q.xz, qx.xz, qy.xz) * w.y + hoehe(rau, k, q.xy, qx.xy, qy.xy) * w.z - 0.5;
+		h *= kraft * stoff;
+		base *= max(1.0 + h * 1.5, 0.2);
+		rough = clamp(rough - h * 0.45, 0.08, 1.0);
+	}
 	float bare = clamp(edge * smoothstep(0.3, 0.62, g.g + g.b * 0.25) + smoothstep(0.86, 0.96, g.g) * 0.55, 0.0, 1.0) * wear;
 	bare *= step(UV.x, 0.01);
 	base = mix(base, mix(base * 1.9 + 0.02, vec3(0.52, 0.53, 0.55), 0.55), bare);

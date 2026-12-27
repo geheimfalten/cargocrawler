@@ -11,6 +11,10 @@ static func surface() -> ShaderMaterial:
 		_surface = ShaderMaterial.new()
 		_surface.shader = load("res://kit/surface.gdshader")
 		_surface.set_shader_parameter("grunge", load("res://assets/grunge.png"))
+		if ResourceLoader.exists("res://assets/stoff_b.png"):
+			_surface.set_shader_parameter("stoff_a", load("res://assets/stoff_a.png"))
+			_surface.set_shader_parameter("stoff_b", load("res://assets/stoff_b.png"))
+			_surface.set_shader_parameter("stoff", 1.0)
 	return _surface
 
 
@@ -47,7 +51,7 @@ static func skin() -> ShaderMaterial:
 	var s := Shader.new()
 	s.code = faded((load("res://kit/surface.gdshader") as Shader).code)
 	m.shader = s
-	for q: Array in [["tex_scale", 2.6], ["grime", 0.28], ["wear", 0.45], ["grunge", load("res://assets/grunge.png")]]:
+	for q: Array in [["stoff", 0.0], ["tex_scale", 2.6], ["grime", 0.28], ["wear", 0.45], ["grunge", load("res://assets/grunge.png")]]:
 		m.set_shader_parameter(q[0], q[1])
 	return m
 
