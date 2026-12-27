@@ -158,6 +158,8 @@ func bedienbar(g: Netz.Geraet) -> bool:
 
 
 func hinweis(g: Netz.Geraet) -> String:
+	if g.has_meta("hinweis"):
+		return g.get_meta("hinweis")
 	return "B: einstellen" if _einstellbar(g) else "B: ein oder aus"
 
 
@@ -167,6 +169,14 @@ func _einstellbar(g: Netz.Geraet) -> bool:
 
 
 func bedienen(g: Netz.Geraet) -> String:
+	if g.has_meta("rig"): # ferngesteuertes Geraet, etwa die Railgun: main.gd steuert es wie einen Greifarm
+		var rig: Variant = g.get_meta("rig")
+		if not g.laeuft:
+			return "%s ist tot: %s" % [g.titel, g.grund]
+		if not is_instance_valid(rig) or not (rig as ShipArm).whole():
+			return "%s antwortet nicht: beschädigt" % g.titel
+		level.get_parent().call("_take_rig", rig)
+		return ""
 	if _einstellbar(g):
 		if (stellungen[g.name] as Stellung).art.get("fern", false) and not g.laeuft:
 			return "%s ist tot: %s" % [g.titel, g.grund]

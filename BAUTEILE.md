@@ -27,6 +27,8 @@ Alle 18 stehen als Entwurf in der Modulmesse (`ort=pruefschiff plan=messe`, glei
 | Drohnenbucht, Reparatur-Roboter | Drohnenbucht und Flickdrohne | `nm_drohnenbucht`, `nm_flickdrohne` | flickt eine Leitung, wenn sie eine Drahtspule hat |
 | Timer | Zeitschaltuhr | `nm_zeitschaltuhr` | Auslöser für den Automatikrechner |
 
+**Ausnahme bei den Waffen:** Die Railgun hat der User am 27.12.2026 eigens bestellt. Sie steht spielbar auf der Abbaustation, siehe KONZEPT_MODULE.md.
+
 ## Schon vorhanden
 
 | Aus der Liste | Im Spiel |
@@ -57,7 +59,7 @@ Alle 18 stehen als Entwurf in der Modulmesse (`ort=pruefschiff plan=messe`, glei
 
 | Aus der Liste | Warum |
 |---|---|
-| Laser-Türme, Railguns, Raketenwerfer, Flak und CIWS, Munitionsförderung, Zielcomputer | Keine Waffen (KONZEPT_HANDEL.md). Es gibt keine Gegner, und der Ton bleibt alltäglich |
+| Laser-Türme, Raketenwerfer, Flak und CIWS, Munitionsförderung, Zielcomputer | Keine Waffen (KONZEPT_HANDEL.md). Es gibt keine Gegner, und der Ton bleibt alltäglich |
 | Deflektorschilde, Regenerations-Bojen, ECM und Störsender, Täuschkörper, Reaktivblöcke | hängen am Kampf, ohne Beschuss keine Aufgabe |
 | Warp-Kerne, Sprungantriebe | Man reist mit Schiffen im selben Sonnensystem. Ein Sprung nähme dem Orbit die Aufgabe |
 | Trägheitsdämpfer | Trägheit ist der Kern der Steuerung |

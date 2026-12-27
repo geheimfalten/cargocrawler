@@ -1,0 +1,45 @@
+Neuer Auftrag, gleiche Sitzung, gleiche Regeln: eine RAILGUN für das Dach der Abbaustation. Der User hat sie ausdrücklich bestellt: mit Zielfunktion, sie verschießt Metallgeschosse. Im Spiel ist sie ein Massetreiber der Bergleute: Sie zerlegt treibende Brocken in Erz und durchschlägt Blech. Liefere ZWEI Dateien, je ein eigener Codeblock, erste Zeile "# DATEI: pfad".
+
+(1) models/abbau_railgun.gd, Modelle, KEIN recenter(), Ursprünge wie angegeben, +Y oben, -Z vorne, Maße B x H x T in m. Stil: schweres, umgebautes Industriegerät, kein Militär: Stahlblau, blankes Kupfer, Creme, Warnstreifen schwarz-gelb, viele Kabel, Reparaturen. Orange nicht benutzen. label() ohne Umlaute.
+- rg_sockel (1.8 x 0.5 x 1.8): Drehkranz auf dem Rumpf, Ursprung Mitte Unterseite, Drehlager genau bei y = 0.5, Kabelbuchse an der Seite +X bei (0.88, 0.2, 0).
+- rg_turm (1.7 x 1.2 x 2.0): dreht um Y, Ursprung im Drehlager (Unterseite), Gabel mit Schwenkachse entlang X genau bei y = 0.75, z = 0, lichte Weite 0.82. Hinten zwei dicke Kondensatorpakete, seitlich Zielkamera.
+- rg_lauf (0.78 x 0.72 x 4.6): Ursprung in der Schwenkachse. Läuft nach -Z bis z = -3.5, hinten bis z = +1.1. Zwei parallele Kupferschienen mit Isolierklötzen, dazwischen ein durchgehender Spalt 0.12 x 0.12 genau auf der Achse x = 0, y = 0, Klammern alle 0.35 m, vorn verrußte Mündung bei (0, 0, -3.5), hinten Verschluss mit Ladeklappe.
+- rg_magazin (0.6 x 0.5 x 0.9): Trommelmagazin, sitzt am Turm links, Ursprung Mitte.
+- rg_geschoss (0.09 x 0.09 x 0.34): Metallgeschoss: Wolframkern mit Aluminiumschlitten, Spitze nach -Z, Ursprung Mitte.
+- rg_pult (0.95 x 1.25 x 0.7): Steuerpult mit zwei Griffen, Fadenkreuzschirm (leeres dunkles Feld 0.42 x 0.3, Mitte (0, 0.98, -0.12), nach -Z und 25 Grad nach oben gekippt), Ladehebel, Einfülltrichter für Eisen rechts bei (0.33, 0.9, 0.05). Ursprung Mitte Standfläche, Bedienseite -Z.
+Turm und Lauf 4000 bis 9000 Dreiecke, Rest weniger. Alles geschlossen, nichts schwebt.
+
+(2) world/abbau_railgun.gd: extends ShipArm, ohne class_name. ShipArm ist nur die Schnittstelle: main.gd ruft auf einem gesteuerten "rig" jeden Tick steer(dir_welt, dt), bei linker Maustaste grip(), prüft whole() und liest note. main setzt active = true und lässt die Kamera claw folgen (5,5 m dahinter). Schreibe _ready() ohne super, überschreibe _bend, _physics_process, _carry, steer, grip, release, whole und _fail passend. Kein eigener Zugriff auf Input für die linke Maustaste.
+Felder, die ich setze: level, haupt (die Hauptszene mit .cam, .tool, .hud, .p), aussen (Node mit func erz(ort: Vector3, richtung: Vector3, art := "") -> Loot, darf null sein), geraet (Netz.Geraet, .laeuft), ship (Ship, wie bei ShipArm).
+Teile: AnimatableBody3D wie in deinem abbau_arm.gd, Mesh letztes Kind, Meta "was" und "draussen": rg_sockel fest, rg_turm (y = 0.5), rg_lauf (Achse am Turm y = 0.75), rg_magazin am Turm. enlist() der Oberklasse meldet parts beim Schneider an. claw sitzt am Turm bei y = 1.6.
+Zielen:
+- Blickrichtung ist -haupt.cam.global_basis.z. Ohne Ziel zeigt der Lauf dorthin, wo der Blickstrahl auftrifft (höchstens 400 m).
+- Zielsuche alle 6 Ticks: Loot, das nicht freeze ist, size über 0.25, höchstens 300 m weit, höchstens 5 Grad neben dem Blick, freie Sicht vom Turm. Das nächstliegende am Fadenkreuz wird vorgeschlagen. Rechte Maustaste (in _unhandled_input, nur wenn active) hält das Ziel fest oder lässt es los: Ein gehaltenes Ziel wird verfolgt, auch wenn die Kamera wegschaut, bis es verdeckt ist, verschwindet oder weiter als 300 m ist.
+- Vorhalt: Geschosstempo 180 m/s. Löse die quadratische Gleichung für Ort und linear_velocity des Ziels, nicht iterieren. Der Lauf zielt auf den Vorhaltepunkt.
+- Turm dreht höchstens 55 Grad je Sekunde, Lauf hebt höchstens 35 Grad je Sekunde, von -12 bis +80 Grad. Weiche Bewegung ohne Überschwingen, über den kürzeren Weg.
+- W und S zoomen: steer bekommt dir in Weltkoordinaten, mit haupt.cam.global_basis.inverse() zurückrechnen, z ist vor und zurück. Bildwinkel 70 bis 18 Grad, nach der Kamera setzen (process_priority höher, in _process, nur wenn active).
+Schuss (grip()):
+- Kondensator lädt 2.2 s, nur mit Strom, Ladung bleibt ohne Strom stehen. Magazin 12 Schuss, Anfang 12.
+- Verweigert mit kurzer note, wenn: kein Strom, lädt noch (Prozent nennen), Magazin leer ("Magazin leer: Eisenerz in den Trichter am Pult"), Lauf noch weiter als 1 Grad vom Ziel weg ("Richtet sich aus"), eigenes Schiff im Weg: Strahl von der Mündung 40 m weit trifft etwas mit level.ship_box ("Eigenes Schiff im Schussfeld").
+- Geschoss: MeshInstance3D mit rg_geschoss und leuchtender kurzer Spur, je Tick ein Strahl vom alten zum neuen Ort (LAYER_WORLD | LAYER_ITEM, eigene parts ausgenommen), höchstens 3 s unterwegs, 180 m/s, mehrere gleichzeitig möglich.
+- Treffer: Funken und Staub über Fx, Lichtblitz. Drei Fälle:
+  a) Loot mit id "brocken_*" oder "asteroid_*": zerplatzt in 4 Stücke Erz über aussen.erz(ort, richtung), die mit 1 bis 2 m/s auseinanderfliegen, der Brocken verschwindet. Ohne aussen oder wenn erz null liefert: nur anstoßen.
+  b) StaticBody3D mit Meta "fels": 1 Stück Erz und viel Staub.
+  c) alles andere: Loch stanzen mit _stanzen(at, normal, richtung), siehe unten, Loot bekommt 216 Ns begrenzt auf Masse x 6 m/s am Trefferpunkt. Das Geschoss fliegt weiter: höchstens drei Durchschläge, danach steckt es.
+  Am Ende seines Wegs bleibt das Geschoss als Loot "rg_geschoss" liegen ("Metallgeschoss", 1.2 kg, 14 Cr), langsam treibend. Verfehlt es alles, verschwindet es.
+- _stanzen ruft das vorhandene Sprengzeug: var s = haupt.tool.get("spreng") (Node, kann null sein). s._auftrag.push_back(s._ausstanzen.bind(Transform3D(s._quer(((normal) - (richtung)).normalized()), at), ring, keine, 0.6, richtung * 3.0, 0.3)), ring = PackedVector2Array aus 12 Punkten mit Radius 0.09, keine = leeres Array[PackedVector2Array].
+- Rückstoß: Lauf rutscht 0.35 m zurück und kommt in 0.5 s weich wieder vor, kurzes Licht an der Mündung, haupt.cam.shake = 0.6.
+- Ton: beim Aufbau zwei kurze AudioStreamWAV im Speicher rechnen (Ladebrummen, trockener Schlag), AudioStreamPlayer3D am Turm.
+Nachladen: func nachfuellen(l: Loot) -> bool: "ab_erz_eisen" gibt 4 Schuss, "rg_geschoss" 1, "j_*" oder "frachtcontainer" nichts. Teil verschwindet, höchstens 12. Ich rufe es, wenn jemand so etwas am Trichter loslässt.
+Anzeige: eigene CanvasLayer mit einem Control, nur sichtbar, wenn active: Fadenkreuz, dünner Kreis, der zeigt, wohin der Lauf gerade wirklich zeigt, eckige Klammern um das Ziel, Raute auf dem Vorhaltepunkt mit Linie zum Ziel, Name, Entfernung, Masse, Tempo quer und Annäherung, Ladebalken, Schusszahl, unten eine Zeile: "Maus: zielen   Linksklick: Schuss   Rechtsklick: Ziel halten   W S: Zoom   B: Pult verlassen". Farben Türkis (0.5, 0.95, 0.88) und Bernstein (1, 0.66, 0.3), Schrift ThemeDB.fallback_font mit Umriss. Bei gehaltenem Ziel in Bernstein, bereit zum Schuss gefüllter Punkt im Kreis. Text deutsch mit Umlauten.
+haupt.hud.rig setze ich selbst auf null, damit die Greifarm-Anzeige verschwindet: tu das in _process, solange active, falls es nicht null ist.
+Alles statisch typisiert, vor jedem Zugriff auf Knoten is_instance_valid, keine erfundenen Methoden, keine breiten Ziffern.
+
+@@DATEI world/ship_arm.gd
+@@DATEI world/abbau_arm.gd
+@@DATEI world/loot.gd 1 80
+@@DATEI world/fx.gd
+@@DATEI player/sprengzeug.gd 225 262
+@@DATEI kit/look.gd
+@@DATEI kit/mesh_kit.gd
+@@DATEI MODELL_VORGABEN.md

@@ -75,6 +75,8 @@ func _physics_process(dt: float) -> void:
 	_bewegt = _bewegt or pl.move != Vector3.ZERO or pl.held != null
 	if _bewegt:
 		sekunden += dt
+	var hud: Variant = level.get_parent().get("hud") if level.get_parent() else null
+	visible = not hud is Hud or (hud as Hud).visible # am Zielgeraet der Railgun stoert er
 	_tick += 1
 	if _tick % 15 != 0:
 		return

@@ -139,7 +139,10 @@ Ein kleines Schiff neben einem Asteroiden, auf dem jedes Gerät arbeitet. Ansehe
 | **Funkgerät** | Händler zahlt das Anderthalbfache, Leitstelle nennt den Stand, Peilung zeigt unentdeckte Adern | |
 | **Fernseher** | Livebild von Bohrstelle, Tunnel oder Rover | |
 | **Flaschenfüller** | füllt Sauerstoffflaschen in 12 s, voll sind sie 120 statt 40 Cr wert | bei 300 bar bläst manchmal das Ventil ab |
+| **Railgun** | auf dem Dach, gesteuert vom Pult im Leitstand: verschießt Metallgeschosse mit 180 m/s, zerlegt Brocken in Erz, durchschlägt Blech | lädt 2,2 s, 12 Schuss, schießt nicht aufs eigene Schiff |
 | **Kartenleser** | Karte in der Pfote von oben nach unten durchziehen. Blau öffnet das Erzlager | zu schnell, zu langsam oder falsche Stufe wird abgelehnt |
+
+**Railgun bedienen** (`world/abbau_railgun.gd`, geprüft mit `tools/railgunprobe.gd`): B am Pult an der Heckwand. Die Maus zielt, der Turm dreht nach. Ein Ziel nahe am Fadenkreuz bekommt Klammern, eine Raute zeigt den Vorhaltepunkt. Rechtsklick hält es fest, auch wenn man wegschaut. Linksklick schießt, sobald der Punkt im Kreis gefüllt ist. W und S zoomen, B verlässt das Pult. Eisenerz im Trichter am Pult gibt vier Schuss, ein aufgesammeltes Geschoss einen.
 
 In der Pfote (`world/abbau_hand.gd`, braucht die Station nicht):
 - **Strahlungsmesser:** Hologramm mit Richtung und Stärke jeder Quelle, dazu Klicken.

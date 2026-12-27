@@ -49,6 +49,7 @@ func nachher() -> void:
 
 	_bewegungen_anmelden()
 	_arm_bauen()
+	_railgun_bauen()
 
 	_z.anschliessen()
 	_verteiler_anschliessen()
@@ -64,6 +65,8 @@ func nachher() -> void:
 	_l.set_meta("abbau_teile", teile)
 	_bedienung("res://world/abbau_aussen.gd")
 	_bedienung("res://world/abbau_innen.gd")
+	if teile.has("railgun"):
+		(teile["railgun"] as Node).set("aussen", teile.get("aussen"))
 	var hand := _l.handgeraete()
 	hand.set("teile", teile)
 	hand.set("_aussen", teile.get("aussen"))
@@ -469,6 +472,8 @@ func _leitstand() -> void:
 	var fueller := _xf(2.9, BODEN, 19.48, 90)
 	_fest("fueller", "o2_fueller", fueller, "stand")
 	_anschluss("fueller", fueller * Vector3(0.48, 1.62, 0.22))
+
+	_fest("p_railgun", "rg_pult", _xf(1.5, BODEN, 14.24), "stand")
 
 	_fest(
 		"wagen", "o2_wagen",
@@ -1186,7 +1191,7 @@ func _verteiler_anschliessen() -> void:
 	var g: Netz.Geraet = _werk.geraete["v_fels"]
 	var abgaenge: Array = ["v_fels.ein"]
 
-	for i: int in 9:
+	for i: int in 10:
 		abgaenge.push_back("v_fels.a%d" % (i + 1))
 
 	g.leitet = {"strom": abgaenge}
@@ -1258,6 +1263,51 @@ func _schalter(folge_aus: String, folge_ein: String) -> Dictionary:
 	)
 
 
+## Railgun auf dem Dach über dem Leitstand, gesteuert vom Pult an der Heckwand. Stellwerk.bedienen übergibt sie an main.gd.
+func _railgun_bauen() -> void:
+	var skript := load("res://world/abbau_railgun.gd") as GDScript
+	var oben := -INF
+	var mitte := _p(0, 0, 17.2)
+	for s in _l.cutter.fixed: # Oberkante der Hülle an dieser Stelle
+		if is_instance_valid(s.node) and s.node.get_meta("was", "") == "huellenfeld" and s.box.position.x < 0.5 and s.box.end.x > -0.5 and s.box.position.z < mitte.z and s.box.end.z > mitte.z:
+			oben = maxf(oben, s.box.end.y)
+	if skript == null or oben == -INF:
+		push_warning("Abbaustation: kein Platz für die Railgun")
+		return
+	var r := skript.new() as ShipArm
+	r.ship = _l.get("kran")
+	r.set("level", _l)
+	r.set("haupt", _l.get_parent())
+	r.position = Vector3(mitte.x, oben - 0.03, mitte.z)
+	_l.add_child(r)
+	r.enlist()
+	teile["railgun"] = r
+
+	# Vom Außenverteiler über die Bordwand aufs Dach, vom Dosenabgang an der Heckwand entlang zum Pult.
+	var stecker: Vector3 = r.position + Vector3(0.95, 0.2, 0)
+	var rand := _p(5.62, 0, 17.95)
+	_kabel("v_fels.a10", "railgun.strom", [
+		_p(5.55, 1.95, 17.45 + 0.05), Vector3(rand.x, 2.25, rand.z), Vector3(rand.x, oben - 1.75, rand.z), Vector3(rand.x - 1.75, oben + 0.05, rand.z),
+		Vector3(stecker.x + 0.5, oben + 0.05, rand.z), Vector3(stecker.x + 0.5, oben + 0.05, stecker.z), Vector3(stecker.x + 0.1, oben + 0.17, stecker.z), stecker], 0.03)
+	_kabel("d_aussen.u", "p_railgun.strom", [
+		_ausgang + Vector3(0, -0.25, 0), _p(3.145, 0.95, 14.60), _p(3.145, 0.95, 13.86), _p(1.5, 0.95, 13.86), _p(1.5, -1.05, 13.86), _p(1.5, -1.05, 14.0)], 0.022)
+
+	# Eisenerz oder ein Geschoss am Trichter loslassen lädt nach.
+	var takt := Timer.new()
+	takt.wait_time = 0.2
+	takt.autostart = true
+	_l.add_child(takt)
+	takt.timeout.connect(func() -> void:
+		var pult: Variant = teile.get("p_railgun")
+		if not is_instance_valid(pult) or not is_instance_valid(r) or not is_instance_valid(_l.player):
+			return
+		var maul: Vector3 = (pult as Node3D).global_transform * Vector3(0.33, 1.05, 0.05)
+		for l: Loot in Loot.all:
+			if l.id in ["ab_erz_eisen", "rg_geschoss"] and l != _l.player.held and l.global_position.distance_to(maul) < 0.5 and r.call("nachfuellen", l):
+				_werk.gemeldet.emit("Magazin: %d von 12 Schuss" % int(r.get("schuss")))
+				return)
+
+
 func _geraete() -> void:
 	_geraet("bohrer", "Bohrlafette", 14.0, 72.0, {
 		"Gang": _stufen(
@@ -1274,6 +1324,18 @@ func _geraete() -> void:
 	if pult:
 		pult.pult = "arm"
 		pult.steuert = ["arm"]
+
+	if teile.has("railgun"):
+		var kanone := _werk.geraet("railgun", "Railgun")
+		kanone.node = (teile["railgun"] as ShipArm).parts[1]
+		kanone.koerper = true
+		kanone.braucht = {"strom": "railgun.strom"}
+		_werk.anlegen(kanone, "railgun", {"titel": "Railgun", "last": 9.0, "rang": 71.0, "einstellungen": {}})
+		(teile["railgun"] as Node).set("geraet", kanone)
+		var kp := _geraet("p_railgun", "Railgun-Pult", 1.0, 21.0, {}, "kranpult")
+		if kp:
+			kp.set_meta("rig", teile["railgun"])
+			kp.set_meta("hinweis", "B: Railgun steuern")
 
 	_geraet("tunnel", "Traktortunnel", 12.0, 74.0, {
 		"Zug": _stufen(
