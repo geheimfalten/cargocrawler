@@ -1,0 +1,15 @@
+AUFTRAG 13 models/ut_stoffe.gd: NEUE STOFFE: ERDE und WASSER als Spielobjekte. Entscheidungen vom Spielleiter: ERDE ist ein eigenes Material, das beim Zerschneiden ins Nichts zerbröselt (einfach: das Spiel löscht Bruchstücke nach kurzer Zeit, Staub). WASSER wird im Behälter einfach simuliert (Pegel als Skalar), tritt beim Aufschneiden als wenige Wasserblasen (Kugeln) aus, die in Mikroschwerkraft schweben, bei Kontakt verschmelzen, sich einsaugen lassen, durch SICHTROHRE fließen (beobachtbar) und an Zielorten aufgenommen werden. Du modellierst NUR die Körper; Effizienz heißt wenige Dreiecke bei Blasen. Jede Datei steht für sich, dieselbe Struktur wie ut_fracht.gd. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_stoffe.gd". Werftlook für Geräte (abgenutzt, orange/braun), Erde braun mit Krümel, Wasser als glatte klare bläuliche Hülle.
+- ut_erdbrocken (0.5 x 0.4 x 0.45): unregelmäßiger Erdbrocken aus mehreren verwachsenen Körpern, Krümel, kleine Steinchen, Wurzelfaser (dünn), erdbraun (6b4a32, 5a3d28, 80603f), matt.
+- ut_erdbrocken_gross (1.0 x 0.8 x 0.9): derselbe Charakter, größer, mit Steinen und Wurzelballen.
+- ut_erdsack (0.5 x 0.8 x 0.3): Sack Blumenerde, offen oben, Erde quillt, Aufdruck als Relief.
+- ut_wasserblase_klein (0.3 x 0.3 x 0.3): Kugel (24 Segmente) aus klarer Hülle, dünne Innenkugel versetzt für Lichtbrechung, kein Fuß.
+- ut_wasserblase_gross (0.8 x 0.8 x 0.8): wie oben, leicht ellipsoid, schwingend.
+- ut_wassertank_sichtglas (1.2 x 1.6 x 1.2): Behälter aus Stahlrahmen mit großem Sichtfenster (Glasschale), Pegelskala, Füllstutzen, Auslassventil unten, Entlüftung, Wasserfüllung als eigener geschlossener Körper bis zum halben Pegel (klar blau) in der Wanne, Bodenwanne.
+- ut_sichtrohr_gerade (2.0 x 0.3 x 0.3): Rohr mit durchgehendem Glasstreifen und Flanschen, darin ein Strang für Beobachtung (leer), Klemmschellen.
+- ut_sichtrohr_bogen (0.8 x 0.8 x 0.3): Viertelbogen mit Sichtglas.
+- ut_saugduese (0.6 x 0.3 x 0.9): Handsaugdüse mit trichterförmigem Mund, Schlauchanschluss, Handgriff, Schalter mit LED.
+- ut_auffangbecken (1.2 x 0.4 x 1.2): flaches Auffangbecken mit Einlauf, Sieb, Ablauf, Füllstandsstift.
+- ut_wasserventil_hand (0.3 x 0.3 x 0.3): Handrad-Ventil mit Anzeige offen/zu.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

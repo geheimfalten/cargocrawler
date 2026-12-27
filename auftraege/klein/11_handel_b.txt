@@ -1,0 +1,16 @@
+AUFTRAG 12 models/ut_handel_b.gd: Händlerschiff KOLONIALWAREN (fliegender Tante-Emma-Laden, 24 m, Besatzung 3). WICHTIG: Das Sortiment ist echter RAMSCH, dessen Nutzen nur im Handel liegt, für den Spieler höchstens Spielzeug. Gleicher Werftlook, aber freundlicher: Markise gestreift (verblichen), Schilder, Aufkleber. Jede Datei steht für sich, dieselbe Struktur wie ut_fracht.gd. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_handel_b.gd". Ursprung Mitte Standfläche (Anbauteile Rücken +Z), Vorderseite -Z.
+- ut_klapptheke (3.0 x 1.2 x 1.4): aufgeklappte Seitenwand als Ladentheke mit Scharnieren, Stützen, Preisleiste, Fangnetz darunter für entglittene Waren (leer, aus Schnüren).
+- ut_markise (3.2 x 0.9 x 1.6): gestreifte Markise aus einzelnen Stoffbahnen (dünn) auf Gelenkarmen, Schmutz, Flicken.
+- ut_kassenapparat (0.6 x 0.5 x 0.5): mechanische Kasse mit Tasten, Schublade offen mit Münzfächern, Klingel.
+- ut_warenregal (1.6 x 2.0 x 0.5): Regal mit Fächern, Gitterfront gegen Herausfallen, gefüllt mit einzeln modellierten Dosen, Flaschen, Pakete.
+- ut_pfandautomat (1.0 x 1.9 x 0.8): Flaschenrücknahmeautomat mit Einwurfklappe, Display, Bonspender, Aufkleber.
+- ut_obststeige (0.6 x 0.3 x 0.4): Holzsteige mit einzeln modelliertem Obst (Äpfel, Zitronen), Netz.
+- ut_ramschmagazin (0.3 x 0.03 x 0.22): Magazin mit ZWEI Seiten (Titelseite und Rückseite, aufgeklappt zeigt es zwei Innenseiten als getrennte flache Flächen), Heftklammer, Bild als abstrakte farbige Felder, abgerissene Ecke.
+- ut_sofortbildkamera (0.18 x 0.14 x 0.2): Kamera mit Blitzkopf (hell leuchtend Fläche) und Ausgabeschlitz, aus dem ein halb gedrucktes Foto (dünne Fläche) schaut, Trageriemen.
+- ut_ramsch_spielzeug_set (0.6 x 0.3 x 0.5): Kiste voller Plastikspielzeug einzeln modelliert (Raumschiffchen, Gummiente, Ball, Kreisel, Zahnradfigur).
+- ut_ramsch_deko_set (0.6 x 0.4 x 0.5): Kiste mit Deko (Schneekugel als Glaskugel, Lavalampe, Wackelkopffigur, Postkartenständer, Kerzenhalter).
+- ut_wasserspender_laden (0.5 x 1.5 x 0.5): Wasserspender mit Kanister als klarer Glasschale (Pegelstand sichtbar), Hahn, Becherhalter.
+- ut_laden_schild (1.6 x 0.6 x 0.1): Leuchtschild "KOLONIAL" aus einzelnen Buchstaben als Reliefkörper in Messing, Haltearme, eine Lampe defekt.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

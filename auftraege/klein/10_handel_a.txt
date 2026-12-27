@@ -1,0 +1,15 @@
+AUFTRAG 11 models/ut_handel_a.gd: Händlerschiff DER ALTEISENMANN (Schrotthändler, 32 m, Besatzung 2): offene Sortiermulden zwischen Magnetbügeln, die losen FANGNETZE voller Teile am Rumpf, Auslagen mit kleinen Stasefeldern, Preisschilder, Funkwerbung, Eichplaketten. Gleicher Werftlook wie deine früheren ut_-Teile (Containerorange, Braun, Rost, abgeblätterter Lack, viele Einzelteile, nichts schwebt, Hohles hohl). Jede Datei steht für sich, dieselbe Struktur wie ut_fracht.gd (ids() und build(id)). Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_handel_a.gd". Ursprung Mitte Standfläche (Anbauteile: Rücken bei +Z), Vorderseite -Z.
+- ut_sortiermulde (3.0 x 1.2 x 2.0): offene Blechmulde mit Querstegen und Ablaufklappe, innen Schrottstücke einzeln (Platten, Rohre, Zahnräder, Kabelknäuel), Verstärkungsrippen, Kratzer.
+- ut_magnetbuegel (3.4 x 2.6 x 0.8): gewaltiger Bügel aus Rohr mit großer Magnetspule, Kabelbündel, Warnleuchte, Haltearm; Tragösen für Schrottteile, einzelne Platten hängen (einzeln, am Magnetkern, mit 10 mm Luft).
+- ut_fangnetz_voll (2.4 x 1.6 x 1.4): lose gespanntes Fangnetz aus einzelnen Maschen (Schnüre als dünne Stäbe) an vier Haken, gefüllt mit einzeln modellierten Teilen (Zahnräder, Kisten, Rohrstücke, Ventile, Schuhsohle, Kabeltrommel), das Netz hängt durch, die Teile drücken die Maschen auseinander.
+- ut_fangnetz_klein (1.2 x 1.0 x 0.8): kleines Netz mit wenigen Teilen, ein Loch im Netz mit herausragendem Teil.
+- ut_materialscanner (1.2 x 1.8 x 0.8): Scannertor mit Lichtleiste und Display (dunkle Felder mit grünen Linien), Förderband davor, Zettel mit Kurs.
+- ut_traegheitswaage (1.6 x 1.0 x 1.6): gefederte Messgabel am Federarm mit Gegengewicht, Display für beide Seiten, Eichplakette (Messing, gestanzt), Schutzgitter.
+- ut_schrottballenpresse (3.0 x 2.0 x 2.0): Ballenpresse mit Presskammer (offen), Stempel, Hydraulikzylinder, Stellpult, ein fertiger Ballen aus verpressten Teilen einzeln modelliert.
+- ut_preistafel_klapp (1.2 x 0.9 x 0.12): mechanische Klapptafel mit sechs Zahlenwalzen, handgeschriebenes Sonderangebot auf einer Pappe, Rost.
+- ut_auslage_stase (1.4 x 1.6 x 0.8): Verkaufsauslage: Rahmen mit drei Fächern, in jedem Fach ein kleiner Stasefeld-Emitter (Messingring) mit einem Beispielteil darin, Preisschild, Eichplakette.
+- ut_funkwerbung_lautsprecher (0.8 x 1.4 x 0.6): Horn-Lautsprecher mit Mast, Mikrofonkapsel, Schild "ALTEISEN KAUFT", blasse Lackschrift als Relief.
+- ut_eichplakette_tafel (0.5 x 0.4 x 0.06): Tafel mit drei Plaketten, Siegeln, Stempeln, eine verbogen.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130
