@@ -58,7 +58,7 @@ Jedes Modul ist ein Vorschlag für einen Steckbrief in `tools/steckbriefe.py`. �
 
 ## Was zuerst eine Wirkung bekommen sollte
 
-1. **Stasefeld.** Es passt am besten zum Kern des Spiels und braucht nichts Neues außer einem Kraftfeld, das Loses festhält (`world/forces.gd` kennt Felder).
+1. **Stasefeld.** *Erledigt am 27.12.2026, siehe unten.* Es passt am besten zum Kern des Spiels und braucht nichts Neues außer einem Kraftfeld, das Loses festhält (`world/forces.gd` kennt Felder).
 2. **Schweißen mit Flickplatte.** Es schließt die Lücke zwischen Schneiden und Reparieren. Wandloch schließen und zwei Teile verbinden sind klar abgegrenzt.
 3. **Verpackung.** Ein Drehteller, ein Auslöser, ein Paket mit Wert. Die Bruchstücke bekommen endlich eine Aufgabe.
 4. **Sprengstoff mit Bohrlafette.** Setzt die Abbaustation fort.
@@ -71,6 +71,15 @@ Härtetest des Schneiders (`tools/schnittprobe.gd`, neun Schnittarten je Modell)
 - **Bruchstücke:** meist 3 bis 6, das Werkzeugbrett gibt 24, der Instrumentencontainer 14.
 - **Langsam:** 42 Schnitte brauchen über 1,5 Sekunden, die größten Container bis 4,6. Das sind die vollen Container mit Einbauten.
 - Alle 80 stehen in der Halle (`ort=pruefschiff plan=utility`), ohne Fehler.
+
+## Stasefeld im Spiel
+
+Auf der Abbaustation steht im Leitstand der Rahmen `ut_stasebox` mit drei zerbrechlichen Lampen darin (`world/stasefeld.gd`, Probe `tools/stasenprobe.gd`). B am Rahmen stellt das Feld ein: aus, träge, voll. Es braucht 12 kW, fällt also mit dem Strom aus.
+- **Träge:** Alles im Würfel (1,1 m) kriecht höchstens 6 cm/s.
+- **Voll:** Alles im Würfel steht still, auch Bruchstücke, die beim Schneiden dort entstehen. Greifen geht weiter, wer ein Stück herausnimmt, hat es wieder frei.
+- **Gemessen:** Eine Käfiglampe, zerschnitten und angestoßen. Drei Sekunden später sind die Stücke ohne Feld bis 0,93 m weggetrieben, im trägen Feld 0,18 m, im vollen Feld 0,00 m.
+- **Bild:** blau leuchtender Würfel mit weichem Ein- und Ausblenden und einem kleinen Licht.
+- **Offen:** Stasecontainer, Stasegitter und Kapsel haben noch kein Verhalten. Die Wärme als Gegenstück fehlt.
 
 ## Noch nicht geprüft
 

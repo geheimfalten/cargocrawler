@@ -139,6 +139,7 @@ Ein kleines Schiff neben einem Asteroiden, auf dem jedes Gerät arbeitet. Ansehe
 | **Funkgerät** | Händler zahlt das Anderthalbfache, Leitstelle nennt den Stand, Peilung zeigt unentdeckte Adern | |
 | **Fernseher** | Livebild von Bohrstelle, Tunnel oder Rover | |
 | **Flaschenfüller** | füllt Sauerstoffflaschen in 12 s, voll sind sie 120 statt 40 Cr wert | bei 300 bar bläst manchmal das Ventil ab |
+| **Stasefeld** | Rahmen im Leitstand: hält Loses und Bruchstücke in einem Würfel fest (aus, träge, voll). Gedacht für zerbrechliche Ladung, siehe KONZEPT_UTILITY.md | 12 kW, nur mit Strom |
 | **Railgun** | auf dem Dach, gesteuert vom Pult im Leitstand: verschießt Metallgeschosse mit 180 m/s, zerlegt Brocken in Erz, durchschlägt Blech | lädt 2,2 s, 12 Schuss, schießt nicht aufs eigene Schiff |
 | **Kartenleser** | Karte in der Pfote von oben nach unten durchziehen. Blau öffnet das Erzlager | zu schnell, zu langsam oder falsche Stufe wird abgelehnt |
 

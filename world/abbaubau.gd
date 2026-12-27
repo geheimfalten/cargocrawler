@@ -65,6 +65,7 @@ func nachher() -> void:
 	_l.set_meta("abbau_teile", teile)
 	_bedienung("res://world/abbau_aussen.gd")
 	_bedienung("res://world/abbau_innen.gd")
+	_bedienung("res://world/stasefeld.gd")
 	if teile.has("railgun"):
 		(teile["railgun"] as Node).set("aussen", teile.get("aussen"))
 	var hand := _l.handgeraete()
@@ -425,7 +426,18 @@ func _boden(p: Vector3, tiefe := 0.16) -> Transform3D:
 # Leitstand und Erzlager
 # --------------------------------------------------------------------
 
+## Das Stasefeld steht in der Mitte des Leitstands: ein Rahmen, darin drei zerbrechliche Lampen zum Ausprobieren.
+func _stase() -> void:
+	var st := _xf(-1.55, BODEN, 18.3)
+	_fest("stase", "ut_stasebox", st, "stand")
+	_anschluss("stase", st * Vector3(0.0, 1.6, 0.8))
+	for q: Array in [["ut_lampe_kaefig", "Käfiglampe", Vector3(-0.26, 0.55, 0.0)], ["ut_lampe_klemm", "Klemmlampe", Vector3(0.22, 0.95, 0.12)], ["ut_lampe_gitter", "Gitterlampe", Vector3(0.0, 1.2, -0.25)]]:
+		var n := _lose("", q[0], q[1], 0.6, 6, st * Transform3D(Basis.IDENTITY, q[2]), "Zerbrechlich. Im Stasefeld zerschneiden, die Stücke bleiben liegen.")
+		n.is_module = true
+
+
 func _leitstand() -> void:
+	_stase()
 	# Backbord. Die Bedienseiten schauen in den Leitstand.
 	var funk := _xf(-2.75, BODEN, 16.15, -90)
 	_fest("funk", "fk_funkgeraet", funk, "stand")
@@ -1057,6 +1069,7 @@ func _leitungen() -> void:
 	_innenleitung("schirm", "r", 1.76)
 	_innenleitung("fernseher", "l", 1.67)
 	_innenleitung("fueller", "l", 1.77)
+	_innenleitung("stase", "l", 1.71)
 	_innenleitung("leser_bruecke", "o", 1.81)
 	_innenleitung("erzlager", "o", 1.85)
 
@@ -1376,6 +1389,13 @@ func _geraete() -> void:
 			["Leise Wiedergabe", "Laute Wiedergabe"]
 		),
 	}, "funkgeraet", false)
+
+	_geraet("stase", "Stasefeld", 12.0, 61.0, {
+		"Feld": _stufen(
+			["aus", "träge", "voll"],
+			["Loses treibt frei", "Alles im Rahmen kriecht höchstens 6 cm/s", "Alles im Rahmen steht still, auch Bruchstücke"]
+		),
+	}, "stasefeld")
 
 	_geraet("fernseher", "Fernseher", 1.0, 62.0, {
 		"Programm": _stufen(
