@@ -96,6 +96,8 @@ func _ready() -> void:
 	lamp.shadow_bias = 0.08
 	lamp.shadow_normal_bias = 2.0
 	add_child(lamp)
+	if not buehne:
+		add_child(Rundlicht.neu(p))
 	var bm := CylinderMesh.new()
 	bm.top_radius = 0.011
 	bm.bottom_radius = 0.006
