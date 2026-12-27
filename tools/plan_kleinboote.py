@@ -17,7 +17,10 @@ NUMMERN = [
     ("ut_traktor_schale", "Traktorschale", "zieht und stößt"), ("ut_geruest_feld", "Gerüstfeld", "trägt Lampen und Werkzeug"),
     ("ut_anbau_winde", "Winde", "zieht Lasten an Bord"), ("ut_anbau_werkzeugbrett", "Werkzeugbrett", "Zangen und Schlüssel"),
     ("ut_anbau_kabeltrommel", "Kabeltrommel", "Strom nach draußen"), ("ut_lampe_strahler", "Strahler", "leuchtet die Arbeitsstelle aus"),
-    ("ut_lampe_rundum", "Rundumlicht", "warnt beim Schwenken"), ("ut_schweissgeraet", "Schweißgerät", "Naht und Flickplatte")]
+    ("ut_lampe_rundum", "Rundumlicht", "warnt beim Schwenken"), ("ut_schweissgeraet", "Schweißgerät", "Naht und Flickplatte"),
+    ("ut_zurrgurt_quer", "Spanngurt", "hält den Container fest"), ("ut_einmannkabine_offen", "Offener Sitz", "Käfig statt Kabine"), ("ut_schlepphaken", "Schlepphaken", "zieht Wracks und Container"),
+    ("ut_werkzeugausleger", "Werkzeugausleger", "Schlagschrauber am Federzug"), ("ut_ersatzteilrack", "Ersatzteilrack", "Bleche und Rohre zum Flicken"), ("ut_gasflaschenrack", "Gasflaschen", "Schweißgas"),
+    ("ut_werkzeugkiste_gross", "Werkzeugkiste", "Zange, Hammer, Schlüssel"), ("ut_kettenzug", "Kettenzug", "hebt von Hand")]
 
 
 class Klein(Bau):
@@ -60,7 +63,11 @@ def packesel():
     s.p["platten"] = [[-3.0, -1.55, 4.9, 3.0, -1.43, 13.4]]
     s.technik("ut_zurrrahmen", 0, -1.41, 9.1, 0, 90, 0)
     s.technik("ut_container_werkstatt", 0, -1.03, 9.1, 0, 90, 0)
+    for sl in (6.9, 8.3, 9.9, 11.3):
+        s.technik("ut_zurrgurt_quer", 0, -1.03, sl)
     s.aussen("ut_anbau_winde", 0, 1.92, 14.0)
+    s.aussen("ut_ersatzteilrack", -3.28, -0.2, 9.0, 0, -90, 0)
+    s.aussen("ut_schlepphaken", 0, -0.2, -0.45, 0, 180, 0)
     s.aussen("ut_anbau_werkzeugbrett", 3.25, 0.1, 15.6, 0, 90, 0)
     s.aussen("ut_lampe_strahler", -1.5, 2.15, 18.8)
     s.aussen("ut_lampe_rundum", 1.5, 2.15, 17.2)
@@ -98,6 +105,9 @@ def karren():
     s.p["platten"] = [[-2.6, -1.45, 3.9, 2.6, -1.33, 8.0]]
     s.technik("ut_zurrrahmen_halb", 0, -1.31, 5.9, 0, 90, 0)
     s.technik("ut_container_halb", 0, -0.93, 5.9, 0, 90, 0)
+    for sl in (4.9, 6.9):
+        s.technik("ut_zurrgurt_quer", 0, -0.93, sl)
+    s.aussen("ut_kettenzug", -1.5, 1.92, 9.6)
     s.aussen("ut_greifarm_klein", 3.1, 0.2, 9.4, 0, 0, -90)
     s.aussen("ut_anbau_kabeltrommel", -3.0, 0.4, 7.0, 0, -90, 0)
     s.aussen("ut_lampe_rundum", 0.9, 1.95, 11.2)
@@ -137,6 +147,11 @@ def flicker():
     s.technik("ut_zurrrahmen_halb", 0, -1.41, 6.3, 0, 90, 0)       # leer: Platz für einen Halbcontainer
     s.technik("ut_schweissarm_schiene", 0, 1.1, 6.3)
     s.technik("ut_palette_folie", -1.3, -1.35, 4.8)
+    s.technik("ut_werkzeugkiste_gross", 1.2, -1.35, 4.9)
+    for x in (-1.4, 1.4):
+        s.technik("ut_zurrgurt_lose", x, -1.4, 7.9)
+    s.aussen("ut_gasflaschenrack", 3.05, -0.4, 10.6, 0, 90, 0)
+    s.aussen("ut_werkzeugausleger", 0, 1.9, 3.0, 0, 90, 0)
     s.aussen("ut_anbau_werkzeugbrett", -3.1, 0.3, 6.0, 0, -90, 0)
     s.aussen("ut_anbau_werkzeugbrett", 3.1, 0.3, 6.0, 0, 90, 0)
     s.aussen("ut_anbau_schraubstock", 3.1, 1.0, 9.0)
@@ -194,6 +209,8 @@ def greifer():
         for x in (-1, 1):
             s.technik("ut_strebe_stuetze", x * 1.5, -2.5, sl)
     s.aussen("ut_anbau_winde", 2.4, 1.98, 12.4)
+    s.technik("ut_schlepphaken", 0, -0.4, -0.45, 0, 180, 0)
+    s.aussen("ut_ersatzteilrack", 3.28, -0.3, 8.0, 0, 90, 0)
     for x in (-1, 1):
         s.aussen("ge_landekralle", x * 2.9, -2.3, 3.6, -70, 0, 0)
         s.aussen("ge_landekralle", x * 2.9, -2.3, 14.0, -70, 0, 0)
@@ -226,6 +243,8 @@ def geruest():
     s.p["platten"] = [[-2.7, -1.45, 1.9, 2.7, -1.33, 8.2]]
     s.technik("ut_zurrrahmen_halb", 0, -1.31, 5.0, 0, 90, 0)
     s.technik("ut_container_instrumente", 0, -0.93, 5.0, 0, 90, 0)
+    for sl in (2.4, 4.0, 6.0, 7.6):
+        s.technik("ut_zurrgurt_quer", 0, -0.93, sl)
     for sl in (2.6, 5.0, 7.4):
         s.technik("ut_geruest_feld", -2.6, -1.3, sl, 0, 90, 0)
         s.technik("ut_geruest_feld", 2.6, -1.3, sl, 0, 90, 0)
@@ -251,6 +270,39 @@ def geruest():
     return s
 
 
+def schlepper():
+    """Fast nur ein Gerippe: ein offener Sitz im Käfig vorn, eine leere Containerwiege dahinter, hinten der Haken."""
+    s = Klein("kb_schlepper", "Schlepper", 6.5, 0.28, [[0, 2.0, 1.5, 0.7, 0], [1.4, 2.6, 1.8, 0.8, 0], [11.0, 2.6, 1.8, 0.8, 0], [12.6, 2.1, 1.5, 0.7, -0.2], [13.6, 1.5, 1.0, 0.5, -0.3]],
+              [0.35, 1.4, 4.0, 6.6, 9.2], [0, 1.4, 4.0, 6.6, 9.2, 12.6, 13.6], feldmass=3.0, ebene=1.2,
+              offen=[[3.8, 10.8, [0, 1, 2]]], bruch=[1.0, 12.0, 2.2, 10.2], zw=[[0.35, 3.7], [10.9, 13.0]])
+    lack(s)
+    y = (-1.25, 1.1)
+    s.raum("technik", "Maschinenschacht", 2.1, y, (0.9, 3.6), "reaktor")
+    s.glas()
+    s.streifen(0, 10.8)
+    s.an("technik", "f_akkubank", "back", 2.2)
+    s.an("technik", "nm_sicherung", "back", 1.3, 0.5)
+    s.an("technik", "f_reaktorpult", "heck", -1.0)
+    s.p["platten"] = [[-2.4, -1.35, 3.9, 2.4, -1.23, 10.8]]
+    s.technik("ut_containerwiege", 0, -1.2, 7.3, 0, 90, 0)       # leer: Platz für einen Container
+    s.technik("ut_zurrgurt_lose", -1.35, -0.5, 9.8)
+    s.technik("ut_zurrgurt_lose", 1.35, -0.5, 4.8)
+    s.aussen("ut_einmannkabine_offen", 0, 1.8, 12.0)
+    s.aussen("ut_werkzeugkiste_gross", 1.6, 1.8, 9.6)
+    s.aussen("ut_lampe_strahler", -0.8, 1.8, 13.2)
+    s.aussen("ut_lampe_rundum", 1.2, 1.8, 2.4)
+    s.aussen("ut_schlepphaken", 0, -0.3, -0.45, 0, 180, 0)
+    s.aussen("ut_anbau_werkzeugbrett", -2.6, 0.2, 6.5, 0, -90, 0)
+    for x in (-1, 1):
+        s.aussen("ge_landekralle", x * 2.0, -1.9, 5.0, -70, 0, 0)
+        s.aussen("ct_steuerduese", x * 2.65, 0.5, 2.0, 0, 0, -90 * x)
+        s.aussen("ct_steuerduese", x * 2.65, 0.5, 11.2, 0, 0, -90 * x)
+    s.netz("technik", "f_akkubank", "technik", "technik", "f_reaktorpult", [(-1.0, 0, -1.05), (1.0, 0, -1.05)], "vm_triebwerk", 1.5, -0.5, (1.4, -0.8, 2.4))
+    s.p["start"] = [0, 0, 12.0]
+    s.fertig()
+    return s
+
+
 if __name__ == "__main__":
-    for s in (packesel(), karren(), flicker(), greifer(), geruest()):
+    for s in (packesel(), karren(), flicker(), greifer(), geruest(), schlepper()):
         print(s.id, len(s.p["raeume"]), "Raeume", len(s.dinge), "Dinge", len(s.p["aussen"]), "Anbauten", len(s.p["technik"]), "Technik")

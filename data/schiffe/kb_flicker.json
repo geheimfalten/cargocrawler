@@ -238,6 +238,24 @@
  ],
  "aussen": [
   [
+   "ut_gasflaschenrack",
+   3.05,
+   -0.4,
+   10.6,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_werkzeugausleger",
+   0,
+   1.9,
+   3.0,
+   0,
+   90,
+   0
+  ],
+  [
    "ut_anbau_werkzeugbrett",
    -3.1,
    0.3,
@@ -406,6 +424,33 @@
    -1.3,
    -1.35,
    4.8,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_werkzeugkiste_gross",
+   1.2,
+   -1.35,
+   4.9,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_lose",
+   -1.4,
+   -1.4,
+   7.9,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_lose",
+   1.4,
+   -1.4,
+   7.9,
    0,
    0,
    0
@@ -689,6 +734,18 @@
  ],
  "marken": [
   [
+   "ut_gasflaschenrack",
+   3.05,
+   0.25,
+   10.6
+  ],
+  [
+   "ut_werkzeugausleger",
+   0,
+   2.6,
+   3.0
+  ],
+  [
    "ut_anbau_werkzeugbrett",
    -3.1,
    0.801,
@@ -729,6 +786,12 @@
    0,
    -0.0,
    6.3
+  ],
+  [
+   "ut_werkzeugkiste_gross",
+   1.2,
+   -1.0,
+   4.9
   ],
   [
    "ut_schweissgeraet",

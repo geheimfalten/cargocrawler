@@ -1,0 +1,13 @@
+AUFTRAG 1 models/ut_zurren.gd: Zurr- und Anschlagtechnik für KLEINE ARBEITSBOOTE (Packesel, Karren, Flickkahn, Greifer, Gerüstkahn: je eine Kabine, Werkzeug, ein Container angeschnallt oder Platz für einen). Gleiche Regeln und gleicher Look wie bei deinen Werftteilen (Containerorange, Braun, Rost, abgeblätterter Lack, viele einzelne dünne Teile, nichts schwebt), Muster siehe unten: models/ut_fracht.gd. Ursprung Mitte Standfläche, wenn nichts anderes steht; Containerlänge entlang X, Quergurte spannen entlang Y/Z. Jede Datei steht für sich. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_zurren.gd". Dieselbe Struktur wie ut_fracht.gd (ids() und build(id)).
+- ut_zurrgurt_quer (2.8 x 2.8 x 0.12): ein Ratschen-Spanngurt, der quer um einen 2.6 m hohen, 2.6 m breiten Container läuft: Gurtband als U-Form über Dach und beide Seiten (Band 50 mm breit, 4 mm dick, aus einzelnen geraden Stücken und Eckrundungen), unten links und rechts je ein Haken mit Öse, oben mittig die Ratsche mit Hebel und überstehendem Bandende, ausgefranst. Ursprung Mitte unten, Container steht innen (Innenraum 2.6 x 2.6 frei).
+- ut_zurrgurt_lose (0.5 x 2.0 x 0.2): derselbe Gurt, aber nicht gespannt: Ratsche und Haken oben an einer Öse, das Band hängt in zwei Bahnen herunter und liegt am Ende auf dem Boden, ein Ende verknotet.
+- ut_zurrkette_spanner (0.9 x 0.4 x 0.3): Kettenspanner (Spannschloss) mit zwei Kettenstücken aus einzelnen Gliedern, Haken an beiden Enden, Gewindehülse mit Sicherungssplint.
+- ut_containerwiege (6.0 x 0.7 x 2.8): flache Wiege als Alternative zum Zurrrahmen: zwei Längsträger, Querschwellen, vier Anfahrkeile an den Ecken (Führungsschrägen), Verriegelungsbolzen in Messing, Gummiauflagen, eine Seite mit verbogenem Keil, Warnstreifen an den Kanten.
+- ut_containerwiege_halb (3.0 x 0.7 x 2.8): dasselbe für Halbcontainer, mit nur zwei Querschwellen und Spannhebeln.
+- ut_schlepphaken (0.9 x 0.6 x 0.8): Schwerer Schlepphaken am Gelenkbock mit Fangmaul und Sicherungsfalle (Feder als Spirale aus Stäben), Sicherungsbolzen am Kettchen, Montageplatte bei +Z mit sechs Schrauben.
+- ut_kettenzug (0.6 x 1.2 x 0.4): Handkettenzug (Flaschenzug) mit Gehäuse, zwei Haken, Handkette in einzelnen Gliedern, Zugöse oben.
+- ut_anschlagpunkt_reihe (2.0 x 0.2 x 0.3): Schiene mit sechs Zurrösen (Ringe in Sockeln), Ösen unterschiedlich abgenutzt, eine abgebrochen.
+- ut_ladeboden_riffelblech (3.0 x 0.1 x 2.6): Riffelblech-Ladeboden aus vier einzelnen Platten mit Schraubenreihen und Abflusslöchern, Kante hochgebogen, schwer verbeult.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

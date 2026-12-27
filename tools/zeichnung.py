@@ -452,7 +452,8 @@ def bergflotte(ziel):
 
 KLEIN = [  # Ansicht, Platz, Name, Zeile, Platz des Namens
     ("packesel", (60, 230), "Packesel", "22 m. Ein ganzer Container, mit vier Gurten auf den Zurrrahmen gespannt.", (130, 1330)),
-    ("greifer", (2500, 230), "Greifer", "18 m. Der Arm sitzt auf dem Dach, unterm Rumpf wartet ein leerer Zurrrahmen.", (2580, 1480)),
+    ("schlepper", (1880, 330), "Schlepper", "14 m. Offener Sitz im Käfig, hinten eine leere Containerwiege.", (1960, 1230)),
+    ("greifer", (3000, 230), "Greifer", "18 m. Der Arm sitzt auf dem Dach, unterm Rumpf wartet ein leerer Zurrrahmen.", (3080, 1480)),
     ("flicker", (40, 1700), "Flickkahn", "15 m. Schweißarm an der Schiene, Werkzeug außen, Platz für einen Halbcontainer.", (130, 2640)),
     ("karren", (1740, 1720), "Karren", "14 m. Halber Container auf dem Rücken, kleiner Arm.", (1810, 2640)),
     ("geruest", (3340, 1700), "Gerüstkahn", "12 m. Gestänge mit Lampen und Winde um einen Halbcontainer.", (3410, 2640)),
@@ -460,7 +461,10 @@ KLEIN = [  # Ansicht, Platz, Name, Zeile, Platz des Namens
 TEILE = [("ut_zurrrahmen", "Zurrrahmen", "hält einen Container"), ("ut_zurrrahmen_halb", "Halber Zurrrahmen", "für einen Halbcontainer"), ("ut_schweissarm_schiene", "Schweißarm", "fährt an der Schiene"),
          ("ut_greifarm_klein", "Kleiner Greifarm", "packt Kisten und Brocken"), ("ut_arm_sockel", "Armsockel", "dreht den großen Arm"), ("ut_geruest_feld", "Gerüstfeld", "trägt Lampen und Werkzeug"),
          ("ut_anbau_winde", "Winde", "zieht Lasten an Bord"), ("ut_anbau_werkzeugbrett", "Werkzeugbrett", "Zangen und Schlüssel"), ("ut_anbau_kabeltrommel", "Kabeltrommel", "Strom nach draußen"),
-         ("ut_lampe_strahler", "Strahler", "leuchtet die Arbeitsstelle aus"), ("ut_lampe_rundum", "Rundumlicht", "warnt beim Schwenken"), ("ut_schweissgeraet", "Schweißgerät", "Naht und Flickplatte")]
+         ("ut_lampe_strahler", "Strahler", "leuchtet die Arbeitsstelle aus"), ("ut_lampe_rundum", "Rundumlicht", "warnt beim Schwenken"), ("ut_schweissgeraet", "Schweißgerät", "Naht und Flickplatte"),
+         ("ut_zurrgurt_quer", "Spanngurt", "hält den Container fest"), ("ut_einmannkabine_offen", "Offener Sitz", "Käfig statt Kabine"), ("ut_schlepphaken", "Schlepphaken", "zieht Wracks und Container"),
+         ("ut_werkzeugausleger", "Werkzeugausleger", "Schlagschrauber am Federzug"), ("ut_ersatzteilrack", "Ersatzteilrack", "Bleche und Rohre zum Flicken"), ("ut_gasflaschenrack", "Gasflaschen", "Schweißgas"),
+         ("ut_werkzeugkiste_gross", "Werkzeugkiste", "Zange, Hammer, Schlüssel"), ("ut_kettenzug", "Kettenzug", "hebt von Hand")]
 
 
 def kleinboote(ziel):
@@ -490,8 +494,8 @@ def kleinboote(ziel):
         for i, z in enumerate(zeilen + [z]):
             b.text(tx, ty + 198 + i * 50, z, 40, leise=True)
     b.text(130, 3030, "Wie sie arbeiten", 78, "SemiBold")
-    for k, (n, t) in enumerate([("Packesel", "fährt Container von Dock zu Dock"), ("Karren", "bringt Halbcontainer ins Gerüst"), ("Gerüstkahn", "baut um den Container auf"), ("Flickkahn", "schweißt und flickt vor Ort"), ("Greifer", "holt Wracks und Brocken")]):
-        x = 130 + k * 700
+    for k, (n, t) in enumerate([("Packesel", "fährt Container von Dock zu Dock"), ("Karren", "bringt Halbcontainer ins Gerüst"), ("Gerüstkahn", "baut um den Container auf"), ("Flickkahn", "schweißt und flickt vor Ort"), ("Greifer", "holt Wracks und Brocken"), ("Schlepper", "zieht, was nicht fahren kann")]):
+        x = 130 + k * 665
         b.d.rounded_rectangle((x, 3130, x + 590, 3290), 22, (250, 251, 250), b.ink, 5)
         b.text(x + 295, 3175, n, 54, "SemiBold", anchor="mm")
         b.text(x + 295, 3245, t, 38, leise=True, anchor="mm")

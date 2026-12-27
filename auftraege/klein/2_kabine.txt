@@ -1,0 +1,14 @@
+AUFTRAG 2 models/ut_kabinen.gd: Einmann-Kabinen und Anbau-Werkzeug für KLEINE ARBEITSBOOTE (siehe Auftrag 1). Gleiche Regeln, gleicher Look. Beim Platz: sehr wenig für den Menschen, mehr für Instrumente und Schalter. Ursprung Mitte Standfläche, Vorderseite (Fenster, Bedienseite) nach -Z, Rücken (Montagefläche) bei +Z. Jede Datei steht für sich. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_kabinen.gd". Dieselbe Struktur wie ut_fracht.gd (ids() und build(id)).
+- ut_einmannkabine_a (2.0 x 2.2 x 2.4): geschlossene Kanzel mit großem Frontfenster (Glasschale 4 mm, Fensterrahmen aus Winkelprofilen), seitlicher Einstieg mit Schiebetür (Tür als eigenes Teil mit Laufschiene), innen ein Sitz, ein Pult mit Schaltern und drei kleinen Bildschirmen, Haltegriffe, Deckenlampe, ein Wasserflaschenhalter. Außen Rost und Flicken, Regenblechkante über der Scheibe.
+- ut_einmannkabine_b (1.8 x 2.0 x 2.2): Blasenkanzel: Kuppel aus acht Glasfeldern in Rahmen, unten Metallsockel mit Einstiegsluke im Boden, ein Sitz in der Mitte, Steuerhörner links und rechts. Verbeulter Rahmen, ein Feld mit Sprung (als Kante, nicht als Loch).
+- ut_einmannkabine_offen (1.6 x 2.0 x 1.8): Sitz im Überrollkäfig ohne Glas: vier Rohrpfosten, Dach aus Gitter, Fünfpunktgurt, Pult zum Hineinklappen, Windabweiser, eine Scheibe aus Maschendraht. Für Schlepper.
+- ut_kabinendach_luke (0.9 x 0.25 x 0.9): Runde Dachluke mit Handrad, Dichtung, Scharnier, einseitig verklemmt.
+- ut_werkzeugkiste_gross (1.2 x 0.7 x 0.6): Montagekiste mit Klappdeckel (halb offen), Schubfach, Werkzeug in Einzelteilen (Schraubenschlüssel, Hammer, Zangen, Schlagschrauber), Tragegriffe, Zurröse, Kratzer und Aufkleber.
+- ut_werkzeugwagen (1.0 x 1.1 x 0.6): Rollwagen mit drei Schubladen, Werkzeuggriff, vier Rollen mit Bremse, Haken an der Seite, aufgeklebte Zettel.
+- ut_werkzeugausleger (0.8 x 1.4 x 1.8): am Rumpf klappbarer Ausleger mit Schlagschrauber, Federzug, Schlauchhalter und Hydraulikschlauch, Montageplatte bei +Z.
+- ut_ersatzteilrack (2.0 x 1.0 x 0.6): Außenrack mit Spannbändern: zwei Rohre, drei Blechplatten, ein Fass, eine Kiste, ein Radlager, alles einzeln.
+- ut_gasflaschenrack (0.9 x 1.3 x 0.5): zwei Schweißgasflaschen (rot und blau) mit Kettensicherung, Druckminderer, Brennerschlauch aufgerollt, Schutzkappen.
+- ut_kabelkanal_aussen (2.0 x 0.2 x 0.25): außen verlegter Kabelkanal aus Schellen, Rohrstücken, Bündeln; ein Bündel mit Isolierband geflickt.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

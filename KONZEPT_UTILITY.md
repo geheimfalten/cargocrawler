@@ -119,6 +119,12 @@ Auf der Abbaustation steht im Leitstand der Rahmen `ut_stasebox` mit drei zerbre
 
 Der Greifarm und die meisten Geräte laufen erst, wenn man sie am Stellwerk einschaltet. Lampen hängt `Level.handgeraete()` ein, sie wirken damit in jedem Level.
 
+## Kleine Arbeitsboote
+
+Sechs Boote mit je einer Kabine (oder nur einem offenen Sitz), viel Werkzeug und einem Container angeschnallt oder Platz für einen: Packesel, Karren, Flickkahn, Greifer, Gerüstkahn, Schlepper. Rumpf in rostigem Orange und Braun (`farben` im Plan, jedes Blech anders). Plan `tools/plan_kleinboote.py` schreibt `data/schiffe/kb_*.json`, Blatt `docs/bilder/kleinboote_riss.png` (`godot --path . -s tools/zeichnung.gd -- blatt5 1.0`, dann `python tools/zeichnung.py blatt5`). Noch kein Ort im Spiel.
+
+Dafür 19 neue Teile von Codex (Aufträge `auftraege/klein/`): `models/ut_zurren.gd` (Spanngurt quer und lose, Kettenspanner, Containerwiege ganz und halb, Schlepphaken, Kettenzug, Anschlagpunkte, Riffelblech-Ladeboden) und `models/ut_kabinen.gd` (Einmannkabine geschlossen, als Blase und als offener Käfig, Dachluke, Werkzeugkiste, Werkzeugwagen, Werkzeugausleger, Ersatzteilrack, Gasflaschenrack, Kabelkanal). Alle laden, sind maßhaltig und gebacken; Härtetest 190 Schnitte, 3 mit falschem Deckel. Einen Tippfehler und einen schwebenden Griff habe ich selbst behoben.
+
 ## Noch nicht geprüft
 
 - Wie die Teile aussehen, wenn sie an Bord stehen (Beleuchtung, Maßstab im Schiff).

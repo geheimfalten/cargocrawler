@@ -251,6 +251,24 @@
    0
   ],
   [
+   "ut_ersatzteilrack",
+   -3.28,
+   -0.2,
+   9.0,
+   0,
+   -90,
+   0
+  ],
+  [
+   "ut_schlepphaken",
+   0,
+   -0.2,
+   -0.45,
+   0,
+   180,
+   0
+  ],
+  [
    "ut_anbau_werkzeugbrett",
    3.25,
    0.1,
@@ -385,6 +403,42 @@
    9.1,
    0,
    90,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -1.03,
+   6.9,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -1.03,
+   8.3,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -1.03,
+   9.9,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -1.03,
+   11.3,
+   0,
+   0,
    0
   ]
  ],
@@ -688,6 +742,18 @@
    14.0
   ],
   [
+   "ut_ersatzteilrack",
+   -3.28,
+   0.3,
+   9.0
+  ],
+  [
+   "ut_schlepphaken",
+   0,
+   0.1,
+   -0.45
+  ],
+  [
    "ut_anbau_werkzeugbrett",
    3.25,
    0.601,
@@ -710,6 +776,30 @@
    0,
    -1.16,
    9.1
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   0.37,
+   6.9
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   0.37,
+   8.3
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   0.37,
+   9.9
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   0.37,
+   11.3
   ],
   [
    "nm_kondensator",
