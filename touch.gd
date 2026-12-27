@@ -149,13 +149,15 @@ func _anordnen() -> void:
 	if rig:
 		return
 	var mode: int = tool.mode
-	var c := _knopf("schneiden", "Schneiden" if mode < CutTool.LADUNG else ("Schießen" if mode >= CutTool.BLASTER else "Setzen"), Vector2(-96, -152), 62)
+	var c := _knopf("schneiden", "Schneiden" if mode < CutTool.LADUNG else (("Zuziehen" if tool.fang and tool.fang.draussen else "Werfen") if mode == CutTool.NETZ else "Schießen" if mode >= CutTool.BLASTER else "Setzen"), Vector2(-96, -152), 62)
 	c.dreht = true
 	_knopf("werkzeug", CutTool.NAMES[mode], Vector2(-336, -158), 38, KEY_NONE, func() -> void: _tafel = "werkzeug")
 	if p.held:
 		_knopf("werfen", "Werfen", Vector2(-338, -62), 38, KEY_F)
 	elif mode in [CutTool.LADUNG, CutTool.MINE]:
 		_knopf("zuenden", "Zünden", Vector2(-338, -62), 38, KEY_J).wichtig = true
+	elif mode == CutTool.NETZ and tool.fang and tool.fang.draussen:
+		_knopf("loesen", "Öffnen" if tool.fang.zug > 0.15 else "Ein- packen", Vector2(-338, -62), 38, KEY_H)
 	elif mode == CutTool.KABEL:
 		_knopf("schritt", "Schritt zurück", Vector2(-338, -62), 38, KEY_H)
 	if mode < CutTool.MINE:

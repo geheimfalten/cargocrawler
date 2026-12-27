@@ -60,6 +60,15 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - Feuer springt von Tropfen zu Tropfen, schlägt in ein Leck zurück, entzündet undichte Tanks und brennt **Kabel** in ein bis zwei Sekunden durch.
 - **Zünden** können Schneidstrahl, Fackel und jede Flamme. Löschen heißt: die Leitung schließen und die Luft zur Ruhe kommen lassen.
 
+## Schleppnetz
+
+**Netz (Taste 9):** acht Meter weit, mit Schwimmern und einer Schlaufe am Rand.
+- **Auswerfen:** Rechtsklick. Der Rand fliegt voraus, das Netz breitet sich aus und bleibt an einer 13 m langen Leine.
+- **Zuziehen:** Rechte Maustaste halten. Die Schlaufe geht in 1,5 s zu. Was dann drin ist, bleibt drin.
+- **Heranholen und schleppen:** Weiter halten. Danach hängt der Beutel an der Leine, auch mit anderem Werkzeug in der Pfote. Schwere Beute zieht am Marder.
+- **H:** Beutel öffnen. Noch einmal H packt das leere Netz ein.
+- **Schneiden:** Der Strahl reißt Maschen auf. Durch große Löcher fällt Beute heraus. Ist das Zugseil durch, geht der Beutel auf und nicht mehr zu. Eingepackt wird es geflickt, eine Masche in 3 s.
+
 ## Bordgeräte und Kabelschießer
 
 **Kabelschießer (Taste 8):** verlegt Kabelbäume Schuss für Schuss. Rechtsklick schießt, H nimmt den letzten Schuss zurück.

@@ -770,6 +770,8 @@ static func _inherit(from: Solid, to: Solid, p: Dictionary, shift: Vector3, scl:
 
 
 func _cables(a: Vector3, b: Vector3, sw: Dictionary, dt: float) -> void:
+	for f in Fischernetz.alle:
+		f.schneiden(a, b, sw, dt)
 	var todo := Cable.all.duplicate()
 	while todo.size(): # das abgetrennte Ende kommt noch einmal dran: ein Kabel kann die Schnittflaeche mehrmals queren
 		var c: Cable = todo.pop_back()

@@ -330,7 +330,7 @@ static func _anstossen(l: Loot, at: Vector3, stoss: Vector3) -> void:
 
 func _physics_process(dt: float) -> void:
 	_takt += 1
-	if tool.mode < CutTool.LADUNG or tool.mode == CutTool.KABEL:
+	if tool.mode < CutTool.LADUNG or tool.mode >= CutTool.KABEL:
 		_geist.visible = false
 		_gezogen = true # wer mit gedrueckter Taste wechselt, setzt nicht gleich etwas
 	for q: Dictionary in haftend:
