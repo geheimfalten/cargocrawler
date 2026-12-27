@@ -41,6 +41,16 @@ Wasser gehört dazu, im Behälter vereinfacht simuliert. Regeln der Umsetzung: E
 - Gemessen: alle drei Teile bleiben im Beutel, ein Teil mit 2,5 m/s aus 3 m Entfernung bleibt hängen, nach dem Schnitt fliegen alle drei weg.
 - Noch nicht in einem Schiff angehängt: Die Händlerschiffe sind noch kein Ort im Spiel.
 
+## Erde und Wasser (gebaut)
+
+`world/stoffe.gd`, in jedem Level über `Level.handgeraete()` angehängt. Probe `tools/stoffprobe2.gd`.
+- **Erde** (`ut_erd...`): alles Abgeschnittene oder Angeschnittene schrumpft und löst sich nach etwa einer Sekunde in Staub auf. Gemessen: ein Brocken ergibt 2 Stücke, nach 3 s ist nichts mehr da.
+- **Wasser:** Tank (`ut_wassertank_sichtglas`) hat nur einen Pegel (Meta `pegel`, Liter, Standard 50 von 100). Zerschnitten läuft er genau einmal aus, auch wenn zwei Stücke entstehen: wenige Blasen (klein 4 l, groß 12 l). Gemessen: 50 Liter Pegel ergeben 50 Liter in Blasen.
+- **Verschmelzen:** Blasen, die sich berühren, werden eine, die Größe wächst mit dem Volumen.
+- **Aufnehmen:** Tank und Auffangbecken (`ut_auffangbecken`, 60 l) nehmen Blasen in 0,7 m Abstand auf. Gemessen: 48 von 50 Litern landen im Becken.
+- **Saugdüse** (`ut_saugduese` in der Hand, B gehalten): zieht Blasen im Kegel an und saugt sie ein. Steht die Spitze an einem Sichtrohr (`ut_sichtrohr_*`), wandert die Blase sichtbar durch die Rohrkette und kommt am Ende ins nächste Ziel. Ohne Rohr bleibt das Wasser in der Düse (bis 30 l) und wird an einem Ziel entleert. Gemessen: 4 Liter durch zwei Sichtrohre ins Becken.
+- **Nicht von Hand gespielt.** Die Düse wurde in der Probe über die Funktionen gesteuert, nicht über den Spieler. Der Wasserstand im Tankmodell selbst ändert sich nicht sichtbar (das Modell hat eine feste Füllung).
+
 ## Offen
 
 Verhalten für Erde und Wasser, Waage, Preise und Funkwerbung sind noch nicht gebaut, bisher nur Konzept und Aufträge.

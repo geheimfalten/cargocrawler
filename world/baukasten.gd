@@ -44,6 +44,10 @@ func handgeraete(ort := "") -> Node:
 	h.set("level", self)
 	set_meta("hand", h)
 	add_child(h)
+	if ResourceLoader.exists("res://world/stoffe.gd"):
+		var stoffe: Node = (load("res://world/stoffe.gd") as GDScript).new()
+		stoffe.set("level", self)
+		add_child(stoffe)
 	if ResourceLoader.exists("res://world/werft_lampen.gd"):
 		var lampen: Node = (load("res://world/werft_lampen.gd") as GDScript).new()
 		lampen.set("level", self)
