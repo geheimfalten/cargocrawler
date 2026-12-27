@@ -169,7 +169,7 @@ func _ready() -> void:
 	for r in level.koerper:
 		r.stoss.connect(_krach.bind(r))
 	if not bot and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Maus.modus = Input.MOUSE_MODE_CAPTURED
 	hud.say("Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz." if a == level.anselm else "%s. B im Schiff: an Bord. M: Sternenkarte" % level.System.ORTE[level.ort].name, 8.0)
 
 
@@ -394,6 +394,7 @@ func _physics_process(dt: float) -> void:
 ## Wer ist in der Naehe, wohin muss man springen, und kommt gleich etwas?
 func _melden(dt: float) -> void:
 	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0]] if level.anselm else []
+	_anzeige.position = Vector2(196, 12) if Maus.touch else Vector2(24, 24) # links oben sitzen sonst Knoepfe
 	if level.reise.size():
 		var o: Dictionary = level.System.ORTE[level.reise.ziel]
 		_anzeige.text = "Sprung: %s" % o.name if level.reise.has("sprung") else "Unterwegs: %s\n%d m/s" % [o.name, roundi(level.reise.tempo * 40.0)]

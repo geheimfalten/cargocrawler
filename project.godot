@@ -3,7 +3,11 @@ config_version=5
 [application]
 config/name="Cargocrawler"
 run/main_scene="res://orbit/orbit.tscn"
+run/main_scene.web="res://webstart.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
+
+[autoload]
+Touch="*res://touch.gd"
 
 [display]
 window/size/viewport_width=1280

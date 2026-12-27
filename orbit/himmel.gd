@@ -27,7 +27,7 @@ var _rel := Vector3.ZERO
 func _ready() -> void:
 	process_priority = 50     # nach der Kamera
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var bild := Image.load_from_file(ProjectSettings.globalize_path("res://orbit/sterne.png"))
+	var bild := (load("res://orbit/sterne.png") as Texture2D).get_image() # auch aus dem Paket der Webversion
 	bild.generate_mipmaps()
 	_sterne = ImageTexture.create_from_image(bild)
 	(env.sky.sky_material as PanoramaSkyMaterial).panorama = _sterne
@@ -176,7 +176,7 @@ func _process(dt: float) -> void:
 	# Er wirft keinen Schatten: in geschlossenen Raeumen des Wracks bleibt er aus, in offenen ist er schwach
 	schein.visible = feld.sight.lit
 	schein.light_energy = (0.05 + 0.5 * voll) * minf(gross, 1.4) * (1.0 if feld.sight.where == "" else 0.2)
-	env.ambient_light_energy = 0.07 + 0.1 * licht
+	env.ambient_light_energy = (0.07 + 0.1 * licht) * Maus.hell
 	var zeigen: bool = feld.sight.out # aus einem Raum ohne Sicht nach draussen ist nichts davon zu sehen
 	if visible != zeigen:
 		visible = zeigen

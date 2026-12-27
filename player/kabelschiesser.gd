@@ -80,7 +80,7 @@ func _schrift(gross: int) -> Label3D:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if not e is InputEventKey or not e.pressed or e.echo or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not e is InputEventKey or not e.pressed or e.echo or Maus.modus != Input.MOUSE_MODE_CAPTURED:
 		return
 	match (e as InputEventKey).physical_keycode:
 		KEY_8:

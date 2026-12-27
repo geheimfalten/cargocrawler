@@ -126,8 +126,8 @@ func auf() -> void:
 	visible = true
 	wahl = haupt.level.ort
 	_hinweis = ""
-	_maus = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_maus = Maus.modus
+	Maus.modus = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_zeit = haupt.level.uhr.zeit
@@ -137,7 +137,7 @@ func zu() -> void:
 	offen = false
 	visible = false
 	get_tree().paused = false
-	Input.mouse_mode = _maus
+	Maus.modus = _maus
 	_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 

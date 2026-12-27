@@ -105,7 +105,7 @@ func _draw() -> void:
 		elif not l.mounts.is_empty():
 			_text(at + Vector2(0, 44), "Noch %d Halterung%s: durchtrennen, zerlegen oder greifen und abreißen" % [l.mounts.size(), "" if l.mounts.size() == 1 else "en"], 15, Color(1, 0.68, 0.36), HORIZONTAL_ALIGNMENT_CENTER, 700)
 		elif p.held:
-			_text(at + Vector2(0, 44), "Linke Maustaste: loslassen    F: werfen", 14, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
+			_text(at + Vector2(0, 44), "Greifen: loslassen, Werfen: weg damit" if Maus.touch else "Linke Maustaste: loslassen    F: werfen", 14, Color(0.72, 0.78, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 700)
 	# Wegmarken im freien All
 	var cam := get_viewport().get_camera_3d()
 	var marks := places.duplicate() if outside else []
@@ -127,11 +127,13 @@ func _draw() -> void:
 			draw_arc(sp, 7, 0, TAU, 20, Color(1, 0.86, 0.55, 0.8), 1.5, true)
 			_text(sp + Vector2(14, 5), "%s, %d m" % [q[0], roundi(far)], 13, Color(1, 0.9, 0.7, 0.85))
 	# Schnittformen
-	for k in CutTool.NAMES.size():
+	for k in (0 if Maus.touch else CutTool.NAMES.size()): # mit Touch hat der Werkzeugknopf die Auswahl
 		var on := tool.mode == k
 		_text(Vector2(c.x + (k - 3.5) * 96.0, size.y - 22), "%d %s" % [k + 1, tool.schild(k)], 15 if on else 13, teal if on else Color(0.65, 0.7, 0.72, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 96)
 	# Gliedmassen von oben gesehen
-	var o := Vector2(74, size.y - 92)
+	var unten := size.y if not Maus.touch else 262.0 # unten links ist sonst der Daumen
+	var links := 74.0 if not Maus.touch else 136.0
+	var o := Vector2(links, unten - 92)
 	draw_set_transform(o, 0, Vector2.ONE)
 	draw_line(Vector2(0, -26), Vector2(0, 24), Color(0.8, 0.84, 0.86, 0.8), 15.0, true)
 	draw_circle(Vector2(0, -40), 10, Color(0.8, 0.84, 0.86, 0.8))
@@ -144,7 +146,7 @@ func _draw() -> void:
 		draw_line(s, e, col, 4.0, true)
 		draw_circle(e, 6.0 + minf(q.load.length() / 160.0, 5.0), col)
 	draw_set_transform(Vector2.ZERO)
-	_text(Vector2(134, size.y - 84), ("%.1f m/s" % p.vel.length()).replace(".", ","), 24)
+	_text(Vector2(links + 60, unten - 84), ("%.1f m/s" % p.vel.length()).replace(".", ","), 24)
 	var st := "schwebt"
 	if p.tension < 0.5:
 		st = "benommen"
@@ -152,7 +154,7 @@ func _draw() -> void:
 		st = "%d Pfoten haben Halt" % p.planted() if p.planted() > 1 else "1 Pfote hat Halt"
 	if p.held:
 		st += ", trägt mit %s" % ("beiden Händen" if p.hands_needed() == 2 else "links")
-	_text(Vector2(134, size.y - 60), st, 14, Color(0.75, 0.82, 0.84))
+	_text(Vector2(links + 60, unten - 60), st, 14, Color(0.75, 0.82, 0.84))
 	# Bergeliste
 	var r := Vector2(size.x - 26, 40)
 	_text(r, "%d Cr" % roundi(shown), 26, Color(0.98, 0.87, 0.55), HORIZONTAL_ALIGNMENT_RIGHT, 300)
@@ -167,13 +169,13 @@ func _draw() -> void:
 			draw_arc(r + Vector2(-6, y - 5), 5, 0, TAU, 20, Color(0.7, 0.75, 0.78), 1.5, true)
 		y += 21
 	if msg_t > 0.0:
-		_text(Vector2(c.x, 258 if help else 92), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
-	if help:
-		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "8: Kabelschießer, H: Schuss zurück", "T: einstecken oder Beutel ab- und aufsetzen, C: Beutel öffnen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen, Linksklick bricht ab", "Mausrad: Strahllänge oder Tiefe, Q und E drehen das Rechteck", "5 Schnittladung, 6 Splittermine, 7 Blaster, J zündet. Vorrat: Kiste am Prüfstand", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe, Tab: Teilekatalog", "F1: Hilfe, F2: Ort, F3: Figur, F11: Vollbild, Esc: Maus"]
+		_text(Vector2(c.x, (258 if help else 92) if not Maus.touch else 196), msg, 20, Color(1, 1, 1, clampf(msg_t * 2.0, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 1000)
+	if help and not Maus.touch:
+		var t := ["W A S D: bewegen, Leertaste: hoch, Strg: runter", "Maus: umsehen, Q und E: rollen", "Umschalt: Sprint, X: bremsen und festhalten", "Linke Maustaste: greifen oder zerren, F: werfen, G: Fackel", "8: Kabelschießer, H: Schuss zurück", "T: einstecken oder Beutel ab- und aufsetzen, C: Beutel öffnen", "Rechte Maustaste: Plasmaschneider ziehen, schneidet alles", "1 bis 4: Schnittform, vorzeichnen und loslassen, Linksklick bricht ab", "Mausrad: Strahllänge oder Tiefe, Q und E drehen das Rechteck", "5 Schnittladung, 6 Splittermine, 7 Blaster, J zündet. Vorrat: Kiste am Prüfstand", "V: Scanner aus, eng, weit, B: Pult bedienen", "R: schlaff werden, L: Lampe, Tab: Teilekatalog", "F1: Hilfe, F2: Ort, P oder F3: Figur, F11: Vollbild, Esc: Maus"]
 		draw_rect(Rect2(16, 16, 440, t.size() * 22 + 18), Color(0.03, 0.05, 0.06, 0.55))
 		for k in t.size():
 			_text(Vector2(28, 41 + k * 22), t[k], 15)
-	_text(Vector2(size.x - 26, size.y - 18), "%d fps" % roundi(fps), 12, Color(0.6, 0.65, 0.68), HORIZONTAL_ALIGNMENT_RIGHT, 100)
+	_text(Vector2(size.x - 26, size.y - 18), "%d fps" % roundi(fps) if not OS.has_feature("web") else "%d fps, Rechnen %d ms, Physik %d ms, %d Aufrufe" % [roundi(fps), roundi(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0), roundi(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0), int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))], 12, Color(0.6, 0.65, 0.68), HORIZONTAL_ALIGNMENT_RIGHT, 420)
 
 
 ## Anzeige am Pult: was es kann und wie es um das Schiff steht.

@@ -57,8 +57,8 @@ func einpassen(g: MeshInstance3D) -> void:
 func hin(g: MeshInstance3D) -> void:
 	am = g
 	einpassen(g)
-	_maus = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_maus = Maus.modus
+	Maus.modus = Input.MOUSE_MODE_VISIBLE
 	_fahrt = 0.0
 	_von = haupt.cam.global_transform
 	_auge.fov = haupt.cam.fov
@@ -74,12 +74,12 @@ func weg() -> void:
 	haupt.view.visible = true
 	haupt.hud.visible = true
 	get_viewport().scaling_3d_scale = 0.77
-	Input.mouse_mode = _maus
+	Maus.modus = _maus
 
 
 func _exit_tree() -> void:
 	if am:
-		Input.mouse_mode = _maus
+		Maus.modus = _maus
 		get_viewport().scaling_3d_scale = 0.77
 
 

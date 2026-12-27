@@ -117,7 +117,7 @@ func _ready() -> void:
 
 func _unhandled_key_input(e: InputEvent) -> void:
 	var k := e as InputEventKey
-	if buehne or not (k.pressed and not k.echo and k.keycode == KEY_F3):
+	if buehne or not (k.pressed and not k.echo and k.keycode in [KEY_F3, KEY_P]):
 		return
 	if _auswahl == null:
 		_auswahl = Auswahl.new(p, self)

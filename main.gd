@@ -132,7 +132,7 @@ func _ready() -> void:
 			Fx.dust(w, n))
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
 	if not bot and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Maus.modus = Input.MOUSE_MODE_CAPTURED
 	hud.say("%s. F2: nächstes Schiff. Flieg weit hinaus, dann bist du im Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
 	if level is Werft and not bot: # wer weit genug wegfliegt, ist im Orbit
 		var a := preload("res://orbit/ausgang.gd").new()
@@ -179,18 +179,18 @@ func _environment() -> void:
 	we.environment = env
 	add_child(we)
 	get_viewport().scaling_3d_scale = 0.77
-	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	Maus.einfach(env, get_viewport())
 	get_viewport().use_occlusion_culling = not OS.get_cmdline_user_args().has("ohneblende")
 
 
 func _unhandled_input(e: InputEvent) -> void:
 	if bot:
 		return
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if e is InputEventMouseMotion and Maus.modus == Input.MOUSE_MODE_CAPTURED:
 		cam.turn((e as InputEventMouseMotion).relative)
 	elif e is InputEventMouseButton and e.pressed:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if Maus.modus != Input.MOUSE_MODE_CAPTURED:
+			Maus.modus = Input.MOUSE_MODE_CAPTURED
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 			if rig:
 				rig.grip()
@@ -208,7 +208,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif rig:
 			pass
 		elif (e as InputEventKey).keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			Maus.modus = Input.MOUSE_MODE_VISIBLE
 		elif (e as InputEventKey).keycode == KEY_F11:
 			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -625,7 +625,7 @@ func _physics_process(dt: float) -> void:
 		p.sprint = Input.is_action_pressed("sprint")
 		p.brake = Input.is_action_pressed("bremse")
 		p.relax = Input.is_action_pressed("schlaff")
-		cut_down = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		cut_down = Maus.rechts() and Maus.modus == Input.MOUSE_MODE_CAPTURED
 		p.cutting = cut_down and tool.mode == CutTool.FREE
 		turn_axis = Input.get_axis("roll_r", "roll_l")
 		if rig or katalog.am: # die Tasten bewegen jetzt die Klaue oder blaettern im Katalog, der Marder haelt sich am Pult fest
@@ -673,6 +673,7 @@ func _physics_process(dt: float) -> void:
 	_rip(dt)
 	if _t % 15 == 0:
 		_net()
+		Maus.sparen(level)
 	hud.outside = level.sight.where == ""
 	# Im Schiff richtet sich die Kamera am Schiff aus, draussen nicht
 	var up := Vector3.ZERO
@@ -796,7 +797,7 @@ func _story(best: Loot) -> void:
 	if best and best.id == "rosttuer" and not best.piece:
 		if best.mounts.size() == 3 and not _told.has("t1"):
 			_told["t1"] = true
-			hud.say("Zugerostet. Links sitzen drei Scharniere: rechte Maustaste halten und den Strahl darüberziehen.", 9.0)
+			hud.say("Zugerostet. Links sitzen drei Scharniere: %s halten und den Strahl darüberziehen." % ("Schneiden" if Maus.touch else "rechte Maustaste"), 9.0)
 		elif best.mounts.size() < 3 and best.mounts.size() > 0 and not _told.has("t2"):
 			_told["t2"] = true
 			hud.say("Das hält sie nicht mehr lange.", 4.0)

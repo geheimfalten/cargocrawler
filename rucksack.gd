@@ -600,7 +600,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		var k: Key = (e as InputEventKey).physical_keycode if (e as InputEventKey).physical_keycode else (e as InputEventKey).keycode
 		if taste(k):
 			get_viewport().set_input_as_handled()
-	elif offen and e is InputEventMouseButton and e.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif offen and e is InputEventMouseButton and e.pressed and Maus.modus == Input.MOUSE_MODE_CAPTURED:
 		match (e as InputEventMouseButton).button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				waehlen(-1)

@@ -19,7 +19,7 @@ Stand: 25.12.2026. Der Plan ist freigegeben. Was fertig ist, steht jeweils dabei
 
 Abreißen und Schnittformen greifen in Physik und Schnitt ein, deshalb liegen sie vor dem Featurelock.
 
-Die **Browserversion ist eingestellt** (24.12.2026). Sie wird nicht weiterentwickelt, nicht mehr getestet und bestimmt keine Entscheidung mehr.
+Die **Webversion** gibt es seit dem 27.12.2026 wieder, zusätzlich zum Spiel am Desktop: <https://geheimfalten.github.io/cargocrawler/>. Sie beginnt auf der Anselm Frey und lässt sich mit Touch steuern. Maßstab für Entscheidungen bleibt der Desktop.
 
 ## 0. Öffentliches Git
 

@@ -307,8 +307,8 @@ func auf(k := -1, modell := "") -> void:
 	_zaehlen()
 	_buehne_weg()
 	_buehne_bauen()
-	_maus = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_maus = Maus.modus
+	Maus.modus = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 	get_viewport().disable_3d = true # das Blatt deckt alles zu
 	if haupt:
@@ -333,7 +333,7 @@ func zu() -> void:
 		haupt.hud.visible = true
 	get_viewport().disable_3d = false
 	get_tree().paused = false
-	Input.mouse_mode = _maus
+	Maus.modus = _maus
 	_buehne_weg()
 	if _schirme.size():
 		_ruhebild()

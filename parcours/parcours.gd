@@ -66,7 +66,7 @@ func _ready() -> void:
 	_best.load(DATEI)
 	neu()
 	if not bot and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Maus.modus = Input.MOUSE_MODE_CAPTURED
 
 
 ## Zurueck an den Start
@@ -235,7 +235,7 @@ func _physics_process(dt: float) -> void:
 		if p.com.z < ZIEL and absf(p.com.x) < 1.6 and absf(p.com.y) < 1.6:
 			_im_ziel()
 		elif p.com.z < ZIEL - 8.0 or absf(p.com.x) > 25.0 or absf(p.com.y) > 25.0:
-			_gross.text = "Verflogen. Rücktaste: zurück an den Start"
+			_gross.text = "Verflogen. %s: zurück an den Start" % ("Mehr, Neustart" if Maus.touch else "Rücktaste")
 
 
 func _im_ziel() -> void:
@@ -257,6 +257,7 @@ func _process(_dt: float) -> void:
 	if laeuft:
 		_gross.text = _gross.text if _gross.text.begins_with("Verflogen") else ""
 	var g := view.gemuet
+	_mut.visible = not Maus.touch
 	_mut.text = "Gemüt: %s%s     1 neutral  2 neugierig  3 frierend  4 schockiert  5 panisch  0 von selbst  G aus" % [Gemuet.NAMEN[g.zustand], " (fest)" if g.fest >= 0 else ""] if g.an else "Gemüt aus     G an"
 	var b: float = _best.get_value("zeit", figur, INF)
 	_text.text = "%.1f s     Stöße %d%s     Bestzeit %s" % [zeit, stoesse, " (+%d s)" % int(stoesse * STRAFE) if stoesse else "", "%.1f s" % b if b < INF else "-"]
@@ -265,10 +266,10 @@ func _process(_dt: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if bot:
 		return
-	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if e is InputEventMouseMotion and Maus.modus == Input.MOUSE_MODE_CAPTURED:
 		cam.turn((e as InputEventMouseMotion).relative)
 	elif e is InputEventMouseButton and e.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Maus.modus = Input.MOUSE_MODE_CAPTURED
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match (e as InputEventKey).keycode:
 			KEY_BACKSPACE: neu()
@@ -278,9 +279,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				view._haare(1.0)
 				view.gemuet.einschalten(not view.gemuet.an)
 			KEY_ESCAPE:
-				if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+				if Maus.modus == Input.MOUSE_MODE_VISIBLE:
 					get_tree().quit()
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				Maus.modus = Input.MOUSE_MODE_VISIBLE
 
 
 func _anzeige() -> void:
@@ -297,6 +298,9 @@ func _anzeige() -> void:
 	_mut.offset_top = -40.0
 	for l: Label in [_text, _gross, _mut]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.offset_left = 110.0
+		l.offset_right = -110.0
 		l.add_theme_constant_override("outline_size", 6)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 		l.add_theme_font_size_override("font_size", 26 if l == _gross else (20 if l == _text else 16))
@@ -332,4 +336,4 @@ func _umgebung() -> void:
 	we.environment = env
 	add_child(we)
 	get_viewport().scaling_3d_scale = 0.77
-	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
+	Maus.einfach(env, get_viewport())

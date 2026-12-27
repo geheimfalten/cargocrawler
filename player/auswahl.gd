@@ -35,10 +35,10 @@ func auf() -> void:
 	if _wurzel == null:
 		_bauen()
 	visible = true
-	_maus = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_maus = Maus.modus
+	Maus.modus = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
-	_meldung.text = "Pfeiltasten oder Maus, Eingabe wählt, F3 schließt"
+	_meldung.text = "Antippen wählt" if Maus.touch else "Pfeiltasten oder Maus, Eingabe wählt, P oder F3 schließt"
 	_meldung.modulate = Color(1, 1, 1, 0.6)
 	_waehle(maxi(0, Figure.WAHLBAR.find(Figure.wahl())))
 	for b in _buehnen:
@@ -51,7 +51,7 @@ func zu() -> void:
 	offen = false
 	visible = false
 	get_tree().paused = false
-	Input.mouse_mode = _maus
+	Maus.modus = _maus
 	for b in _buehnen:
 		b.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
@@ -65,7 +65,7 @@ func _input(e: InputEvent) -> void:
 	if not offen or not e is InputEventKey or not e.pressed:
 		return
 	match (e as InputEventKey).keycode:
-		KEY_F3, KEY_ESCAPE: zu()
+		KEY_F3, KEY_P, KEY_ESCAPE: zu()
 		KEY_LEFT, KEY_A: _waehle(posmod(_i - 1, _karten.size()))
 		KEY_RIGHT, KEY_D: _waehle(posmod(_i + 1, _karten.size()))
 		KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
