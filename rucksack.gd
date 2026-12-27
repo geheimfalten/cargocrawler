@@ -24,6 +24,7 @@ var REIHEN: int:
 		return 4 if gestell() else 3
 var haupt: Node
 var _angekommen := false
+var seesaecke: Node                  ## zusaetzliche Last ueber der Schulter (seesaecke.gd)
 var sack: Tragesack                  ## was man sieht: Netze, Schwingen, Einstecken
 var _wild: Loot                      ## liegt hier und hat noch keinen Besitzer
 var _stufe := 0
@@ -64,6 +65,10 @@ func _ready() -> void:
 		var l := Loot.make(BEUTEL, "Turnbeutel", 0.4, 4)
 		l.position = haupt.p.chest.global_position + Vector3(0.6, -0.2, -1.1)
 		haupt.level.add_child(l)
+	seesaecke = preload("res://seesaecke.gd").new()
+	seesaecke.haupt = haupt
+	seesaecke.ruck = self
+	add_child(seesaecke)
 
 
 # --- Reisen ----------------------------------------------------------------------------------------------
@@ -125,6 +130,7 @@ func packen() -> void:
 	var last := als_daten(a) if a else {}
 	var drin := inhalt.map(func(q: Dictionary) -> Dictionary: return {"platz": q.platz, "mass": q.mass, "teile": (q.teile as Array).map(func(l: Loot) -> Dictionary: return als_daten(l))})
 	gepaeck = {"beutel": _hat, "leer": _leer_kg, "inhalt": drin, "hand": hand, "last": last} if _hat or hand.size() or last.size() else {}
+	gepaeck = seesaecke.packen(gepaeck)
 
 
 func _auspacken() -> void:
@@ -655,6 +661,9 @@ func taste(k: Key) -> bool:
 		KEY_T:
 			var hand := _heil(haupt.p.held)
 			var ziel := hand if hand else _heil(haupt.hud.target)
+			if seesaecke.von(ziel):
+				seesaecke.taste()
+				return true
 			if hand and hand.id != BEUTEL and _ans_gestell(hand):
 				return true
 			if hand == null and _vom_gestell(ziel):
