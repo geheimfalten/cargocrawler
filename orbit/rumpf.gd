@@ -323,7 +323,7 @@ func modell(id: String, lage: Transform3D, anker := [], lose := false, was := "?
 	var m := MeshInstance3D.new()
 	m.mesh = vorrat[id][0] if vorrat.has(id) else load("res://assets/meshes/%s.res" % id)
 	m.scale = Vector3.ONE * groesse
-	m.material_override = Look.variant(0.3 if groesse == 1.0 else 0.22, 0.5, 0.8 if groesse == 1.0 else 0.0)
+	m.material_override = Look.stoff("" if id.begins_with("ut_") else id, 0.3 if groesse == 1.0 else 0.22, 0.5, 0.8 if groesse == 1.0 else 0.0)
 	var f := CollisionShape3D.new()
 	var v: PackedVector3Array = vorrat[id][1] if vorrat.has(id) else m.mesh.get_faces()
 	if groesse != 1.0:
@@ -373,7 +373,7 @@ func mond_bauen(plan: Dictionary) -> void:
 	teile_da.add_child(grob)
 	var ganz := MeshInstance3D.new() # von weitem ist er ein einziges Netz mit Fernstufen
 	ganz.mesh = load("res://assets/meshes/%s.res" % mond.netz)
-	ganz.material_override = Look.variant(0.35, 0.3, 0.0)
+	ganz.material_override = Look.stoff(mond.netz, 0.35, 0.3, 0.0)
 	ganz.set_meta("bleibt", true)
 	fern.add_child(ganz)
 	if mond.hohl == 0.0:
@@ -443,7 +443,7 @@ func scholle(nummern: Array, felder: Array, flaechen: PackedVector3Array) -> Ani
 	n.add_child(f)
 	var m := MeshInstance3D.new()
 	m.mesh = Boden.netz(felder)
-	m.material_override = Look.variant(0.35, 0.3, 0.0)
+	m.material_override = Look.stoff(mond.netz, 0.35, 0.3, 0.0)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(m)
 	n.set_meta("was", "")

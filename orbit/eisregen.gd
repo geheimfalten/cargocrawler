@@ -1,18 +1,20 @@
 extends Node3D
 ## Eisregen am Eismond: Alle ein bis zwei Minuten schleudert der Mond Splitter herauf. Erst eine Warnung, dann rund zwoelf Sekunden
-## Beschuss. Was trifft, zerspringt: Es schubst Figur und Loses, den Schiffen tut es nichts. In einem Schiff ist man sicher,
+## Beschuss. Was trifft, bricht in echte Stuecke des Splitters. Die sublimieren am Ende ihres Lebens. Es schubst Figur und Loses, den Schiffen tut es nichts. In einem Schiff ist man sicher,
 ## solange nichts durch die Luke kommt. Welcher Ort Eisregen hat und wie dicht, steht in system.gd ("eisregen").
-## Splitter und Truemmer sind keine Koerper, sondern Punkte mit einem Strahl je Tick, gezeichnet in vier Aufrufen.
+## Splitter und Truemmer sind keine Koerper, sondern Punkte mit einem Strahl je Tick, gezeichnet mit einem Aufruf je Form.
 
 const System := preload("res://orbit/system.gd")
 const Formen := preload("res://models/eissplitter.gd")
 const WARNUNG := 5.0
 const HER := 52.0                 ## m: so weit vor der Figur tauchen sie auf
 const WEG := 60.0                 ## m: so weit hinter ihr verschwinden sie
-const ARTEN := [[0.16, 0.22, 5], [0.34, 0.55, 8], [0.75, 1.15, 14]]   ## Laenge in m, Schubs in m/s fuer den Marder, Truemmer
+const ARTEN := [[0.16, 0.22, 5], [0.34, 0.55, 8], [0.75, 1.15, 14]]   ## Laenge in m, Schubs in m/s fuer den Marder, Bruchstuecke
 const HOECHST := 1.9              ## m/s: mehr Schubs gibt es nicht je Sekunde, sonst wirft einen ein Schauer davon
 const TRUEMMER := 260
 const RESTE := 70                 ## stecken nach dem Treffer noch eine Weile im Blech
+const HEIL := 0.45                ## so viel ihres Lebens bleiben Bruchstuecke ganz, danach sublimieren sie
+const DUNST := 160
 
 class Splitter:
 	var ort := Vector3.ZERO
@@ -34,7 +36,17 @@ class Truemmer:
 	var alter := 0.0
 	var dauer := 1.0
 	var an: Node3D                ## steckt hier fest, ort und lage gelten dann in dessen Koordinaten
-	var form := 0
+	var form := 0                 ## Nummer in _teile
+	var grund := Vector3.ZERO     ## Tempo dessen, wovon es abgesprungen ist
+	var zufall := 0.0
+
+class Schwade:
+	var ort := Vector3.ZERO
+	var v := Vector3.ZERO
+	var alter := 0.0
+	var dauer := 1.0
+	var gross := 0.1
+	var zufall := 0.0
 
 var feld: Level
 var rng := RandomNumberGenerator.new()
@@ -47,6 +59,11 @@ var fliegt: Array[Splitter] = []
 var _stuecke: Array[Truemmer] = []
 var _bilder: Array[MultiMeshInstance3D] = []
 var _spur: MultiMeshInstance3D
+var _teile: Array[MultiMeshInstance3D] = []   ## je Bruchstueck eines
+var _bruch := [[], [], []]                    ## je Splitterform: [Nummer in _teile, Schwerpunkt im Splitter, Halbmesser]
+var _weite := PackedFloat32Array()            ## Halbmesser je Bruchstueck
+var _schwaden: Array[Schwade] = []
+var _dunst: MultiMeshInstance3D
 var _wolken: Array[GPUParticles3D] = []
 var _klirr: Array[AudioStreamPlayer3D] = []
 var _naechste := 0.0
@@ -62,9 +79,18 @@ func _ready() -> void:
 	rng.randomize()
 	var stoff := ShaderMaterial.new()
 	stoff.shader = load("res://orbit/eis.gdshader")
-	stoff.set_shader_parameter("grunge", load("res://assets/grunge.png"))
-	for id: String in Formen.ids():
-		_bilder.push_back(_viele(Formen.build(id).commit(), 200, stoff))
+	stoff.set_shader_parameter("eis_bild", load("res://assets/eis.png"))
+	var ids := Formen.ids()
+	for f in ids.size():
+		_bilder.push_back(_viele(Formen.build(ids[f]).commit(), 140, stoff))
+		for q: Array in Formen.bruch(ids[f], ARTEN[f][2]):
+			_bruch[f].push_back([_teile.size(), q[1], q[2]])
+			_weite.push_back(q[2])
+			_teile.push_back(_viele((q[0] as MeshKit).commit(), 60, stoff, true))
+	var hauch := ShaderMaterial.new()
+	hauch.shader = load("res://orbit/dunst.gdshader")
+	hauch.set_shader_parameter("grunge", load("res://assets/grunge.png"))
+	_dunst = _viele(QuadMesh.new(), DUNST, hauch, true)
 	var strich := CylinderMesh.new()
 	strich.top_radius = 0.0
 	strich.bottom_radius = 0.02
@@ -77,10 +103,11 @@ func _ready() -> void:
 	visible = false
 
 
-func _viele(m: Mesh, n: int, stoff: Material) -> MultiMeshInstance3D:
+func _viele(m: Mesh, n: int, stoff: Material, zustand := false) -> MultiMeshInstance3D:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = MultiMesh.new()
 	mi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	mi.multimesh.use_custom_data = zustand
 	mi.multimesh.mesh = m
 	mi.multimesh.instance_count = n
 	mi.multimesh.visible_instance_count = 0
@@ -198,12 +225,58 @@ func _physics_process(dt: float) -> void:
 	_geschubst = maxf(0.0, _geschubst - dt * HOECHST)
 	if fliegt.size():
 		_fliegen(dt, p)
-	for t: Truemmer in _stuecke.duplicate():
+	if _stuecke.size():
+		_treiben(dt)
+	for i in range(_schwaden.size() - 1, -1, -1):
+		var d := _schwaden[i]
+		d.alter += dt
+		d.ort += d.v * dt
+		if d.alter > d.dauer:
+			_schwaden.remove_at(i)
+
+
+## Bruchstuecke fliegen, prallen ab und loesen sich auf. Jedes prueft nur jeden zwoelften Tick, ob etwas im Weg ist.
+func _treiben(dt: float) -> void:
+	var raum := get_world_3d().direct_space_state
+	var strahl := PhysicsRayQueryParameters3D.new()
+	strahl.collision_mask = Player.LAYER_WORLD
+	for i in range(_stuecke.size() - 1, -1, -1):
+		var t := _stuecke[i]
 		t.alter += dt
 		if t.alter > t.dauer or t.an != null and not is_instance_valid(t.an):
-			_stuecke.erase(t)
-		elif t.an == null:
+			_stuecke.remove_at(i)
+			continue
+		if t.an == null:
+			if (_takt + i) % 12 == 0 and t.alter > 0.1:
+				strahl.from = t.ort
+				strahl.to = t.ort + (t.v - t.grund) * dt * 12.0
+				var h := raum.intersect_ray(strahl) if strahl.from != strahl.to else {}
+				if h.size():
+					t.v = t.grund + (t.v - t.grund).bounce(h.normal) * 0.45
+					t.dreh *= 0.6
 			t.ort += t.v * dt
+		if (_takt + i) % 4: # Dunst reicht jeden vierten Tick
+			continue
+		var weg := _sublimiert(t)
+		if weg > 0.02 and weg < 0.9 and _schwaden.size() < DUNST and rng.randf() < dt * 4.0 * (2.0 + 14.0 * t.lang):
+			var d := Schwade.new()
+			var r := Vector3(rng.randfn(), rng.randfn(), rng.randfn())
+			d.ort = t.an.global_transform * t.ort if t.an else t.ort
+			d.v = t.v if t.an == null else Vector3.ZERO
+			var q: Node = t.an
+			while q and not q.has_method("tempo"):
+				q = q.get_parent()
+			if q:
+				d.v = q.tempo(d.ort)
+			d.v += r * 0.09 # nichts bremst es und nichts laesst es steigen: es dehnt sich nur aus
+			d.gross = 0.05 + t.lang * 0.3
+			d.dauer = rng.randf_range(0.9, 2.0)
+			d.zufall = rng.randf()
+			_schwaden.push_back(d)
+
+
+func _sublimiert(t: Truemmer) -> float:
+	return clampf((t.alter / t.dauer - HEIL) / (1.0 - HEIL), 0.0, 1.0)
 
 
 ## Die Figur faehrt mit ihrem Schiff: Splitter kommen im selben Bezug angeflogen, sonst zielten sie daneben.
@@ -286,26 +359,36 @@ func _zerspringen(s: Splitter, wo: Vector3, n: Vector3, was: Object, p: Player) 
 		grund = q.tempo(wo) if q else Vector3.ZERO
 		fest = was as Node3D
 	var zurueck := (s.v - grund).bounce(n) * 0.22
-	for k in int(art[2]):
+	# Der Splitter liegt an der Wand an und zerfaellt genau dort in seine Stuecke. Sie fliegen von der Bruchstelle weg, kleine schneller
+	var lage := s.lage.orthonormalized()
+	var tief := 0.0
+	for q: Array in _bruch[s.art]:
+		tief = maxf(tief, -(lage * (q[1] as Vector3)).dot(n) + float(q[2]) * 0.5)
+	var mitte := wo + n * tief * s.lang
+	for q: Array in _bruch[s.art]:
 		var t := Truemmer.new()
-		t.form = rng.randi() % 3
-		t.lang = s.lang * rng.randf_range(0.1, 0.38)
-		t.ort = wo + n * 0.04
-		t.v = grund + zurueck * rng.randf_range(0.3, 1.2) + (n * 1.2 + Vector3(rng.randfn(), rng.randfn(), rng.randfn())) * rng.randf_range(0.5, 2.4)
-		t.lage = Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU)
-		t.achse = Vector3(rng.randfn(), rng.randfn(), rng.randfn()).normalized()
-		t.dreh = rng.randf_range(3.0, 15.0)
-		t.dauer = rng.randf_range(0.7, 2.2)
+		t.form = q[0]
+		t.lang = s.lang
+		t.lage = lage
+		t.ort = mitte + lage * (q[1] as Vector3) * s.lang
+		t.grund = grund
+		var weg := (t.ort - wo).normalized()
+		t.v = grund + zurueck * rng.randf_range(0.4, 1.0) + (weg + n * 0.5 + Vector3(rng.randfn(), rng.randfn(), rng.randfn()) * 0.35) * rng.randf_range(0.6, 1.3) * clampf(0.35 / float(q[2]), 0.6, 2.2)
+		t.achse = weg.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()
+		t.dreh = rng.randf_range(1.0, 7.0) * clampf(0.3 / float(q[2]), 0.5, 2.0)
+		t.dauer = rng.randf_range(2.6, 4.0) + 5.0 * s.lang * float(q[2])
+		t.zufall = rng.randf()
 		_stuecke.push_back(t)
 	if fest and fest.is_inside_tree() and wo.distance_to(p.com if p else wo) < 25.0:
 		var hin := fest.global_transform.affine_inverse()
 		for k in 1 + s.art:
 			var t := Truemmer.new()
 			t.an = fest
-			t.form = rng.randi() % 3
-			t.lang = s.lang * rng.randf_range(0.2, 0.45)
+			t.form = (_bruch[s.art].pick_random() as Array)[0]
+			t.lang = s.lang * rng.randf_range(0.7, 1.0)
+			t.zufall = rng.randf()
 			var seite := n.cross(Vector3(rng.randfn(), rng.randfn(), rng.randfn())).normalized()
-			t.ort = hin * (wo + seite * rng.randf() * s.lang * 0.35 + n * t.lang * 0.22)
+			t.ort = hin * (wo + seite * rng.randf() * s.lang * 0.35 + n * t.lang * 0.05)
 			t.lage = hin.basis.orthonormalized() * Basis.looking_at((-n + seite * rng.randf_range(0.1, 0.8)).normalized(), seite.cross(n))
 			t.dauer = rng.randf_range(8.0, 16.0)
 			_stuecke.push_back(t)
@@ -324,7 +407,7 @@ func _zerspringen(s: Splitter, wo: Vector3, n: Vector3, was: Object, p: Player) 
 # --- Bild ------------------------------------------------------------------------------------------------
 
 func _process(_dt: float) -> void:
-	var da := fliegt.size() + _stuecke.size() > 0
+	var da := fliegt.size() + _stuecke.size() + _schwaden.size() > 0
 	if da != visible:
 		visible = da
 	if not da:
@@ -334,7 +417,7 @@ func _process(_dt: float) -> void:
 	var spuren := 0
 	for s in fliegt:
 		var at := s.ort + s.v * vor
-		if n[s.art] < 200:
+		if n[s.art] < 140:
 			_bilder[s.art].multimesh.set_instance_transform(n[s.art], Transform3D(s.lage.orthonormalized() * Basis.from_scale(Vector3.ONE * s.lang), at))
 			n[s.art] += 1
 		if spuren < 140:
@@ -343,19 +426,27 @@ func _process(_dt: float) -> void:
 			var zurueck := (y - s.v).normalized()
 			_spur.multimesh.set_instance_transform(spuren, Transform3D(MeshKit.basis_y(zurueck) * Basis.from_scale(Vector3(0.6 + s.lang * 2.2, lang, 0.6 + s.lang * 2.2)), at + zurueck * lang * 0.5))
 			spuren += 1
+	var z := PackedInt32Array()
+	z.resize(_teile.size())
 	for t in _stuecke:
-		if n[t.form] >= 200:
+		if z[t.form] >= 60 or t.an and not is_instance_valid(t.an):
 			continue
-		var x: Transform3D
-		var g := t.lang * (1.0 - smoothstep(0.7, 1.0, t.alter / t.dauer))
+		var gross := Basis.from_scale(Vector3.ONE * t.lang)
+		var x := Transform3D(Basis(t.achse, t.dreh * t.alter) * t.lage * gross, t.ort + t.v * vor)
 		if t.an:
-			if not is_instance_valid(t.an):
-				continue
-			x = t.an.get_global_transform_interpolated() * Transform3D(t.lage * Basis.from_scale(Vector3.ONE * maxf(g, 0.001)), t.ort)
-		else:
-			x = Transform3D(Basis(t.achse, t.dreh * t.alter) * t.lage * Basis.from_scale(Vector3.ONE * maxf(g, 0.001)), t.ort + t.v * vor)
-		_bilder[t.form].multimesh.set_instance_transform(n[t.form], x)
-		n[t.form] += 1
+			x = t.an.get_global_transform_interpolated() * Transform3D(t.lage * gross, t.ort)
+		var mm := _teile[t.form].multimesh
+		mm.set_instance_transform(z[t.form], x)
+		mm.set_instance_custom_data(z[t.form], Color(_sublimiert(t), t.zufall, _weite[t.form]))
+		z[t.form] += 1
+	for k in _teile.size():
+		_teile[k].multimesh.visible_instance_count = z[k]
 	for k in 3:
 		_bilder[k].multimesh.visible_instance_count = n[k]
+	for k in _schwaden.size():
+		var d := _schwaden[k]
+		var u := d.alter / d.dauer
+		_dunst.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3.ONE * d.gross * (0.6 + 3.2 * sqrt(u))), d.ort + d.v * vor))
+		_dunst.multimesh.set_instance_custom_data(k, Color(u, d.zufall, 0.32))
+	_dunst.multimesh.visible_instance_count = _schwaden.size()
 	_spur.multimesh.visible_instance_count = spuren

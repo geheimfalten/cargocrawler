@@ -10,6 +10,8 @@ uniform float wear = 0.8;
 uniform float glow_boost = 3.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float lack = 0.0;       // 1: warme Lackflaechen blaettern ab und wirken verbeult (Bauteile ut_..., Look.lack)
+uniform float eis = 0.0;        // 1: kaltes Blau im Netz ist mattes Eis, 2: auch Weiss (Look.EIS)
+#include "res://kit/eis.gdshaderinc"
 global uniform float cut_clock;
 global uniform vec4 jenseits;                         // Belag, Risse, Leuchten der Risse. Nur auf Schiffen von jenseits (world/jenseits.gd)
 global uniform vec4 jenseits_farbe : source_color;
@@ -149,11 +151,29 @@ void fragment() {
 		base = mix(base, vec3(0.006), riss);
 		ader = riss * jenseits.z * smoothstep(0.3, 0.9, wo) * (0.5 + 0.5 * sin(TIME * 0.8 + dot(po, vec3(1.7, 2.3, 1.1))));
 	}
+	float frost = 0.0;
+	if (eis > 0.0) {
+		float hell = dot(COLOR.rgb, vec3(0.2126, 0.7152, 0.0722));
+		frost = smoothstep(0.03, 0.07, COLOR.b - COLOR.r + (eis > 1.5 ? 0.09 : 0.0)) * smoothstep(0.4, 0.5, hell) * step(metal, 0.2) * step(UV.x, 0.2);
+		vec3 kipp;
+		vec3 on = normalize(onor);
+		vec3 c;
+		if (eis > 1.5) {
+			c = grosses_eis(opos / tex_scale, w, on, clamp(dot(NORMAL, VIEW), 0.0, 1.0), length(VERTEX), kipp);
+		} else {
+			c = mattes_eis(opos / tex_scale * 1.1, w, on, clamp(dot(NORMAL, VIEW), 0.0, 1.0), kipp);
+		}
+		base = mix(base, c * mix(vec3(1.0), base / max(max(base.r, base.g), max(base.b, 0.05)), 0.35), frost); // ein Hauch der alten Farbe bleibt
+		rough = mix(rough, 0.88, frost);
+		metal *= 1.0 - frost;
+		bare *= 1.0 - frost;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(kipp, 0.0)).xyz * 0.9 * frost);
+	}
 	ALBEDO = base;
 	METALLIC = mix(metal, 0.85, bare * 0.8);
 	ROUGHNESS = mix(rough, 0.38, bare);
-	SPECULAR = 0.45;
-	EMISSION = pow(COLOR.rgb, vec3(2.2)) * UV.x * glow_boost + jenseits_farbe.rgb * ader * 0.6;
+	SPECULAR = mix(0.45, 0.25, frost);
+	EMISSION = pow(COLOR.rgb, vec3(2.2)) * UV.x * glow_boost * (1.0 - frost) + base * vec3(0.03, 0.05, 0.065) * frost + jenseits_farbe.rgb * ader * 0.6;
 	if (UV.x > 3.5) { // frische Schnittflaeche: glueht und kuehlt ab, darunter geschmolzenes Metall
 		float heat = exp(-max(cut_clock - UV2.x, 0.0) * 0.55);
 		float grain = 0.55 + 0.45 * sin(opos.x * 160.0 + g.r * 9.0) * sin(opos.y * 170.0 + opos.z * 150.0 + g.b * 7.0);

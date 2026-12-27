@@ -15,6 +15,7 @@ static func surface() -> ShaderMaterial:
 			_surface.set_shader_parameter("stoff_a", load("res://assets/stoff_a.png"))
 			_surface.set_shader_parameter("stoff_b", load("res://assets/stoff_b.png"))
 			_surface.set_shader_parameter("stoff", 1.0)
+		_surface.set_shader_parameter("eis_bild", load("res://assets/eis.png"))
 	return _surface
 
 
@@ -42,7 +43,22 @@ static func lack(tex_scale: float, grime := 0.6, wear := 0.85) -> ShaderMaterial
 
 ## Der Stoff eines Modells nach seinem Namen: Werftteile bekommen den abgeblaetterten Lack.
 static func stoff(id: String, tex_scale: float, grime := 0.55, wear := 0.8) -> ShaderMaterial:
+	if EIS.has(id):
+		return eis(tex_scale, grime, wear, EIS[id])
 	return lack(tex_scale) if id.begins_with("ut_") else variant(tex_scale, grime, wear)
+
+
+## Modelle mit mattem Eis. 1: nur kaltes Blau im Netz ist Eis, 2: auch Weiss, mit groesseren Schollen (Monde, Asteroid)
+const EIS := {"mo_frost": 2.0, "asteroid_eis": 2.0, "od_eisfaenger": 1.0, "mt_eisbohrer": 1.0, "mk_eiskern": 1.0, "ab_erz_eis": 1.0, "rr_eiszapfen": 1.0, "rr_kuehlaggregat": 1.0}
+
+
+static func eis(tex_scale: float, grime := 0.3, wear := 0.0, art := 1.0) -> ShaderMaterial:
+	var key := "eis %.2f/%.2f/%.2f/%.0f" % [tex_scale, grime, wear, art]
+	if not _cache.has(key):
+		var m := variant(tex_scale, grime, wear).duplicate() as ShaderMaterial
+		m.set_shader_parameter("eis", art)
+		_cache[key] = m
+	return _cache[key]
 
 
 ## Haut des Marders: wie surface, kann aber durchscheinend gerastert werden (fade 0..1).

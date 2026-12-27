@@ -123,7 +123,7 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 		return x
 	var b: AABB = (load("res://assets/meshes/%s.res" % teil) as Mesh).get_aabb()
 	var gross := 0.75 if art.begins_with("fels:") else 1.0
-	var s: RefCounted = u.dazu("Fels" if gross < 1.0 else {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
+	var s: RefCounted = u.dazu(("Eisbrocken" if teil == "asteroid_eis" else "Fels") if gross < 1.0 else {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
 	return s
 
 
