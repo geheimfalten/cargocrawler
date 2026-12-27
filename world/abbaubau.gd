@@ -66,6 +66,7 @@ func nachher() -> void:
 	_bedienung("res://world/abbau_aussen.gd")
 	_bedienung("res://world/abbau_innen.gd")
 	_bedienung("res://world/stasefeld.gd")
+	_bedienung("res://world/abbau_sprengen.gd")
 	if teile.has("railgun"):
 		(teile["railgun"] as Node).set("aussen", teile.get("aussen"))
 	var hand := _l.handgeraete()

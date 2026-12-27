@@ -1,0 +1,34 @@
+Neuer Auftrag in dieser Sitzung (Regeln wie immer: nur lesen, nichts ausführen, deine Antwort IST die Datei, Codeblöcke mit "# DATEI: pfad"). Die 80 Werftbauteile ut_... stehen und sehen gut aus. Jetzt bekommen sie Wirkungen in einem spielbaren WERFTSCHIFF. Liefere ZWEI Dateien: (1) tools/plan_werftschiff.py und (2) world/werftbau.gd. In späteren Aufträgen schreibst du das Verhalten (Dateien world/werft_*.gd), die werftbau.gd über _bedienung() lädt, sobald sie existieren, genau wie bei world/abbaubau.gd (Auszug unten). Orientiere dich eng an tools/plan_abbau.py und world/abbaubau.gd, das ist erprobt, ändere nur, was die Aufgabe verlangt.
+
+SCHIFF: Name "werftschiff", Titel "Werftschiff", Plan wie plan_abbau.py (ohne Fels), P["zusatz"] = "werftbau". Der Plan muss ohne Verstoß durch fertig() laufen. Räume (alles gebraucht und eng, alles gewöhnliche Wandkästen):
+- maschine (3.6 bis 12.4) wie im Abbau-Plan, Antrieb, Reaktor, Tanks wie im Kutter.
+- werkhalle: (-3.4, 3.4), (-1.9, 2.1), (13.8, 27.0), Stil "schiff". Die Haupthalle. In der Mitte frei (x -1.2 bis 1.2).
+- bruecke: (-2.2, 2.2), (-1.2, 1.6), (28.4, 32.0), Stil "schiff".
+- Durchgänge maschine-werkhalle und werkhalle-bruecke. Luke steuerbord in der Werkhalle bei s 20.4 (halb=5.4, wie Abbau), bei Backbord s 24.0 eine zweite Luke. start mitten in der Werkhalle (0, 0, 20.0).
+- Verteiler V3 in der Werkhalle, Dosen d_innen (Bugwand der Werkhalle, y 1.4) und d_aussen (Steuerbordwand, y 1.4, vor der Luke bei s 18.0), Kabel V3 zu d_innen, d_aussen, v2 (Brücke). Deckenlicht in Halle und Brücke, Beute wie im Kutter.
+Die Rumpflänge reicht bis s 33.2, mitte=17.
+
+AUFSTELLUNG in werftbau.gd (Welt, mit l.plan.p(x, y, s), z der Welt = mitte - s). Alle Teile unten sind ut_-Modelle. Feste Teile über _fest() (l.stueck + l.trag.tie), Bewegliche über _beweglich(). Keys in teile; verwende genau diese Namen, die Verhaltensdateien suchen sie:
+Werkhalle, Backbordwand (x = -3.4 + Tiefe), von Heck nach Bug:
+- "werkzeugbrett" ut_anbau_werkzeugbrett (y 0.4) s 14.8; "schweissgeraet" ut_schweissgeraet s 16.6 (Boden); "schweissarm" ut_schweissarm_schiene unter der Decke bei x -2.2, s 18.4 (Arm hängt von der Decke), "feldregler" ut_feldregler s 21.0 (Boden); "servicepaneel" ut_servicepaneel s 23.0.
+Werkhalle Steuerbordwand: "ladungsregal" ut_ladungsregal s 14.8 mit sechs Ladungsrohren darin als Loot (ut_ladungsrohr, 1.4 kg, 60 Cr) und einem Zünder als Loot ("ut_zuender", 3.0 kg, 90 Cr) davor; "verpackung" ut_verpackungsstation frei stehend bei (x 1.9, s 24.6), Drehteller-Mitte genau bei verpackung * Vector3(0, 0.3, 0) (die Station stellt das Modell so, du setzt den Mittelpunkt und gibst ihn als teile["verpackung_mitte"] (Vector3, Welt) an).
+Werkhalle Mitte, Boden: ut_stasebox (key "stase", wie in world/abbaubau.gd _stase(), mit denselben Lampen als Proben) bei x 0.0, s 22.2, dazu ut_geruest_feld "geruest" an der Heckwand (s 14.4, x 0.8) als Steg, Gerüstleiter.
+Werkhalle: lose, als Loot, zufällig verteilt aber fest gewählt: 4 ut_flickplatte (key "flick", 2.0 kg, 35 Cr), 3 ut_schweisszange (key "zange", 2.2 kg, 120 Cr), 1 ut_traktor_stab (key "stab", 1.6 kg, 140 Cr), je 2 ut_lampe_klemm, ut_lampe_magnet, ut_lampe_kaefig (0.5 kg, 8 Cr, key "lampen" als Array), ut_kistenstapel, ut_fassbuendel, ut_palette_folie und fünf ab_erz_eisen (30 kg, 45 Cr) als Verpackungsgut.
+Brücke: "kanzel" ut_kanzel_mini an der Bugwand mittig, "monitorwand" ut_monitorwand an der Backbordwand (y 0.5), "skalenwand" ut_skalenwand an der Steuerbordwand (y 0.4), "pult_arm" ut_pult_utility auf dem Boden vor der Kanzel (steuert den Arm), "funktisch" ut_funktisch, "ruheplatz" ut_ruheplatz, "pegelturm" ut_pegelturm, "monitor_arm" ut_monitor_arm.
+Draußen (nach Steuerbord und Backbord auf dem Rumpf, auf der Rumpfoberfläche, Oberkante der Hülle bei y = form-abhängig: bestimme sie wie _railgun_bauen() in abbaubau.gd aus den Hüllenfeldern):
+- Dach, mittig: "arm" Greifarm (Klasse aus world/werft_arm.gd, Auftrag später, Platzhalter: lege nur einen Marker-Knoten "arm_ort" mit dem Sockelort Vector3 in teile und rufe in nachher() load("res://world/werft_arm.gd") falls vorhanden; ShipArm-Muster wie in abbaubau._railgun_bauen).
+- Dach, vorn: "rahmen_1" und "rahmen_2" je ein ut_zurrrahmen_halb (3.2 x 0.5 x 2.7) nebeneinander, in "rahmen_1" steht schon ein ut_container_halb als Loot ("container_1", 400 kg, 300 Cr) eingerastet: Loot l.mounts mit vier Halterungen wie in Einbau.einsetzen (level._halterung(l, xf, "halterung")), freeze. "rahmen_2" ist leer.
+- Dach, hinten: "traktor_schale" ut_traktor_schale auf Gelenk (Blick nach hinten, -Z der Schale zeigt schräg nach oben-hinten), "traktor_ring" ut_traktor_ring vor der zweiten Luke an Backbord außen mit Achse quer zur Hülle.
+- Außen Steuerbord neben der Luke: ut_container_werkstatt (Loot, schwer, 900 kg, 520 Cr, key "container_2", freiliegend, nicht eingerastet).
+- Zwei Lampen ut_lampe_rundum links und rechts der Luke (fest).
+Geräte im Stellwerk (_geraet wie in abbaubau, last, rang, Einstellungen mit _stufen, Keys unten sind Gerätenamen):
+ "verpackung" Verpackungsstation: Programm aus / Wickeln (5 kW, rang 60). "schweissarm" Schweißarm: Betrieb aus / Naht (6 kW, rang 62). "traktor" Traktorschale: Zug aus / ziehen / stoßen (8 kW, rang 63), Stufen für die Reichweite: Reichweite nah / mittel / weit als zweite Einstellung. "ring" Traktorring: Zug aus / zum Bug / zum Heck (6 kW, rang 64). "stase" Stasefeld wie auf der Abbaustation. "arm" Armantrieb (10 kW, rang 65), "pult_arm" Armpult (kranpult, pult "arm", steuert ["arm"]) mit Einstellung Kopf: Zange / Kralle / Saugnapf (am Pult, Gerät "kopf", keine Last). "monitorwand" Monitorwand: Programm Geräte / Strom / Vorräte (2 kW, rang 40). "skalenwand" Skalenwand (1 kW). "licht_halle" kein Gerät, Lampen leuchten durch ihr Loot-Skript. "rahmen_1" und "rahmen_2" Rahmen: kein Strom, keine Geräte, als Meta bereitstellen: rahmen_1.set_meta("rahmen", Transform3D der Mitte des freien Containerplatzes in Welt).
+Am Ende von nachher(): "_bedienung" für diese Dateien, falls vorhanden: world/werft_verpackung.gd, werft_schweissen.gd, werft_traktor.gd, werft_rahmen.gd, werft_anzeige.gd, werft_lampen.gd. (werft_arm.gd und abbau_sprengen.gd baust du separat ein, siehe oben.) Wie _bedienung seine Knoten füllt: level, teile, werk.
+Kabel: alles draußen und innen über _z.kabel mit Weg aus Punkten wie in abbaubau (_innenleitung, _ueber_fels entfällt). Strom von d_innen und d_aussen, nichts darf Wände schneiden: halte dich an die erprobten Wege aus abbaubau (Abgang und Höhen y 1.66 bis 1.85 je Gerät verschieden). Für Außengeräte: Kabel von d_aussen durch die Luke zum Gerät.
+Gib am Ende der Antwort eine Liste aller teile-Keys mit Typ (Node3D, Loot, Array, Vector3) für die nächsten Aufträge.
+
+@@LAUF tools/ut_masse.py
+@@DATEI tools/plan_abbau.py
+@@DATEI world/abbaubau.gd
+@@DATEI tools/plan_kutter.py
+@@DATEI world/stasefeld.gd

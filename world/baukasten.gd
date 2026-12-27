@@ -44,6 +44,10 @@ func handgeraete(ort := "") -> Node:
 	h.set("level", self)
 	set_meta("hand", h)
 	add_child(h)
+	if ResourceLoader.exists("res://world/werft_lampen.gd"):
+		var lampen: Node = (load("res://world/werft_lampen.gd") as GDScript).new()
+		lampen.set("level", self)
+		add_child(lampen)
 	var w := RandomNumberGenerator.new()
 	w.seed = hash(ort)
 	var namen: Array = rooms.keys().filter(func(r: String) -> bool: return not r.begins_with("tuer") and not r.begins_with("zw") and (rooms[r] as AABB).get_shortest_axis_size() > 2.0)

@@ -77,10 +77,10 @@ Jedes Modul ist ein Vorschlag für einen Steckbrief in `tools/steckbriefe.py`. �
 ## Was zuerst eine Wirkung bekommen sollte
 
 1. **Stasefeld.** *Erledigt am 27.12.2026, siehe unten.* Es passt am besten zum Kern des Spiels und braucht nichts Neues außer einem Kraftfeld, das Loses festhält (`world/forces.gd` kennt Felder).
-2. **Schweißen mit Flickplatte.** Es schließt die Lücke zwischen Schneiden und Reparieren. Wandloch schließen und zwei Teile verbinden sind klar abgegrenzt.
-3. **Verpackung.** Ein Drehteller, ein Auslöser, ein Paket mit Wert. Die Bruchstücke bekommen endlich eine Aufgabe.
-4. **Sprengstoff mit Bohrlafette.** Setzt die Abbaustation fort.
-5. Danach Greifarm-Baukasten, Instrumente, Lampen.
+2. **Schweißen mit Flickplatte.** *Erledigt, siehe Werftschiff.* Es schließt die Lücke zwischen Schneiden und Reparieren. Wandloch schließen und zwei Teile verbinden sind klar abgegrenzt.
+3. **Verpackung.** *Erledigt, siehe Werftschiff.* Ein Drehteller, ein Auslöser, ein Paket mit Wert. Die Bruchstücke bekommen endlich eine Aufgabe.
+4. **Sprengstoff mit Bohrlafette.** *Erledigt, siehe Abbaustation.* Setzt die Abbaustation fort.
+5. Danach Greifarm-Baukasten, Instrumente, Lampen. *Alle erledigt, siehe Werftschiff.*
 
 ## Geprüft
 
@@ -99,9 +99,30 @@ Auf der Abbaustation steht im Leitstand der Rahmen `ut_stasebox` mit drei zerbre
 - **Bild:** blau leuchtender Würfel mit weichem Ein- und Ausblenden und einem kleinen Licht.
 - **Offen:** Stasecontainer, Stasegitter und Kapsel haben noch kein Verhalten. Die Wärme als Gegenstück fehlt.
 
+## Werftschiff (alles in einem Schiff)
+
+`tools/plan_werftschiff.py` und `world/werftbau.gd` (Aufbau nach dem Muster der Abbaustation, `ort=pruefschiff plan=werftschiff`). Maschinenraum, Werkhalle mit zwei Luken, kleine Brücke. Außen: Greifarm auf dem Dach, zwei Containerrahmen, Traktorschale, Traktorring, Rundumlampen. Plan: 0 Verstöße. Die Wirkungen stehen in `world/werft_*.gd`, Probe `tools/werftschiffprobe.gd`.
+
+| Teil | Wirkung | Gemessen |
+|---|---|---|
+| Verpackungsstation | Programm „Wickeln“: Loses im Kreis wird nach 3,5 s zu einem Frachtpaket (+10 % Wert, +10 Cr, 1,5 kg Folie, höchstens 12 Stücke, 10 Pakete Folie) | Kiste 5 kg/100 Cr plus Zünder 3 kg/50 Cr werden ein Paket mit 9,5 kg und 175 Cr |
+| Schweißarm | Programm „Naht“: verbindet zwei sich berührende lose Teile (Joint, 15 % Wertverlust je Teil) | beide Teile nach 7 s verschweißt, Wert 20 auf 17 |
+| Schweißzange (Hand) | Taste B gehalten: verbindet zwei Teile oder schweißt eine Flickplatte an die Wand | Zange noch nicht gespielt, Flickplatte schließt kein echtes Wandloch |
+| Traktorschale | ziehen oder stoßen, Reichweite 5/10/18 m, türkiser Kegel | Zug aus 4 m bis 0,29 m; Stoß von 2 m auf 12 m |
+| Traktorring, Traktorstab | Förderung entlang der Achse, Handstab zieht mit B | Ring und Stab nicht einzeln geprüft |
+| Containerrahmen | Container rasten mit vier Halterungen ein, Schnitt der Halterungen gibt sie frei | Container wird nach 2 s eingerastet |
+| Greifarm | Baukasten mit Kopfwechsel (Zange, Kralle, Saugnapf), Antrieb am Stellwerk einschalten, Pult mit B | Klaue 2,4 m bewegt, Zünder gegriffen |
+| Monitorwand, Skalenwand, Pegelturm | zeigen echte Werte aus dem Stellwerk (Strom, Geräte, Vorräte) | Bild nachgesehen, Zeiger und Schrift sichtbar |
+| Lampen (alle Schiffe) | `ut_lampe_*` leuchten, zerbrechen bei Stoß über 1,8 m/s und streuen Splitter | Strahler bricht beim Stoß, 6 bis 9 Splitter |
+| Stasefeld | siehe oben | siehe oben |
+| Sprengen (Abbaustation) | Ladungsrohre ins Bohrloch, Kappe drauf, Zünder kurbeln (nicht näher als 6 m), Erzbrocken | 3 Rohre und Kappe geben 18 Brocken (`tools/sprengprobe.gd`, das Kurbeln selbst nicht gespielt) |
+
+Der Greifarm und die meisten Geräte laufen erst, wenn man sie am Stellwerk einschaltet. Lampen hängt `Level.handgeraete()` ein, sie wirken damit in jedem Level.
+
 ## Noch nicht geprüft
 
 - Wie die Teile aussehen, wenn sie an Bord stehen (Beleuchtung, Maßstab im Schiff).
 - Ob die Dellen bei kleinen Teilen noch gut wirken: Sie hängen vom Maßstab des Modells ab.
 - Wie viele Bruchstücke beim Schneiden wirklich entstehen und was das mit der Bildrate macht.
-- Alle Wirkungen oben sind Vorschläge.
+- Alle Wirkungen oben sind Vorschläge. Nichts davon wurde von Hand gespielt, nur gerechnet und im Bild geprüft.
+- Werftschiff: noch kein Eintrag in der Ortsliste, die Hauptsitzung muss `werftschiff` in `main.gd` aufnehmen. Wärme und Stasecontainer fehlen weiter.
