@@ -800,8 +800,11 @@ func _klappradiator(x: Ding, dt: float) -> void:
 
 ## Wie ein Akkordeon: zusammengelegt liegen sie flach uebereinander, ausgeklappt kippt jede andersherum.
 static func _lamelle(k: int, a: float) -> Transform3D:
-	var w := lerpf(PI * 0.5, 0.35, a) * (1.0 if k % 2 == 0 else -1.0)
-	return Transform3D(Basis(Vector3.RIGHT, (PI * 0.5 - absf(w)) * signf(w)), Vector3(0, lerpf(0.02 + k * 0.05, 0.25 + k * 0.42, a), 0.54 * (1.0 if k % 2 == 0 else 0.35) * a))
+	var w := lerpf(0.0, 1.22, a)
+	if k % 2:
+		w = PI - w # umgeschlagen, ihre Achse liegt auf der anderen Seite
+	var hoch := lerpf(0.02 + k * 0.05, 0.27 + (k + 0.5) * 1.12 * sin(1.22), a)
+	return Transform3D(Basis(Vector3.RIGHT, w), Vector3(0, hoch - 0.54 * sin(w), 0.54 * cos(w))) # 0,54: so weit liegt die Mitte der Lamelle vor der Achse
 
 
 func _kuehlen() -> void:

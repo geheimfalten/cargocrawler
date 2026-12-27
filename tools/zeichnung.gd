@@ -1,6 +1,6 @@
 extends SceneTree
 ## Risszeichnungen: baut die Schiffe genau wie im Spiel (Werft), bricht sie auf und gibt Farbe, Normalen und Tiefe
-## fuer tools/zeichnung.py aus.   godot --path . -s tools/zeichnung.gd -- blatt1|blatt2 [Massstab] [ansicht ...]
+## fuer tools/zeichnung.py aus.   godot --path . -s tools/zeichnung.gd -- blatt1|blatt2|blatt3|blatt4 [Massstab] [ansicht ...]
 
 const OUT := ".tmp/zeichnung/"
 const STAHL := Bauplan.STAHL
@@ -12,10 +12,15 @@ const INNEN := {"reaktor": ["b7d3d1", "8fb0b0"], "gang": ["d5d8d2", "a9afaa"], "
 const BLATT := {
 	"blatt1": {"schiff": ["bauart_a", Vector3(0, 1.8, 33.0), 60.0, 4720, 2260, "riss"], "quer": ["bauart_a", Vector3(0, 0, 43), 66.0, 1180, 900, "quer"], "detail": ["", Vector3(0, 2.3, 0), 128.0, 760, 1180, "detail"]},
 	"blatt2": {"traeger": ["traeger", Vector3(0, 0.6, 30), 36.0, 2340, 1060, "riss"], "tanker": ["tanker", Vector3(0, 0.9, 26), 36.0, 2080, 960, "riss"], "bergung": ["bergung", Vector3(0, 1.2, 18.8), 36.0, 1600, 900, "riss"],
-		"vermesser": ["vermesser", Vector3(0, 0.9, 9.6), 60.0, 1600, 940, "riss"], "geologe": ["geologe", Vector3(0, 1.0, 11.0), 60.0, 1640, 1120, "riss"], "labor": ["labor", Vector3(0, 0.6, 13.8), 60.0, 2060, 1060, "riss"]}}
+		"vermesser": ["vermesser", Vector3(0, 0.9, 9.6), 60.0, 1600, 940, "riss"], "geologe": ["geologe", Vector3(0, 1.0, 11.0), 60.0, 1640, 1120, "riss"], "labor": ["labor", Vector3(0, 0.6, 13.8), 60.0, 2060, 1060, "riss"]},
+	"blatt3": {"grube": ["bb_grube", Vector3(0, 1.0, 30.0), 72.0, 4820, 2300, "riss"], "module": ["", Vector3.ZERO, 128.0, 4776, 1130, "module"]},
+	"blatt4": {"spaeher": ["bb_spaeher", Vector3(0, 0.6, 8.6), 58.0, 1500, 900, "riss"], "hauer": ["bb_hauer", Vector3(0, 0.6, 18.6), 42.0, 2000, 1160, "riss"], "schuett": ["bb_schuett", Vector3(0, 1.0, 27.0), 38.0, 2500, 1160, "riss"],
+		"werfter": ["bb_werfter", Vector3(0, 0.6, 17.0), 42.0, 1800, 960, "riss"], "sprenger": ["bb_sprenger", Vector3(0, 0.3, 7.2), 58.0, 1300, 860, "riss"]}}
 ## Schiffsmarder zum Groessenvergleich: Ort, Drehung um y, Neigung
 const MARDER := {"bauart_a": [[Vector3(1.75, 0.45, 45.9), 0.0, -0.05], [Vector3(0.6, -1.2, 26.2), 0.5, 0.25], [Vector3(-0.2, 2.5, 55.6), -0.9, 0.3]], "tanker": [[Vector3(1.2, 6.9, 30), 0.3, 0.1]], "traeger": [[Vector3(2.3, 2.6, 30.5), 0.2, 0.2]], "bergung": [[Vector3(1.2, 1.4, 21.4), 0.9, 0.2]],
-	"vermesser": [[Vector3(0.2, -0.2, 8.4), 0.4, 0.1]], "geologe": [[Vector3(0.4, 0.4, 14.2), 0.5, 0.1]], "labor": [[Vector3(0.4, 0.2, 14.0), 0.4, 0.1]]}
+	"vermesser": [[Vector3(0.2, -0.2, 8.4), 0.4, 0.1]], "geologe": [[Vector3(0.4, 0.4, 14.2), 0.5, 0.1]], "labor": [[Vector3(0.4, 0.2, 14.0), 0.4, 0.1]],
+	"bb_grube": [[Vector3(-1.4, 1.2, 15.0), 0.6, 0.2], [Vector3(-1.4, -2.4, 45.2), 0.9, 0.1], [Vector3(-1.6, 1.9, 40.2), -0.5, 0.2]], "bb_spaeher": [[Vector3(0.0, 0.1, 6.4), 0.5, 0.1]], "bb_hauer": [[Vector3(-1.0, -1.8, 24.0), 0.4, 0.1]],
+	"bb_schuett": [[Vector3(2.3, 7.2, 24.0), 0.3, 0.1], [Vector3(-0.4, -2.0, 47.4), 0.6, 0.1]], "bb_werfter": [[Vector3(1.0, 2.0, 17.6), 0.5, 0.2]], "bb_sprenger": [[Vector3(0.2, 0.2, 6.6), 0.5, 0.1]]}
 
 var world: Node3D
 var vp: SubViewport
@@ -176,6 +181,9 @@ func _raeume(w: Werft) -> void:
 	for q: Array in plan.d.raeume:
 		var b := plan.box(q, 2)
 		marks[q[0]] = Vector3(float(plan.d.ebene), b.end.y - 0.55 * b.size.y / 3.0, b.end.z - minf(0.62, b.size.z * 0.2))
+	for q: Array in plan.d.get("marken", []): # einzelne Geraete, siehe plan_bergbau.py. Gleiche teilen sich die erste Nummer
+		if not marks.has(q[0]):
+			marks[q[0]] = plan.p(q[1], q[2], q[3])
 
 
 func _kante(size: Vector3, at: Vector3) -> void:
@@ -266,6 +274,41 @@ func detail() -> void:
 	marks["d_achse4a"] = ECK + Vector3(0, 5.13, 0)
 
 
+# --- Die 18 Bordgeraete einzeln, je Reihe neun -----------------------------------------------------------
+
+const MODUL_BLICK := Vector3(0.62, 0.42, -0.95)
+const MODULE := ["nm_zerfallsbatterie", "nm_kondensator", "nm_sicherung", "nm_umschalter", "nm_zeitschaltuhr", "nm_waermepumpe", "nm_klappradiator", "nm_kreisel", "nm_radar",
+	"nm_magnetgreifer", "nm_sortierer", "nm_teiledrucker", "nm_drohnenbucht", "nm_co2filter", "nm_sauerstofferzeuger", "nm_loeschanlage", "nm_zuggeraet", "nm_prallschild"]
+
+
+func module() -> void:
+	var b := Basis.looking_at(-MODUL_BLICK.normalized(), Vector3.UP)
+	for k in MODULE.size():
+		var teile := [[MODULE[k], Transform3D.IDENTITY]]
+		match MODULE[k]:
+			"nm_klappradiator":
+				for i in 2:
+					teile.push_back(["nm_radiatorlamelle", Bordgeraete._lamelle(i, 1.0)])
+			"nm_kreisel":
+				teile.push_back(["nm_kreiselrad", Transform3D.IDENTITY])
+			"nm_radar":
+				teile.push_back(["nm_radarbalken", Transform3D(Basis(Vector3.UP, 0.5), Vector3(0, 0.7, 0))])
+			"nm_drohnenbucht":
+				teile.push_back(["nm_flickdrohne", Transform3D(Basis(Vector3.UP, 0.3), Vector3(0.1, 0.75, -0.25))])
+			"nm_teiledrucker":
+				teile.push_back(["nm_druckkopf", Transform3D(Basis.IDENTITY, Vector3(0, 0.42, -0.05))])
+		var kiste := AABB()
+		for q: Array in teile: # Umriss im Bild, damit alle gleich gross erscheinen
+			var m: Mesh = load("res://assets/meshes/%s.res" % q[0])
+			var a := (Transform3D(b.inverse(), Vector3.ZERO) * (q[1] as Transform3D)) * m.get_aabb()
+			kiste = a if kiste.size == Vector3.ZERO else kiste.merge(a)
+		var g := minf(2.75 / kiste.size.x, 2.45 / kiste.size.y)
+		var o := ECK + b.x * (k % 9 - 4) * 4.14 + b.y * (3.05 if k < 9 else -1.4)
+		for q: Array in teile:
+			show(load("res://assets/meshes/%s.res" % q[0]), mat(Color.WHITE, 0, 1.0, 0.0, true), Transform3D(Basis.from_scale(Vector3.ONE * g), o - b * kiste.get_center() * g) * (q[1] as Transform3D))
+		marks[MODULE[k]] = o
+
+
 # --- Ausgabe --------------------------------------------------------------------------------------------
 
 func _initialize() -> void:
@@ -299,7 +342,7 @@ func _initialize() -> void:
 	e.ambient_light_color = Color(0.86, 0.93, 1.0)
 	e.ambient_light_energy = 0.62
 	e.ssao_enabled = true
-	e.ssao_radius = 1.3 if blatt == "blatt1" else 0.8
+	e.ssao_radius = 1.3 if blatt in ["blatt1", "blatt3"] else 0.8
 	e.ssao_intensity = 2.6
 	e.ssao_light_affect = 0.35
 	cam.environment = e
@@ -333,7 +376,10 @@ func _initialize() -> void:
 				mats.clear()
 				marks.clear()
 				verdeckt.clear()
-				detail()
+				if q[5] == "module":
+					module()
+				else:
+					detail()
 			else:
 				await schiff(jetzt)
 			for k in 3:
@@ -351,6 +397,8 @@ func _view(name_: String, v: Array) -> Dictionary:
 	var dir := Vector3(cos(nick) * cos(yaw), sin(nick), -cos(nick) * sin(yaw))
 	if v[5] == "quer":
 		dir = Vector3(0, 0, -1)
+	elif v[5] == "module":
+		dir = MODUL_BLICK.normalized()
 	elif v[5] == "detail":
 		dir = Vector3(cos(0.42) * cos(0.62), sin(0.42), -cos(0.42) * sin(0.62))
 	var ziel: Vector3 = plan.p(v[1].x, v[1].y, v[1].z) if plan else ECK + (v[1] as Vector3)

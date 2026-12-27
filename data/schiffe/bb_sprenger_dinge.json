@@ -1,0 +1,152 @@
+[
+ {
+  "id": "f_akkubank",
+  "r": "technik",
+  "p": [
+   -1.525,
+   -0.75,
+   2.45
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_kondensator",
+  "r": "technik",
+  "p": [
+   0.3,
+   -1.0,
+   1.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_ladungsregal",
+  "r": "ladung",
+  "p": [
+   -1.63,
+   -1.7,
+   5.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_ladungsregal",
+  "r": "ladung",
+  "p": [
+   -1.63,
+   -1.7,
+   6.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_sprengkiste",
+  "r": "ladung",
+  "p": [
+   0.2,
+   -1.7,
+   5.2
+  ],
+  "w": 90
+ },
+ {
+  "id": "nm_loeschanlage",
+  "r": "ladung",
+  "p": [
+   0.2,
+   0.75,
+   5.9
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_stase_generator",
+  "r": "kanzel",
+  "p": [
+   -1.477,
+   -1.7,
+   9.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "s_steuerpult",
+  "r": "kanzel",
+  "p": [
+   -0.3,
+   -1.225,
+   11.0
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "kanzel",
+  "p": [
+   -0.3,
+   -1.05,
+   9.9
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "technik",
+  "p": [
+   1.2,
+   -0.2,
+   3.628
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "technik",
+  "p": [
+   0.0,
+   1.51,
+   2.45
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "ladung",
+  "p": [
+   1.2,
+   -0.2,
+   7.628
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "ladung",
+  "p": [
+   0.0,
+   1.51,
+   6.1
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "kanzel",
+  "p": [
+   1.2,
+   -0.2,
+   11.628
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "kanzel",
+  "p": [
+   0.0,
+   1.51,
+   10.1
+  ],
+  "w": 0
+ }
+]

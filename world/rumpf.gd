@@ -322,7 +322,7 @@ func _platte(e: PackedVector3Array, was: String, glas: bool, streifen: bool) -> 
 	var k: MeshKit
 	if was == "kappe": # Normale zeigt entlang der Laengsachse
 		k = MeshKit.new()
-		var z := signf(c.z - plan.p(0, 0, 32).z) * Bauplan.BLECH
+		var z := signf(c.z - plan.p(0, 0, (plan.kanten[0] + plan.kanten[-1]) * 0.5).z) * Bauplan.BLECH
 		var a := PackedVector3Array()
 		var b := PackedVector3Array()
 		for q in e:

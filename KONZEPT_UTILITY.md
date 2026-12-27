@@ -26,6 +26,24 @@ Ein Utility-Schiff ist eine fliegende Werkstatt: Container außen auf Rahmen, Sc
 
 Alle Namen beginnen mit `ut_`. Dreiecke je Teil 800 bis 10000.
 
+## Bergbauflotte (Entwurf)
+
+![Grubenschiff mit den 18 Bordgeräten](docs/bilder/grubenschiff_riss.jpg)
+![Bergbauflotte](docs/bilder/bergbauflotte_riss.jpg)
+
+Sechs Rümpfe für die Arbeit am Fels, gezeichnet aus echten Bauplänen (`tools/plan_bergbau.py` schreibt `data/schiffe/bb_*.json`). Als Ort im Spiel sind sie noch nicht eingetragen, Leitungen und Wege sind nicht geprüft. Namen sind Arbeitstitel.
+
+| Rumpf | Länge | Aufgabe |
+|---|---|---|
+| Späher | 19 m | sucht Adern |
+| Sprengboot | 15 m | bricht den Fels auf |
+| Hauer | 32 m | bohrt mit dem Bug |
+| Grubenschiff | 61 m | bricht, sortiert, schmilzt |
+| Erzschütter | 57 m | fährt das Erz in zwölf Silos ab |
+| Werfttender | 35 m | repariert und versorgt die anderen |
+
+Neu zeichnen: `python tools/plan_bergbau.py`, dann `godot --path . -s tools/zeichnung.gd -- blatt3 1.0` (oder `blatt4`) und `python tools/zeichnung.py blatt3`.
+
 ## Der Look
 
 Der Shader (`kit/surface.gdshader`) blättert den Lack ab und lässt ihn verbeult wirken, aber nur bei Teilen, deren Name mit `ut_` beginnt (`Look.stoff`), und nur auf warm gefärbten, nicht metallischen Flächen. Bildschirme, Gummi, Glas und blankes Metall bleiben unberührt. Die Dellen sind nur Licht und Schatten. Die Form selbst ist dort verbeult, wo Codex sie so gebaut hat: schief eingesetzte Bleche, verbogene Streben, aufgeschweißte Flicken.

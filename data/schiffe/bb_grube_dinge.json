@@ -1,0 +1,762 @@
+[
+ {
+  "id": "nm_zerfallsbatterie",
+  "r": "strom",
+  "p": [
+   -1.6,
+   1.175,
+   3.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_kondensator",
+  "r": "strom",
+  "p": [
+   -4.505,
+   1.4,
+   4.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_sicherung",
+  "r": "strom",
+  "p": [
+   -4.655,
+   1.75,
+   5.3
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_umschalter",
+  "r": "strom",
+  "p": [
+   -4.605,
+   1.7,
+   6.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_zeitschaltuhr",
+  "r": "strom",
+  "p": [
+   -4.697,
+   1.6,
+   6.95
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_akkubank",
+  "r": "strom",
+  "p": [
+   -4.425,
+   1.65,
+   8.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "reaktor",
+  "r": "maschine",
+  "p": [
+   -2.6,
+   -2.79,
+   4.6
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_pumpe",
+  "r": "maschine",
+  "p": [
+   -4.28,
+   -3.35,
+   2.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_waermepumpe",
+  "r": "maschine",
+  "p": [
+   -4.43,
+   -3.4,
+   6.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_reaktorpult",
+  "r": "maschine",
+  "p": [
+   -1.6,
+   -3.3,
+   2.42
+  ],
+  "w": 0
+ },
+ {
+  "id": "nm_kreisel",
+  "r": "maschine",
+  "p": [
+   -1.4,
+   -3.525,
+   8.6
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_wasseraufbereiter",
+  "r": "maschine",
+  "p": [
+   -4.33,
+   -2.9,
+   9.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "mt_brecher",
+  "r": "halle",
+  "p": [
+   -2.9,
+   -2.2,
+   24.4
+  ],
+  "w": 180
+ },
+ {
+  "id": "mt_foerderband",
+  "r": "halle",
+  "p": [
+   -3.4,
+   -2.2,
+   17.8
+  ],
+  "w": 0
+ },
+ {
+  "id": "nm_sortierer",
+  "r": "halle",
+  "p": [
+   -1.1,
+   -3.35,
+   18.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "bs_schmelzofen",
+  "r": "halle",
+  "p": [
+   -1.7,
+   -2.6,
+   22.1
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_fassbuendel",
+  "r": "halle",
+  "p": [
+   -1.3,
+   -4.0,
+   12.8
+  ],
+  "w": 0
+ },
+ {
+  "id": "ut_fassbuendel",
+  "r": "halle",
+  "p": [
+   -3.2,
+   -4.0,
+   13.4
+  ],
+  "w": 30
+ },
+ {
+  "id": "ut_verpackungsstation",
+  "r": "halle",
+  "p": [
+   -1.3,
+   -4.0,
+   15.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_magnetgreifer",
+  "r": "halle",
+  "p": [
+   -1.2,
+   2.75,
+   20.4
+  ],
+  "w": 0
+ },
+ {
+  "id": "l_zurrschiene",
+  "r": "halle",
+  "p": [
+   -1.2,
+   2.9,
+   20.4
+  ],
+  "w": 0
+ },
+ {
+  "id": "ab_erz_eisen",
+  "r": "halle",
+  "p": [
+   -1.35,
+   1.9,
+   20.3
+  ],
+  "w": 0
+ },
+ {
+  "id": "ab_erz_nickel",
+  "r": "halle",
+  "p": [
+   -1.0,
+   1.88,
+   20.6
+  ],
+  "w": 40
+ },
+ {
+  "id": "ab_erz_kristall",
+  "r": "halle",
+  "p": [
+   -0.9,
+   -1.5,
+   18.9
+  ],
+  "w": 80
+ },
+ {
+  "id": "ab_erz_eisen",
+  "r": "halle",
+  "p": [
+   -1.2,
+   -1.1,
+   18.3
+  ],
+  "w": 120
+ },
+ {
+  "id": "ab_erz_eis",
+  "r": "halle",
+  "p": [
+   -0.9,
+   -0.3,
+   19.0
+  ],
+  "w": 160
+ },
+ {
+  "id": "nm_teiledrucker",
+  "r": "werkstatt",
+  "p": [
+   -4.304,
+   -3.2,
+   40.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_drohnenbucht",
+  "r": "werkstatt",
+  "p": [
+   -4.404,
+   -2.9,
+   41.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_flickdrohne",
+  "r": "werkstatt",
+  "p": [
+   -1.7,
+   -2.3,
+   42.2
+  ],
+  "w": 60
+ },
+ {
+  "id": "werkbank",
+  "r": "werkstatt",
+  "p": [
+   -4.43,
+   -3.5,
+   43.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "m_werkzeugwand",
+  "r": "werkstatt",
+  "p": [
+   -4.68,
+   -2.2,
+   43.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_schweissgeraet",
+  "r": "werkstatt",
+  "p": [
+   -1.6,
+   -4.0,
+   39.12
+  ],
+  "w": 0
+ },
+ {
+  "id": "ut_monitorwand",
+  "r": "werkstatt",
+  "p": [
+   -4.43,
+   -4.0,
+   45.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_kistenstapel",
+  "r": "werkstatt",
+  "p": [
+   -1.2,
+   -3.999,
+   39.8
+  ],
+  "w": 90
+ },
+ {
+  "id": "ut_ladungsregal",
+  "r": "lager",
+  "p": [
+   -4.13,
+   -4.0,
+   49.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_ladungsregal",
+  "r": "lager",
+  "p": [
+   -4.13,
+   -4.0,
+   50.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "ut_stasebox",
+  "r": "lager",
+  "p": [
+   -1.8,
+   -4.0,
+   53.4
+  ],
+  "w": 0
+ },
+ {
+  "id": "ut_sprengkiste",
+  "r": "lager",
+  "p": [
+   -1.0,
+   -4.0,
+   49.4
+  ],
+  "w": 90
+ },
+ {
+  "id": "ut_sprengkiste",
+  "r": "lager",
+  "p": [
+   -1.0,
+   -3.58,
+   49.4
+  ],
+  "w": 90
+ },
+ {
+  "id": "ut_stase_generator",
+  "r": "lager",
+  "p": [
+   -3.977,
+   -4.0,
+   52.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_sauerstofferzeuger",
+  "r": "luft",
+  "p": [
+   -4.48,
+   1.45,
+   39.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_co2filter",
+  "r": "luft",
+  "p": [
+   -4.558,
+   1.6,
+   41.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_luftaufbereiter",
+  "r": "luft",
+  "p": [
+   -4.23,
+   2.0,
+   43.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "o2_fueller",
+  "r": "luft",
+  "p": [
+   -4.468,
+   0.7,
+   42.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_loeschanlage",
+  "r": "luft",
+  "p": [
+   -1.0,
+   2.85,
+   42.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "nm_zuggeraet",
+  "r": "messe",
+  "p": [
+   -2.2,
+   0.7,
+   47.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_kuechenzeile",
+  "r": "messe",
+  "p": [
+   -4.455,
+   1.75,
+   49.4
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_rundtisch",
+  "r": "messe",
+  "p": [
+   -1.6,
+   1.1,
+   49.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_drehhocker",
+  "r": "messe",
+  "p": [
+   -2.7,
+   0.975,
+   49.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "g_drehhocker",
+  "r": "messe",
+  "p": [
+   -0.7,
+   0.975,
+   49.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_bruecke_pult",
+  "r": "bruecke",
+  "p": [
+   -2.0,
+   1.225,
+   56.3
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "bruecke",
+  "p": [
+   -2.9,
+   1.35,
+   55.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "s_pilotensitz",
+  "r": "bruecke",
+  "p": [
+   -1.1,
+   1.35,
+   55.2
+  ],
+  "w": 0
+ },
+ {
+  "id": "ut_skalenwand",
+  "r": "bruecke",
+  "p": [
+   -4.23,
+   1.7,
+   53.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "g_kartenwand",
+  "r": "bruecke",
+  "p": [
+   -4.355,
+   2.2,
+   55.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_verteiler",
+  "r": "maschine",
+  "p": [
+   4.1,
+   -2.5,
+   10.428
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "maschine",
+  "p": [
+   0.0,
+   -0.39,
+   4.15
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "maschine",
+  "p": [
+   0.0,
+   -0.39,
+   8.45
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "strom",
+  "p": [
+   4.1,
+   2.2,
+   10.428
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "strom",
+  "p": [
+   0.0,
+   3.71,
+   4.15
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "strom",
+  "p": [
+   0.0,
+   3.71,
+   8.45
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "halle",
+  "p": [
+   4.5,
+   -2.5,
+   26.828
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "halle",
+  "p": [
+   0.0,
+   3.71,
+   14.33
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "halle",
+  "p": [
+   0.0,
+   3.71,
+   19.4
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "halle",
+  "p": [
+   0.0,
+   3.71,
+   24.47
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "werkstatt",
+  "p": [
+   4.1,
+   -2.5,
+   46.828
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "werkstatt",
+  "p": [
+   0.0,
+   -0.39,
+   40.85
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "werkstatt",
+  "p": [
+   0.0,
+   -0.39,
+   44.95
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "lager",
+  "p": [
+   3.7,
+   -2.5,
+   54.428
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "lager",
+  "p": [
+   0.0,
+   -0.39,
+   51.3
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "luft",
+  "p": [
+   4.1,
+   2.2,
+   45.028
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "luft",
+  "p": [
+   0.0,
+   3.71,
+   42.0
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "messe",
+  "p": [
+   4.1,
+   2.2,
+   50.628
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "messe",
+  "p": [
+   0.0,
+   3.71,
+   48.4
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "bruecke",
+  "p": [
+   3.7,
+   2.2,
+   57.028
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "bruecke",
+  "p": [
+   0.0,
+   3.51,
+   54.4
+  ],
+  "w": 0
+ }
+]

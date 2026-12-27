@@ -1,5 +1,5 @@
 """Macht aus den Durchgaengen von tools/zeichnung.gd die beschrifteten Risszeichnungen.
-python tools/zeichnung.py blatt1|blatt2 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
+python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
 import json
 import sys
 
@@ -283,6 +283,177 @@ def flotte(ziel):
     img.resize((W // 2, H // 2), Image.LANCZOS).save(ziel.rsplit(".", 1)[0] + ".jpg", quality=90)
 
 
+BORD = [  # Reihenfolge wie MODULE in zeichnung.gd: Modell, Name, was es tut
+    ("nm_zerfallsbatterie", "Zerfallsbatterie", "12 kW überall, strahlt"), ("nm_kondensator", "Kondensatorbank", "trägt kurz 60 kW mehr"), ("nm_sicherung", "Sicherungsblock", "trennt bei Überlast"),
+    ("nm_umschalter", "Umschalter", "nimmt B, wenn A tot ist"), ("nm_zeitschaltuhr", "Zeitschaltuhr", "schaltet im Takt"), ("nm_waermepumpe", "Wärmepumpe", "kühlt den Reaktor"),
+    ("nm_klappradiator", "Klappradiator", "strahlt Wärme ins All ab"), ("nm_kreisel", "Kreiselblock", "bringt Loses zur Ruhe"), ("nm_radar", "Suchradar", "findet Treibendes bis 160 m"),
+    ("nm_magnetgreifer", "Magnetgreifer", "zieht Metall an, hält es"), ("nm_sortierer", "Erzsortierer", "trennt Erz von Gestein"), ("nm_teiledrucker", "Teiledrucker", "macht aus Schrott Teile"),
+    ("nm_drohnenbucht", "Drohnenbucht", "Drohne flickt Kabel"), ("nm_co2filter", "CO2-Filter", "saugt Kleinteile an"), ("nm_sauerstofferzeuger", "Sauerstofferzeuger", "füllt Flaschen, frisst Eis"),
+    ("nm_loeschanlage", "Löschanlage", "drei Stöße, ohne Strom"), ("nm_zuggeraet", "Zuggerät", "misst, wie stark du ziehst"), ("nm_prallschild", "Prallschild", "hält zehn Treffer")]
+FELDER = (((58, 142, 205), "Wasser und Luft"), ((232, 180, 60), "Strom"), ((214, 72, 58), "Treibstoff"), ((238, 124, 40), "Halterung"), ((27, 40, 49), "Schnittfläche"))
+
+
+class Blatt:
+    """Leeres Blatt, auf das Ansichten und Schrift kommen."""
+
+    def __init__(s, ansichten):
+        from PIL import Image, ImageDraw
+        blatt = np.empty((H, W, 3), np.float32)
+        blatt[:] = PAPER
+        for name, (x, y) in ansichten:
+            v = view(name)
+            if R < 0.99:
+                v = cv2.resize(v, None, fx=1 / R, fy=1 / R, interpolation=cv2.INTER_LINEAR)
+            z = blatt[max(y, 0):y + v.shape[0], x:x + v.shape[1]]
+            v = v[max(-y, 0):, :][:z.shape[0], :z.shape[1]]
+            a = np.clip(v[:, :, 3:], 0, 1)
+            z[:] = v[:, :, :3] * a + z * (1 - a)
+        s.img = Image.fromarray((np.clip(blatt, 0, 1) * 255 + 0.5).astype(np.uint8))
+        s.d = ImageDraw.Draw(s.img)
+        s.ink = tuple(int(v * 255) for v in INK)
+        s.leise = (82, 96, 104)
+        s.fonts = {}
+
+    def font(s, size, style="Regular"):
+        from PIL import ImageFont
+        if (size, style) not in s.fonts:
+            f = ImageFont.truetype("C:/Windows/Fonts/bahnschrift.ttf", size)
+            f.set_variation_by_name(style)
+            s.fonts[size, style] = f
+        return s.fonts[size, style]
+
+    def text(s, x, y, t, size, style="Regular", leise=False, anchor="la"):
+        s.d.text((x, y), t, s.leise if leise else s.ink, s.font(size, style), anchor=anchor)
+
+    def kopf(s, titel, zeile):
+        s.text(130, 110, titel, 132, "SemiBold")
+        s.text(134, 270, zeile, 58, leise=True)
+
+    def marke(s, x, y, t, r=34, von=None, dunkel=False):
+        """von: gezeigter Punkt, dann mit Strich."""
+        if von:
+            for f, w in (((250, 251, 250), 12), (s.ink, 5)):
+                s.d.line((*von, x, y), f, w)
+            s.d.ellipse((von[0] - 10, von[1] - 10, von[0] + 10, von[1] + 10), s.ink, (250, 251, 250), 3)
+        s.d.ellipse((x - r, y - r, x + r, y + r), s.ink if dunkel else (250, 251, 250), (250, 251, 250) if dunkel else s.ink, 4)
+        s.d.text((x, y + 2), str(t), (250, 251, 250) if dunkel else s.ink, s.font(int(r * 1.22), "SemiBold"), anchor="mm")
+
+    def farben(s, x, y):
+        for k, (c, t) in enumerate(FELDER):
+            s.d.rounded_rectangle((x, y + k * 62 - 14, x + 78, y + k * 62 + 14), 6, c, s.ink, 4)
+            s.text(x + 98, y + k * 62, t, 44, anchor="lm")
+
+    def massstab(s, x, y, m, t):
+        for i in range(10):
+            s.d.rectangle((x + i * m, y, x + i * m + m, y + 18), s.ink if i % 2 == 0 else (236, 239, 238), s.ink, 4)
+        s.text(x, y + 32, t, 44)
+
+    def sichern(s, ziel):
+        from PIL import Image
+        s.img.save(ziel, dpi=(300, 300))
+        s.img.resize((W // 2, H // 2), Image.LANCZOS).save(ziel.rsplit(".", 1)[0] + ".jpg", quality=90)
+
+
+def punkt(name, key, ort):
+    p = META["bilder"][name]["punkte"][key]
+    return ort[0] + p[0] / R, ort[1] + p[1] / R
+
+
+VERSATZ = {"nm_zerfallsbatterie": (-70, 95), "nm_kondensator": (-20, 150), "nm_sicherung": (0, 105), "nm_umschalter": (15, 150), "nm_zeitschaltuhr": (45, 100), "nm_waermepumpe": (-60, -95), "nm_kreisel": (80, 75), "nm_magnetgreifer": (95, -45),
+           "nm_sortierer": (-60, 110), "nm_teiledrucker": (-30, 120), "nm_drohnenbucht": (25, 125), "nm_co2filter": (15, 125), "nm_sauerstofferzeuger": (-60, 115), "nm_loeschanlage": (95, 95), "nm_zuggeraet": (-75, 60), "nm_klappradiator": (120, -110), "nm_radar": (90, -100), "nm_prallschild": (120, -90)}
+
+
+def grube(ziel):
+    A, B = (70, 150), (92, 2370)
+    plan = json.load(open("data/schiffe/bb_grube.json", encoding="utf8"))
+    b = Blatt([("grube", A), ("module", B)])
+    b.kopf("Grubenschiff", "Entwurf, 61 m lang. Bohrt, bricht, sortiert und schmilzt an Bord. Nummern: die 18 neuen Bordgeräte. Buchstaben: die Räume.")
+    for k, q in enumerate(plan["raeume"]):
+        b.marke(*punkt("grube", q[0], A), "ABCDEFGHIJ"[k], dunkel=True)
+    for k, (id, *_) in enumerate(BORD, 1):
+        x, y = punkt("grube", id, A)
+        dx, dy = VERSATZ[id]
+        b.marke(x + dx, y + dy, k, von=(x, y))
+    # Raeume, Farben, Massstab unter dem Bug und dem Heck
+    for k, q in enumerate(plan["raeume"] + [["", "Bohrbucht: vier Lafetten, Traktorring, Erzkorb"]]):
+        x, y = 150 + (k // 5) * 640, 1790 + (k % 5) * 84
+        if q[0]:
+            b.marke(x + 30, y, "ABCDEFGHIJ"[k], 30, dunkel=True)
+            b.text(x + 82, y, q[1], 46, anchor="lm")
+    x, y = punkt("grube", "nm_radar", A)
+    bx, by = 2790, 2060
+    b.text(bx, by, "Bohrbucht", 62, "SemiBold")
+    b.text(bx, by + 74, "offenes Gerippe, vier Lafetten, Traktorring und Erzkorb", 44, leise=True)
+    b.d.line((bx + 40, by - 14, bx + 40, by - 150), b.ink, 5)
+    b.farben(4330, 330)
+    b.massstab(4120, 2170, 72, "10 m")
+    b.text(150, 2235, "Die neuen Bordgeräte", 78, "SemiBold")
+    for k, (id, name, was) in enumerate(BORD, 1):
+        x, y = punkt("module", id, B)
+        b.marke(x - 215, y - 128, k)
+        b.text(x, y + 186, name, 47, "SemiBold", anchor="ma")
+        b.text(x, y + 242, was, 37, leise=True, anchor="ma")
+    b.sichern(ziel)
+
+
+BERGBAU = [  # Ansicht, Platz, Name, Zeile, Platz des Namens
+    ("hauer", (60, 260), "Hauer", "32 m, dazu der Bohrer. Fährt mit der Nase an den Fels und schluckt das Erz.", (130, 1270)),
+    ("schuett", (2440, 260), "Erzschütter", "57 m. Zwölf Silos im offenen Gerippe, der Kran füllt sie.", (2520, 1330)),
+    ("werfter", (60, 1590), "Werfttender", "35 m. Container auf Zurrrahmen, Schweißarm und Drucker reparieren vor Ort.", (130, 2440)),
+    ("spaeher", (2100, 1600), "Späher", "19 m. Eine Person sucht mit Radar und Lidar nach Adern.", (2180, 2440)),
+    ("sprenger", (3560, 1650), "Sprengboot", "15 m. Schilde vor dem Bug, die Ladungen dahinter.", (3620, 2440)),
+]
+
+
+def bergflotte(ziel):
+    b = Blatt([(n, o) for n, o, *_ in BERGBAU])
+    b.kopf("Bergbauflotte", "Entwurf, fünf weitere Rümpfe aus demselben Baukasten. Nummern: die neuen Bordgeräte an Bord, wie auf dem Blatt „Grubenschiff“.")
+    for name, ort, titel, zeile, (tx, ty) in BERGBAU:
+        plan = json.load(open(f"data/schiffe/bb_{name}.json", encoding="utf8"))
+        p = META["bilder"][name]["punkte"]
+        da = []
+        for k, (id, gname, _) in enumerate(BORD, 1):
+            if id in p:
+                da.append(f"{k} {gname}")
+                x, y = punkt(name, id, ort)
+                dx, dy = PLATZ.get((name, k), (0, 78))
+                b.marke(x + dx, y + dy, k, 26, von=(x, y))
+        for k, q in enumerate(plan["raeume"]):
+            if (name, q[0]) not in OHNE:
+                b.marke(*punkt(name, q[0], ort), "ABCDEFGH"[k], 25, dunkel=True)
+        b.text(tx, ty, titel, 76, "SemiBold")
+        b.text(tx, ty + 86, zeile, 45, leise=True)
+        b.text(tx, ty + 144, "   ".join("ABCDEFGH"[k] + " " + q[1] for k, q in enumerate(plan["raeume"])), 40)
+        zeilen, z = [], ""
+        for t in da:
+            if len(z) + len(t) > (62 if name in ("spaeher", "sprenger") else 96):
+                zeilen.append(z)
+                z = ""
+            z += ("   " if z else "") + t
+        for i, z in enumerate(zeilen + [z]):
+            b.text(tx, ty + 198 + i * 50, z, 40, leise=True)
+    b.text(130, 2830, "Wer was macht", 78, "SemiBold")
+    KETTE = [("Späher", "findet die Ader"), ("Sprengboot", "bricht den Fels auf"), ("Hauer", "bohrt und fördert"), ("Grubenschiff", "sortiert und schmilzt"), ("Erzschütter", "fährt das Erz ab")]
+    for k, (n, t) in enumerate(KETTE):
+        x = 130 + k * 700
+        b.d.rounded_rectangle((x, 2960, x + 590, 3130), 22, (250, 251, 250), b.ink, 5)
+        b.text(x + 295, 3010, n, 54, "SemiBold", anchor="mm")
+        b.text(x + 295, 3080, t, 42, leise=True, anchor="mm")
+        if k < 4:
+            b.d.line((x + 604, 3045, x + 676, 3045), b.ink, 7)
+            b.d.polygon([(x + 692, 3045), (x + 662, 3027), (x + 662, 3063)], b.ink)
+    b.text(130, 3180, "Der Werfttender versorgt alle: flickt Leitungen, druckt Ersatzteile, tauscht Container.", 46, leise=True)
+    b.massstab(130, 3300, 38, "10 m, Erzschütter")
+    b.massstab(720, 3300, 42, "10 m, Hauer und Werfttender")
+    b.massstab(1480, 3300, 58, "10 m, Späher und Sprengboot")
+    b.farben(4230, 2880)
+    b.sichern(ziel)
+
+
+PLATZ = {("hauer", 14): (60, 70), ("hauer", 3): (-14, 84), ("hauer", 2): (-40, 84), ("hauer", 16): (70, -70), ("hauer", 10): (70, -50), ("hauer", 7): (80, -50), ("schuett", 9): (70, -60), ("werfter", 9): (70, -60), ("werfter", 7): (80, -50), ("werfter", 13): (62, 50), ("werfter", 12): (-50, 84), ("werfter", 3): (56, -60),
+         ("spaeher", 9): (70, -60), ("spaeher", 4): (-62, 40), ("sprenger", 9): (70, -60), ("sprenger", 18): (84, 40)}
+OHNE = {("schuett", "maschine")}
+
 if __name__ == "__main__" and sys.argv[2:] != ["roh"]:
-    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
-    (sheet if BLATT == "blatt1" else flotte)(aus)
+    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
+    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte}[BLATT](aus)
