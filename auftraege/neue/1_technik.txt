@@ -1,0 +1,26 @@
+Neuer Auftrag in derselben Sitzung: Bordgeräte, die dem Spiel noch fehlen. Zwei Dateien, dies ist die erste. Regeln wie bisher: nur lesend, nichts ausführen, deine Antwort IST die Datei. Vorgaben, Baukasten und ein Qualitätsmaß stehen unten.
+
+Stil: gebrauchte Industrie-Science-Fiction, abgenutzt, geflickt, glaubwürdig, erkennbar an der Silhouette. Jedes Gerät bekommt einen eigenen Charakter und eine eigene Grundfarbe (nicht alles gelb und graugrün wie im Bergbau): etwa Kesselblau, Creme, Ochsenblut, Olivgrau, blankes Aluminium. Orange (ea7a26) bleibt Halterungen vorbehalten, bitte nicht benutzen. Hersteller in label(): HBS, TKM, VEKTRA, ASTERION, KALVARI, OSTRAVA. Keine Umlaute in label().
+
+Maße Breite x Höhe x Tiefe in m genau einhalten. KEIN recenter(). Ursprung ist die Mitte des Außenmaßes, wenn nichts anderes dasteht. Rücken (Montagefläche) bei +Z, eben und frei von Vorsprüngen, Vorderseite nach -Z, +Y oben. Oben auf jedem Gerät mit dem Zusatz (K) sitzt eine runde Kabelbuchse mit gelbem Ring, Durchmesser 0.12, Mitte bei x = 0, z = +0.05, sie bildet den höchsten Punkt. Mit (W) dazu zwei Rohrflansche, Durchmesser 0.14, an der Unterseite bei x = -0.3 und x = +0.3, z = +0.05, sie bilden den tiefsten Punkt.
+
+models/neue_technik.gd:
+- nm_kondensator (1.2 x 1.4 x 0.55) (K): Kondensatorbank: sechs dicke Zylinder mit Isolatoren hinter einem Schutzgitter, Kupferschienen, Entladehaken an der Seite, Warnfeld mit Blitz.
+- nm_sicherung (0.7 x 0.9 x 0.25) (K): Sicherungsblock: sechs Fassungen in zwei Reihen zu drei, fünf mit Porzellanpatronen, eine LEER. Mitte der leeren Fassung bei (0.18, -0.12), dort frei. Klappe steht offen zur Seite.
+- nm_sicherungspatrone (0.07 x 0.2 x 0.07): Porzellanpatrone mit Metallkappen, steht entlang Y.
+- nm_umschalter (0.6 x 0.8 x 0.35) (K): Messerschalter mit zwei Stellungen A und B, großer isolierter Hebel steht auf A, Kupferkontakte.
+- nm_zerfallsbatterie (0.6 x 0.95 x 0.6) (K): Radioisotopenbatterie: gerippter Zylinder mit acht Kühlfinnen, Traggriffe, Strahlenwarnzeichen, schmaler Spalt mit schwach orangerotem Glimmen (Farbe c4422a), Bodenplatte.
+- nm_waermepumpe (1.1 x 1.2 x 0.7) (K) (W): Kompressor, Rohrschlangen, vereiste Leitung auf einer Seite, heiße auf der anderen, Manometer.
+- nm_klappradiator (1.7 x 0.5 x 1.3): Außengerät, liegt flach auf dem Rumpf: Unterseite bei y = -0.25 ist die Montagefläche. Rahmen mit Scherenmechanik, darin acht zusammengefaltete Lamellen, Scharnierleiste oben hinten entlang X.
+- nm_radiatorlamelle (1.5 x 0.035 x 1.1): einzelne Lamelle mit Rohrschlange, Ursprung an der Kante bei z = +0.55, Scharnierachse entlang X.
+- nm_kreisel (0.95 x 0.95 x 0.95) (K): Kreiselblock: Käfig aus Stahlbügeln mit Lagern, die Mitte ist FREI: Kugel mit Radius 0.36 um den Ursprung. Lagerachse entlang Y.
+- nm_kreiselrad (0.68 x 0.42 x 0.68): Schwungrad mit Speichen und schwerem Kranz, Achse Y, Ursprung Mitte.
+- nm_radar (0.8 x 0.7 x 0.8): Radarsockel, Ursprung Mitte Standfläche, oben Drehlager genau bei y = 0.7.
+- nm_radarbalken (1.9 x 0.4 x 0.35): Schlitzstrahler als langer Balken, Ursprung im Drehlager, liegt darüber, dreht um Y, Vorderseite -Z.
+- nm_prallschild (2.0 x 2.0 x 0.28): Prallschild gegen Trümmer: dünnes Außenblech vorn mit drei kleinen Einschlägen, dahinter Luft, dann dicke Rückplatte, verbunden durch 16 Abstandsbolzen, ein Loch geht durch das Außenblech, die Rückplatte ist dort nur verbeult.
+Je Gerät 1500 bis 7000 Dreiecke, Kleinteile 200 bis 1200. Denk an den Schneider: nichts schwebt, alles geschlossen, Hohles wirklich hohl, keine deckungsgleichen Flächen.
+Lies den Code vor der Abgabe gegen den Baukasten gegen: nur vorhandene Funktionen in richtiger Argumentreihenfolge, push und pop paarweise, statische Typen, typisierte for-Schleifen, Zahlen sauber (keine Tippfehler wie "0. seventy()"). Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/neue_technik.gd
+
+@@DATEI MODELL_VORGABEN.md
+@@DATEI kit/mesh_kit.gd
+@@DATEI models/abbau_kabine.gd 1 330

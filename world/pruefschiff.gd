@@ -337,6 +337,8 @@ func _durchgaenge() -> void:
 
 ## Steckbrief der Ausfuehrung: die Modulart, ueberschrieben mit dem, was an dieser Variante anders ist.
 func _ausf(q: Dictionary) -> Dictionary:
+	if q.has("entwurf"): # Ausstellungsstueck ohne Steckbrief
+		return q.entwurf
 	var a: Dictionary = arten[q.art]
 	return a.merged(a.varianten[q.variante], true) if q.get("variante", "") != "" else a
 
@@ -379,7 +381,7 @@ func _ausstellen(q: Dictionary) -> void:
 	k.push(Vector3(0, 0, -0.0165), Vector3(0, 180, 0)).mat(Color("1d2225"), 0.0, 0.8)
 	var titel: String = String(a.get("linie", "Standard")).to_upper()
 	k.push(Vector3(0, 0.075, 0)).label(titel, 0.075).pop()
-	k.push(Vector3(0, -0.02, 0)).label(String(arten[q.art].titel).to_upper().replace("Ü", "UE").replace("Ä", "AE").replace("Ö", "OE"), 0.045).pop()
+	k.push(Vector3(0, -0.02, 0)).label(String(a.titel if q.has("entwurf") else arten[q.art].titel).to_upper().replace("Ü", "UE").replace("Ä", "AE").replace("Ö", "OE"), 0.045).pop()
 	k.push(Vector3(0, -0.1, 0)).label("%d KG  %d CR" % [roundi(a.kg), roundi(a.wert)], 0.045).pop()
 	k.pop()
 	k.pop()

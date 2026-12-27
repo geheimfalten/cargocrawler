@@ -4,7 +4,7 @@ Codex liest nur. Jede Datei steht in der Antwort als Block, dessen erste Zeile "
 import json, os, re, shutil, subprocess, sys
 
 ORT = "auftraege/raetsel/"
-ERLAUBT = re.compile(r"^(models/(raetsel|abbau)_\w+\.gd|world/abbau\w*\.gd|tools/plan_abbau\w*\.py|tools/plan_raetsel\w*\.py|world/raetsel\w*\.gd|data/raetsel\w*\.json)$")
+ERLAUBT = re.compile(r"^(models/(raetsel|abbau|neue)_\w+\.gd|world/abbau\w*\.gd|tools/plan_abbau\w*\.py|tools/plan_raetsel\w*\.py|world/raetsel\w*\.gd|data/raetsel\w*\.json)$")
 
 
 def auftrag(p):

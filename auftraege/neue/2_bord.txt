@@ -1,0 +1,15 @@
+Auftrag 2, gleiche Regeln und gleiche Zusätze (K) und (W) wie eben: models/neue_bord.gd.
+- nm_magnetgreifer (0.95 x 0.65 x 0.95): Lasthebemagnet für den Kran: runde Magnetplatte unten, Spulengehäuse mit Kühlrippen, Kettengehänge, oben Flansch Durchmesser 0.3. Ursprung in der Mitte des Flanschs, das Gerät hängt nach -Y bis y = -0.65.
+- nm_teiledrucker (1.3 x 1.6 x 0.95) (K): Teiledrucker: offene Baukammer 0.8 x 0.6 x 0.6, Mitte bei (0, 0.1, -0.12), darin auf der Platte ein halb gedrucktes Pumpenrad, Materialtrichter für Schrott oben links, Rollen mit Draht, Bedienfeld. Die Führungsschiene für den Druckkopf läuft entlang X bei y = 0.36, z = -0.12, der Kopf fehlt.
+- nm_druckkopf (0.16 x 0.24 x 0.16): Druckkopf, Ursprung in der Schienenachse, Düse nach -Y.
+- nm_sortierer (1.8 x 1.3 x 0.95) (K): Erzsortierer: Einlauftrichter links oben, schräge Rutsche, Sensorbügel, drei Ausläufe unten mit den Farben Grau, Rostrot und Türkis. Klappenachse entlang Z bei (0.05, 0.05), Klappe fehlt.
+- nm_sortierklappe (0.42 x 0.05 x 0.6): Klappe, Ursprung in der Achse an einem Ende, läuft nach +X.
+- nm_co2filter (0.9 x 1.3 x 0.45) (K): Luftfilter mit Lamellengitter und zwei Patronenschächten nebeneinander, linker belegt, rechter LEER und wirklich hohl, Mitte (0.2, -0.2, -0.05), Durchmesser 0.2, offen nach -Z. Von Hand geschriebene Strichliste auf einem Zettel.
+- nm_co2patrone (0.17 x 0.42 x 0.17): Filterpatrone mit Drehgriff und Farbring, der den Verbrauch zeigt, steht entlang Y.
+- nm_sauerstofferzeuger (1.0 x 1.5 x 0.6) (K) (W): Elektrolysegerät mit vier Glasröhren (undurchsichtig, helles Blaugrün, einzelne Blasen als Kugeln), Metallköpfe, Sammelleitung, Druckmesser.
+- nm_loeschanlage (1.1 x 0.55 x 0.45): Löschanlage für die Raumdecke: Montagefläche ist die OBERSEITE bei y = +0.275. Liegende rote Druckflasche, Verteilerrohr mit drei Sprühköpfen nach unten, Auslösehebel mit Plombe.
+- nm_zuggeraet (1.1 x 1.9 x 1.3): Trainingsgerät für die Schwerelosigkeit: Rahmen, Fußplatte mit Schlaufen, zwei Seilzüge mit Griffen und Unterdruckzylindern, Polster mit Klebeband geflickt, Handtuch über der Stange. Ursprung Mitte Standfläche.
+- nm_drohnenbucht (1.1 x 0.85 x 0.75) (K): Ladebucht für eine kleine Drohne: offener Schacht nach -Z, lichte Weite 0.64 x 0.42, Mitte bei (0, 0.05, -0.1), Ladekontakte, Führungsschienen, Klappe oben hochgestellt, Ablage mit Flickzeug unten. Schacht LEER.
+- nm_flickdrohne (0.56 x 0.32 x 0.52): Reparaturdrohne, freundlich und zerbeult: gedrungener Körper, ein großes Auge, zwei kurze Greifarme mit Klemme und Lötspitze, vier winzige Düsen, eine Drahtspule auf dem Rücken. Ursprung Mitte, Auge nach -Z.
+- nm_zeitschaltuhr (0.4 x 0.5 x 0.16) (K, Buchse mit Durchmesser 0.07): mechanische Zeitschaltuhr mit großem Zifferblatt, Steckreitern am Rand, zwei Kontrollleuchten.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/neue_bord.gd

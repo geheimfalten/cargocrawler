@@ -255,14 +255,14 @@ def ding(id, r, x, y, s, w=0):
     P["dinge"].append({"id": id, "r": r, "p": [x, y, s], "w": w})
 
 
-def ausstellen(art, r, x, s, variante="", ry=0):
+def ausstellen(art, r, x, s, variante="", ry=0, entwurf=None):
     """Modul als Ausstellungsstueck: auf einem Sockel mit Schild, nicht angeschlossen. Laesst sich ansehen, zerlegen und mitnehmen."""
     v = ART[art].get("varianten", {}).get(variante, {})
-    modell = v.get("modell", ART[art]["modell"])
+    modell = entwurf["modell"] if entwurf else v.get("modell", ART[art]["modell"])   # entwurf: Modell ohne Steckbrief, die Art zaehlt dann nicht
     c, d = MASS.get(modell, MASS[ART[art]["modell"]])
     boden = RAUM[r][0][1]
     sockel = max(0.18, min(0.9, 1.25 - d[1]))
-    P.setdefault("ausstellung", []).append({"art": art, "variante": variante, "p": r3([x, boden + sockel + d[1] / 2 - c[1] + 0.01, s]), "ry": ry, "sockel": sockel, "boden": boden, "raum": r, "masse": [round(float(w), 3) for w in d]})
+    P.setdefault("ausstellung", []).append({"art": art, "variante": variante, "p": r3([x, boden + sockel + d[1] / 2 - c[1] + 0.01, s]), "ry": ry, "sockel": sockel, "boden": boden, "raum": r, "masse": [round(float(w), 3) for w in d], **({"entwurf": entwurf} if entwurf else {})})
 
 
 def fuge(teil, ende, nachbar, kragen=False, offen=True):
