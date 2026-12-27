@@ -1,0 +1,16 @@
+@@DATEI auftraege/ut/regeln.txt
+AUFTRAG 1 models/ut_fracht.gd: Container und Frachtverpackung. Ursprung Mitte Standfläche, wenn nichts anderes steht.
+- ut_container_werkstatt (6.0 x 2.6 x 2.6): Container zu einer Werkstatt umgebaut. Eine Längsseite (-X) ist als zweiteilige Klappe offen aufgestellt, innen Werkbank, Werkzeugwand mit Silhouetten, Schweißgasflaschen in Halterung, Deckenlampe im Gitter, Eckbeschläge mit Twistlock-Öffnungen. Innen begehbar, Boden mit Riffelblech, eine Seite mit aufgeschweißten Flicken.
+- ut_container_instrumente (6.0 x 2.6 x 2.6): Container als Messstand: eine Stirnseite offen, Wandregale mit Bildschirmen und Skalen als dunkle Felder mit gedimmten Leuchtlinien (UV.x/emission 0.4, grüne Linien), Sitz ist nur ein Klappsitz, innen 1.0 m Gang. Außen Lüftungsgitter, Kabeldurchführungen, abgeklebte Zettel.
+- ut_container_offen (6.0 x 1.6 x 2.6): "Open Top"-Mulde mit Spriegel, Plane halb heruntergerissen als dünne Fläche mit Löchern, Ladegut-Zurrösen, voller Rost am Boden.
+- ut_container_halb (3.0 x 2.6 x 2.6): Halbcontainer, die Rückseite ist mit einer dicken Schweißnaht verschlossen, vier Eckbeschläge.
+- ut_stasebox (1.6 x 1.6 x 1.6): Stasezelle: würfelförmiger Rahmen aus Rohr mit acht Eckemittern (kleine Kugeln mit Messingring) und einer Bedienplatte, Mitte FREI (Würfel 1.2 m, nichts darin), Ansteckkabel, Typenschild mit Nummer.
+- ut_stasecontainer (6.0 x 2.6 x 2.6): Container mit Stasefeld: Außen Reihen von Emitterspulen, ein Wartungsgang, Sichtfenster aus Glasschale an einer Seite, Frontklappe mit drei Riegeln.
+- ut_palette_folie (1.2 x 1.4 x 0.8): Euro-Palette mit drei gestapelten Kisten, in dünne Folie gewickelt (Folie als dünne durchsichtige-wirkende Schale mit Falten, hellgrau, einzelne Bahnen, Kanten, 4 mm), zwei Umreifungsbänder, Lieferschein.
+- ut_fassbuendel (1.4 x 1.2 x 1.4): vier Fässer (rot, braun, blau abgeplatzt) auf Palette, mit Spanngurt und Ratsche.
+- ut_kistenstapel (1.6 x 1.8 x 1.0): fünf Holz- und Blechkisten mit Zurrgurten, Zettelchen, eine Kiste aufgebrochen.
+- ut_verpackungsstation (2.2 x 2.0 x 1.6): Wickel- und Umreifungsmaschine: Drehteller, Mast mit Folienrolle auf Schlitten, Umreifungsbogen, Bedienkasten mit Notaus, Wartungsklappe offen. Gelbe Schutzgitter. Auf dem Drehteller (Ø 1.4) steht nichts.
+- ut_frachtgabel (1.6 x 0.9 x 1.2): Hubgabel mit zwei Zinken, Greifbügel für Container-Ecken, Hydraulikschläuche, wird am Arm montiert, Montageplatte bei +Z.
+- ut_zurrrahmen (6.2 x 0.5 x 2.7): Käfigrahmen für einen 20-Fuß-Container: Längsholme, vier Eckstücke mit Twistlock, Querstreben, Schwenkriegel, wird auf Rumpf geschraubt.
+- ut_zurrrahmen_halb (3.2 x 0.5 x 2.7): wie oben, aber für Halbcontainer, mit anderer Riegelart (Spannhebel statt Schwenkriegel).
+- ut_lukendeckel_fracht (3.0 x 0.3 x 2.4): Schiebedeckel einer Frachtbucht mit Zahnstange, Rollen, Zugöse, schwer verbeult.

@@ -1,0 +1,20 @@
+@@DATEI auftraege/ut/regeln.txt
+AUFTRAG 2 models/ut_schweissen_arme.gd: Schweißen und Greifarme. Ursprung wie angegeben.
+Schweißen:
+- ut_schweissarm_schiene (1.2 x 2.2 x 1.0): Schweißarm am Deckenträger: Laufwagen auf Schiene (Schiene 3.0 m lang liegt AUSSERHALB des Modells, nur der Wagen bis y = 2.2), zwei Gelenke, Schweißkopf mit Kabelschlauch und Gasdüse. Ursprung im Wagen oben, Montage oben bei y = 2.2.
+- ut_schweisskopf_a (0.3 x 0.5 x 0.3): Lichtbogenkopf mit Drahtvorschub, Ursprung Mitte Flansch oben, Spitze nach -Y.
+- ut_schweisskopf_b (0.3 x 0.55 x 0.3): Laserkopf mit Schutzglas und Kühlrippen, Ursprung Mitte Flansch oben, Spitze nach -Y.
+- ut_schweissgeraet (0.9 x 1.2 x 0.6): fahrbares Schweißgerät: Stromquelle, zwei Gasflaschen in Ketten, Kabeltrommel, Schweißhelm am Haken, Rädchen, Kabelstecker.
+- ut_schweisszange (0.35 x 0.2 x 0.9): Handschweißgerät mit Griff, Drahtspule und Düse, Ursprung Griffmitte, Düsenspitze bei (0, -0.02, -0.55). Für beide Pfoten, Pistolengriff mit Handschutzbügel.
+- ut_schweissnaht_platte (1.2 x 0.1 x 0.6): Probeplatte aus zwei zusammengeschweißten Blechen mit sichtbarer Raupe und Brennrand.
+- ut_flickplatte (0.8 x 0.08 x 0.6): aufgeschweißter Flicken zum Anbringen an Wänden: Blech mit Kerben, Nahtrand, Nummern. Rückseite +Z.
+Greifarme (als Baukasten, jedes Teil kann einzeln im Spiel bewegt werden, Drehpunkte exakt):
+- ut_arm_sockel (1.1 x 0.9 x 1.1): Drehkranz, Ursprung Mitte Unterseite, dreht um Y, Gabel oben, Gelenkachse entlang X genau bei y = 0.7, lichte Weite 0.42.
+- ut_arm_glied_lang (0.4 x 3.0 x 0.5): Glied vom Gelenk entlang +Y bis genau y = 3.0, unten Zunge, oben Gabel (lichte Weite 0.34), Zylinder auf der Seite +Z, Schläuche, Verstärkungsplatten.
+- ut_arm_glied_kurz (0.34 x 1.6 x 0.4): wie oben, aber nur bis y = 1.6.
+- ut_arm_teleskop (0.3 x 2.4 x 0.3): Ausschubrohr: dreiteilig geschachtelt, Ursprung unten, Flansch oben bei y = 2.4 mit Durchmesser 0.26.
+- ut_kopf_zange (0.7 x 0.8 x 0.5): hydraulische Zange: Flansch Ø 0.26 am Ursprung unten, zwei Backen mit Gummieinlage, Backenachsen entlang Z bei (±0.2, 0.4, 0), Backen dabei geschlossen.
+- ut_kopf_kralle (0.9 x 0.9 x 0.9): Vierfingerkralle für Schrott, Flansch unten Ø 0.26, Finger gebogen offen.
+- ut_kopf_saugnapf (0.7 x 0.4 x 0.7): Saugteller aus Gummi mit Faltenbalg, Flansch oben Ø 0.26 bei y = 0.4, Teller unten.
+- ut_kopf_werkzeug (0.5 x 0.7 x 0.4): Werkzeugwechsler: drei Aufnahmen (Bohrer, Hammer, Brenner) an einer Drehscheibe.
+- ut_greifarm_klein (1.5 x 1.8 x 0.8): fertiger kleiner Arm am Schienenwagen, in einem Stück, mit Zange, für Wandmontage bei +Z.

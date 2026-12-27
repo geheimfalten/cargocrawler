@@ -1,0 +1,21 @@
+@@DATEI auftraege/ut/regeln.txt
+AUFTRAG 3 models/ut_feld_sprengstoff.gd: Feldtechnik (Traktorstrahl, Stasefeld) und Sprengstoff für den Bergbau.
+Feldtechnik. Alles Feldtechnik sieht nach unsauberer Gebrauchstechnik aus: Spulen, Kupferbänder, Keramikisolatoren, Kühlrippen, Kabelbündel.
+- ut_traktor_schale (1.4 x 1.2 x 1.4): Emitterschale auf Kugelgelenk: flache Parabolschale, Strahlkern in der Mitte als Leuchtlinse (Emission 1.0, Türkis 66f2d9), Schwenkgabel, Kühlrippen, Ursprung im Kugelgelenk, Schale blickt nach -Z, Montagefuß unten bei y = -0.45.
+- ut_traktor_ring (2.0 x 2.0 x 0.4): Ringemitter für Frachtschächte: Torus mit zwölf Spulenpaketen, freie Öffnung Ø 1.5, Ursprung Mitte, Achse Z.
+- ut_traktor_stab (0.25 x 0.25 x 1.2): Handtraktor, Pistolengriff, Stabemitter vorn, Leuchtspitze bei (0, 0, -0.65), Ursprung Griffmitte.
+- ut_traktor_haengend (1.2 x 1.0 x 1.2): Deckenemitter: Kegelprojektor nach unten, vier Streben, Montageplatte oben bei y = 1.0, Mündung bei y = -0.5.
+- ut_stase_generator (1.2 x 1.8 x 0.8): Standgerät, vier Spulentürme um eine Kammermitte, davor Bedienpult mit Schaltern und Skalen, Kammer FREI (Würfel 0.5 m um (0, 0.5, 0)).
+- ut_stase_gitter (3.0 x 2.6 x 0.3): Wandfeld: Rahmen aus zwei Emitterleisten (links, rechts), dazwischen NICHTS, oben Schaltkasten, unten Fußplatte, als Feldtür für Frachtluken, Öffnung 2.2 x 2.2.
+- ut_stase_kapsel (0.7 x 0.7 x 0.7): kleine Probenkapsel, Glasschale mit Metallkappen und Anzeige, Ursprung Mitte.
+- ut_feldregler (0.9 x 1.3 x 0.6): Stehpult für Feldtechnik: acht Schiebepegel, zwei Zeigerinstrumente, Phasenanzeige als dunkles Feld, Sicherungskasten, Aufkleber.
+- ut_feldkabel_dose (0.5 x 0.5 x 0.3): Verteilerdose mit sechs dicken Anschlüssen und Isolatoren.
+Sprengstoff (Bergbau):
+- ut_sprengkiste (0.8 x 0.4 x 0.5): rot-braune Holz-Metallkiste mit Warnband, Deckel mit Riegeln, Aufdruck, in zwei Hälften teilbar.
+- ut_ladungsrohr (0.14 x 0.14 x 0.6): Ladung für Bohrlöcher: Metallhülse mit Zünderkappe, Warnringe, Aufkleber, Ursprung Mitte.
+- ut_haftladung (0.3 x 0.14 x 0.3): flache Magnetladung mit Zünder, Rückseite +Z magnetisch.
+- ut_zuendkabelrolle (0.5 x 0.5 x 0.3): Trommel mit gewickeltem roten Kabel, Kurbel, Klemmen.
+- ut_zuender (0.45 x 0.45 x 0.45): Zündkasten mit Drücker (Stempel), Kurbel, Sicherungsabdeckung rot, Zeigerinstrument.
+- ut_ladungsregal (1.2 x 1.8 x 0.5): Magazinschrank für Ladungsrohre in Fächern (zehn Fächer, vier belegt), Gitter, Vorhängeschloss, Rückseite +Z.
+- ut_ladegeraet (0.3 x 0.35 x 1.2): Hand-Ladegerät: langes Rohr mit Schub, Magazintasche, Spannfeder, Ursprung Griffmitte, Mündung bei z = -0.6.
+- ut_bohrlochkappe (0.4 x 0.2 x 0.4): Verschluss für gesprengte Bohrlöcher, Gummi und Stahl.

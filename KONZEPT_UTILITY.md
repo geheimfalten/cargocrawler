@@ -1,0 +1,80 @@
+# Konzept: Werft- und Utility-Schiffe
+
+Stand: 27.12.2026, Entwurf. Die Modelle stehen (`models/ut_*.gd`, von Codex), die Module darunter haben noch keine Wirkung. Ansehen: `ort=pruefschiff plan=utility`.
+
+## Worum es geht
+
+Ein Utility-Schiff ist eine fliegende Werkstatt: Container außen auf Rahmen, Schweißarme, Traktorstrahlen, ein Stasefeld für heikle Ladung, Sprengstoff für den Fels. Die Besatzung hat eine Kabine für eine Person, den Rest nimmt Technik ein. Gebaut ist es aus dem, was da war: Gerüstrohr, Klemmlampen, angeschraubte Werkzeugbretter, geflickte Bleche.
+
+**Festgelegt (Wunsch des Users, 27.12.2026)**
+- Werftlook: Containerorange und Braun, abgeblätterter Lack, Rost, Dellen.
+- Wenig Platz für Menschen, viel für Instrumente und Bildschirme im Grunge-Look.
+- Besonders zerbrechlich: Jedes Teil besteht aus vielen einzelnen Stücken und zerfällt beim Schneiden in viele Bruchstücke.
+- Für denselben Zweck gibt es mehrere Modelle.
+
+## Gebaut
+
+80 Modelle von Codex in fünf Dateien, Aufträge in `auftraege/ut/`. Jede Gruppe hat mehrere Ausführungen für denselben Zweck.
+
+| Datei | Inhalt | Modelle |
+|---|---|---|
+| `models/ut_fracht.gd` | Container, Stase, Verpackung, Rahmen | 14 |
+| `models/ut_schweissen_arme.gd` | Schweißen, Greifarm-Baukasten | 16 |
+| `models/ut_feld_sprengstoff.gd` | Traktorstrahl, Stasefeld, Sprengstoff | 17 |
+| `models/ut_geruest_lampen.gd` | Gerüst, Streben, Nachrüstung, Lampen | 22 |
+| `models/ut_instrumente.gd` | Monitore, Skalen, Pulte, Kanzel | 11 |
+
+Alle Namen beginnen mit `ut_`. Dreiecke je Teil 800 bis 10000.
+
+## Der Look
+
+Der Shader (`kit/surface.gdshader`) blättert den Lack ab und lässt ihn verbeult wirken, aber nur bei Teilen, deren Name mit `ut_` beginnt (`Look.stoff`), und nur auf warm gefärbten, nicht metallischen Flächen. Bildschirme, Gummi, Glas und blankes Metall bleiben unberührt. Die Dellen sind nur Licht und Schatten. Die Form selbst ist dort verbeult, wo Codex sie so gebaut hat: schief eingesetzte Bleche, verbogene Streben, aufgeschweißte Flicken.
+
+## Die neuen Module
+
+Jedes Modul ist ein Vorschlag für einen Steckbrief in `tools/steckbriefe.py`. „Braucht“ meint Strom, wo nichts anderes steht. Die kW-Zahlen sind Schätzwerte.
+
+| Modul | Modelle (Varianten) | Wirkung im Spiel | Braucht |
+|---|---|---|---|
+| **Stasefeld** | Stasebox, Stasecontainer, Stasegenerator, Stasegitter, Stasekapsel, Feldregler | Loses im Feld steht still. **Wer im Feld schneidet, dessen Bruchstücke bleiben an Ort und Stelle**, statt wegzutreiben. Das macht zerbrechliche Ladung bergbar. Das Gitter schließt eine Luke für Loses, Marder passen durch | 12 kW, Wärme |
+| **Traktorstrahl** | Schale, Ring, Stab, Deckenemitter (neben dem vorhandenen Tunnel) | zieht oder stößt Loses entlang der Achse. Der Stab ist ein Handgerät mit kleiner Reichweite | 8 kW |
+| **Verpackungsstation** | Verpackungsstation, Palette in Folie, Fassbündel, Kistenstapel | Loses auf dem Drehteller wird zu **einem** Paket gewickelt. Bruchstücke eines Teils als Schrottpaket verkaufen, ohne einzeln zu sammeln, mit etwas Abschlag | 5 kW, Folie |
+| **Schweißen** | Schweißarm an der Schiene, Schweißkopf A (Lichtbogen) und B (Laser), Schweißgerät, Schweißzange, Flickplatte | die Zange **verbindet zwei lose Teile dauerhaft**. Eine Flickplatte **schließt ein Loch in der Wand**. Der Arm macht beides von der Schiene aus | 6 kW |
+| **Greifarm-Baukasten** | Sockel, Glied lang, Glied kurz, Teleskop, Köpfe: Zange, Kralle, Saugnapf, Werkzeugwechsler, dazu der fertige kleine Arm | wie der Kran, aber aus Teilen zusammensteckbar. Der Kopf entscheidet, was er greift: Zange für Container, Kralle für Schrott, Saugnapf für Glatte | 8 kW |
+| **Containerrahmen** | Zurrrahmen 20 Fuß, Zurrrahmen halb, Frachtgabel, Lukendeckel | der Rahmen ist ein Platz für einen Container, der Twistlock hält ihn. Wird der Rahmen zerschnitten, fliegt der Container davon | – |
+| **Spezialcontainer** | Werkstatt, Instrumente, offen, halb, Stasecontainer | jeder Container ist ein Ort mit eigenem Inhalt: die Werkstatt hat Werkbank und Werkzeug, der Messstand Skalen, der offene Container Schrott | je nach Inhalt |
+| **Sprengstoff** | Sprengkiste, Ladungsrohr, Haftladung, Zündkabelrolle, Zünder, Ladungsregal, Ladegerät, Bohrlochkappe | die Bohrlafette bohrt, das Ladegerät setzt Rohre ins Loch, die Kappe schließt, der Zünder sprengt den Fels in Brocken | Zünder: Handkurbel |
+| **Gerüst und Nachrüstung** | Feld, Ecke, Leiter, Konsole, Dach, Haken, dazu Streben, Kreuz, Stütze, Werkzeugbrett, Winde, Schraubstock, Kabeltrommel, Schlauchhalter | Gerüst gibt dem Marder Halt und trägt nachgerüstete Werkzeuge. Das Werkzeugbrett ist der Ort, an dem Handwerkzeuge liegen | – |
+| **Lampen** | Klemm, Käfig, Gitter, Magnet, Rundum, Kette, Strahler, kaputt | Licht, aber mit dünnem Glas: Sie zerspringen schon beim Anstoßen in viele Splitter. Jede Variante hat anderen Lichtkegel und Verbrauch | 0,1 bis 1 kW |
+| **Instrumente** | Monitorwand, Monitor am Arm, Klappschirm, Skalenwand, Utility-Pult, Servicepaneel, Pegelturm | zeigen den Zustand der Module des Schiffs. Nur wer die Wand vor sich hat, sieht Wärme, Druck und Vorrat auf einen Blick | 1 bis 2 kW |
+| **Crew-Ecke** | Mini-Kanzel mit Tür, Ruheplatz, Funktisch | eine Person fliegt das Schiff. Die Kanzel ist die Brücke, sie braucht kaum mehr als einen Sitz | 1 kW |
+
+## Was am Schneiden hängt
+
+- **Viele Teile:** Rohre, Gitter und Gläser sind Einzelkörper. Ein Schnitt durchs Gerüst gibt Dutzende Stücke, die sich nach dem Schnitt gegenseitig anstoßen.
+- **Stase gegen Splitter:** Das ist der Gegenspieler zur Zerbrechlichkeit. Zuerst Stasefeld einschalten, dann schneiden, dann alles einsammeln.
+- **Schweißen als Gegenstück zum Schneiden:** Jeder Schnitt lässt sich teils zurückholen, aber nie ganz: Eine Naht bleibt sichtbar und senkt den Wert.
+- **Wert:** Frisch gestrichene Teile sind mehr wert als kahle. Der Shader sieht das nicht, es müsste im Steckbrief als Zustand stehen.
+
+## Was zuerst eine Wirkung bekommen sollte
+
+1. **Stasefeld.** Es passt am besten zum Kern des Spiels und braucht nichts Neues außer einem Kraftfeld, das Loses festhält (`world/forces.gd` kennt Felder).
+2. **Schweißen mit Flickplatte.** Es schließt die Lücke zwischen Schneiden und Reparieren. Wandloch schließen und zwei Teile verbinden sind klar abgegrenzt.
+3. **Verpackung.** Ein Drehteller, ein Auslöser, ein Paket mit Wert. Die Bruchstücke bekommen endlich eine Aufgabe.
+4. **Sprengstoff mit Bohrlafette.** Setzt die Abbaustation fort.
+5. Danach Greifarm-Baukasten, Instrumente, Lampen.
+
+## Geprüft
+
+Härtetest des Schneiders (`tools/schnittprobe.gd`, neun Schnittarten je Modell): 770 Schnitte an allen 80 Modellen.
+- **Schnittfläche falsch:** 5 von 770, dazu je 21 und 4 Meldungen „offen“, die der Test selbst als unzuverlässig führt. Vorher bei anderen Modellen: etwa jeder zwanzigste.
+- **Bruchstücke:** meist 3 bis 6, das Werkzeugbrett gibt 24, der Instrumentencontainer 14.
+- **Langsam:** 42 Schnitte brauchen über 1,5 Sekunden, die größten Container bis 4,6. Das sind die vollen Container mit Einbauten.
+- Alle 80 stehen in der Halle (`ort=pruefschiff plan=utility`), ohne Fehler.
+
+## Noch nicht geprüft
+
+- Wie die Teile aussehen, wenn sie an Bord stehen (Beleuchtung, Maßstab im Schiff).
+- Ob die Dellen bei kleinen Teilen noch gut wirken: Sie hängen vom Maßstab des Modells ab.
+- Wie viele Bruchstücke beim Schneiden wirklich entstehen und was das mit der Bildrate macht.
+- Alle Wirkungen oben sind Vorschläge.

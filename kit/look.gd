@@ -26,6 +26,21 @@ static func variant(tex_scale: float, grime := 0.55, wear := 0.8) -> ShaderMater
 	return _cache[key]
 
 
+## Bauteile ut_...: warmer Lack blaettert ab und wirkt verbeult (lack in kit/surface.gdshader).
+static func lack(tex_scale: float, grime := 0.6, wear := 0.85) -> ShaderMaterial:
+	var key := "lack %.2f/%.2f/%.2f" % [tex_scale, grime, wear]
+	if not _cache.has(key):
+		var m := variant(tex_scale, grime, wear).duplicate() as ShaderMaterial
+		m.set_shader_parameter("lack", 1.0)
+		_cache[key] = m
+	return _cache[key]
+
+
+## Der Stoff eines Modells nach seinem Namen: Werftteile bekommen den abgeblaetterten Lack.
+static func stoff(id: String, tex_scale: float, grime := 0.55, wear := 0.8) -> ShaderMaterial:
+	return lack(tex_scale) if id.begins_with("ut_") else variant(tex_scale, grime, wear)
+
+
 ## Haut des Marders: wie surface, kann aber durchscheinend gerastert werden (fade 0..1).
 static func skin() -> ShaderMaterial:
 	var m := variant(2.6, 0.28, 0.45).duplicate() as ShaderMaterial

@@ -164,7 +164,7 @@ func stueck(id: String, xf: Transform3D, scl := Vector3.ONE, raum := "", was := 
 		n.add_child(c)
 	var m := MeshInstance3D.new()
 	m.mesh = _netze[key][0]
-	m.material_override = mat if mat else Look.variant(0.9 if m.mesh.get_aabb().get_longest_axis_size() < 3.0 else 0.4)
+	m.material_override = mat if mat else Look.stoff(id, 0.9 if m.mesh.get_aabb().get_longest_axis_size() < 3.0 else 0.4)
 	_sparen(m, raum)
 	n.add_child(m)
 	n.transform = xf

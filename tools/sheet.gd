@@ -31,6 +31,7 @@ func _initialize() -> void:
 		var mm := m.duplicate()
 		var r := maxf(b.size.length() * 0.5, 0.0001)
 		mm.set_shader_parameter("tex_scale", 0.55 / r)
+		mm.set_shader_parameter("lack", 1.0 if ids[k].begins_with("ut_") else 0.0)
 		mi.material_override = mm
 		var sc := 0.47 / r
 		var bs := Basis.from_euler(Vector3(0.45, PI - 0.6, 0.0)).scaled(Vector3.ONE * sc)

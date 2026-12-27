@@ -72,6 +72,10 @@ Alle 18 stehen in der Modulmesse (`ort=pruefschiff plan=messe`, gleich am Eingan
 |---|---|
 | Warp-Kerne, Sprungantriebe | zuerst gestrichen, am 27.12.2026 auf Wunsch des Users zurück: Gereist wird künftig über FTL-Module. Modelle in `models/sprung.gd`, Ablauf als Vorschlag in KONZEPT_SPRUNG.md, im Spiel noch nichts eingebaut |
 
+## Werft-Bauteile
+
+Für Utility-Schiffe (Container, Schweißen, Feldtechnik, Greifarme, Sprengstoff, Gerüste, Instrumente) gibt es 80 weitere Modelle, siehe KONZEPT_UTILITY.md.
+
 ## Die Design-Dimensionen der Liste
 
 - **Innen oder außen:** Nur außen montiert werden Klappradiator, Radar und Prallschild. Alles andere steht innen.

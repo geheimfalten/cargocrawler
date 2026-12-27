@@ -58,7 +58,7 @@ func _ready() -> void:
 	mesh_i = MeshInstance3D.new()
 	mesh_i.mesh = Slicer.to_mesh(data) if piece else load("res://assets/meshes/%s.res" % id)
 	size = mesh_i.mesh.get_aabb().size.length() * 0.58
-	mesh_i.material_override = look if look else Look.variant(1.0 if is_module else 3.5)
+	mesh_i.material_override = look if look else Look.stoff(id, 1.0 if is_module else 3.5)
 	if not is_module or size < 0.3:
 		mesh_i.visibility_range_end = 40.0
 	add_child(mesh_i)

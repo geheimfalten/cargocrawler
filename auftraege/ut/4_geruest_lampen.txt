@@ -1,0 +1,28 @@
+@@DATEI auftraege/ut/regeln.txt
+AUFTRAG 4 models/ut_geruest_lampen.gd: Gestrebe, Gerüste mit angebautem Werkzeug (Nachrüstung) und kleine Lampen. Gerüste bestehen aus einzelnen Rohren und Kupplungen, damit sie beim Schneiden in viele Stücke zerfallen. Rohr Ø 48 mm, Kupplungen als eigene Körper, die in die Rohre greifen (5 mm).
+Gerüst:
+- ut_geruest_feld (3.0 x 2.0 x 1.2): ein Gerüstfeld: vier Ständer, zwei Riegel, Diagonalen, Belag aus Gitterrost-Platte, Geländer an einer Längsseite, Fußplatten. Enden schließen an den Nachbarn an.
+- ut_geruest_ecke (1.2 x 2.0 x 1.2): Eckfeld mit Leiter an einer Seite, gewinkelte Kupplungen.
+- ut_geruest_leiter (0.5 x 2.4 x 0.35): Leiter mit Rückenbügeln, Holme verbeult, Sprossen verschieden alt.
+- ut_geruest_konsole (0.6 x 0.5 x 0.8): Konsole zum Anschrauben an eine Wand: zwei Streben, Platte, Klemmbügel, Rückseite +Z.
+- ut_geruest_dach (3.0 x 0.4 x 1.4): Schutzdach aus Wellblech über zwei Streben, mit Schutznetz.
+- ut_geruest_haken (0.3 x 0.3 x 0.2): Rohrkupplung mit Haken für Kabel und Seile.
+Gestrebe:
+- ut_strebe_gitter (0.6 x 0.6 x 4.0): Gitterträger entlang Z, Gurte Ø 60 mm, Diagonalen, an den Enden Kopfplatten mit je vier Bolzen.
+- ut_strebe_kreuz (2.0 x 2.0 x 0.3): Kreuzverband zwischen zwei Trägern mit Spannschlössern.
+- ut_strebe_stuetze (0.4 x 2.0 x 0.4): Teleskopstütze mit Gewindespindel und Fußplatte.
+Nachrüstung (angebaute Werkzeuge):
+- ut_anbau_werkzeugbrett (1.4 x 1.0 x 0.2): Lochwand mit zehn Werkzeugen als Umrisse, davon sieben vorhanden: Schlüssel, Hammer, Zange, Messgerät, Kabelrolle, Bohrer, Lötkolben, mit Klebestreifen und Beschriftung, Rückseite +Z.
+- ut_anbau_winde (0.7 x 0.6 x 0.8): nachträglich aufgeschraubte Handwinde mit Kurbel und Seil.
+- ut_anbau_schraubstock (0.4 x 0.35 x 0.4): Schraubstock mit Klemmplatte, Rückseite +Z.
+- ut_anbau_kabeltrommel (0.8 x 0.8 x 0.5): Trommel auf Halterung, Kabel, Kurbel.
+- ut_anbau_schlauchhalter (0.4 x 0.6 x 0.3): Haken und Rohrbügel mit aufgehängtem Schlauch.
+Lampen, alle klein und zerbrechlich, mit dünnen Glasschalen (Wand 3 bis 4 mm), dünnen Käfigen und Kabel. Jede mit Leuchtfläche als eigene Emission (Gelblich ffd98a, Emission 1.2). Varianten für denselben Zweck:
+- ut_lampe_klemm (0.22 x 0.3 x 0.26): Klemmlampe mit Schwanenhals und Schirm.
+- ut_lampe_kaefig (0.18 x 0.32 x 0.18): Handlampe mit Schutzkorb und Haken.
+- ut_lampe_gitter (0.3 x 0.18 x 0.14): flache Deckenlampe mit Gitterschutz.
+- ut_lampe_magnet (0.2 x 0.12 x 0.2): Magnetlampe mit kurzem Bügel.
+- ut_lampe_rundum (0.28 x 0.3 x 0.28): Rundumleuchte mit Linse und Drehspiegel.
+- ut_lampe_kette (1.5 x 0.1 x 0.1): Lichterkette aus sechs kleinen Fassungen mit Kabel und Haken.
+- ut_lampe_strahler (0.4 x 0.35 x 0.3): kleiner Arbeitsstrahler auf Dreibein.
+- ut_lampe_kaputt (0.2 x 0.3 x 0.2): Käfiglampe ohne Glas, Fassung leer, Kabel baumelt.

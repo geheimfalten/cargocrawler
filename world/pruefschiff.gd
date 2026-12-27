@@ -355,7 +355,7 @@ func _modul_bauen(q: Dictionary) -> void:
 		return
 	var l := Loot.make(a.modell, q.titel, a.kg, int(a.wert), "Zerlegen: " + ", ".join(PackedStringArray(a.zerlegen)) + ".")
 	l.is_module = true
-	l.look = Look.variant(1.0).duplicate()
+	l.look = Look.stoff(a.modell, 1.0).duplicate()
 	l.transform = xf
 	for e: Array in a.halter:
 		var c := Vector3(e[0], e[1], e[2])
@@ -389,7 +389,7 @@ func _ausstellen(q: Dictionary) -> void:
 	trag.tie(s, null, unten)
 	var l := Loot.make(a.modell, a.titel, a.kg, int(a.wert), a.get("info", "Standardmodell."))
 	l.is_module = true
-	l.look = Look.variant(1.0).duplicate()
+	l.look = Look.stoff(a.modell, 1.0).duplicate()
 	(l.look as ShaderMaterial).set_shader_parameter("glow_boost", 1.8)
 	l.transform = xf
 	for x: float in [-1.0, 1.0]:

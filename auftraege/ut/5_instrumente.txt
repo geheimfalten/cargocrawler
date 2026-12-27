@@ -1,0 +1,14 @@
+@@DATEI auftraege/ut/regeln.txt
+AUFTRAG 5 models/ut_instrumente.gd: Instrumente, Bildschirme mit Grunge-Look und die winzige Crew-Ecke. Wenig Platz für Menschen, viel für Technik. Bildschirme sind Röhren- und Flachmodelle in verschiedenem Zustand: Glas matt vergilbt, Ecke gesprungen (ein dunkler Riss als dünne Zackenlinie), Fettfingerabdrücke als hellere Flecken, Bildfläche dunkel mit gedimmten Leuchtlinien (Emission 0.35, Grün 3ad98a), eingeklebte Zettel. Alles im Wartungszustand: Kabelbinder, hochgeklappte Paneele, offene Rückwände. Skalen mit label()-Ziffern.
+- ut_monitorwand (2.4 x 1.8 x 0.7) Rücken +Z: Wand aus sechs Bildschirmen (zwei Reihen zu drei), alle verschieden: Röhre klein, Röhre groß, Flachbild mit Sprung, Lupen-Röhre, Oszilloskop, Scope mit grünem Gitter. Rahmen aus Winkelstahl, Kabelstränge, Lüfter.
+- ut_monitor_arm (0.7 x 0.7 x 0.8) Rücken +Z: einzelne Röhre auf Gelenkarm, Gelenk an der Wand.
+- ut_monitor_klappe (0.6 x 0.5 x 0.5): Klappschirm in Schutzgehäuse, Deckel offen.
+- ut_skalenwand (2.0 x 1.0 x 0.3) Rücken +Z: Reihe von zwölf Zeigerinstrumenten (verschiedene Größen, Messingringe, Glas als dünne Schale), darunter Kippschalter und Kontrollleuchten (rot, grün, gelb leuchtend).
+- ut_pult_utility (1.8 x 1.2 x 1.0): Bedienpult im Werftstil: schräges Instrumentenfeld mit Pegelreglern, Zeigern, Sprechtaste, Notaus unter Schutzbügel, Bildschirm auf Stütze. Ursprung Mitte Standfläche, Bedienseite -Z.
+- ut_kanzel_mini (1.6 x 1.8 x 1.8): Kleinstführerhaus für eine Person: Klappsitz mit Gurt, Instrumentenwand vorn, Fenster als dünne Glasschale in schweren Rahmen, Einstiegsluke hinten bei +Z offen (0.8 x 1.4), Kabel- und Schlauchbündel, an der Wand ein Foto und eine Tasse in Halterung. Innen hohl, begehbar.
+- ut_kanzel_mini_tuer (0.8 x 1.4 x 0.12): zugehörige Luke zum Aufstellen, mit Handrad und Sichtfenster.
+- ut_ruheplatz (1.8 x 0.7 x 0.8): Schlafnische: dünne Matratze mit Gurt, Haltenetz, Spind für Stiefel, Wäscheklammern, ein Foto. Rücken +Z.
+- ut_funktisch (1.2 x 1.0 x 0.7): Klapptisch mit Funkgerät, Kopfhörer, Karte, Notizen, Becher mit Griff.
+- ut_servicepaneel (1.0 x 1.4 x 0.25) Rücken +Z: Schaltschrank, Tür offen, Sicherungen, Schütze, Klemmleisten, Klebezettel.
+- ut_pegelturm (0.5 x 2.0 x 0.5): Standsäule mit vier Flüssigkeitsanzeigen als dünne Glasrohre mit farbigem Pegel, Messing, Ablasshähne.
+Antworte mit genau einem ```gdscript-Block, erste Zeile "# DATEI: models/ut_instrumente.gd".
