@@ -41,10 +41,10 @@ const ORTE := [
 		"himmel": [["zwerg", 9.0, Vector3(0.6, 0.1, -0.8)]],
 		"sonne": 1.3, "licht": 2.8, "farbe": Color(1.0, 0.95, 0.88), "schein": Color(0.5, 0.48, 0.45), "staub": Color(0.62, 0.56, 0.5), "dichte": 1.8,
 		"mitte": "ding:od_ringschuerfer", "schiffe": [["fels:asteroid_1", 0, 0.3], ["kahn", 0, 2.0], ["fels:asteroid_3", 0, 4.2], ["fels:asteroid_2", 1, 1.0], ["schlepper", 1, 2.7], ["fels:asteroid_5", 1, 4.6], ["wrack:heck", 2, 0.0], ["fels:asteroid_4", 2, 2.9], ["platte", 1, 0.0], ["platte", 2, 1.4], ["platte", 2, 4.4], ["bord:tauschhof", 1, 3.7], ["bord:bergung", 2, 5.35], ["wrack:zug", 2, 2.2], ["wrack:hangar", 2, 3.65]]},
-	{"name": "Relais am Rand", "bei": "eisriese", "text": "Die Sonne ist nur noch ein heller Stern. Ohne Lampe siehst du wenig.",
+	{"name": "Relais am Rand", "bei": "eisriese", "text": "Die Sonne ist nur noch ein heller Stern. Ohne Lampe siehst du wenig. Was von weiter draußen zurückkommt, treibt zuerst hier an.",
 		"himmel": [["eisriese", 23.0, Vector3(0.55, 0.3, -0.78)]],
 		"sonne": 0.35, "licht": 1.1, "farbe": Color(0.82, 0.9, 1.0), "schein": Color(0.35, 0.75, 0.85), "staub": Color(0.6, 0.8, 0.9), "dichte": 0.8,
-		"mitte": "ding:od_relais", "schiffe": [["tender", 0, 0.2], ["platte", 0, 2.6], ["wrack:wohnring", 1, 1.2], ["kahn", 1, 3.7], ["wrack:tanks", 2, 5.0], ["platte", 0, 4.6], ["platte", 1, 5.4], ["platte", 2, 1.5], ["platte", 2, 3.2], ["bord:vermesser", 1, 2.45], ["wrack:bruecke", 2, 4.1], ["wrack:kapsel", 2, 0.4], ["bord:raetsel", 2, 2.35]]},
+		"mitte": "ding:od_relais", "schiffe": [["tender", 0, 0.2], ["platte", 0, 2.6], ["bord:bergung_jenseits", 1, 1.2], ["kahn", 1, 3.7], ["bord:tanker_jenseits", 2, 5.0], ["platte", 0, 4.6], ["bord:vermesser_jenseits", 1, 5.4], ["platte", 2, 1.5], ["platte", 2, 3.2], ["bord:vermesser", 1, 2.45], ["bord:traeger_jenseits", 2, 4.1], ["bord:geologe_jenseits", 2, 0.4], ["bord:raetsel", 2, 2.35]]},
 	{"name": "Grubenmond", "bei": "grube", "weite": 22.0, "text": "Ein Brocken von 50 Metern mit Tagebau, Bohrturm und Wohnkuppel. Du kannst darauf landen.",
 		"himmel": [["wueste", 18.0, Vector3(-0.75, 0.12, -0.65)]],
 		"sonne": 1.0, "licht": 2.7, "farbe": Color(1.0, 0.94, 0.85), "schein": Color(1.0, 0.55, 0.35), "staub": Color(0.85, 0.7, 0.55), "dichte": 1.0,
@@ -76,7 +76,13 @@ const BORD := {
 	"pruefschiff": {"name": "Prüfschiff", "schild": "PRUEFSCHIFF", "auf": [["c_antennenreihe", "o", 0.0, -2.0], ["c_antennenreihe", "o", 0.0, 2.0]]},
 	"raetsel": {"name": "Rätselschiff", "schild": "RAETSELSCHIFF", "auf": [["ct_container_rot", "o", 0.0, 0.0]]},
 	"abbau": {"name": "Abbaustation", "schild": "ABBAU", "auf": [["ge_bohrturm", "o", 0.0, 1.0]]},
-	"werftschiff": {"name": "Werftschiff", "schild": "WERFTSCHIFF", "auf": [["ut_container_halb", "o", 0.0, 1.6], ["ut_greifarm_klein", "o", 0.0, -2.0]]}}
+	"werftschiff": {"name": "Werftschiff", "schild": "WERFTSCHIFF", "auf": [["ut_container_halb", "o", 0.0, 1.6], ["ut_greifarm_klein", "o", 0.0, -2.0]]},
+	# von jenseits zurueck (world/jenseits.gd)
+	"tanker_jenseits": {"name": "Die Ebbe", "schild": "EBBE", "auf": [["jb_salzriff", "o", 0.0, 0.0]]},
+	"traeger_jenseits": {"name": "Das Zwischenlager", "schild": "ZW-LAGER", "auf": [["jb_schachtel", "o", 0.0, 0.0]]},
+	"bergung_jenseits": {"name": "Die Zugabe", "schild": "ZUGABE", "auf": [["jb_gabelkranz", "o", 0.0, 0.0]]},
+	"geologe_jenseits": {"name": "Der junge Stein", "schild": "STEIN", "auf": [["jb_schichtkeil", "o", 0.0, 0.0]]},
+	"vermesser_jenseits": {"name": "Das kleine Wetter", "schild": "WETTER", "auf": [["jb_wetterring", "o", 0.0, 0.0]]}}
 const BORD_INNEN := Vector3(2.2, 1.8, 4.2)
 const EIGEN := Vector3(2.0, 1.8, 4.5)   ## Innenmass des eigenen Schiffs, halbe Kanten
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}

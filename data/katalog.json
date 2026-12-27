@@ -271,5 +271,10 @@
     "tauschhof": ["Händler", "Schrott, Container und ein Kran. Man kann hindurchfliegen."],
     "raetsel": ["Frachter", "Acht Räume, ein langer Gang dazwischen und oben ein Turm mit der Brücke. Vieles ist abgeklemmt oder gebrochen."],
     "abbau": ["Abbaustation", "Ein kleines Schiff neben einem Asteroiden. Bohrer, Fräsarm und Rover holen Erz heraus, ein Tunnel zieht es zum Korb."],
-    "werftschiff": ["Werftschiff", "Eine fliegende Werkstatt mit Greifarm, Schweißarm und Verpackungsstation. Außen Rahmen für zwei Container."]}
+    "werftschiff": ["Werftschiff", "Eine fliegende Werkstatt mit Greifarm, Schweißarm und Verpackungsstation. Außen Rahmen für zwei Container."],
+    "tanker_jenseits": ["Die Ebbe", "Der Tanker nach der Rückkehr. Der Wasserstand steht auch außen an den geschlossenen Tanks."],
+    "traeger_jenseits": ["Das Zwischenlager", "Der Containerträger nach der Rückkehr. Zwischen den Containern ist mehr Platz als außen herum."],
+    "bergung_jenseits": ["Die Zugabe", "Das Bergungsschiff nach der Rückkehr. Etwas klingt nach und lässt sich nicht abschrauben."],
+    "geologe_jenseits": ["Der junge Stein", "Das Geologieschiff nach der Rückkehr. Im Bohrkern stecken Abdrücke von übermorgen."],
+    "vermesser_jenseits": ["Das kleine Wetter", "Das Vermessungsboot nach der Rückkehr. In der Schüssel hängt eine Wetterfront."]}
 }
