@@ -29,6 +29,7 @@ const STYLES := {
 	"basis": {"base": "6f7d72", "alt": "566158", "accent": "d9b44a", "panel": 1.5, "rough": 0.75, "rib": 0.0},
 	"stollen": {"base": "4e4a45", "alt": "3d3a37", "accent": "b5652f", "panel": 1.1, "rough": 0.85, "rib": 0.0},
 	"tuer": {"base": "5a6064", "alt": "5a6064", "accent": "d9b44a", "panel": 3.0, "rough": 0.5, "rib": 0.0},
+	"luxus": {"base": "f1f0ea", "alt": "e2e0d6", "accent": "c9a45a", "panel": 1.8, "rough": 0.38, "rib": 0.0},
 	"kabine": {"base": "b3ab95", "alt": "989179", "accent": "7a3b34", "panel": 1.3, "rough": 0.62, "rib": 0.0},
 	"trakt": {"base": "7d8772", "alt": "687260", "accent": "d9b44a", "panel": 1.4, "rough": 0.62, "rib": 0.0},
 	"schiff": {"base": "b0a88f", "alt": "7f8a76", "accent": "c8743a", "panel": 1.1, "rough": 0.62, "rib": 0.0},

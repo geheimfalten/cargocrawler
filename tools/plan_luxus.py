@@ -24,11 +24,11 @@ def yacht():
               [0.4, 2.0, 5.0, 8.0, 11.0, 14.0, 17.0, 20.0, 23.0], [0, 2.0, 5.0, 8.0, 11.0, 14.0, 17.0, 20.0, 22.5, 24.2, 26], feldmass=3.4, ebene=0.9, bruch=[1.2, 22.5, 2.4, 20.0], zw=[[0.4, 4.9], [9.6, 10.0], [17.4, 18.0], [22.6, 25.2]])
     s.p["farben"] = HELL
     y = (-1.5, 1.7)
-    s.raum("technik", "Technik", 3.4, y, (1.0, 4.4), "reaktor")
-    s.raum("schlaf1", "Schlafzimmer links", (-3.8, -0.3), y, (5.0, 9.4), "kabine")
-    s.raum("schlaf2", "Schlafzimmer rechts", (0.3, 3.8), y, (5.0, 9.4), "kabine")
-    s.raum("salon", "Salon und Küche", 3.8, y, (10.0, 17.4), "crew")
-    s.raum("cockpit", "Cockpit", 3.1, y, (18.0, 21.8), "schiff")
+    s.raum("technik", "Technik", 3.4, y, (1.0, 4.4), "luxus")
+    s.raum("schlaf1", "Schlafzimmer links", (-3.8, -0.3), y, (5.0, 9.4), "luxus")
+    s.raum("schlaf2", "Schlafzimmer rechts", (0.3, 3.8), y, (5.0, 9.4), "luxus")
+    s.raum("salon", "Salon und Küche", 3.8, y, (10.0, 17.4), "luxus")
+    s.raum("cockpit", "Cockpit", 3.1, y, (18.0, 21.8), "luxus")
     s.tuer((-2.6, -1.4), (-1.45, 0.6), (4.4, 5.0), False)
     for x in (-2.0, 2.0):
         s.tuer((x - 0.6, x + 0.6), (-1.45, 0.7), (9.4, 10.0), False)
