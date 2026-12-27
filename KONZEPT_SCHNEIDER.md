@@ -6,7 +6,7 @@ Stand: 26.12.2026. Gebaut, aber im Spiel noch nicht bestätigt: fester Strahl, A
 
 **Der Strahl ist genau so lang wie eingestellt und zerschneidet alles, was er berührt, dort, wo er es berührt.** Er macht keinen Unterschied, ob er etwas trifft oder nicht (vom Autor entschieden, 26.12.2026). Umschließt eine Linie ein Stück und der Strahl reicht hindurch, ist es ab.
 
-**Bei Rechteck und Kreis beginnt der Schnitt an der gezeichneten Linie** und geht von dort so tief wie eingestellt (Idee des Autors, 26.12.2026). Wie weit der Marder weg steht, spielt bis 2 m keine Rolle. Freischnitt und Schwert bleiben beim Strahl ab dem Marder.
+**Bei Rechteck und Kreis beginnt der Schnitt an der gezeichneten Linie** und geht von dort so tief wie eingestellt (Idee des Autors, 26.12.2026). Wie weit der Marder weg steht, spielt bis 2 m keine Rolle. **Geschnitten wird senkrecht zur Fläche**, auf der die Form beginnt, nicht schräg entlang des Blicks (Autor, 27.12.2026). Freischnitt und Schwert bleiben beim Strahl ab dem Marder.
 
 Bekannt bleibt:
 - Alles ist schneidbar, in jedem Winkel. Nichts ist verboten, jeder Schnitt hat Folgen.
@@ -62,7 +62,7 @@ Beim Ausstanzen wird nicht mehr geraten. Für jeden Punkt eines Teils steht fest
 
 **So fühlt es sich an:** wie ein Stempel. Zeichnen, sehen, was herauskommt, loslassen.
 
-1. **Aufziehen:** Taste halten und ziehen. Die Form liegt auf der Fläche, die sie am meisten bedeckt. Rechteck und Kreis bleiben auf dem Bildschirm Rechteck und Kreis, wenn du über mehrere Teile oder schräg zeichnest.
+1. **Aufziehen:** Taste halten und ziehen. Die Form liegt auf der Fläche, die sie am meisten bedeckt. Rechteck und Kreis sind auf der Fläche genau, von der Seite gesehen erscheinen sie verkürzt.
 2. **Anpassen, solange du hältst:** Mausrad für die Tiefe, Q und E zum Drehen.
 3. **Sehen:** Was herausfallen wird, leuchtet schon jetzt (siehe Vorschau).
 4. **Loslassen:** Der Arm fährt die Linie ab. Danach löst sich alles auf einmal.
