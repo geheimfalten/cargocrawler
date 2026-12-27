@@ -86,6 +86,16 @@ func _physics_process(dt: float) -> void:
 		zuenden()
 
 
+func loeschen() -> void:
+	if not brennt:
+		return
+	brennt = false
+	if is_instance_valid(flamme):
+		flamme.aus()
+	_f.strength /= 2.5
+	_p.emitting = true
+
+
 func zuenden() -> void:
 	if brennt or level.sight and level.sight.room_at(global_position + global_basis.y * 0.3, 0.6) == "": # draussen fehlt die Luft
 		return

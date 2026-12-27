@@ -66,7 +66,7 @@ func _ready() -> void:
 	p.position = Vector3(-1.5, 0.2, 1.0)
 	add_child(p)
 	level.player = p
-	_beute_laden()
+	_ort_laden()
 	p.teleport((level as Werft).start if level is Werft else Vector3(1.0, 0.2, 3.0), Basis.IDENTITY, Vector3(0, 0, -0.5))
 	cam = CameraRig.new()
 	cam.p = p
@@ -236,6 +236,7 @@ func wechseln(ziel: String) -> void:
 		_davor = ort
 	if ort == "eigner":
 		_eigen_merken()
+	_anbau_merken()
 	_beute_merken()
 	ort = ziel
 	_stand.geld = hud.credits
@@ -264,6 +265,28 @@ func _bleiben() -> void:
 ## naechsten Besuch nicht wieder. Haendler fuehren selbst Buch, und im eigenen Schiff liegen nur die eigenen Teile.
 func _beute_zaehlt() -> bool:
 	return ort != "eigner" and not (level is Werft and level.plan.d.has("laden"))
+
+
+func _ort_laden() -> void:
+	Bordgeraete.hinlegen(level, ort)
+	_beute_laden()
+	var b := Bordgeraete.bei(level)
+	if b:
+		b.laden((_stand.get("anbau", {}) as Dictionary).get(_bauplan(), {}))
+
+
+## Mit plan=NAME steht an einem Ort ein anderes Schiff.
+func _bauplan() -> String:
+	return (level as Werft).schiff if level is Werft else ort
+
+
+## Selbst angebrachte Geraete und verlegte Kabel
+func _anbau_merken() -> void:
+	var b := Bordgeraete.bei(level)
+	if b:
+		if not _stand.has("anbau"):
+			_stand["anbau"] = {}
+		_stand.anbau[_bauplan()] = b.stand()
 
 
 func _beute_laden() -> void:

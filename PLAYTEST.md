@@ -13,9 +13,10 @@ Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was si
 | 5 | Anselm Frey und Kontor | einen Auftrag erfüllen |
 | 6 | Rätselschiff | bis in den Frachtraum kommen |
 | 7 | Abbaustation | eine kurze Schicht: 60 kg Erz fördern und verkaufen |
-| 8 | wo du zuletzt warst | weiterspielen |
+| 8 | Modulmesse | Bordgeräte mit dem Kabelschießer anschließen |
+| 9 | wo du zuletzt warst | weiterspielen |
 
-Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 7 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
+Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 8 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
 
 ### 1 Bewegungsparcours
 
@@ -93,6 +94,19 @@ Auch hier zeigt ein Zettel den nächsten Schritt. Halte die Reihenfolge ein: Mit
 
 **Wenn du noch Lust hast:** Fahr den Mast aus und stell den Funk auf Händler, dann bekommst du das Anderthalbfache. Oder bring Erz zum Tauschhof im Asteroidengürtel: Sucht er gerade Schrott, zählt es für seinen Auftrag.
 
+### 8 Bordgeräte und Kabelschießer
+
+Gleich am Eingang der Halle stehen die neuen Geräte, noch ohne Strom.
+
+1. Drück **8** und schieß mit Rechtsklick auf die **Zerfallsbatterie**. Sie liefert Strom, auch ohne Reaktor.
+2. Schieß von dort auf den Boden oder die Wand in Richtung **Magnetgreifer**, dann auf den Greifer selbst. Jetzt läuft er.
+3. Schließ genauso weitere Geräte an, etwa Suchradar, Kreiselblock und Drohnenbucht. Die Batterie trägt 12 kW, danach fällt etwas aus.
+4. Schneid eines deiner Kabel durch, während die Drohnenbucht noch Strom hat. Die Drohne fliegt los und flickt es.
+
+**Geschafft, wenn** die Drohne dein Kabel geflickt hat.
+
+**Achte auf:** Trifft man die Anschlüsse gut? Ist klar, warum ein Schuss nicht geht? Sind 7 Meter je Stück genug?
+
 ## Ohne Startmenü hinkommen
 
 Alles ist von der Anselm Frey aus erreichbar. Steig draußen in ein Schiff mit Bergekorb, etwa einen Kahn. Öffne mit M die Sternenkarte, wähl das Ziel und flieg hin. Dort steigst du in das Schiff mit dem passenden Schild und drückst B.
@@ -116,3 +130,4 @@ Zurück in den Orbit: 30 Meter vom Schiff wegfliegen.
 - Container bergen: Start, B-Taste, Bezahlung und Neustart sind geprüft. Die Konsolen selbst mit der Maus durchzuschneiden nicht, das Beiboot auch nicht.
 - Auftrag eines Händlers: Die Regeln, die Waage und das Speichern mit offenem Auftrag sind geprüft. Sammeln und Hinfliegen nicht. Die Sätze der Händler sind Platzhalter.
 - Bewegungsparcours: Alle drei Figuren kamen im automatischen Lauf ins Ziel. Maus und Tastatur, F3, Rücktaste und Bestzeit nicht geprüft.
+- Bordgeräte und Kabelschießer: Alle 18 Wirkungen, das Verlegen und das Speichern sind in Proben geprüft. Mit Maus gezielt hat noch niemand.

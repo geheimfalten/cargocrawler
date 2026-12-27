@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu stand
 ##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu ort=4 bei=zug zug
 ##   godot --headless --fixed-fps 60 --path . -s tools/etappenprobe.gd -- speicher=user://probe_etappe.res neu auftrag   (danach: nochmal auftragda)
+##   ... neu kabel   (danach: nochmal kabelda)   Zerfallsbatterie und Magnetgreifer im Wrack anbringen und verbinden
 ##   danach jeweils: ... -- speicher=user://probe_etappe.res nochmal [zugda]
 var fehler := 0
 
@@ -70,6 +71,38 @@ func _los() -> void:
 		m.hud.credits += 1
 		m.wechseln("kontor")
 		m = await _da(m)
+	elif "kabel" in a or "kabelda" in a:
+		var b := Bordgeraete.bei(m.level)
+		if "kabel" in a:
+			var lose := Loot.all.filter(func(l: Loot) -> bool: return l.id.begins_with("nm_") and not l.freeze)
+			print("  lose im Wrack: %s" % [lose.map(func(l: Loot) -> String: return "%s %s %s" % [l.title, l.global_position.snapped(Vector3.ONE * 0.1), m.level.sight.room_at(l.global_position)])])
+			ok("vier Geraete liegen im Wrack", lose.size() == 4)
+			var n := 0
+			for id: String in ["nm_zerfallsbatterie", "nm_magnetgreifer"]:
+				var l: Loot = lose.filter(func(x: Loot) -> bool: return x.id == id)[0]
+				l.position = Vector3(-2.0 + 3.0 * n, 2.7, 0.0)
+				l.reset_physics_interpolation()
+				n += 1
+				await warte(3)
+				print("  %s: %s" % [l.title, b.anbringen(l)])
+			var x: Bordgeraete.Ding = b.dinge[-2]
+			var y: Bordgeraete.Ding = b.dinge[-1]
+			b.verlegen(x.name + ".netz", y.name + ".netz", PackedVector3Array([b.buchse(x, "netz"), b.buchse(y, "netz")]))
+			await warte(30)
+			ok("Batterie treibt den Magneten", y.g.laeuft)
+			var v: Array = b.werk.geraete.values().filter(func(g: Netz.Geraet) -> bool: return g.titel.begins_with("Verteiler") and Netz.heil(g.node))
+			ok("Verteiler im Wrack nehmen Kabel an: %s" % [b.anschluss(v[0].node, v[0].node.global_position)], b.anschluss(v[0].node, v[0].node.global_position).size() == 3)
+			for ort: String in ["kontor", "orbit"]:
+				var alt := m
+				m.wechseln(ort)
+				m = await _da(alt)
+			b = Bordgeraete.bei(m.level)
+		var da := b.dinge.filter(func(q: Bordgeraete.Ding) -> bool: return q.eigen)
+		ok("beide Geraete haengen noch, der Magnet laeuft", da.size() == 2 and da[1].g.laeuft and b.strecken.size() == 1)
+		ok("und liegen nicht doppelt herum", Loot.all.filter(func(l: Loot) -> bool: return l.id in ["nm_zerfallsbatterie", "nm_magnetgreifer"]).size() == 2)
+		print("== %d Fehler ==" % fehler)
+		quit(mini(fehler, 1))
+		return
 	elif "zug" in a:
 		var r: Node3D = m.level.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:zug")[0]
 		ok("Start neben dem Zug, %.1f m" % r.luecke(m.p.com), r.luecke(m.p.com) < 6.0)

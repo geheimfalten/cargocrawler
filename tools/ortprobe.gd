@@ -46,6 +46,7 @@ func _los() -> void:
 		var t0 := Time.get_ticks_msec()
 		var b: Node = await _da(m)
 		ok("an Bord: %s, nach %.1f s" % [b.level.plan.d.titel, (Time.get_ticks_msec() - t0) / 1000.0], b.ort == o)
+		print("  lose Bordgeraete: %s" % [Loot.all.filter(func(l: Loot) -> bool: return l.id.begins_with("nm_") and not l.freeze).map(func(l: Loot) -> String: return l.title)])
 		ok("Start in einem Raum", b.level.cells.any(func(c: Variant) -> bool: return c.box.has_point(b.p.com)))
 		var aus: Node = b.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://orbit/ausgang.gd"))[0]
 		var fern := 0.0

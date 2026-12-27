@@ -60,6 +60,37 @@ Ohne Schwere steigt heiße Luft nicht auf. Feuer verhält sich deshalb anders al
 - Feuer springt von Tropfen zu Tropfen, schlägt in ein Leck zurück, entzündet undichte Tanks und brennt **Kabel** in ein bis zwei Sekunden durch.
 - **Zünden** können Schneidstrahl, Fackel und jede Flamme. Löschen heißt: die Leitung schließen und die Luft zur Ruhe kommen lassen.
 
+## Bordgeräte und Kabelschießer
+
+**Kabelschießer (Taste 8):** verlegt Kabelbäume Schuss für Schuss. Rechtsklick schießt, H nimmt den letzten Schuss zurück.
+
+1. Ein Schuss auf ein **loses Gerät** schraubt es an die nächste Wand, höchstens einen Meter entfernt.
+2. Der erste Kabelschuss sitzt auf einem **Anschluss**: Verteiler, Akkubank, Reaktor oder ein Gerät.
+3. Jeder weitere setzt eine **Schelle** an Wand oder Decke und spannt das Kabel dorthin, höchstens sieben Meter je Stück. Dazwischen muss freie Bahn sein.
+4. Der Schuss auf einen **zweiten Anschluss** schließt den Strang. Ab dann fließen Strom und Signal.
+
+Auf der Trommel sind anfangs 60 m. Ein Schuss auf eine lose Drahtspule füllt 20 m nach. Verlegte Kabel lassen sich kappen und flicken wie alle anderen. Reißt ein Gerät ab, reißt dort auch sein Kabel. Der Ort merkt sich, was du angebracht und verlegt hast.
+
+| Gerät | Wirkung | Folge |
+|---|---|---|
+| Zerfallsbatterie | liefert überall 12 kW ohne Treibstoff | strahlt |
+| Kondensatorbank | trägt 20 Sekunden lang 60 kW mehr | angeschnitten entlädt sie sich: Druck, Funken, Kabel reißen |
+| Sicherungsblock | trennt alles dahinter, bevor es zu viel wird | braucht dann eine neue Patrone |
+| Umschalter | nimmt Zuleitung B, sobald A tot ist | |
+| Zeitschaltuhr | schaltet im Takt ein und aus | |
+| Wärmepumpe, Klappradiator | kühlen den Reaktor am selben Netz | der Radiator kühlt nur ausgeklappt, drinnen kaum |
+| Kreiselblock | Loses im Umkreis von 7 m kommt zur Ruhe | reißt sich los, wenn man ihn bei laufendem Rotor abschneidet |
+| Suchradar | zeigt treibende Teile bis 160 m | drinnen nur 15 m |
+| Prallschild | nimmt Trümmern den Schwung | hält zehn Treffer |
+| Magnetgreifer | zieht Metall aus drei Metern an und hält es | |
+| Teiledrucker | macht aus Schrott Drahtspulen, Kupplungen und Patronen | |
+| Erzsortierer | sortiertes Erz bringt ein Viertel mehr, taubes Gestein fliegt raus | |
+| CO2-Filter | saugt Kleinteile an sein Gitter | Flammen ersticken nicht mehr, die Patrone hält vier Minuten |
+| Sauerstofferzeuger | füllt Flaschen, Eis gibt neues Wasser | was keiner auffängt, nährt Flammen |
+| Löschanlage | löscht in sechs Metern, auch brennende Lecks | drei Stöße, braucht keinen Strom |
+| Zuggerät | zeigt, wie stark du ziehst | |
+| Drohnenbucht | die Flickdrohne flickt Kabel im ganzen Schiff | je Bruch eine Drahtspule |
+
 ## Bedienen und verbinden (Taste B)
 
 | Pult | Steuert |

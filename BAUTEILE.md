@@ -4,9 +4,9 @@ Stand: 27.12.2026. Grundlage ist die Liste des Users zu Modulen aus Shortest Tri
 
 ## Neu modelliert (Codex)
 
-Alle 18 stehen als Entwurf in der Modulmesse (`ort=pruefschiff plan=messe`, gleich am Eingang). **Eine Wirkung im Spiel haben sie noch nicht**, die letzte Spalte ist ein Vorschlag. Einen Steckbrief und ein Katalogblatt bekommt ein Gerät erst, wenn es etwas bewirkt.
+Alle 18 stehen in der Modulmesse (`ort=pruefschiff plan=messe`, gleich am Eingang) und **wirken** (`world/bordgeraete.gd`, geprüft mit `tools/bordprobe.gd`, nicht von Hand gespielt). Was genau sie tun, steht in [REGELN.md](REGELN.md#bordgeräte-und-kabelschießer). Strom bekommen sie über den Kabelschießer. Lose liegen sie im Wrack und auf sieben Schiffen. Ein Katalogblatt fehlt ihnen noch.
 
-| Aus der Liste | Gerät | Modell | Mögliche Wirkung |
+| Aus der Liste | Gerät | Modell | Wirkung in Kürze |
 |---|---|---|---|
 | Batterien & Kondensatoren | Kondensatorbank | `nm_kondensator` | fängt kurze Lastspitzen ab, angeschnitten entlädt sie sich schlagartig |
 | Sicherungsblöcke | Sicherungsblock mit Patronen | `nm_sicherung`, `nm_sicherungspatrone` | brennt bei Überlast durch, neue Patrone einstecken |
@@ -14,7 +14,7 @@ Alle 18 stehen als Entwurf in der Modulmesse (`ort=pruefschiff plan=messe`, glei
 | Generatoren | Zerfallsbatterie | `nm_zerfallsbatterie` | wenig Strom ohne Treibstoff, strahlt (Strahlungsmesser) |
 | Wärmepumpen | Wärmepumpe | `nm_waermepumpe` | mehr Kühlung gegen Strom |
 | Radiatoren | Klappradiator | `nm_klappradiator`, `nm_radiatorlamelle` | kühlt nur ausgeklappt |
-| Gyroskope | Kreiselblock | `nm_kreisel`, `nm_kreiselrad` | hält das Schiff ruhig, der Rotor hat Schwung |
+| Gyroskope | Kreiselblock | `nm_kreisel`, `nm_kreiselrad` | Loses in der Nähe kommt zur Ruhe, der Rotor hat Schwung |
 | Radar | Suchradar | `nm_radar`, `nm_radarbalken` | zeigt treibende Teile in der Nähe |
 | Verbundpanzerung | Prallschild | `nm_prallschild` | fängt Trümmer ab, zwei Lagen mit Abstand |
 | Magnetgreifer | Magnetgreifer | `nm_magnetgreifer` | greift Stahlteile ohne Finger |
@@ -23,9 +23,9 @@ Alle 18 stehen als Entwurf in der Modulmesse (`ort=pruefschiff plan=messe`, glei
 | CO2-Scrubber | CO2-Filter mit Patronen | `nm_co2filter`, `nm_co2patrone` | Patrone verbraucht sich |
 | O2-Generatoren | Sauerstofferzeuger | `nm_sauerstofferzeuger` | macht aus Wasser und Strom Sauerstoff für den Flaschenfüller |
 | Feuerlöschung | Löschanlage | `nm_loeschanlage` | löscht Flammen im Raum, danach leer |
-| Trainingsraum | Zuggerät | `nm_zuggeraet` | erzählt vom Alltag der Leute |
+| Trainingsraum | Zuggerät | `nm_zuggeraet` | misst, wie stark du ziehst |
 | Drohnenbucht, Reparatur-Roboter | Drohnenbucht und Flickdrohne | `nm_drohnenbucht`, `nm_flickdrohne` | flickt eine Leitung, wenn sie eine Drahtspule hat |
-| Timer | Zeitschaltuhr | `nm_zeitschaltuhr` | Auslöser für den Automatikrechner |
+| Timer | Zeitschaltuhr | `nm_zeitschaltuhr` | schaltet im Takt durch, was dahinter hängt |
 
 **Ausnahme bei den Waffen:** Die Railgun hat der User am 27.12.2026 eigens bestellt. Sie steht spielbar auf der Abbaustation, siehe KONZEPT_MODULE.md.
 

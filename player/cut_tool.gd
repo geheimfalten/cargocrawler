@@ -8,8 +8,8 @@ extends RefCounted
 ## Die Form liegt im Bild, jeder ihrer Punkte ist ein Strahl entlang der Sicht. Zusammen ergeben sie den Schnittkoerper, und den
 ## bekommt der Cutter am Ende der Fahrt in einem Stueck.
 
-enum { FREE, SWORD, RECT, CIRCLE, LADUNG, MINE, BLASTER } ## ab LADUNG: player/sprengzeug.gd, ein Versuch
-const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis", "Ladung", "Mine", "Blaster"]
+enum { FREE, SWORD, RECT, CIRCLE, LADUNG, MINE, BLASTER, KABEL } ## ab LADUNG: player/sprengzeug.gd, ein Versuch
+const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis", "Ladung", "Mine", "Blaster", "Kabel"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.07           ## m pro Tick: Schwerthieb, langsam genug, dass man den Strahl fahren sieht
 const LANG := 1.6             ## laenger wird keine Form, im Stand wie im Laufen
@@ -31,6 +31,7 @@ var done := 0.0               ## Fortschritt 0..1
 
 var zuletzt := FREE           ## womit zuletzt geschnitten wurde, fuer world/pruefstand.gd
 var spreng: Node3D            ## Ladungen, Minen und Blaster
+var schiesser: Node3D         ## Kabelschiesser
 var _kamera := Vector3.ZERO
 var _has := false             ## Zeichenebene steht
 var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
@@ -76,6 +77,8 @@ func cancel() -> void:
 
 ## Name fuer die Leiste unten, bei Sprengzeug mit dem Vorrat
 func schild(k: int) -> String:
+	if k == KABEL:
+		return "Kabel %d m" % roundi(load("res://player/kabelschiesser.gd").vorrat())
 	return NAMES[k] if k < LADUNG else "%s %d" % [NAMES[k], load("res://player/sprengzeug.gd").vorrat(k)]
 
 
@@ -92,8 +95,14 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 		spreng = load("res://player/sprengzeug.gd").new()
 		spreng.tool = self
 		cutter.level.add_child(spreng)
+		schiesser = load("res://player/kabelschiesser.gd").new()
+		schiesser.tool = self
+		cutter.level.add_child(schiesser)
 	if running:
 		_run()
+		return
+	if mode == KABEL:
+		schiesser.step(dt, down, o, -view.z)
 		return
 	if mode >= LADUNG:
 		spreng.step(dt, down, o, -view.z)

@@ -47,7 +47,7 @@ func _ready() -> void:
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
 	level = Feld.new()
 	ort = "wrack" if Feld.ort == 0 else "orbit" # am Ringplaneten ist man im Wrack oder daneben: Beute, Papiere und Bilder wie dort
-	level.nach_wrack = _beute_laden
+	level.nach_wrack = _ort_laden
 	add_child(level)
 	var himmel := preload("res://orbit/himmel.gd").new()
 	himmel.feld = level
@@ -316,6 +316,7 @@ func _uebersetzen(ziel: int) -> void:
 		_reise_eigen = p.schiff == level.eigen
 		_verlassen()
 		if ort == "wrack":
+			_anbau_merken()
 			_beute_merken()
 		_stand.orbit.ort = ziel
 		_stand.geld = hud.credits
@@ -332,6 +333,7 @@ static var _bei := false
 func _bleiben() -> void:
 	_verlassen()
 	if ort == "wrack":
+		_anbau_merken()
 		_beute_merken()
 	_stand.geld = hud.credits
 	_davor = "orbit"

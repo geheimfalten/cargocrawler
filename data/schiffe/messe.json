@@ -4389,8 +4389,8 @@
     "titel": "Kondensatorbank",
     "kg": 160,
     "wert": 320,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4415,8 +4415,8 @@
     "titel": "Sicherungsblock",
     "kg": 26,
     "wert": 85,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4441,8 +4441,8 @@
     "titel": "Umschalter",
     "kg": 18,
     "wert": 70,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4467,8 +4467,8 @@
     "titel": "Zerfallsbatterie",
     "kg": 95,
     "wert": 720,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4493,8 +4493,8 @@
     "titel": "Wärmepumpe",
     "kg": 110,
     "wert": 290,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4519,8 +4519,8 @@
     "titel": "Kreiselblock",
     "kg": 60,
     "wert": 260,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4545,8 +4545,8 @@
     "titel": "Teiledrucker",
     "kg": 180,
     "wert": 640,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4571,8 +4571,8 @@
     "titel": "Erzsortierer",
     "kg": 150,
     "wert": 310,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4597,8 +4597,8 @@
     "titel": "CO2-Filter",
     "kg": 48,
     "wert": 150,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4623,8 +4623,8 @@
     "titel": "Sauerstofferzeuger",
     "kg": 105,
     "wert": 380,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4649,8 +4649,8 @@
     "titel": "Löschanlage",
     "kg": 32,
     "wert": 120,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4675,8 +4675,8 @@
     "titel": "Zuggerät",
     "kg": 58,
     "wert": 95,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4701,8 +4701,8 @@
     "titel": "Klappradiator",
     "kg": 85,
     "wert": 210,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4727,8 +4727,8 @@
     "titel": "Radarsockel",
     "kg": 44,
     "wert": 190,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4753,8 +4753,8 @@
     "titel": "Prallschild",
     "kg": 130,
     "wert": 90,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4779,8 +4779,8 @@
     "titel": "Magnetgreifer",
     "kg": 140,
     "wert": 240,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4805,8 +4805,8 @@
     "titel": "Drohnenbucht",
     "kg": 62,
     "wert": 280,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4831,8 +4831,8 @@
     "titel": "Flickdrohne",
     "kg": 11,
     "wert": 340,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4857,8 +4857,8 @@
     "titel": "Radiatorlamelle",
     "kg": 9,
     "wert": 25,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4883,8 +4883,8 @@
     "titel": "Radarbalken",
     "kg": 21,
     "wert": 110,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4909,8 +4909,8 @@
     "titel": "Kreiselrad",
     "kg": 75,
     "wert": 130,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4935,8 +4935,8 @@
     "titel": "Sortierklappe",
     "kg": 6,
     "wert": 12,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4961,8 +4961,8 @@
     "titel": "Zeitschaltuhr",
     "kg": 4,
     "wert": 45,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -4987,8 +4987,8 @@
     "titel": "Druckkopf",
     "kg": 3,
     "wert": 95,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -5013,8 +5013,8 @@
     "titel": "Sicherungspatrone",
     "kg": 0.6,
     "wert": 8,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {
@@ -5039,8 +5039,8 @@
     "titel": "CO2-Patrone",
     "kg": 3,
     "wert": 22,
-    "linie": "Entwurf",
-    "info": "Entwurf: bewirkt noch nichts."
+    "linie": "Bordgerät",
+    "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."
    }
   },
   {

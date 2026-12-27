@@ -286,6 +286,8 @@ func _quellen(messer: Loot) -> void:
 			kraft = 36.0
 		elif l.id == "batteriekern":
 			kraft = 2.4
+		elif l.id == "nm_zerfallsbatterie":
+			kraft = 70.0
 
 		if kraft > 0.0:
 			quellen.push_back({"node": l, "kraft": kraft * l.share})

@@ -5,7 +5,7 @@ from schiffbau import *
 REIHEN = ["pumpe", "ventil", "druckregler", "verteiler", "schwerkraftplatte", "akkubank", "flutlicht", "funkgeraet", "steuercomputer", "wasseraufbereiter", "luftaufbereiter", "pflanzregal", "steuerduese", "reaktor", "triebwerk", "tank"]
 LINIEN = ["", "eigenbau", "haushalt", "industrie", "baureihe1", "baureihe9"]   # Spalten von Backbord nach Steuerbord
 SPALTE, GANG = 3.1, 1.9
-# Modelle aus BAUTEILE.md, die noch nichts bewirken: Modell, Titel, kg, Wert. Wird eins ein echtes Modul, wandert es in tools/steckbriefe.py
+# Modelle aus BAUTEILE.md: Modell, Titel, kg, Wert. Was sie tun, steht in world/bordgeraete.gd
 ENTWUERFE = [
     ("nm_kondensator", "Kondensatorbank", 160, 320), ("nm_sicherung", "Sicherungsblock", 26, 85), ("nm_umschalter", "Umschalter", 18, 70), ("nm_zerfallsbatterie", "Zerfallsbatterie", 95, 720), ("nm_waermepumpe", "Wärmepumpe", 110, 290), ("nm_kreisel", "Kreiselblock", 60, 260),
     ("nm_teiledrucker", "Teiledrucker", 180, 640), ("nm_sortierer", "Erzsortierer", 150, 310), ("nm_co2filter", "CO2-Filter", 48, 150), ("nm_sauerstofferzeuger", "Sauerstofferzeuger", 105, 380), ("nm_loeschanlage", "Löschanlage", 32, 120), ("nm_zuggeraet", "Zuggerät", 58, 95),
@@ -28,10 +28,10 @@ rumpfteil("rumpf", breite=24, hoehe=11, laenge=S0 + lang + 3.4)
 
 # Ausstellung: vorn am Eingang die kleinen Geraete, hinten Triebwerke und Tanks
 s = S0 + lang - 2.6
-for r, t in zip(eigene, tief_e):   # ganz vorn die Entwuerfe
+for r, t in zip(eigene, tief_e):   # ganz vorn die Bordgeraete
     s -= t
     for i, (modell, titel, kg, wert) in enumerate(r):
-        ausstellen("pumpe", "halle", (i - 2.5) * SPALTE, s + (t - GANG) / 2, entwurf={"modell": modell, "titel": titel, "kg": kg, "wert": wert, "linie": "Entwurf", "info": "Entwurf: bewirkt noch nichts."})
+        ausstellen("pumpe", "halle", (i - 2.5) * SPALTE, s + (t - GANG) / 2, entwurf={"modell": modell, "titel": titel, "kg": kg, "wert": wert, "linie": "Bordgerät", "info": "Kabelschießer (8): Strom anschließen, dann arbeitet es."})
 for a, t in zip(REIHEN, tief):
     s -= t
     for i, l in enumerate(LINIEN):

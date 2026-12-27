@@ -379,7 +379,7 @@ func _ausstellen(q: Dictionary) -> void:
 	k.push(Vector3(0, 0.2 - float(q.sockel) * 0.5, vorn), Vector3(35, 0, 0))
 	k.mat(Color("d8d2bd"), 0.0, 0.7).box(Vector3(0.96, 0.32, 0.03), 0.006)
 	k.push(Vector3(0, 0, -0.0165), Vector3(0, 180, 0)).mat(Color("1d2225"), 0.0, 0.8)
-	var titel: String = String(a.get("linie", "Standard")).to_upper()
+	var titel: String = String(a.get("linie", "Standard")).to_upper().replace("Ä", "AE")
 	k.push(Vector3(0, 0.075, 0)).label(titel, 0.075).pop()
 	k.push(Vector3(0, -0.02, 0)).label(String(a.titel if q.has("entwurf") else arten[q.art].titel).to_upper().replace("Ü", "UE").replace("Ä", "AE").replace("Ö", "OE"), 0.045).pop()
 	k.push(Vector3(0, -0.1, 0)).label("%d KG  %d CR" % [roundi(a.kg), roundi(a.wert)], 0.045).pop()

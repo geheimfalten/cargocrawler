@@ -84,7 +84,7 @@ func merken(alt: Dictionary, da: Dictionary, ohne: Array) -> Dictionary:
 		if _da(q.node):
 			st.halter[_halter.get((q.node as Node).get_instance_id(), "")] = true
 	for l: Loot in Loot.all: # Beutel und Papiere (pa_) legen rucksack.gd und katalog.gd selbst hin
-		if l.is_queued_for_deletion() or ohne.has(l):
+		if l.is_queued_for_deletion() or ohne.has(l) or l.has_meta("verbaut"):
 			continue
 		if da.has(l.get_meta("beute", "")):
 			if not _heil(l):
@@ -129,6 +129,8 @@ func _feste_merken(st: Dictionary) -> void:
 	var schlauch := {}
 	for i in level.netz.straenge.size():
 		var s := level.netz.straenge[i]
+		if s.has_meta("geschossen"): # merkt sich world/bordgeraete.gd
+			continue
 		for k in s.teile.size():
 			if _da(s.teile[k]) and not _rohre.has(s.teile[k].get_instance_id()):
 				schlauch[s.teile[k].get_instance_id()] = true

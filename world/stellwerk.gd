@@ -54,6 +54,7 @@ var zeit := true                      ## false: Waerme, Vorrat und Lastgrenzen r
 var offen := false                    ## das Einstellpult ist aufgeschlagen
 var pultbild: CanvasLayer
 var kaltstart := {}                   ## Name -> true: dieser Reaktor startet auch ohne Kuehlwasser und haelt dann, bis er zu heiss ist
+var kuehlhilfe := {}                  ## Reaktor -> zusaetzliche Kuehlstufen (world/bordgeraete.gd)
 var _key := ""
 var _uhr := 0
 var _wackel := {}                     ## [Strang, Stueck] als Text -> Sekunden unter zu hohem Druck
@@ -234,6 +235,8 @@ func zustand(g: Netz.Geraet) -> Array:
 			var p := triebwerksdruck(s) if g.braucht.has("sprit") else float(druck.get(_ausgang(g), 0.0))
 			var gut := s.artname != "triebwerk" or p >= DRUCK_MIN and p <= DRUCK_MAX
 			out.push_back([("Druck %.0f bar" % p) + ("" if gut else (", zu niedrig" if p < DRUCK_MIN else ", zu hoch")), gut])
+	if g.has_meta("zeilen"):
+		out.append_array((g.get_meta("zeilen") as Callable).call())
 	if s.art.has("vorrat"):
 		out.push_back(["Vorrat %d %%" % roundi(s.stand * 100.0), s.stand > 0.15])
 	return out
@@ -268,6 +271,19 @@ func rechnen() -> void:
 	_undicht()
 	for s: Stellung in stellungen.values():
 		gestellt.emit(s.g)
+
+
+## Nach dem Aufbau kam ein Geraet oder Kabel dazu oder weg.
+func neu_verdrahtet() -> void:
+	_nb_zahl = -1
+	_besitzer.clear()
+	_alt = "" # die Liste der Geraete ist nicht mehr dieselbe
+	neu_rechnen()
+
+
+func neu_rechnen() -> void:
+	_key = ""
+	rechnen()
 
 
 ## Alles, wovon das Ergebnis abhaengt. Aendert sich nichts, wird nicht gerechnet.
@@ -424,6 +440,8 @@ func last(s: Stellung) -> float:
 func leistung(s: Stellung) -> float:
 	if not s.g.laeuft:
 		return 0.0
+	if s.art.has("liefert"):
+		return float(s.art.liefert)
 	if s.artname == "reaktor":
 		return float(s.kenn("kw", KW_REAKTOR)[int(s.werte.Leistung)]) - KW_KUEHLUNG[int(s.werte["Kühlung"])]
 	if s.artname == "akkubank" and int(s.werte.Betrieb) > 0:
@@ -455,6 +473,13 @@ func versorgung(g: Netz.Geraet) -> Array:
 			nimmt += l
 			if l > 0.0:
 				wer.push_back(s)
+	for s: Stellung in stellungen.values(): # Kondensatorbaenke springen nur ein, wenn es nicht reicht
+		if s.artname == "kondensator" and da.has(s.g.braucht.get("strom", "")):
+			if nimmt > gibt and gibt > 0.0 and s.g.laeuft and s.stand > 0.0 and not s.g.has_meta("leer"):
+				gibt += 60.0
+				s.g.set_meta("hilft", true)
+			elif s.g.has_meta("hilft"):
+				s.g.remove_meta("hilft")
 	return [gibt, nimmt, wer]
 
 
@@ -546,7 +571,7 @@ func _melden() -> void:
 			continue
 		if g.folgt.is_valid():
 			g.folgt.call(g.laeuft)
-		if not erst and g.pult == "" and g.licht.is_empty() and not _ruckelt(g) and not g.name.begins_with("tank") and not g.name.begins_with("triebwerk") and g.grund != "zu wenig Strom":
+		if not erst and g.pult == "" and g.licht.is_empty() and not _ruckelt(g) and not g.has_meta("still") and not g.name.begins_with("tank") and not g.name.begins_with("triebwerk") and g.grund != "zu wenig Strom":
 			gemeldet.emit("%s läuft" % g.titel if g.laeuft else "%s aus: %s" % [g.titel, g.grund])
 
 
@@ -609,7 +634,7 @@ func _waermen(s: Stellung, dt: float) -> void:
 			var kuehl := int(s.werte["Kühlung"]) # ohne Wasseranschluss kuehlt er an der Luft
 			if s.g.braucht.has("wasser"):
 				kuehl = mini(kuehl, stufe_wasser(s.g))
-			var zuviel := int(s.werte.Leistung) - kuehl
+			var zuviel := float(int(s.werte.Leistung) - kuehl) - float(kuehlhilfe.get(s.g.name, 0.0))
 			s.rate = zuviel / 80.0 * float(s.kenn("waerme", 1.0)) if zuviel > 0 else kalt
 		else:
 			var q := schub(s.g)
