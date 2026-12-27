@@ -1,0 +1,17 @@
+AUFTRAG 3 models/ut_rohrrig.gd: Rohrverstärkte Nachrüst-Gerüste (Retrofit-Scaffolding) für KLEINE ARBEITSBOOTE. Gleiche Regeln und gleicher Look wie bei deinen früheren Werftteilen (Containerorange, Braun, Rost, abgeblätterter Lack, viele einzelne dünne Teile, nichts schwebt). Der Charakter: nachträglich angeschweißt und angeschraubt, aus Rohr (Ø 60 bis 120 mm, Wand 5 mm, wirklich hohl mit offenen Enden oder Kappen), Knotenblechen, Flanschen, Rohrschellen, Spannschlössern und Seilen; Schweißnähte als eigene Raupen, einzelne Rohre verbogen oder geflickt, Warnstreifen an Anstoßkanten. Ursprung Mitte Standfläche, Rücken (Montagefläche) bei +Z, wo nichts anderes steht. Jede Datei steht für sich. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_rohrrig.gd". Dieselbe Struktur wie ut_fracht.gd (ids() und build(id)).
+- ut_rohrstrebe_lang (4.0 x 0.4 x 0.4): lange Rohrstrebe, zwei Rohre parallel mit Querstegen alle 0.5 m (Leiterform), Endflansche mit Schrauben, zwei Rohrschellen mit Rost.
+- ut_rohrstrebe_kreuz (2.0 x 2.0 x 0.3): Rahmen aus vier Rohren mit diagonalem X aus zwei Rohren, vier Knotenbleche in den Ecken, ein Rohr nachträglich mit Manschette geflickt.
+- ut_rohrbogen_knoten (1.6 x 1.6 x 0.3): Viertelbogen aus Rohr (gebogen aus Segmenten) mit großem Knotenblech und zwei Zusatzstreben.
+- ut_knotenplatte (0.6 x 0.6 x 0.1): Knotenblech mit Schraubenkreis und drei angeschweißten Rohrstummeln, Schweißraupen.
+- ut_rohrring_rumpf (3.0 x 3.0 x 0.4): Verstärkungsring um einen Rumpfquerschnitt, Achse entlang Z: Ring aus Rohrsegmenten mit Laschen, acht Speichen zur Mitte nur als kurze Stummel (Mitte frei, Ø 2.4 durchgängig).
+- ut_rohrkaefig_dach (3.0 x 0.6 x 2.6): Dachkäfig aus Rohr über einer Kabine: vier Pfosten, Rahmen, drei Querrohre, Seilöse in der Mitte, ein Gitterfeld aus Einzelstäben.
+- ut_rohrmast_ausleger (0.8 x 3.2 x 0.8): Mast als Dreiecksfachwerk aus drei Rohren mit Zickzackstreben, oben Umlenkrolle mit Seil und Haken, zwei Abspannseile mit Spannschlössern, Fuß mit Knotenplatte.
+- ut_rohrsattel_container (6.0 x 0.8 x 2.8): Rohrwiege für einen 20-Fuß-Container: Längsrohre, Sattelstützen aus Rohrbögen, vier Zurrbügel aus Rohr mit Spannern, Anfahrkeile.
+- ut_rohrsattel_halb (3.0 x 0.8 x 2.8): dasselbe für Halbcontainer, nur mit zwei Bügeln.
+- ut_abspannseile_satz (2.0 x 1.5 x 0.2): vier diagonal gespannte Seile (dünne Zylinderstücke in gerader Linie), je mit Spannschloss und Ösen an Knotenblechen, ein Seil durchhängend aus Segmenten.
+- ut_rohrleiter_aussen (0.5 x 2.4 x 0.2): Außenleiter aus Rohr mit Sprossen, Rückenbügel oben, Haltewinkel, eine Sprosse ersetzt.
+- ut_rohrkonsole_werkzeug (1.2 x 0.8 x 0.5): Rohrträger mit drei Werkzeughaltern (Schlüssel, Zange, Hammer als Einzelteile), Ölkanne, Schlauchhalter.
+- ut_rohrpoller_gruppe (1.2 x 0.5 x 0.8): drei kräftige Rohrpoller auf einer Grundplatte mit Tauresten und Rostfahnen.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130

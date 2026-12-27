@@ -1,5 +1,5 @@
 """Macht aus den Durchgaengen von tools/zeichnung.gd die beschrifteten Risszeichnungen.
-python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
+python tools/zeichnung.py blatt1|blatt2|blatt3|blatt4|blatt5|blatt6 [ziel.png]   (mit "roh" als Ziel nur die Ansichten ohne Blatt)"""
 import json
 import sys
 
@@ -505,10 +505,54 @@ def kleinboote(ziel):
     b.sichern(ziel)
 
 
+ROHR = [
+    ("rohrlader", (60, 230), "Rohrlader", "17 m. Ein ganzer Container im Rohrsattel zwischen Seitengerüsten, vorn die Kabine unterm Dachkäfig.", (130, 1580)),
+    ("kaefer", (2600, 260), "Rohrkäfer", "11 m. Schmaler Rumpf, von Ringen umspannt, obenauf ein Halbcontainer, der Mast auf dem Dachkäfig.", (2680, 1580)),
+    ("mastkahn", (60, 1960), "Mastkahn", "13 m. Offenes Deck mit Mast, Seilen und Winde, ein Halbcontainer im Rohrsattel.", (130, 3140)),
+]
+ROHRTEILE = [("ut_rohrring_rumpf", "Rohrring", "verstärkt den Rumpf"), ("ut_rohrsattel_container", "Rohrsattel", "trägt einen Container"), ("ut_rohrsattel_halb", "Halber Rohrsattel", "trägt einen Halbcontainer"),
+             ("ut_rohrmast_ausleger", "Rohrmast", "Fachwerk mit Seilrolle"), ("ut_rohrkaefig_dach", "Dachkäfig", "schützt die Kabine"), ("ut_rohrstrebe_lang", "Rohrstrebe", "steift den Aufbau"),
+             ("ut_abspannseile_satz", "Abspannseile", "halten den Mast"), ("ut_rohrleiter_aussen", "Rohrleiter", "Einstieg von außen"), ("ut_zurrgurt_quer", "Spanngurt", "hält den Container fest"),
+             ("ut_anbau_winde", "Winde", "zieht Lasten an Bord"), ("ut_lampe_strahler", "Strahler", "leuchtet die Arbeitsstelle aus"), ("ut_rohrkonsole_werkzeug", "Werkzeugkonsole", "Schlüssel, Zange, Hammer")]
+
+
+def rohrboote(ziel):
+    b = Blatt([(n, o) for n, o, *_ in ROHR])
+    b.kopf("Rohrrig-Boote", "Entwurf. Nachträglich verstärkt: Rohrringe, Sättel und Masten sind angeschweißt, die Bleche darunter sind alt.")
+    for name, ort, titel, zeile, (tx, ty) in ROHR:
+        plan = json.load(open(f"data/schiffe/kb_{name}.json", encoding="utf8"))
+        p = META["bilder"][name]["punkte"]
+        da = []
+        for k, (id, gname, _) in enumerate(ROHRTEILE, 1):
+            if id in p:
+                da.append(f"{k} {gname}")
+                x, y = punkt(name, id, ort)
+                dx, dy = PLATZ.get((name, k), (0, 78))
+                b.marke(x + dx, y + dy, k, 26, von=(x, y))
+        for k, q in enumerate(plan["raeume"]):
+            b.marke(*punkt(name, q[0], ort), "ABCDEFGH"[k], 25, dunkel=True)
+        b.text(tx, ty, titel, 76, "SemiBold")
+        b.text(tx, ty + 86, zeile, 45, leise=True)
+        b.text(tx, ty + 144, "   ".join("ABCDEFGH"[k] + " " + q[1] for k, q in enumerate(plan["raeume"])), 40)
+        zeilen, z = [], ""
+        for t in da:
+            if len(z) + len(t) > 80:
+                zeilen.append(z)
+                z = ""
+            z += ("   " if z else "") + t
+        for i, z in enumerate(zeilen + [z]):
+            b.text(tx, ty + 198 + i * 50, z, 40, leise=True)
+    b.massstab(2700, 2400, 130, "10 m, Rohrkäfer")
+    b.massstab(2700, 2560, 118, "10 m, Mastkahn")
+    b.massstab(2700, 2720, 100, "10 m, Rohrlader")
+    b.farben(4230, 3000)
+    b.sichern(ziel)
+
+
 PLATZ = {("hauer", 14): (60, 70), ("hauer", 3): (-14, 84), ("hauer", 2): (-40, 84), ("hauer", 16): (70, -70), ("hauer", 10): (70, -50), ("hauer", 7): (80, -50), ("schuett", 9): (70, -60), ("werfter", 9): (70, -60), ("werfter", 7): (80, -50), ("werfter", 13): (62, 50), ("werfter", 12): (-50, 84), ("werfter", 3): (56, -60),
          ("spaeher", 9): (70, -60), ("spaeher", 4): (-62, 40), ("sprenger", 9): (70, -60), ("sprenger", 18): (84, 40)}
 OHNE = {("schuett", "maschine")}
 
 if __name__ == "__main__" and sys.argv[2:] != ["roh"]:
-    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
-    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote}[BLATT](aus)
+    aus = {"blatt1": "docs/bilder/bruchzeichnung.png", "blatt2": "docs/bilder/schiffe_riss.png", "blatt3": "docs/bilder/grubenschiff_riss.png", "blatt4": "docs/bilder/bergbauflotte_riss.png", "blatt5": "docs/bilder/kleinboote_riss.png", "blatt6": "docs/bilder/rohrboote_riss.png"}[BLATT] if len(sys.argv) < 3 else sys.argv[2]
+    {"blatt1": sheet, "blatt2": flotte, "blatt3": grube, "blatt4": bergflotte, "blatt5": kleinboote, "blatt6": rohrboote}[BLATT](aus)

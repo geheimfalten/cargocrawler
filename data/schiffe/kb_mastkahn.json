@@ -1,0 +1,823 @@
+{
+ "titel": "Mastkahn",
+ "mitte": 6.3,
+ "steg": 0.28,
+ "feldmass": 2.8,
+ "ebene": 1.1,
+ "form": [
+  [
+   0,
+   1.6,
+   1.3,
+   0.6,
+   0
+  ],
+  [
+   1.4,
+   2.1,
+   1.6,
+   0.7,
+   0
+  ],
+  [
+   9.6,
+   2.1,
+   1.6,
+   0.7,
+   0
+  ],
+  [
+   11.4,
+   1.7,
+   1.3,
+   0.6,
+   -0.1
+  ],
+  [
+   12.6,
+   1.2,
+   0.9,
+   0.4,
+   -0.2
+  ]
+ ],
+ "spanten": [
+  0.35,
+  1.4,
+  4.0,
+  6.6,
+  9.2
+ ],
+ "felder": [
+  0,
+  1.4,
+  4.0,
+  6.6,
+  9.2,
+  11.4,
+  12.6
+ ],
+ "deck": [],
+ "raeume": [
+  [
+   "technik",
+   "Maschinenschacht",
+   -1.6,
+   -1.05,
+   0.9,
+   1.6,
+   1.0,
+   3.4,
+   "reaktor"
+  ],
+  [
+   "kabine",
+   "Kabine",
+   -1.5,
+   -1.05,
+   8.6,
+   1.5,
+   1.0,
+   11.0,
+   "kabine"
+  ]
+ ],
+ "tueren": [
+  [
+   -0.5,
+   -1.0,
+   8.2,
+   0.5,
+   0.1,
+   8.6
+  ]
+ ],
+ "luken": [],
+ "oeffnungen": [
+  [
+   "bugfenster",
+   -1.3,
+   -0.1,
+   11.0,
+   1.3,
+   0.9,
+   11.3,
+   "bug"
+  ]
+ ],
+ "kaesten": [
+  [
+   -1.8,
+   -1.25,
+   0.7,
+   1.8,
+   1.2,
+   3.6
+  ],
+  [
+   -1.7,
+   -1.25,
+   8.4,
+   1.7,
+   1.2,
+   11.2
+  ]
+ ],
+ "leitungen": [
+  [
+   "strom",
+   "s_technik",
+   "s_kabine",
+   0.06,
+   [
+    [
+     -0.5,
+     1.3,
+     2.15
+    ],
+    [
+     -0.5,
+     1.3,
+     9.8
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_technik",
+   "d_kabine",
+   0.035,
+   [
+    [
+     -0.28,
+     1.3,
+     2.15
+    ],
+    [
+     -0.28,
+     1.3,
+     9.8
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_technik",
+   "w_kabine",
+   0.05,
+   [
+    [
+     -0.74,
+     1.3,
+     2.15
+    ],
+    [
+     -0.74,
+     1.3,
+     9.8
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw1",
+   0.06,
+   [
+    [
+     1.2,
+     -0.7,
+     1.3000000000000003
+    ],
+    [
+     1.2,
+     -0.7,
+     0.55
+    ],
+    [
+     -0.9,
+     0,
+     0.55
+    ],
+    [
+     -0.9,
+     0,
+     0.1
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw2",
+   0.06,
+   [
+    [
+     1.2,
+     -0.7,
+     1.3000000000000003
+    ],
+    [
+     1.2,
+     -0.7,
+     0.55
+    ],
+    [
+     0.9,
+     0,
+     0.55
+    ],
+    [
+     0.9,
+     0,
+     0.1
+    ]
+   ]
+  ]
+ ],
+ "aussen": [
+  [
+   "ut_anbau_winde",
+   -1.0,
+   1.55,
+   8.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_anbau_kabeltrommel",
+   2.15,
+   0.4,
+   3.0,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrleiter_aussen",
+   -2.15,
+   -1.2,
+   9.6,
+   0,
+   -90,
+   0
+  ],
+  [
+   "ut_rohrkonsole_werkzeug",
+   2.18,
+   0.1,
+   9.8,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_lampe_strahler",
+   0,
+   1.6,
+   11.2,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_lampe_rundum",
+   1.0,
+   1.6,
+   9.2,
+   0,
+   0,
+   0
+  ],
+  [
+   "ge_landekralle",
+   -1.8,
+   -1.6,
+   4.4,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ct_steuerduese",
+   -2.2,
+   0.4,
+   1.8,
+   0,
+   0,
+   90
+  ],
+  [
+   "ct_steuerduese",
+   -2.2,
+   0.4,
+   10.2,
+   0,
+   0,
+   90
+  ],
+  [
+   "ge_landekralle",
+   1.8,
+   -1.6,
+   4.4,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ct_steuerduese",
+   2.2,
+   0.4,
+   1.8,
+   0,
+   0,
+   -90
+  ],
+  [
+   "ct_steuerduese",
+   2.2,
+   0.4,
+   10.2,
+   0,
+   0,
+   -90
+  ]
+ ],
+ "technik": [
+  [
+   "ut_rohrsattel_halb",
+   0,
+   -0.96,
+   5.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_container_halb",
+   0,
+   -0.2,
+   5.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.2,
+   4.4,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.2,
+   6.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_rohrmast_ausleger",
+   1.45,
+   -0.96,
+   7.8,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_abspannseile_satz",
+   1.45,
+   -0.96,
+   7.8,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -1.9,
+   1.0,
+   5.9,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   -1.95,
+   -0.96,
+   5.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   1.9,
+   1.0,
+   5.9,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   1.95,
+   -0.96,
+   5.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrbogen_knoten",
+   -1.95,
+   0.95,
+   3.8,
+   0,
+   90,
+   0
+  ]
+ ],
+ "module": [
+  {
+   "name": "tank",
+   "id": "tank",
+   "titel": "Treibstofftank",
+   "kg": 38,
+   "wert": 260,
+   "p": [
+    1.2,
+    -0.7,
+    2.2
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "ecken": [
+    [
+     0.05,
+     0.52,
+     0.6
+    ],
+    [
+     0.05,
+     0.52,
+     -0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     -0.6
+    ]
+   ],
+   "halter": "halterung",
+   "info": "Speist die Triebwerke."
+  }
+ ],
+ "geraete": [
+  {
+   "n": "quelle",
+   "t": "Akkubank",
+   "ding": [
+    "f_akkubank",
+    "technik"
+   ],
+   "gibt": {
+    "strom": "s_technik"
+   },
+   "faecher": {
+    "id": "batteriekern",
+    "p": [
+     [
+      -0.8,
+      0.15,
+      -0.05
+     ],
+     [
+      0,
+      0.15,
+      -0.05
+     ],
+     [
+      0.8,
+      0.15,
+      -0.05
+     ]
+    ],
+    "voll": 2
+   }
+  },
+  {
+   "n": "v_technik",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "technik"
+   ],
+   "braucht": {
+    "strom": "s_technik"
+   },
+   "licht": [
+    "technik"
+   ]
+  },
+  {
+   "n": "v_kabine",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "kabine"
+   ],
+   "braucht": {
+    "strom": "s_kabine"
+   },
+   "licht": [
+    "kabine"
+   ]
+  },
+  {
+   "n": "tank",
+   "t": "Treibstofftank",
+   "gibt": {
+    "sprit": "t"
+   },
+   "ist": "tank"
+  },
+  {
+   "n": "rechner",
+   "t": "Bordrechner",
+   "gibt": {
+    "daten": "d_kabine"
+   },
+   "braucht": {
+    "strom": "s_kabine"
+   },
+   "mit": [
+    "v_kabine"
+   ]
+  },
+  {
+   "n": "triebwerk_1",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "vm_triebwerk",
+    -0.9,
+    0,
+    -1.05,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw1",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "triebwerk_2",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "vm_triebwerk",
+    0.9,
+    0,
+    -1.05,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw2",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "p_kanzel",
+   "t": "Steuerpult",
+   "ding": [
+    "s_steuerpult",
+    "kabine"
+   ],
+   "pult": "schalter",
+   "steuert": [
+    "triebwerk_1",
+    "triebwerk_2"
+   ],
+   "braucht": {
+    "strom": "s_kabine",
+    "daten": "d_kabine"
+   }
+  }
+ ],
+ "nachtrag": [],
+ "laengs": [],
+ "glas": [
+  [
+   0,
+   9.6
+  ],
+  [
+   1,
+   9.6
+  ],
+  [
+   2,
+   9.6
+  ],
+  [
+   1,
+   11.4
+  ]
+ ],
+ "streifen": [
+  [
+   0,
+   0
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   6,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   0,
+   8.2
+  ],
+  [
+   2,
+   8.2
+  ],
+  [
+   3,
+   8.2
+  ],
+  [
+   4,
+   8.2
+  ],
+  [
+   6,
+   8.2
+  ],
+  [
+   7,
+   8.2
+  ]
+ ],
+ "offen": [
+  [
+   3.6,
+   8.2,
+   [
+    0,
+    1,
+    2
+   ]
+  ]
+ ],
+ "bruch": [
+  0.9,
+  11.8,
+  2.0,
+  10.0
+ ],
+ "zw": [
+  [
+   0.35,
+   3.5
+  ],
+  [
+   8.3,
+   12.0
+  ]
+ ],
+ "marken": [
+  [
+   "ut_anbau_winde",
+   -1.0,
+   1.849,
+   8.0
+  ],
+  [
+   "ut_anbau_kabeltrommel",
+   2.15,
+   0.8,
+   3.0
+  ],
+  [
+   "ut_rohrleiter_aussen",
+   -2.15,
+   0.0,
+   9.6
+  ],
+  [
+   "ut_lampe_strahler",
+   0,
+   1.775,
+   11.2
+  ],
+  [
+   "ut_lampe_rundum",
+   1.0,
+   1.75,
+   9.2
+  ],
+  [
+   "ut_rohrsattel_halb",
+   0,
+   -0.561,
+   5.2
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.2,
+   4.4
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.2,
+   6.0
+  ],
+  [
+   "ut_rohrmast_ausleger",
+   1.45,
+   0.64,
+   7.8
+  ],
+  [
+   "ut_abspannseile_satz",
+   1.45,
+   -0.21,
+   7.8
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -1.9,
+   1.2,
+   5.9
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   1.9,
+   1.2,
+   5.9
+  ]
+ ],
+ "farben": [
+  "a9562b",
+  "b8652f",
+  "8f4a2a",
+  "8c5a38",
+  "c27b3a",
+  "7d4a30"
+ ],
+ "platten": [
+  [
+   -2.0,
+   -1.1,
+   3.7,
+   2.0,
+   -0.98,
+   8.2
+  ]
+ ],
+ "start": [
+  0,
+  0,
+  10.0
+ ],
+ "entwurf": true
+}

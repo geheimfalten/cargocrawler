@@ -125,6 +125,10 @@ Sechs Boote mit je einer Kabine (oder nur einem offenen Sitz), viel Werkzeug und
 
 Dafür 19 neue Teile von Codex (Aufträge `auftraege/klein/`): `models/ut_zurren.gd` (Spanngurt quer und lose, Kettenspanner, Containerwiege ganz und halb, Schlepphaken, Kettenzug, Anschlagpunkte, Riffelblech-Ladeboden) und `models/ut_kabinen.gd` (Einmannkabine geschlossen, als Blase und als offener Käfig, Dachluke, Werkzeugkiste, Werkzeugwagen, Werkzeugausleger, Ersatzteilrack, Gasflaschenrack, Kabelkanal). Alle laden, sind maßhaltig und gebacken; Härtetest 190 Schnitte, 3 mit falschem Deckel. Einen Tippfehler und einen schwebenden Griff habe ich selbst behoben.
 
+### Rohrrig-Boote
+
+Drei weitere Boote im Retrofit-Look mit nachträglich angeschweißtem Rohrgerüst: Rohrkäfer (11 m, Rohrringe, Halbcontainer im Sattel), Mastkahn (13 m, Mast, Seile, Winde) und Rohrlader (17 m, ganzer Container zwischen Seitengerüsten). Plan `tools/plan_rohrboote.py`, Blatt `docs/bilder/rohrboote_riss.png` (`blatt6`). Dafür 13 Teile von Codex in `models/ut_rohrrig.gd` (Strebe, Kreuz, Bogen, Knotenplatte, Rohrring, Dachkäfig, Mast, Sättel, Abspannseile, Leiter, Konsole, Poller), alle ohne Fehler geladen und gebacken. Der Rohrkäfer hat noch kein Bordnetz, sein Rumpf ist für die Akkubank zu schmal.
+
 ## Noch nicht geprüft
 
 - Wie die Teile aussehen, wenn sie an Bord stehen (Beleuchtung, Maßstab im Schiff).

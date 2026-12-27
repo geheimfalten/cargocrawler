@@ -1,0 +1,963 @@
+{
+ "titel": "Rohrlader",
+ "mitte": 8.5,
+ "steg": 0.3,
+ "feldmass": 3.0,
+ "ebene": 1.6,
+ "form": [
+  [
+   0,
+   2.0,
+   1.5,
+   0.8,
+   0
+  ],
+  [
+   1.6,
+   2.7,
+   1.8,
+   0.9,
+   0
+  ],
+  [
+   13.2,
+   2.7,
+   1.8,
+   0.9,
+   0
+  ],
+  [
+   15.2,
+   2.2,
+   1.5,
+   0.8,
+   -0.2
+  ],
+  [
+   16.4,
+   1.5,
+   1.0,
+   0.5,
+   -0.3
+  ]
+ ],
+ "spanten": [
+  0.4,
+  1.6,
+  4.6,
+  7.6,
+  10.6,
+  13.4
+ ],
+ "felder": [
+  0,
+  1.6,
+  4.6,
+  7.6,
+  10.6,
+  13.4,
+  15.2,
+  16.4
+ ],
+ "deck": [],
+ "raeume": [
+  [
+   "technik",
+   "Maschinenschacht",
+   -2.2,
+   -1.2,
+   1.0,
+   2.2,
+   1.15,
+   4.2,
+   "reaktor"
+  ],
+  [
+   "kabine",
+   "Kabine",
+   -2.0,
+   -1.2,
+   12.6,
+   2.0,
+   1.15,
+   15.0,
+   "kabine"
+  ]
+ ],
+ "tueren": [
+  [
+   -0.5,
+   -1.15,
+   12.2,
+   0.5,
+   0.2,
+   12.6
+  ]
+ ],
+ "luken": [],
+ "oeffnungen": [
+  [
+   "bugfenster",
+   -1.7,
+   -0.1,
+   15.0,
+   1.7,
+   1.0,
+   15.4,
+   "bug"
+  ]
+ ],
+ "kaesten": [
+  [
+   -2.4000000000000004,
+   -1.4,
+   0.8,
+   2.4000000000000004,
+   1.3499999999999999,
+   4.4
+  ],
+  [
+   -2.2,
+   -1.4,
+   12.4,
+   2.2,
+   1.3499999999999999,
+   15.2
+  ]
+ ],
+ "leitungen": [
+  [
+   "strom",
+   "s_technik",
+   "s_kabine",
+   0.06,
+   [
+    [
+     -0.5,
+     1.6,
+     2.6
+    ],
+    [
+     -0.5,
+     1.6,
+     13.8
+    ]
+   ]
+  ],
+  [
+   "daten",
+   "d_technik",
+   "d_kabine",
+   0.035,
+   [
+    [
+     -0.28,
+     1.6,
+     2.6
+    ],
+    [
+     -0.28,
+     1.6,
+     13.8
+    ]
+   ]
+  ],
+  [
+   "wasser",
+   "w_technik",
+   "w_kabine",
+   0.05,
+   [
+    [
+     -0.74,
+     1.6,
+     2.6
+    ],
+    [
+     -0.74,
+     1.6,
+     13.8
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw1",
+   0.06,
+   [
+    [
+     1.4,
+     -0.8,
+     1.5
+    ],
+    [
+     1.4,
+     -0.8,
+     0.55
+    ],
+    [
+     -1.4,
+     0,
+     0.55
+    ],
+    [
+     -1.4,
+     0,
+     0.1
+    ]
+   ]
+  ],
+  [
+   "sprit",
+   "t",
+   "tw2",
+   0.06,
+   [
+    [
+     1.4,
+     -0.8,
+     1.5
+    ],
+    [
+     1.4,
+     -0.8,
+     0.55
+    ],
+    [
+     1.4,
+     0,
+     0.55
+    ],
+    [
+     1.4,
+     0,
+     0.1
+    ]
+   ]
+  ]
+ ],
+ "aussen": [
+  [
+   "ut_rohrleiter_aussen",
+   2.8,
+   -1.2,
+   13.6,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrkonsole_werkzeug",
+   -2.8,
+   0.1,
+   13.6,
+   0,
+   -90,
+   0
+  ],
+  [
+   "ut_abspannseile_satz",
+   2.8,
+   -0.5,
+   8.4,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_lampe_strahler",
+   0,
+   2.3,
+   14.8,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_lampe_rundum",
+   1.0,
+   2.35,
+   13.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "nm_radar",
+   -1.2,
+   2.2,
+   3.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "nm_radarbalken",
+   -1.2,
+   2.9000000000000004,
+   3.0,
+   0,
+   30,
+   0
+  ],
+  [
+   "ge_landekralle",
+   -2.4,
+   -1.9,
+   6.0,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ge_landekralle",
+   -2.4,
+   -1.9,
+   11.0,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ct_steuerduese",
+   -3.0,
+   0.5,
+   2.4,
+   0,
+   0,
+   90
+  ],
+  [
+   "ct_steuerduese",
+   -3.0,
+   0.5,
+   14.0,
+   0,
+   0,
+   90
+  ],
+  [
+   "ge_landekralle",
+   2.4,
+   -1.9,
+   6.0,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ge_landekralle",
+   2.4,
+   -1.9,
+   11.0,
+   -70,
+   0,
+   0
+  ],
+  [
+   "ct_steuerduese",
+   3.0,
+   0.5,
+   2.4,
+   0,
+   0,
+   -90
+  ],
+  [
+   "ct_steuerduese",
+   3.0,
+   0.5,
+   14.0,
+   0,
+   0,
+   -90
+  ]
+ ],
+ "technik": [
+  [
+   "ut_rohrsattel_container",
+   0,
+   -1.16,
+   8.4,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_container_werkstatt",
+   0,
+   -0.4,
+   8.4,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.4,
+   6.0,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.4,
+   7.4,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.4,
+   9.4,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   -0.4,
+   10.8,
+   0,
+   0,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -2.1,
+   2.0,
+   6.3,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -2.1,
+   2.0,
+   10.5,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   -2.1,
+   -1.16,
+   5.6,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   -2.1,
+   -1.16,
+   8.4,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   -2.1,
+   -1.16,
+   11.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   2.1,
+   2.0,
+   6.3,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   2.1,
+   2.0,
+   10.5,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   2.1,
+   -1.16,
+   5.6,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   2.1,
+   -1.16,
+   8.4,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrstrebe_kreuz",
+   2.1,
+   -1.16,
+   11.2,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrbogen_knoten",
+   -2.1,
+   1.9,
+   4.9,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrbogen_knoten",
+   2.1,
+   1.9,
+   12.0,
+   0,
+   -90,
+   0
+  ],
+  [
+   "ut_rohrkaefig_dach",
+   0,
+   1.8,
+   13.8,
+   0,
+   90,
+   0
+  ],
+  [
+   "ut_rohrpoller_gruppe",
+   0,
+   -1.16,
+   5.2,
+   0,
+   0,
+   0
+  ]
+ ],
+ "module": [
+  {
+   "name": "tank",
+   "id": "tank",
+   "titel": "Treibstofftank",
+   "kg": 38,
+   "wert": 260,
+   "p": [
+    1.4,
+    -0.8,
+    2.4
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "ecken": [
+    [
+     0.05,
+     0.52,
+     0.6
+    ],
+    [
+     0.05,
+     0.52,
+     -0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     0.6
+    ],
+    [
+     0.05,
+     -0.52,
+     -0.6
+    ]
+   ],
+   "halter": "halterung",
+   "info": "Speist die Triebwerke."
+  }
+ ],
+ "geraete": [
+  {
+   "n": "quelle",
+   "t": "Akkubank",
+   "ding": [
+    "f_akkubank",
+    "technik"
+   ],
+   "gibt": {
+    "strom": "s_technik"
+   },
+   "faecher": {
+    "id": "batteriekern",
+    "p": [
+     [
+      -0.8,
+      0.15,
+      -0.05
+     ],
+     [
+      0,
+      0.15,
+      -0.05
+     ],
+     [
+      0.8,
+      0.15,
+      -0.05
+     ]
+    ],
+    "voll": 2
+   }
+  },
+  {
+   "n": "v_technik",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "technik"
+   ],
+   "braucht": {
+    "strom": "s_technik"
+   },
+   "licht": [
+    "technik"
+   ]
+  },
+  {
+   "n": "v_kabine",
+   "t": "Verteiler",
+   "ding": [
+    "f_verteiler",
+    "kabine"
+   ],
+   "braucht": {
+    "strom": "s_kabine"
+   },
+   "licht": [
+    "kabine"
+   ]
+  },
+  {
+   "n": "tank",
+   "t": "Treibstofftank",
+   "gibt": {
+    "sprit": "t"
+   },
+   "ist": "tank"
+  },
+  {
+   "n": "rechner",
+   "t": "Bordrechner",
+   "gibt": {
+    "daten": "d_kabine"
+   },
+   "braucht": {
+    "strom": "s_kabine"
+   },
+   "mit": [
+    "v_kabine"
+   ]
+  },
+  {
+   "n": "triebwerk_1",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "vm_triebwerk",
+    -1.4,
+    0,
+    -1.05,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw1",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "triebwerk_2",
+   "t": "Haupttriebwerk",
+   "teil": [
+    "vm_triebwerk",
+    1.4,
+    0,
+    -1.05,
+    0,
+    0,
+    0
+   ],
+   "braucht": {
+    "sprit": "tw2",
+    "daten": "d_technik"
+   },
+   "aus": true
+  },
+  {
+   "n": "p_kanzel",
+   "t": "Steuerpult",
+   "ding": [
+    "s_steuerpult",
+    "kabine"
+   ],
+   "pult": "schalter",
+   "steuert": [
+    "triebwerk_1",
+    "triebwerk_2"
+   ],
+   "braucht": {
+    "strom": "s_kabine",
+    "daten": "d_kabine"
+   }
+  }
+ ],
+ "nachtrag": [],
+ "laengs": [],
+ "glas": [
+  [
+   0,
+   13.2
+  ],
+  [
+   1,
+   13.2
+  ],
+  [
+   2,
+   13.2
+  ],
+  [
+   1,
+   15.2
+  ]
+ ],
+ "streifen": [
+  [
+   0,
+   0
+  ],
+  [
+   2,
+   0
+  ],
+  [
+   3,
+   0
+  ],
+  [
+   4,
+   0
+  ],
+  [
+   6,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   0,
+   12.2
+  ],
+  [
+   2,
+   12.2
+  ],
+  [
+   3,
+   12.2
+  ],
+  [
+   4,
+   12.2
+  ],
+  [
+   6,
+   12.2
+  ],
+  [
+   7,
+   12.2
+  ]
+ ],
+ "offen": [
+  [
+   4.6,
+   12.2,
+   [
+    0,
+    1,
+    2
+   ]
+  ]
+ ],
+ "bruch": [
+  1.2,
+  15.6,
+  2.4,
+  13.2
+ ],
+ "zw": [
+  [
+   0.4,
+   4.5
+  ],
+  [
+   12.3,
+   15.8
+  ]
+ ],
+ "marken": [
+  [
+   "ut_rohrleiter_aussen",
+   2.8,
+   0.0,
+   13.6
+  ],
+  [
+   "ut_abspannseile_satz",
+   2.8,
+   0.25,
+   8.4
+  ],
+  [
+   "ut_lampe_strahler",
+   0,
+   2.475,
+   14.8
+  ],
+  [
+   "ut_lampe_rundum",
+   1.0,
+   2.5,
+   13.0
+  ],
+  [
+   "ut_rohrsattel_container",
+   0,
+   -0.761,
+   8.4
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.0,
+   6.0
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.0,
+   7.4
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.0,
+   9.4
+  ],
+  [
+   "ut_zurrgurt_quer",
+   0,
+   1.0,
+   10.8
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -2.1,
+   2.2,
+   6.3
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   -2.1,
+   2.2,
+   10.5
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   2.1,
+   2.2,
+   6.3
+  ],
+  [
+   "ut_rohrstrebe_lang",
+   2.1,
+   2.2,
+   10.5
+  ],
+  [
+   "ut_rohrkaefig_dach",
+   0,
+   2.1,
+   13.8
+  ],
+  [
+   "nm_kondensator",
+   -0.3,
+   -0.5,
+   1.8
+  ],
+  [
+   "nm_radar",
+   -1.2,
+   2.55,
+   3.0
+  ],
+  [
+   "nm_radarbalken",
+   -1.2,
+   3.1,
+   3.0
+  ]
+ ],
+ "farben": [
+  "a9562b",
+  "b8652f",
+  "8f4a2a",
+  "8c5a38",
+  "c27b3a",
+  "7d4a30"
+ ],
+ "platten": [
+  [
+   -2.6,
+   -1.3,
+   4.7,
+   2.6,
+   -1.18,
+   12.2
+  ]
+ ],
+ "start": [
+  0,
+  0,
+  14.0
+ ],
+ "entwurf": true
+}
