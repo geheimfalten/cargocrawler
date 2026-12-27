@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.." || exit 1
 rm -rf web && mkdir -p web && touch web/.gdignore
 "$GODOT" --headless --path . --export-release Web web/index.html 2>&1 | grep -E "ERROR|WARNING: Export" | head
 "$GODOT" --headless --path . -s tools/web_pakete.gd -- web 2>&1 | grep Modelle
-rm -f web/.gdignore; touch web/.nojekyll
+touch web/.nojekyll # .gdignore bleibt, sonst importiert Godot die Bilder
 # GitHub Pages setzt keine Kopfzeilen fuer Threads, das uebernimmt der Service Worker. Beim ersten Besuch einmal neu laden
 python - <<'P'
 f = "web/index.html"
