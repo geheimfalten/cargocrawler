@@ -11,6 +11,7 @@ const Monde := preload("res://orbit/monde.gd")
 const Anlagen := preload("res://orbit/anlagen.gd")
 const Anselm := preload("res://orbit/anselm.gd")
 const Bergung := preload("res://orbit/bergung.gd")
+const Sprung := preload("res://orbit/sprung.gd")
 const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
 const ABFLUG := 5.5             ## s
@@ -35,6 +36,7 @@ var uhr: RefCounted
 var himmel: Node3D
 var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
 var bergung := Bergung.new()     ## Teile der grossen Wracks, die ein Schlepper kauft
+var sprung: Node = null        ## Sprungantrieb des eigenen Schiffs, siehe sprung.gd
 var _quellen := {}              ## Quelle -> Loot, alles was dieser Ort hergibt
 var reise := {}                 ## {t, ziel, dir, offen: [Bauliste], tempo}
 var _splitter: Array = []
@@ -156,6 +158,7 @@ func _ready() -> void:
 	takt.feld = self
 	add_child(takt)
 	_licht()
+	_sprungfunde()
 
 
 ## Das ganze Wrack mit Raeumen, Kabeln, Bordnetz und Unterschlupf, gebaut wie in main.tscn.
@@ -255,6 +258,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		var h: Vector3 = r.halb
 		r.modell("cockpit", Transform3D(Basis.IDENTITY, Vector3(0, 0, -h.z - 1.17)), [], false, "huellenfeld")
 		r.modell("tank", Transform3D(Basis.IDENTITY, Vector3(0, h.y + 0.47, -1.0)), [], false, "huellenfeld")
+		Sprung.einbauen(r)
 		for x: float in [-1.2, 1.2]:
 			r.modell("schubduese", Transform3D(Basis.IDENTITY, Vector3(x, 0, h.z + 0.62)), [], false, "huellenfeld")
 	elif art == "platte":
@@ -296,6 +300,10 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	_quelle = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size()]
 	if art == "eigen":
 		eigen = r
+		sprung = Sprung.new()
+		sprung.feld = self
+		add_child(sprung)
+		sprung.aufstellen(r)
 		if langsam: # beim Start legt orbit.gd die Ladung hinein
 			auslagern(r)
 	elif art.begins_with("bord:"):
@@ -356,6 +364,10 @@ func losfliegen(ziel: int) -> String:
 	var r: Node3D = player.schiff
 	if r and r.bord == "eigner" and r != eigen and r.drin(player.com):
 		return "Dein Schiff fliegt noch nicht. Bau erst alle fünf Teile ein und starte beide Triebwerke"
+	if r and r == eigen and r.drin(player.com):
+		return sprung.laden(ziel)
+	if ziel != 0 or flug: # nur wer ohne eigenes Schiff irgendwo gestrandet ist, kommt noch mit einem fremden nach Hause
+		return "Springen kann nur dein eigenes Schiff. " + ("Steig ein" if flug else "Bau es erst fertig")
 	if r == null or r.korb.size.x == 0.0 or not r.drin(player.com):
 		return "Steig erst in ein Schiff mit Bergekorb, etwa einen Kahn"
 	if anselm or System.ORTE[ziel].mitte == "anselm":
@@ -373,8 +385,34 @@ func losfliegen(ziel: int) -> String:
 	return ""
 
 
+## Sprung im eigenen Schiff, aufgerufen, wenn das Bild weiss ist. Der neue Ort entsteht, waehrend draussen der Tunnel vorbeizieht.
+func sprung_beginnen(ziel: int, r: Node3D) -> void:
+	uhr.eigen = r.bahn
+	r.bahn.ziel = null
+	reise = {"t": 0.0, "ziel": ziel, "dir": -r.global_basis.z, "liste": [], "schiff": r, "tempo": 10.0, "weg": false, "alt": ort, "baut": 0, "sprung": true, "schluss": 0.0}
+	himmel.wechseln(ziel)
+	_umziehen()
+
+
+func _springen(dt: float) -> void:
+	uhr.versatz = reise.dir * WEIT
+	if reise.liste.size() and reise.baut == 0 and Engine.get_physics_frames() % 12 == 0 and _vorrat_fertig():
+		_naechstes_bauen()
+	if reise.liste.size() or reise.baut > 0 or reise.t < 2.5:
+		return
+	reise.schluss += dt / 0.4 # erst weiss, dann rueckt alles an seinen Platz
+	if reise.schluss < 1.0:
+		return
+	uhr.versatz = Vector3.ZERO
+	if reise.schluss > 1.2: # noch als Bilder: beim Ruecken stoesst nichts
+		_ankommen()
+
+
 func _reisen(dt: float) -> void:
 	reise.t += dt
+	if reise.has("sprung"):
+		_springen(dt)
+		return
 	var t: float = reise.t
 	var dir: Vector3 = reise.dir
 	var alles := ABFLUG + FLUG + ANFLUG
@@ -386,34 +424,12 @@ func _reisen(dt: float) -> void:
 			if not l.freeze and l != player.held and not reise.schiff.drin(l.global_position) and l.global_position.distance_to(reise.schiff.global_position) > 4.0:
 				l.linear_velocity -= dir * a * dt
 	elif not reise.weg:
-		reise.weg = true
-		if is_instance_valid(eigen) and reise.schiff != eigen: # es fliegt von selbst hinterher, samt Ladung
-			einlagern(eigen)
-		abschied(reise.schiff)
-		if anlage:
-			anlage.abbauen()
-			anlage = null
-		_raeumen()
-		ort = reise.ziel
-		var o: Dictionary = System.ORTE[ort]
-		_mitte_setzen(o.get("weite", 0.0))
-		uhr.versatz = dir * WEIT
-		for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(ort, flug):
-			reise.liste.push_back(q)
-		if flug and reise.schiff != eigen:
-			eigen = null
-			reise.liste.push_back(["eigen", 0, luecke_im_ring(o, 0)])
+		_umziehen()
 	elif t < ABFLUG + FLUG or reise.liste.size() or reise.baut > 0:
 		uhr.versatz = dir * WEIT
 		reise.tempo = a * ABFLUG
 		if reise.liste.size() and reise.baut == 0 and Engine.get_physics_frames() % 15 == 0 and _vorrat_fertig(): # eins nach dem anderen, sonst ruckelt es
-			var q: Array = reise.liste.pop_front()
-			var w: float = q[2]
-			if q[1] == uhr.eigen.ring: # Platz fuer das eigene Schiff lassen
-				var d := wrapf(w - uhr.eigen.w, -PI, PI)
-				if absf(d) < 0.9:
-					w = uhr.eigen.w + 0.9 * (1.0 if d >= 0.0 else -1.0)
-			_nachbauen(q[0], q[1], w)
+			_naechstes_bauen()
 		if reise.liste.size() or reise.baut > 0:
 			reise.t = minf(t, ABFLUG + FLUG - 0.01)
 	elif t < alles:
@@ -421,14 +437,50 @@ func _reisen(dt: float) -> void:
 		uhr.versatz = dir * WEIT * (1.0 - u) * (1.0 - u)
 		reise.tempo = 2.0 * WEIT * (1.0 - u) / ANFLUG
 	else:
-		uhr.versatz = Vector3.ZERO
-		uhr.eigen = null
-		reise = {}
-		for r: Node3D in koerper:
-			if r.mond.size():
-				_quelle = "%d/anlage" % ort
-				_anlage_bauen(r, System.ORTE[ort].mitte)
-		angekommen.emit(ort)
+		_ankommen()
+
+
+## Der alte Ort verschwindet, die Bauliste des neuen entsteht.
+func _umziehen() -> void:
+	reise.weg = true
+	if is_instance_valid(eigen) and reise.schiff != eigen: # es fliegt von selbst hinterher, samt Ladung
+		einlagern(eigen)
+	abschied(reise.schiff)
+	if anlage:
+		anlage.abbauen()
+		anlage = null
+	_raeumen()
+	ort = reise.ziel
+	var o: Dictionary = System.ORTE[ort]
+	_mitte_setzen(o.get("weite", 0.0))
+	uhr.versatz = (reise.dir as Vector3) * WEIT
+	for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(ort, flug):
+		reise.liste.push_back(q)
+	if flug and reise.schiff != eigen:
+		eigen = null
+		reise.liste.push_back(["eigen", 0, luecke_im_ring(o, 0)])
+
+
+func _naechstes_bauen() -> void:
+	var q: Array = reise.liste.pop_front()
+	var w: float = q[2]
+	if q[1] == uhr.eigen.ring: # Platz fuer das eigene Schiff lassen
+		var d := wrapf(w - uhr.eigen.w, -PI, PI)
+		if absf(d) < 0.9:
+			w = uhr.eigen.w + 0.9 * (1.0 if d >= 0.0 else -1.0)
+	_nachbauen(q[0], q[1], w)
+
+
+func _ankommen() -> void:
+	uhr.versatz = Vector3.ZERO
+	uhr.eigen = null
+	reise = {}
+	for r: Node3D in koerper:
+		if r.mond.size():
+			_quelle = "%d/anlage" % ort
+			_anlage_bauen(r, System.ORTE[ort].mitte)
+	_sprungfunde()
+	angekommen.emit(ort)
 
 
 func _nachbauen(art: String, ring: int, w: float) -> void:
@@ -569,6 +621,28 @@ func _kram(r: Node3D, plan: Dictionary) -> void:
 		var q: Array = Monde.KRAM[(k * 7 + rng.randi() % 3) % Monde.KRAM.size()]
 		if has_mesh(q[0]):
 			_dazu(r, Loot.make(q[0], q[1], q[2], q[3], q[4]), plan.kram[k])
+
+
+## Je Ort zwei Datenkarten und zwei Kristalle, verteilt auf die Wracks. Als Letztes, damit alles andere bleibt, wo es war.
+func _sprungfunde() -> void:
+	var orte: Array = koerper.filter(func(x: Node3D) -> bool: return x.offen)
+	if orte.is_empty():
+		orte = koerper.filter(func(x: Node3D) -> bool: return x.innen != Vector3.ZERO and x != eigen)
+	if orte.is_empty():
+		return
+	var dinge: Array = Sprung.karten_bei(ort).map(func(k: int) -> Loot: return Sprung.karte(k))
+	dinge.append_array([Sprung.kristall(0.35), Sprung.kristall(0.6)])
+	for k in dinge.size():
+		var r: Node3D = orte[k % orte.size()]
+		_quelle = "%d/sprung%d" % [ort, k]
+		var q: Array = r.bahn.kloetze[k % r.bahn.kloetze.size()]
+		var h: Vector3 = (q[1] as Vector3) * 0.4
+		var l: Loot = dinge[k]
+		_dazu(r, l, _freier_platz(r, q[0] + h * Vector3(0.5, -0.3, 0.4), q[0], h))
+		if is_instance_valid(l) and not r.nah: # im fernen Wrack liegt es eingefroren
+			r.ladung.push_back([l, r.global_transform.affine_inverse() * l.global_transform])
+			l.freeze = true
+			l.visible = false
 
 
 var _quelle := ""               ## woher das Naechste stammt, das _dazu() hinlegt

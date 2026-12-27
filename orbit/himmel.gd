@@ -127,7 +127,7 @@ func _process(dt: float) -> void:
 	var x := 0.0
 	if _saetze.size() > 1:
 		var r: Dictionary = feld.reise
-		x = 1.0 if r.is_empty() else smoothstep(2.0, feld.ABFLUG + feld.FLUG + feld.ANFLUG - 0.5, r.t)
+		x = 1.0 if r.is_empty() or r.has("sprung") else smoothstep(2.0, feld.ABFLUG + feld.FLUG + feld.ANFLUG - 0.5, r.t)
 		if r.is_empty():
 			for q: Dictionary in _saetze[0].dinge:
 				q.koerper.queue_free()

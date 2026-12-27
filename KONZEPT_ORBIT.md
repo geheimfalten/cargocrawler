@@ -14,7 +14,7 @@ Der Orbit ist ein **Uhrwerk mit Spielregeln, keine Physiksimulation**. Physik gi
 - An Bord darf es unordentlich werden.
 - Der Schatten des Planeten bringt die Nacht.
 - Der Marder rettet sich bei einem Zusammenstoß am besten in ein Loch und schaut zu.
-- **Unerwünscht (27.12.2026):** der Levelwechsel durch Wegfliegen vom Schiff, mit Standbild beim Laden. Er stellt keinen Orbit dar. So ist es derzeit noch gebaut (`orbit/ausgang.gd`), der Ersatz ist offen. Nicht weiter darauf aufbauen.
+- **Unerwünscht (27.12.2026):** der Levelwechsel durch Wegfliegen vom Schiff, mit Standbild beim Laden. Er stellt keinen Orbit dar. So ist es derzeit noch gebaut (`orbit/ausgang.gd`), nicht weiter darauf aufbauen. Ersatz ist der Sprungantrieb (`KONZEPT_SPRUNG.md`, bisher zwischen den neun Orten).
 
 Zahlen sind Startwerte zum Ausprobieren.
 
@@ -90,7 +90,7 @@ Das heutige Feld ist ein Ort von neun. Alle Namen sind Arbeitstitel.
 | Frostmond | Eisriese | kleiner Mond aus Eis mit Forschungsstation |
 | Hohlmond | Ozeanplanet, Felsmond | ausgehöhlter Mond, Basis innen |
 
-**Reisen:** Taste M öffnet die Sternenkarte. Man fliegt mit dem Schiff, in dem man gerade sitzt. Es kommt mit, samt Ladung und allen Schnitten. Abflug, Flug und Anflug dauern zusammen rund 24 Sekunden, ohne Ladebildschirm: Das alte Feld bleibt zurück, der Planet schrumpft, der neue wächst heran.
+**Reisen:** mit dem Sprungantrieb im eigenen Schiff, siehe `KONZEPT_SPRUNG.md`. Der frühere Flug von 24 Sekunden mit fremden Schiffen bringt nur noch Gestrandete ohne eigenes Schiff zum Gürtel zurück.
 
 ## Kleine Monde mit Basen
 
@@ -169,6 +169,7 @@ Zurück geht es derzeit durch Wegfliegen (vom Autor nicht gewünscht, siehe oben
 | `anlagen.gd` | stillgelegte Anlagen, Leitungen, Ware |
 | `himmel.gd` und Shader | Planeten, Sonne, Schatten, Staub |
 | `karte.gd` | Sternenkarte |
+| `sprung.gd`, `sprung.gdshader`, `tunnel.gdshader`, `kristall.gdshader` | Sprungantrieb, Kristallnetz, Datenkarten und Lichtbrechung |
 | `probe.gd`, `uhrprobe.gd`, `messen.sh` | Messungen, am besten auf dem Testserver: `bash tools/server.sh 'bash orbit/messen.sh'` |
 
 Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`, `monde.gd`, `mond_basis.gd`, `mond_technik.gd` und `mond_innen.gd`, die Aufträge an Codex in `auftraege/`. Nach `tools/bake.gd -- monde` muss `orbit/schattennetz.gd` laufen: Es backt die groben Netze, mit denen die Monde Schatten werfen.
@@ -222,7 +223,7 @@ Die Modelle liegen in `models/gross_a.gd`, `gross_b.gd`, `himmel.gd`, `orte.gd`,
 ## Offene Punkte
 
 1. Fühlt sich das Springen gut an, oder ist es zu leicht? Bisher haben es nur Testläufe geprüft.
-2. Kostet Reisen etwas, zum Beispiel Treibstoff oder einen Navigationscomputer?
+2. Was Reisen kostet, steht in `KONZEPT_SPRUNG.md`: Ladung der Kristalle.
 3. Welche der neun Orte braucht die Geschichte, und wie heißen sie?
 4. Warum ein Umlauf nur vier Minuten dauert, gehört ebenfalls zur Geschichte.
 5. Wer hat auf den Monden gelebt, und warum sind sie weg? Das gehört zur Geschichte.

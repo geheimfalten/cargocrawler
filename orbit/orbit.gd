@@ -38,6 +38,7 @@ func _ready() -> void:
 		Feld.Anlagen.stand = _stand.orbit.anlagen
 		Feld.mein = _stand.orbit.get("mein", "")
 		Feld.mit = _stand.orbit.get("mit", "")
+	Feld.Sprung.stand = _stand.get("orbit", {}).get("sprung", Feld.Sprung.neuer_stand())
 	Feld.flug = _stand.flug or "flug" in OS.get_cmdline_user_args() # flug: zum Ansehen
 	var wo: int = Feld.System.wo(von, Feld.flug)
 	if wo >= 0 and not _reise: # man kommt dort heraus, wo man von Bord gegangen ist
@@ -130,7 +131,12 @@ func _ready() -> void:
 		l.position = a.global_transform * Vector3(-0.6, 0.2, a.innen.z * 0.5)
 		level.add_child(l)
 		l.linear_velocity = a.tempo(l.global_position)
-	p.released.connect(func(l: RigidBody3D) -> void: l.set_meta("gelegt", Engine.get_physics_frames()))
+	p.released.connect(func(l: RigidBody3D) -> void:
+		l.set_meta("gelegt", Engine.get_physics_frames())
+		if level.sprung:
+			level.sprung.losgelassen(l))
+	if level.sprung:
+		level.sprung.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	if level.netz is Stellwerk: # Zentralcomputer des Wracks
 		zentrale = preload("res://zentrale.gd").new()
 		zentrale.haupt = self
@@ -263,6 +269,13 @@ func eigenes() -> Node3D:
 
 ## B: im Wrack, im eigenen Schiff und in jedem Schiff mit Schild an Bord gehen, an einer Anlage nachsehen, was fehlt.
 func operate() -> void:
+	if level.sprung:
+		var blick := -cam.global_basis.z
+		if level.sprung.bedienen(p.com, blick):
+			return
+		if level.sprung.kursrechner(p.com, blick):
+			karte.auf()
+			return
 	if p.schiff and p.schiff.bord != "" and p.schiff.drin(p.com):
 		if level.reise.size():
 			hud.say("Erst ankommen, dann an Bord gehen", 3.0)
@@ -310,7 +323,7 @@ func _uebersetzen(ziel: int) -> void:
 	add_child(c)
 	cam.shake = 0.6
 	var tw := create_tween()
-	tw.tween_property(schwarz, "color:a", 1.0, 2.2)
+	tw.tween_property(schwarz, "color:a", 0.0 if Feld.Sprung.ankunft else 1.0, 0.1 if Feld.Sprung.ankunft else 2.2)
 	tw.tween_callback(func() -> void:
 		_reise = true
 		_reise_eigen = p.schiff == level.eigen
@@ -351,7 +364,7 @@ func _verlassen() -> void:
 		Feld.mein = mein.titel
 	level.einlagern(mein)
 	level.abschied(mein)
-	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand, "mein": Feld.mein, "mit": Feld.mit}
+	_stand.orbit = {"ort": Feld.ort, "fort": Feld.fort, "fracht": Feld.fracht, "anlagen": Feld.Anlagen.stand, "mein": Feld.mein, "mit": Feld.mit, "sprung": Feld.Sprung.stand}
 
 
 func flare(dir: Vector3) -> void:
@@ -372,7 +385,7 @@ func _physics_process(dt: float) -> void:
 	if level.reise.size(): # unterwegs bebt es leise, am staerksten bei Schub
 		var t: float = level.reise.t
 		var schub := maxf(1.0 - absf(t - 3.0) / 3.5, 1.0 - absf(t - level.ABFLUG - level.FLUG - 2.5) / 3.5)
-		cam.shake = maxf(cam.shake, 0.08 + 0.35 * clampf(schub, 0.0, 1.0))
+		cam.shake = maxf(cam.shake, 0.06 if level.reise.has("sprung") else 0.08 + 0.35 * clampf(schub, 0.0, 1.0))
 	# Oben ist an Bord das Oben des Schiffs, auf einem Mond zeigt es vom Mittelpunkt weg
 	cam.ref_up = oben if im_wrack else p.schiff.global_basis.y if p.schiff and p.schiff.drin(p.com) else (-p.schwere.normalized() if p.schwere.length() > 0.08 else Vector3.ZERO)
 	_melden(dt)
@@ -383,7 +396,7 @@ func _melden(dt: float) -> void:
 	hud.places = [["Unterschlupf", Hideout.AT + Vector3(15, 0, 0), 24.0], ["Crewcontainer", Hideout.AT + Vector3(-6, 0, 30), 24.0]] if level.anselm else []
 	if level.reise.size():
 		var o: Dictionary = level.System.ORTE[level.reise.ziel]
-		_anzeige.text = "Unterwegs: %s\n%d m/s" % [o.name, roundi(level.reise.tempo * 40.0)]
+		_anzeige.text = "Sprung: %s" % o.name if level.reise.has("sprung") else "Unterwegs: %s\n%d m/s" % [o.name, roundi(level.reise.tempo * 40.0)]
 		return
 	var z := "Düse %d %%" % roundi(p.gas * 100.0)
 	if p.schiff:
@@ -391,6 +404,9 @@ func _melden(dt: float) -> void:
 	eigenes()
 	if p.schiff and p.schiff.bord != "":
 		z += "\nB: an Bord gehen" if p.schiff.drin(p.com) else "\nHinein durch die Luke"
+	if level.sprung:
+		for q: String in level.sprung.zeilen():
+			z += "\n" + q
 	if level.anlage:
 		for q: Array in level.anlage.zeilen():
 			z += "\n%s %s" % ["●" if q[1] else "○", q[0]]

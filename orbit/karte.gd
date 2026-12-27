@@ -4,6 +4,7 @@ extends CanvasLayer
 
 const System := preload("res://orbit/system.gd")
 const Himmel := preload("res://orbit/himmel.gd")
+const Sprung := preload("res://orbit/sprung.gd")
 var haupt: Node
 var offen := false
 var wahl := 0
@@ -144,7 +145,7 @@ func los() -> void:
 	var warum: String = haupt.level.losfliegen(wahl)
 	if warum == "":
 		zu()
-		haupt.hud.say("Kurs auf %s. Halt dich fest." % System.ORTE[wahl].name, 5.0)
+		haupt.hud.say("Kurs auf %s. %s" % [System.ORTE[wahl].name, "Der Kern lädt." if haupt.level.sprung and haupt.level.sprung.phase != "" else "Halt dich fest."], 5.0)
 	else:
 		_hinweis = warum
 
@@ -282,9 +283,13 @@ func _malen() -> void:
 	_oben.draw_multiline_string(f, kasten.position + Vector2(20, 64), o.text, HORIZONTAL_ALIGNMENT_LEFT, 330, 15, 3, Color(0.8, 0.86, 0.88))
 	var wracks: int = (o.schiffe as Array).filter(func(q: Array) -> bool: return String(q[0]).begins_with("wrack")).size()
 	_oben.draw_string(f, kasten.position + Vector2(20, 136), ("Mond mit Basis, " if o.has("weite") else "") + "%d große Wracks, %d Schiffe" % [wracks, (o.schiffe as Array).filter(func(q: Array) -> bool: return System.SCHIFFE.has(q[0])).size()], HORIZONTAL_ALIGNMENT_LEFT, 330, 14, Color(1, 0.86, 0.6))
+	if wahl != hier and _hinweis == "":
+		var hat: bool = Sprung.stand.karten.has(wahl)
+		var satz := "Koordinaten vorhanden. Der Sprung kostet %d %% eines Kristalls." % ceili(Sprung.kosten(hier, wahl) * 100.0) if hat else "Keine Koordinaten. Datenkarte liegt bei: " + Sprung.liegt_bei(wahl)
+		_oben.draw_multiline_string(f, kasten.position + Vector2(20, 160), satz, HORIZONTAL_ALIGNMENT_LEFT, 330, 14, 3, teal if hat else Color(1, 0.7, 0.4))
 	if _hinweis != "":
 		_oben.draw_multiline_string(f, kasten.position + Vector2(20, 176), _hinweis, HORIZONTAL_ALIGNMENT_LEFT, 330, 14, 2, Color(1, 0.55, 0.4))
 	var b := _knopf()
 	_oben.draw_rect(b, Color(0.3, 0.75, 0.7, 0.35 if wahl != hier else 0.12))
-	_oben.draw_string(f, b.position + Vector2(0, 30), "Hinfliegen (Enter)" if wahl != hier else "Du bist hier", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 17, Color.WHITE)
+	_oben.draw_string(f, b.position + Vector2(0, 30), "Kern laden (Enter)" if wahl != hier else "Du bist hier", HORIZONTAL_ALIGNMENT_CENTER, b.size.x, 17, Color.WHITE)
 	_oben.draw_string(f, Vector2(42, g.y - 30), "Pfeile oder Klick: Ziel    Ziehen: drehen    Mausrad: Abstand    M oder Esc: schließen", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.65, 0.72, 0.75))

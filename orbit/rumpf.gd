@@ -560,7 +560,8 @@ func huette(tuer: float) -> void:
 			var kb := MeshKit.new()
 			kb.mat(Color("5a6064"), 0.6, 0.45).box(g, 0.01)
 			teil(kb, at, "spant")
-	_puffer()
+	if art != "eigen": # dort sitzen die Feldspulen
+		_puffer()
 	# Leuchte
 	var k := MeshKit.new()
 	k.mat(Color(1.0, 0.86, 0.66), 0.0, 0.5, 1.0).box(Vector3(0.18, 0.05, 1.2), 0.01)
