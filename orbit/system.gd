@@ -25,7 +25,8 @@ const ORTE := [
 		"himmel": [["ringplanet", 19.0, Vector3(-0.72, -0.18, -0.62)], ["eis", 1.6, Vector3(0.5, 0.35, -0.75)], ["vulkan", 1.2, Vector3(-0.2, 0.12, -0.95)]],
 		"sonne": 0.9, "licht": 2.6, "farbe": Color(1.0, 0.94, 0.86), "schein": Color(0.85, 0.68, 0.5), "staub": Color(0.8, 0.75, 0.68), "dichte": 1.0,
 		"mitte": "anselm", "schiffe": [["kahn", 4, 0.13], ["platte", 4, -0.12], ["wrack:tanks", 4, 1.2], ["schlepper", 2, 1.6], ["wrack:heck", 2, 4.1], ["tender", 4, 2.5], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 4, 3.8], ["platte", 2, 0.16], ["platte", 2, 5.0], ["bord:kontor", 4, 5.45], ["bord:eigner", 2, -0.1], ["platte", 1, 0.4], ["platte", 0, 3.0], ["wrack:bruecke", 4, 4.6], ["wrack:zug", 2, 2.45], ["bord:werftschiff", 4, 1.85]]},
-	{"name": "Orbit um den Eismond", "bei": "eis", "text": "Eisernte. Der Ringplanet geht hinter dem Mond auf und unter.",
+	{"name": "Orbit um den Eismond", "bei": "eis", "text": "Eisernte. Der Ringplanet geht hinter dem Mond auf und unter. Der Mond wirft immer wieder Splitter herauf.",
+		"eisregen": {"pause": [45.0, 85.0], "dauer": 12.0, "rate": 11.0, "tempo": 17.0}, # siehe eisregen.gd: s, s, Splitter je s, m/s
 		"himmel": [["eis", 27.0, Vector3(0.1, -0.86, -0.5)], ["ringplanet", 7.0, Vector3(-0.85, 0.25, -0.45)]],
 		"sonne": 0.9, "licht": 2.5, "farbe": Color(0.95, 0.96, 1.0), "schein": Color(0.6, 0.78, 1.0), "staub": Color(0.85, 0.94, 1.0), "dichte": 1.6,
 		"mitte": "ding:od_eisfaenger", "schiffe": [["kahn", 0, 0.4], ["platte", 0, 2.4], ["platte", 0, 4.6], ["wrack:tanks", 1, 0.2], ["tender", 1, 2.9], ["wrack:wohnring", 2, 1.2], ["schlepper", 2, 4.4], ["platte", 1, 4.4], ["platte", 2, 2.8], ["bord:kraemer", 1, 1.6], ["bord:tanker", 2, 5.9], ["wrack:treibhaus", 2, 3.6], ["wrack:kapsel", 1, 5.3]]},

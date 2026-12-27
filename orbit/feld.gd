@@ -35,6 +35,7 @@ var eigen: Node3D               ## das selbst gebaute Schiff, null solange es ni
 var uhr: RefCounted
 var himmel: Node3D
 var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
+var eisregen: Node3D            ## Schauer aus Splittern, nur wo system.gd es sagt (eisregen.gd)
 var bergung := Bergung.new()     ## Teile der grossen Wracks, die ein Schlepper kauft
 var sprung: Node = null        ## Sprungantrieb des eigenen Schiffs, siehe sprung.gd
 var _quellen := {}              ## Quelle -> Loot, alles was dieser Ort hergibt
@@ -157,6 +158,9 @@ func _ready() -> void:
 	var takt := preload("res://orbit/takt.gd").new()
 	takt.feld = self
 	add_child(takt)
+	eisregen = preload("res://orbit/eisregen.gd").new()
+	eisregen.feld = self
+	add_child(eisregen)
 	_licht()
 	_sprungfunde()
 
