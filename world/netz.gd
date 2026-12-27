@@ -272,6 +272,8 @@ func bedienen(g: Geraet) -> String:
 		return "Ventil offen" if g.an else "Ventil geschlossen"
 	if not g.laeuft:
 		return "%s ist tot: %s" % [g.titel, g.grund]
+	if g.has_meta("antwort"): # falsch angepasster Rechner (world/jenseits.gd)
+		return (g.get_meta("antwort") as Callable).call()
 	if g.pult == "netz":
 		zeigen = not zeigen
 		return "Störstellen werden angezeigt" if zeigen else "Anzeige aus"

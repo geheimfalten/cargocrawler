@@ -37,3 +37,15 @@ cut_clock={
 "type": "float",
 "value": 0.0
 }
+jenseits={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+jenseits_farbe={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}
+jenseits_schmutz={
+"type": "color",
+"value": Color(0, 0, 0, 1)
+}

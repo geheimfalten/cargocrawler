@@ -1,0 +1,481 @@
+{
+ "titel": "Das Zwischenlager",
+ "fremd": "Zwischen den Containern haftet gefalteter Raum, der an seinen offenen Kanten dieselbe Frachtecke in mehreren Maßstäben zeigt.",
+ "farbe": "ffb331",
+ "schmutz": "796044",
+ "belag": 0.63,
+ "risse": 0.78,
+ "adern": 0.83,
+ "lampen": {
+  "maschine": "verzoegert",
+  "gang": "morse",
+  "messe": "verzoegert",
+  "bruecke": "flackern",
+  "lager": "farbwechsel"
+ },
+ "kabelschaden": [
+  "gang"
+ ],
+ "funken": [
+  "gang",
+  "bruecke"
+ ],
+ "rechner": [
+  {
+   "modell": "jr_fach",
+   "raum": "bruecke",
+   "titel": "Stellplatzvergabe",
+   "aufgabe": "Der Ladeplan vermietet die Abstände zwischen den Frachtstücken als zusätzliche Stellplätze.",
+   "zeilen": [
+    "STELLPLATZVERGABE",
+    "Belegt       48 von 36",
+    "Frei         19 von 12",
+    "Neu: zwischen 4 und 4",
+    "Breite       innen 8 m",
+    "Breite       außen 2 mm",
+    "Gang als Paket erfasst",
+    "B  Freiraum zustellen"
+   ],
+   "antworten": [
+    "Ihr Platz liegt hinter sich.",
+    "Der Gang wurde umgepackt.",
+    "Bitte halten Sie die Lücke frei.",
+    "Die Zustellung erfolgt von innen."
+   ],
+   "wirkung": "stoss",
+   "sitz": "steuerbord",
+   "y": 0.34,
+   "s": 58.86,
+   "w": 0
+  },
+  {
+   "modell": "jr_sortierer",
+   "raum": "lager",
+   "titel": "Kleinteile",
+   "aufgabe": "Die Bestandsführung sortiert den Vorrat nach der Größe der Räume, die in die einzelnen Packungen passen.",
+   "zeilen": [
+    "KLEINTEILE / FACH 0",
+    "1 Dose Erbsen",
+    "Inhalt: 2 Vorratsräume",
+    "1 Vorratsraum",
+    "Inhalt: 1 Dose Erbsen",
+    "Differenz: 1 Deckel",
+    "B  Bestand ausschütten"
+   ],
+   "antworten": [
+    "Die Erbsen sind vollständig.",
+    "Ein Raum ist unter das Regal gerollt.",
+    "Der Deckel wird einzeln geführt.",
+    "Bitte zählen Sie von außen."
+   ],
+   "wirkung": "aufwirbeln",
+   "sitz": "boden",
+   "x": 3.04,
+   "s": 56.52,
+   "w": 90
+  },
+  {
+   "modell": "jr_fach",
+   "raum": "messe",
+   "titel": "Tischausgabe",
+   "aufgabe": "Die Essensausgabe sucht für jede Mahlzeit einen unbesetzten Raum und markiert ihn als freien Tisch.",
+   "zeilen": [
+    "MITTAG / ZWEITE SCHICHT",
+    "Gedecke             5",
+    "Tische              1",
+    "Tisch innen         6",
+    "Reserviert: Fensterplatz",
+    "Fenster separat verpackt",
+    "B  Tisch anzeigen"
+   ],
+   "antworten": [
+    "Ihr Tisch leuchtet jetzt.",
+    "Der Nachtisch hat ein eigenes Abteil.",
+    "Ein Platz im Besteck ist frei.",
+    "Bitte bringen Sie den Stuhl zurück."
+   ],
+   "wirkung": "licht",
+   "sitz": "bug",
+   "x": 1.65,
+   "y": 0.32,
+   "w": 2
+  }
+ ],
+ "spuren": [
+  "In der Messe sitzt unter dem Rundtisch eine faustgroße, vollständige Ecke eines blauen Frachtcontainers samt winziger Verriegelung.",
+  "In der Messe ist das kariert gefaltete Butterbrotpapier mit vier Stellplatznummern und einem Kaffeefleck versehen.",
+  "Im Gang quellen an drei weit auseinanderliegenden Blechstößen bernsteinfarbene Rechteckrahmen ineinander, der kleinste kaum größer als eine Briefmarke.",
+  "Im Gang verschwindet ein sauber gebündelter Kabelbaum in einer flachen Falte und kommt unmittelbar daneben mit deutlich dickeren Adern wieder heraus.",
+  "Im Lager stehen immer kleinere Abdrücke desselben Kistenbodens bis hinauf an die niedrige Decke.",
+  "Auf der Brücke ist die Ecke des Ladeplans mitsamt der Wandplatte mehrfach wie ein Eselsohr umgeknickt.",
+  "Im Maschinenraum klebt brauner Verpackungsstaub in rechteckigen Bahnen um den Reaktor, während die Flächen dazwischen blank geblieben sind.",
+  "Außen ragt zwischen zwei Containerreihen eine große offene Schachtelfalte mit mehreren nach innen gestaffelten Frachttüren hervor."
+ ],
+ "stuecke": [
+  {
+   "id": "jb_falte",
+   "r": "messe",
+   "sitz": "backbord",
+   "y": -0.55,
+   "s": 53.55,
+   "w": -4
+  },
+  {
+   "id": "jb_falte",
+   "r": "messe",
+   "sitz": "bug",
+   "x": 2.96,
+   "y": 0.55,
+   "w": 7
+  },
+  {
+   "id": "jb_falte",
+   "r": "messe",
+   "sitz": "steuerbord",
+   "y": 0.39,
+   "s": 52.34,
+   "w": 90
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "messe",
+   "sitz": "bug",
+   "x": 2.33,
+   "y": 1.31,
+   "w": -5
+  },
+  {
+   "id": "jb_belag",
+   "r": "messe",
+   "sitz": "steuerbord",
+   "y": -0.37,
+   "s": 52.57,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "messe",
+   "sitz": "boden",
+   "x": -0.07,
+   "s": 54.07,
+   "w": -6
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "messe",
+   "sitz": "heck",
+   "x": 2.97,
+   "y": 1.25,
+   "w": 5,
+   "funkt": true
+  },
+  {
+   "id": "jb_falte",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": 0.04,
+   "s": 46.97,
+   "w": -5
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -0.38,
+   "s": 48.18,
+   "w": 5
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": 0.46,
+   "s": 47.95,
+   "w": -4,
+   "funkt": true
+  },
+  {
+   "id": "jb_falte",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": -0.12,
+   "s": 32.45,
+   "w": 90
+  },
+  {
+   "id": "jb_paneel",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": 0.01,
+   "s": 33.82,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": 0.23,
+   "s": 34.97,
+   "w": 0
+  },
+  {
+   "id": "jr_leuchte",
+   "r": "gang",
+   "sitz": "decke",
+   "x": 0.38,
+   "s": 32.08,
+   "w": 90,
+   "funkt": true
+  },
+  {
+   "id": "jb_falte",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": 0.05,
+   "s": 18.93,
+   "w": 8
+  },
+  {
+   "id": "jb_belag",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -0.19,
+   "s": 20.19,
+   "w": 0
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": 0.36,
+   "s": 20.28,
+   "w": -8,
+   "funkt": true
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": 0.12,
+   "s": 14.44,
+   "w": 5,
+   "funkt": true
+  },
+  {
+   "id": "jb_falte",
+   "r": "lager",
+   "sitz": "steuerbord",
+   "y": -2.29,
+   "s": 57.69,
+   "w": -3
+  },
+  {
+   "id": "jb_falte",
+   "r": "lager",
+   "sitz": "bug",
+   "x": 1.83,
+   "y": -2.69,
+   "w": 90
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "lager",
+   "sitz": "bug",
+   "x": 1.47,
+   "y": -3.23,
+   "w": 0
+  },
+  {
+   "id": "jb_belag",
+   "r": "lager",
+   "sitz": "steuerbord",
+   "y": -2.81,
+   "s": 55.97,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "lager",
+   "sitz": "boden",
+   "x": 0.71,
+   "s": 57.14,
+   "w": 0
+  },
+  {
+   "id": "jb_bodenbruch",
+   "r": "lager",
+   "sitz": "boden",
+   "x": -1.24,
+   "s": 54.46,
+   "w": 6,
+   "fest": true
+  },
+  {
+   "id": "jb_rollblech",
+   "r": "bruecke",
+   "sitz": "heck",
+   "x": -2.98,
+   "y": -0.65,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jb_falte",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 0.34,
+   "s": 59.96,
+   "w": -7
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 1.29,
+   "s": 59.39,
+   "w": 4
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 0.32,
+   "s": 57.85,
+   "w": -6,
+   "funkt": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "bruecke",
+   "sitz": "decke",
+   "x": 2.55,
+   "s": 58.09,
+   "w": 9,
+   "funkt": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "maschine",
+   "sitz": "boden",
+   "x": -1.53,
+   "s": 5.96,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "maschine",
+   "sitz": "boden",
+   "x": 0.53,
+   "s": 4.21,
+   "w": 0
+  },
+  {
+   "id": "jb_belag",
+   "r": "maschine",
+   "sitz": "steuerbord",
+   "y": 0.18,
+   "s": 5.63,
+   "w": 0
+  },
+  {
+   "id": "jb_falte",
+   "r": "maschine",
+   "sitz": "steuerbord",
+   "y": 0.69,
+   "s": 6.64,
+   "w": 0
+  },
+  {
+   "id": "jb_schachtel",
+   "sitz": "aussen",
+   "s": 54.05,
+   "feld": 3,
+   "quer": 0.49,
+   "w": -4,
+   "fest": true
+  },
+  {
+   "id": "jb_schachtel",
+   "sitz": "aussen",
+   "s": 7.52,
+   "feld": 1,
+   "quer": 0.49,
+   "w": 6,
+   "fest": true
+  }
+ ],
+ "weg": [],
+ "schief": [
+  {
+   "id": "g_drehhocker",
+   "r": "messe",
+   "um": [
+    0.12,
+    0.08,
+    -0.11
+   ],
+   "kipp": [
+    6,
+    19,
+    -7
+   ]
+  },
+  {
+   "id": "k_plakat",
+   "r": "messe",
+   "um": [
+    0.03,
+    0.01,
+    -0.025
+   ],
+   "kipp": [
+    0,
+    0,
+    -8
+   ]
+  },
+  {
+   "id": "ct_ladeplan",
+   "r": "bruecke",
+   "um": [
+    0.04,
+    -0.1,
+    0.08
+   ],
+   "kipp": [
+    -3,
+    3,
+    -4
+   ]
+  },
+  {
+   "id": "g_leitstuhl",
+   "r": "bruecke",
+   "um": [
+    0.13,
+    0.08,
+    0.13
+   ],
+   "kipp": [
+    5,
+    -13,
+    6
+   ]
+  },
+  {
+   "id": "g_wassertank",
+   "r": "lager",
+   "um": [
+    0.06,
+    0.04,
+    0.11
+   ],
+   "kipp": [
+    -3,
+    4,
+    2
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+Sehr gutes Konzept, genau so übernehmen wir es. ZWEITER SCHRITT: die zwölf Modelle der Gruppe "rechner" als eine Datei, models/jenseits_rechner.gd.
+Es folgen die Vorgaben des Projekts, der Baukasten und ein Beispiel.
+@@DATEI MODELL_VORGABEN.md
+@@DATEI kit/mesh_kit.gd
+@@DATEI models/beispiel.gd
+
+ABWEICHEND von den Vorgaben für diese Dateien:
+- KEIN recenter(). Ursprung und Lage sind fest:
+  wand: Rückseite bei z = 0, Gerät ragt nach -Z in den Raum, Mitte bei x = 0, y = 0.
+  boden: Standfläche bei y = 0, Vorderseite nach -Z, Mitte bei x = 0, z = 0.
+  decke: Oberseite bei y = 0, hängt nach -Y.
+- Die Maße aus deinem Konzept einhalten (auf 5 %).
+- Zusätzlich zu ids() und build(id): static func schirm(id: String) -> Array liefert [Mitte: Vector3, Größe: Vector2 (Breite, Höhe), Neigung in Grad um X]. Der Bildschirm schaut nach -Z, geneigt mit positiver Zahl nach oben. Mitte liegt 2 mm vor dem Glas. Leeres Array bei Geräten ohne Bildschirm (jr_sicherung, jr_leuchte). Der Schirm ist mindestens 0.30 breit und 0.20 hoch, dunkel, nicht leuchtend (Farbe "0b1413", Rauheit 0.15), und nichts steht davor: Das Spiel schreibt den Text selbst darauf.
+- Kontrollleuchten und Zeiger mit leuchten 0.6 bis 1.0, sparsam. Das Spiel schaltet sie bei Stromausfall ab.
+- Es sind alte Industriegeräte, die sich falsch angepasst haben. Man soll zuerst die Maschine erkennen und auf den zweiten Blick merken, dass etwas nicht stimmt. Reich an Details: abgegriffene Kanten, Schrauben, Fugen, Flickstellen, handgeschriebene Zettel, Etiketten mit label() (nur Großbuchstaben, Ziffern, Bindestrich). 2500 bis 9000 Dreiecke je Rechner.
+- Keine Meshes aus Zufall ohne festen Startwert.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/jenseits_rechner.gd

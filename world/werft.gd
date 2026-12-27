@@ -10,6 +10,7 @@ const KUEHL := Color(0.84, 0.93, 1.0)
 var schiff := "bauart_a"
 var start := Vector3.ZERO
 var rumpf: Rumpf
+var jenseits: Jenseits                ## nur an Orten NAME_jenseits: dasselbe Schiff, von jenseits zurueck
 var kran: Ship                        ## nur Traeger des Laufkrans
 
 
@@ -18,13 +19,16 @@ func _ready() -> void:
 	rng.seed = 73
 	seed(73)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
-	plan = Bauplan.lade(schiff)
+	var bau := Jenseits.plan(schiff)
+	plan = Bauplan.lade(bau)
+	if Jenseits.ist(schiff):
+		jenseits = Jenseits.neu(self)
 	trag = Tragwerk.new()
 	trag.level = self
 	netz = Stellwerk.new()
 	netz.level = self
 	add_child(netz)
-	var nach := Nachruestung.fuer(self, schiff) # Einstellungen, Vorraete und Ausfuehrungen
+	var nach := Nachruestung.fuer(self, bau) # Einstellungen, Vorraete und Ausfuehrungen
 	nach.vorher()
 	start = plan.v(plan.d.start)
 	_cells()
@@ -35,12 +39,14 @@ func _ready() -> void:
 	rumpfe.push_back(rumpf)
 	rumpf.bauen()
 	_geraete_teile()
-	var pfad := "res://data/schiffe/%s_rohre.json" % schiff
+	var pfad := "res://data/schiffe/%s_rohre.json" % bau
 	if FileAccess.file_exists(pfad):
 		rohre = JSON.parse_string(FileAccess.get_file_as_string(pfad))
 	_leitungen()
 	_moebel()
 	nach.moebel()
+	if jenseits:
+		jenseits.moebel()
 	_junk()
 	_lights()
 	_space()
@@ -58,6 +64,8 @@ func _ready() -> void:
 	lose_frei()
 	_netz()
 	nach.nachher()
+	if jenseits:
+		jenseits.nachher()
 	if kran:
 		kran.arm.enlist()
 	build_ms = Time.get_ticks_msec() - t0
@@ -134,11 +142,15 @@ func _geraete_teile() -> void:
 # --- Einrichtung ----------------------------------------------------------------------------------
 
 func _moebel() -> void:
-	var pfad := "res://data/schiffe/%s_dinge.json" % schiff
+	var pfad := "res://data/schiffe/%s_dinge.json" % Jenseits.plan(schiff)
 	if not FileAccess.file_exists(pfad):
 		return
 	for q: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(pfad)) as Array) + (plan.d.get("nachtrag", []) as Array):
 		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(q.w)), plan.v(q.p))
+		if jenseits:
+			if jenseits.fehlt(q):
+				continue
+			xf = jenseits.schief(q, xf)
 		if q.id == "f_deckenlampe":
 			var m := Look.variant(0.9).duplicate() as ShaderMaterial
 			_lampe(q.r, stueck(q.id, xf, Vector3.ONE, q.r, "", false, m), m)

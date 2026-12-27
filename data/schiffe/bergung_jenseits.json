@@ -1,0 +1,488 @@
+{
+ "titel": "Die Zugabe",
+ "fremd": "Der Bergungsarm hat einen frei schwebenden Akkord berührt, dessen einzelne Töne als gespannte Metallbögen am Schiff zurückgeblieben sind.",
+ "farbe": "ff719e",
+ "schmutz": "684852",
+ "belag": 0.7,
+ "risse": 0.86,
+ "adern": 0.64,
+ "lampen": {
+  "maschine": "flackern",
+  "gang": "aus",
+  "werkstatt": "morse",
+  "bruecke": "farbwechsel",
+  "kojen": "atmen"
+ },
+ "kabelschaden": [
+  "gang",
+  "maschine"
+ ],
+ "funken": [
+  "werkstatt",
+  "gang",
+  "maschine"
+ ],
+ "rechner": [
+  {
+   "modell": "jr_dirigent",
+   "raum": "werkstatt",
+   "titel": "Stimmprobe",
+   "aufgabe": "Die Windensteuerung stimmt sämtliche losen Gegenstände auf den Grundton des Schmelzofens.",
+   "zeilen": [
+    "STIMMPROBE / WERKSTATT",
+    "Ofen            tiefes Es",
+    "Winde           zu straff",
+    "Schlüssel 13    zu hoch",
+    "Schlüssel 14    fehlt",
+    "Eimer           sehr gut",
+    "Alle bitte einzeln",
+    "B  Gemeinsamer Einsatz"
+   ],
+   "antworten": [
+    "Der Eimer darf bleiben.",
+    "Die Schrauben kommen zu früh.",
+    "Noch einmal ohne den Ofen.",
+    "Danke, das war fast rund."
+   ],
+   "wirkung": "aufwirbeln",
+   "sitz": "boden",
+   "x": 4.77,
+   "s": 31.02,
+   "w": 90
+  },
+  {
+   "modell": "jr_applaus",
+   "raum": "bruecke",
+   "titel": "Saallicht",
+   "aufgabe": "Die Armsteuerung hält die offene Bergungsbucht für eine Bühne und wartet auf das Ende des Beifalls.",
+   "zeilen": [
+    "SAALLICHT / HAUPTBÜHNE",
+    "Vorstellung seit 91 Tagen",
+    "Plätze verkauft       0",
+    "Beifall anhaltend",
+    "Vorhang in Reparatur",
+    "Greifer bitte verbeugen",
+    "B  Schlusszeichen"
+   ],
+   "antworten": [
+    "Der Saal ist kurz dunkel.",
+    "Das Publikum bleibt sitzen.",
+    "Der Greifer bedankt sich.",
+    "Wir hängen eine Zugabe an."
+   ],
+   "wirkung": "kurzschluss",
+   "sitz": "backbord",
+   "y": 2.03,
+   "s": 29.42,
+   "w": -2
+  }
+ ],
+ "spuren": [
+  "In der Werkstatt spannen sich rosig angelaufene Metallbögen in abnehmender Größe zwischen Windenfundament und Wand.",
+  "In der Werkstatt hat jemand die Umrisse der Schraubenschlüssel an der Werkzeugwand mit Notenhälsen versehen.",
+  "Um den Schmelzofen in der Werkstatt liegt schwarzer Schleifstaub in feinen symmetrischen Wellen mit messerscharf sauberen Zwischenräumen.",
+  "Im Gang sind die Wandplatten an den Schrauben fest geblieben und dazwischen wie Lautsprechermembranen aufgesprungen.",
+  "Im Maschinenraum fächert sich ein abgerissener Kabelstrang über dem Wärmetauscher zu einer kleinen Harfe auf.",
+  "Auf der Brücke trägt die Scheibeneinfassung zur Bucht eine Reihe verschieden langer, nach innen gebogener Metallzungen.",
+  "In den Kojen klemmen zwei zusammengerollte Socken als Dämpfer zwischen Bettgestell und Wand, eine dritte steckt im Spalt des Spinds.",
+  "Außen wächst ein schräger Fächer mannshoher Stimmgabeln aus dem Gelenk des Bergungsarms über die offene Bucht."
+ ],
+ "stuecke": [
+  {
+   "id": "jb_klangbogen",
+   "r": "bruecke",
+   "sitz": "bug",
+   "x": -4.1,
+   "y": 1.35,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jb_klangbogen",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 2.06,
+   "s": 32.28,
+   "w": 5,
+   "fest": true
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 1.41,
+   "s": 31.66,
+   "w": -4
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 2.85,
+   "s": 32.65,
+   "w": -5
+  },
+  {
+   "id": "jb_belag",
+   "r": "bruecke",
+   "sitz": "heck",
+   "x": 1.58,
+   "y": 1.08,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "bruecke",
+   "sitz": "boden",
+   "x": -2.11,
+   "s": 29.63,
+   "w": -6
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "bruecke",
+   "sitz": "backbord",
+   "y": 2.82,
+   "s": 29.42,
+   "w": 5,
+   "funkt": true
+  },
+  {
+   "id": "jb_klangbogen",
+   "r": "werkstatt",
+   "sitz": "heck",
+   "x": 3.66,
+   "y": -1.08,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jb_klangbogen",
+   "r": "werkstatt",
+   "sitz": "steuerbord",
+   "y": -1.12,
+   "s": 29.78,
+   "w": -3,
+   "fest": true
+  },
+  {
+   "id": "jb_klangbogen",
+   "r": "werkstatt",
+   "sitz": "bug",
+   "x": 3.95,
+   "y": -1.96,
+   "w": 8,
+   "fest": true
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "werkstatt",
+   "sitz": "steuerbord",
+   "y": -1.39,
+   "s": 31.44,
+   "w": 8
+  },
+  {
+   "id": "jb_paneel",
+   "r": "werkstatt",
+   "sitz": "steuerbord",
+   "y": -2.07,
+   "s": 33.35,
+   "w": -4,
+   "fest": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "werkstatt",
+   "sitz": "decke",
+   "x": 3.39,
+   "s": 30.65,
+   "w": 13,
+   "funkt": true
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "werkstatt",
+   "sitz": "heck",
+   "x": 2.31,
+   "y": -1.45,
+   "w": -4,
+   "funkt": true
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "werkstatt",
+   "sitz": "heck",
+   "x": -2.16,
+   "y": -0.84,
+   "w": -6,
+   "funkt": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "werkstatt",
+   "sitz": "boden",
+   "x": -2.12,
+   "s": 32.06,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "werkstatt",
+   "sitz": "boden",
+   "x": -2.07,
+   "s": 33.29,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "werkstatt",
+   "sitz": "boden",
+   "x": -3.69,
+   "s": 30.85,
+   "w": 0
+  },
+  {
+   "id": "jb_bodenbruch",
+   "r": "werkstatt",
+   "sitz": "boden",
+   "x": 1.48,
+   "s": 31.87,
+   "w": -12,
+   "fest": true
+  },
+  {
+   "id": "jb_paneel",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -2.34,
+   "s": 25.46,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -2.25,
+   "s": 24.31,
+   "w": 4
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -2.63,
+   "s": 26.34,
+   "w": -4
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": -2.12,
+   "s": 21.74,
+   "w": 7,
+   "funkt": true
+  },
+  {
+   "id": "jb_rollblech",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": -2.31,
+   "s": 18.89,
+   "w": 0,
+   "fest": true
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "gang",
+   "sitz": "backbord",
+   "y": -2.27,
+   "s": 16.08,
+   "w": -5,
+   "funkt": true
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "gang",
+   "sitz": "steuerbord",
+   "y": -2.36,
+   "s": 13.53,
+   "w": -8
+  },
+  {
+   "id": "jb_klangbogen",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": -3.38,
+   "y": 0.28,
+   "w": -7,
+   "fest": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "maschine",
+   "sitz": "decke",
+   "x": -3.75,
+   "s": 2.88,
+   "w": -8,
+   "funkt": true
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": -3.39,
+   "y": 1.34,
+   "w": 6,
+   "funkt": true
+  },
+  {
+   "id": "jr_leuchte",
+   "r": "maschine",
+   "sitz": "decke",
+   "x": -3.65,
+   "s": 4.25,
+   "w": 16,
+   "funkt": true
+  },
+  {
+   "id": "jb_belag",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": -3.41,
+   "y": -0.84,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "maschine",
+   "sitz": "backbord",
+   "y": 0.47,
+   "s": 4.05,
+   "w": -8
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "kojen",
+   "sitz": "bug",
+   "x": 0,
+   "y": -2.39,
+   "w": 4
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "kojen",
+   "sitz": "bug",
+   "x": 0.66,
+   "y": -1.13,
+   "w": 0
+  },
+  {
+   "id": "jb_gabelkranz",
+   "sitz": "aussen",
+   "s": 30.83,
+   "feld": 1,
+   "quer": 0.51,
+   "w": -9,
+   "fest": true
+  },
+  {
+   "id": "jb_gabelkranz",
+   "sitz": "aussen",
+   "s": 16.05,
+   "feld": 3,
+   "quer": 0.5,
+   "w": 7,
+   "fest": true
+  },
+  {
+   "id": "jb_gabelkranz",
+   "sitz": "aussen",
+   "s": 5.21,
+   "feld": 7,
+   "quer": 0.49,
+   "w": -5,
+   "fest": true
+  }
+ ],
+ "weg": [
+  [
+   "g_leitstuhl",
+   "bruecke"
+  ]
+ ],
+ "schief": [
+  {
+   "id": "s_armsteuerung",
+   "r": "bruecke",
+   "um": [
+    0.06,
+    0.06,
+    0.11
+   ],
+   "kipp": [
+    -5,
+    8,
+    4
+   ]
+  },
+  {
+   "id": "bs_seilwinde",
+   "r": "werkstatt",
+   "um": [
+    0.03,
+    0.07,
+    0.12
+   ],
+   "kipp": [
+    3,
+    -4,
+    2
+   ]
+  },
+  {
+   "id": "m_werkzeugwand",
+   "r": "werkstatt",
+   "um": [
+    -0.07,
+    0.02,
+    0.06
+   ],
+   "kipp": [
+    -2,
+    0,
+    -7
+   ]
+  },
+  {
+   "id": "k_plakat",
+   "r": "kojen",
+   "um": [
+    0.04,
+    -0.05,
+    0.025
+   ],
+   "kipp": [
+    0,
+    0,
+    9
+   ]
+  },
+  {
+   "id": "k_schrank",
+   "r": "kojen",
+   "um": [
+    0,
+    0.05,
+    -0.08
+   ],
+   "kipp": [
+    -3,
+    2,
+    2
+   ]
+  }
+ ]
+}

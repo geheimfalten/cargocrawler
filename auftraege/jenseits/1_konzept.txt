@@ -1,0 +1,64 @@
+Du gestaltest für Cargocrawler, ein Bergungsspiel in Schwerelosigkeit (Godot 4.4.1). Du kannst keine Dateien lesen, alles Nötige steht hier.
+Die fünf Bilder zeigen vorhandene Industrieschiffe, in dieser Reihenfolge: Tanker, Containerträger, Bergungsschiff, Geologieschiff, Vermessungsboot. Je Bogen: zwei Außenansichten, danach je Raum zwei Blicke.
+
+WUNSCH DES AUFTRAGGEBERS (wörtlich): "Take a range of the existing industrial ships and give them to codex. They came back from the beyond and have come in contact with all multiple whacky stuffs. They need grunge, broken panels, cracks, malfunctioning electrics and maladapted computers"
+
+Diese Schiffe waren jenseits von allem, was auf Karten steht, und sind zurück. Jedes hat etwas anderes Verrücktes berührt. Du entscheidest, was. Bitte erfinderisch, eigenständig und je Schiff klar verschieden, eher schräg und staunend als Horror: kein Blut, keine Leichen, keine Monster, keine Auflösung, keine bekannten Marken oder Filme. Die Leute an Bord hatten einen Alltag, und den sieht man noch. Die Rechner haben sich falsch angepasst: Sie erfüllen gewissenhaft eine Aufgabe, die niemand mehr gestellt hat, oder halten etwas für etwas anderes.
+
+DAS SPIEL KANN SCHON: Strom über Verteiler je Raum, Kabel flicken, Lampen an/aus, Kraftfelder, loses Zeug, Bildschirme mit Text, Taste B bedient. Alles ist schneidbar.
+
+ERSTER SCHRITT: nur das Konzept als Daten. Danach folgen in dieser Sitzung zwei Modelldateien (Rechner und Elektrik, Bruch und Fremdes) und die Einrichtung jedes Schiffs.
+
+Antworte mit genau einem ```json-Block, erste Zeile: # DATEI: data/jenseits.json
+{
+ "schiffe": {
+  "tanker|traeger|bergung|geologe|vermesser": {
+    "titel": "kurzer deutscher Name für das zurückgekehrte Schiff",
+    "fremd": "ein Satz: was es berührt hat, als nüchterne Beobachtung",
+    "farbe": "rrggbb, Leuchtfarbe der Rückstände in Rissen",
+    "schmutz": "rrggbb, Farbe des Belags", "belag": 0..1, "risse": 0..1, "adern": 0..1 (wie stark die Risse leuchten),
+    "lampen": {"raumname": "flackern|atmen|verzoegert|morse|farbwechsel|aus"},
+    "kabelschaden": ["raumname", ...]   (Räume, deren Zuleitung durchtrennt ist, höchstens zwei, nie der Startraum),
+    "funken": ["raumname", ...],
+    "rechner": [ {"modell": "jr_...", "raum": "...", "titel": "...", "aufgabe": "ein Satz, wofür er sich hält", "zeilen": [6 bis 9 kurze Bildschirmzeilen, höchstens 30 Zeichen], "antworten": [3 bis 5 kurze Sätze, wenn man B drückt], "wirkung": "licht|schwere|stoss|kurzschluss|aufwirbeln|waage"} ]   (2 bis 3 je Schiff),
+    "spuren": ["was in welchem Raum anders ist, je ein Satz", ... 5 bis 8]
+  }},
+ "modelle": {
+   "rechner": [ {"id": "jr_...", "was": "ein Satz Gestalt", "sitz": "boden|wand|decke", "mass": [x, y, z in m]} ]   (10 bis 12 Stück: falsch angepasste Rechner und kaputte Elektrik, jede Rechnerart mit Bildschirm),
+   "bruch": [ {"id": "jb_...", "was": "...", "sitz": "boden|wand|decke|aussen", "mass": [x, y, z]} ]   (16 bis 20 Stück: gebrochene und aufgebogene Paneele, Risse in der Wand, herausgerissene Kabelbäume, Belag, Fremdes je Schiff, ein paar große Stücke für außen auf der Hülle)
+ }
+}
+Wirkungen, die das Spiel bei B auslöst: licht = schaltet das Licht eines anderen Raums, schwere = für 20 s schwache Schwerkraft in eine falsche Richtung, stoss = Luftstoß schiebt die Figur weg, kurzschluss = alle Lampen kurz dunkel mit Funken, aufwirbeln = loses Zeug im Raum fliegt durcheinander, waage = wiegt die Figur samt Gepäck und hält sie für etwas anderes.
+Alle Texte auf Deutsch, mit Umlauten. Räume (Name: Bezeichnung, Maß Breite x Höhe x Länge, Einrichtung):
+
+tanker (Tanker, 56 m lang, Start bei s=44.0):
+  maschine: Maschinenraum, 7.8 x 6.0 x 8.2 m, s 1.8 bis 10.0. f_akkubank, f_anzeige, f_deckenlampe, f_pumpe, f_reaktorpult, f_verteiler, f_waermetauscher, f_wasseraufbereiter, g_feuerloescher, m_rohrwand, m_werkzeugwand, reaktor, werkbank
+  wohnen: Wohnraum, 7.6 x 3.0 x 4.0 m, s 42.0 bis 46.0. f_deckenlampe, f_verteiler, g_drehhocker, g_kuechenzeile, g_kuehlschrank, g_rundtisch, k_hochbett, k_plakat
+  bruecke: Leitstand, 6.8 x 2.8 x 6.0 m, s 47.0 bis 53.0. f_anzeige, f_bruecke_pult, f_deckenlampe, f_kartentisch, f_notlampe, f_rechner, f_verteiler, g_funkgestell, g_kartenwand, g_leitplatz, g_leitstuhl, griffstange, s_pilotensitz, tk_steuerstand
+  pumpen: Pumpenraum, 7.6 x 3.0 x 5.4 m, s 42.0 bis 47.4. f_anzeige, f_deckenlampe, f_pumpe, f_verteiler, g_feuerloescher, g_wassertank, griffstange, m_pumpe, m_rohrwand, schaltkasten, tk_pumpstand, tk_schlauchtrommel
+  lager: Lager, 6.8 x 3.0 x 4.2 m, s 48.4 bis 52.6. f_deckenlampe, f_verteiler, frachtcontainer, j_frachtkiste, kistenregal, l_winde, regal, s_staunetz, spind
+
+traeger (Containerträger, 64 m lang, Start bei s=53.0):
+  maschine: Maschinenraum, 7.6 x 5.8 x 8.4 m, s 1.8 bis 10.2. f_akkubank, f_anzeige, f_deckenlampe, f_pumpe, f_reaktorpult, f_verteiler, f_waermetauscher, f_wasseraufbereiter, g_feuerloescher, m_rohrwand, m_werkzeugwand, reaktor, werkbank
+  gang: Rückgrat, 1.9 x 1.9 x 39.0 m, s 11.2 bis 50.2. f_deckenlampe, f_verteiler, griffstange
+  messe: Messe, 7.6 x 3.0 x 4.2 m, s 51.2 bis 55.4. f_deckenlampe, f_verteiler, g_drehhocker, g_feuerloescher, g_kuechenzeile, g_kuehlschrank, g_rundtisch, k_plakat
+  bruecke: Brücke, 7.2 x 2.9 x 5.2 m, s 56.4 bis 61.6. ct_ladeplan, f_bruecke_pult, f_deckenlampe, f_rechner, f_verteiler, g_funkgestell, g_leitplatz, g_leitstuhl, s_pilotensitz
+  lager: Vorräte, 6.8 x 2.0 x 7.4 m, s 51.2 bis 58.6. f_deckenlampe, f_verteiler, g_wassertank, kistenregal, o_vorratsregal, s_staunetz
+
+bergung (Bergungsschiff, 40 m lang, Start bei s=31.0):
+  maschine: Maschinenraum, 10.4 x 5.4 x 8.8 m, s 1.8 bis 10.6. f_akkubank, f_anzeige, f_deckenlampe, f_pumpe, f_reaktorpult, f_verteiler, f_waermetauscher, f_wasseraufbereiter, g_feuerloescher, griffstange, m_rohrwand, reaktor
+  gang: Gang unter der Bucht, 2.0 x 1.9 x 16.5 m, s 11.4 bis 27.9. f_deckenlampe, f_verteiler, griffstange
+  werkstatt: Schmelze und Werkstatt, 10.4 x 2.9 x 5.7 m, s 28.7 bis 34.4. bs_schmelzofen, bs_seilwinde, f_deckenlampe, f_verteiler, g_feuerloescher, griffstange, kistenregal, m_werkzeugwand, s_staunetz, werkbank
+  bruecke: Brücke mit Blick in die Bucht, 10.0 x 2.8 x 5.3 m, s 28.5 bis 33.8. f_bruecke_pult, f_deckenlampe, f_rechner, f_verteiler, g_funkgestell, g_leitplatz, g_leitstuhl, s_armsteuerung, s_pilotensitz
+  kojen: Kojen, 6.8 x 2.6 x 2.4 m, s 35.2 bis 37.6. f_deckenlampe, f_verteiler, griffstange, k_hochbett, k_plakat, k_schrank
+
+geologe (Geologieschiff, 24 m lang, Start bei s=12.6):
+  technik: Technik, 5.2 x 3.6 x 3.7 m, s 1.3 bis 5.0. f_akkubank, f_anzeige, f_deckenlampe, f_reaktorpult, f_verteiler, f_waermetauscher, g_feuerloescher, reaktor
+  bohrraum: Bohrraum, 5.2 x 4.3 x 5.2 m, s 5.8 bis 11.0. f_anzeige, f_deckenlampe, f_verteiler, g_feuerloescher, ge_kernlager, griffstange, konsole, l_winde, m_werkzeugwand, werkbank
+  labor: Gesteinslabor, 5.2 x 3.6 x 4.6 m, s 11.8 bis 16.4. f_anzeige, f_deckenlampe, f_verteiler, g_drehhocker, g_feuerloescher, ge_kernlager, ge_mikroskoptisch, ge_probenkarussell, ge_zentrifuge, o_waschplatz
+  kanzel: Kanzel, 4.6 x 3.2 x 3.4 m, s 17.2 bis 20.6. f_anzeige, f_deckenlampe, f_verteiler, g_funkgestell, g_leitplatz, griffstange, s_pilotensitz, s_steuerpult
+
+vermesser (Vermessungsboot, 18 m lang, Start bei s=7.4):
+  technik: Technik, 3.8 x 3.0 x 3.3 m, s 1.2 bis 4.5. f_akkubank, f_deckenlampe, f_verteiler, f_wasseraufbereiter, g_feuerloescher, m_pumpe, m_werkzeugwand, werkbank
+  kabine: Wohnkabine, 3.8 x 3.0 x 4.7 m, s 5.0 bis 9.7. f_deckenlampe, f_verteiler, g_feuerloescher, griffstange, k_plakat, koje, kombuese, o_toilette, s_staunetz, vm_schlafnische
+  kanzel: Messkanzel, 3.4 x 2.8 x 4.1 m, s 10.3 bis 14.4. f_anzeige, f_deckenlampe, f_rechner, f_verteiler, g_kartenwand, s_pilotensitz, s_steuerpult, vm_messtisch

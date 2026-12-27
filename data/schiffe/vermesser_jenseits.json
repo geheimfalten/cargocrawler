@@ -1,0 +1,115 @@
+{
+  "titel": "Das kleine Wetter",
+  "fremd": "Die Schüssel des Vermessungsboots hat eine Wetterfront von knapp zwei Metern Durchmesser eingefangen, deren Niederschlag aus hohlen Glaskügelchen besteht.",
+  "farbe": "82d9ff",
+  "schmutz": "496b7b",
+  "belag": 0.57,
+  "risse": 0.47,
+  "adern": 0.79,
+  "lampen": {
+    "technik": "aus",
+    "kabine": "atmen",
+    "kanzel": "morse"
+  },
+  "kabelschaden": ["technik"],
+  "funken": ["technik", "kanzel"],
+  "rechner": [
+    {
+      "modell": "jr_wetter",
+      "raum": "kanzel",
+      "titel": "Ortsvorhersage",
+      "aufgabe": "Der Messrechner erstellt Wetterberichte für einzelne Möbel und verlegt Tiefdruckgebiete auf Wunsch um eine Handbreit.",
+      "zeilen": [
+        "ORTSVORHERSAGE  07:00",
+        "Sitzfläche heiter",
+        "Unter dem Pult örtlich Eis",
+        "Sicht bis zur Tür",
+        "Tief HILDE über der Lehne",
+        "Zugrichtung Frühstück",
+        "B  Tief weiterschieben"
+      ],
+      "antworten": [
+        "Der Wind dreht auf Tür.",
+        "Hilde zieht über Ihre Schulter.",
+        "Am Knie wird es böig.",
+        "Die Lehne hat wieder Sonne."
+      ],
+      "wirkung": "stoss",
+      "sitz": "backbord",
+      "y": 0.04,
+      "s": 13.49,
+      "w": 0
+    },
+    {
+      "modell": "jr_sonne",
+      "raum": "kabine",
+      "titel": "Sonnendienst",
+      "aufgabe": "Die Zeitschaltuhr der Schlafnische verteilt die verbleibenden Sonnenstunden auf die Räume des Boots.",
+      "zeilen": [
+        "SONNENDIENST / WOCHENPLAN",
+        "Vorrat      11 Minuten",
+        "Davon Wäsche 8 Minuten",
+        "Kresse       2 Minuten",
+        "Besatzung    1 Minute",
+        "Schatten unbegrenzt",
+        "B  Sonne ausleihen"
+      ],
+      "antworten": [
+        "Die Sonne ist nebenan.",
+        "Bitte geben Sie sie trocken zurück.",
+        "Die Kresse war zuerst dran.",
+        "Eine Minute geht aufs Haus."
+      ],
+      "wirkung": "licht",
+      "sitz": "bug",
+      "x": 1.26,
+      "y": 0.03,
+      "w": -3
+    }
+  ],
+  "spuren": [
+    "In der Kabine hängt eine handtellergroße mattweiße Wolke aus hohlen Glasperlen über dem Kopfende der Koje.",
+    "In der Kabine steckt über der Kombüse ein aufgeklappter Papierfilter als Regendach über einer Schale mit kurzen Kressestängeln.",
+    "Im Staunetz der Kabine liegen winzige gläserne Hagelkörner nach Größe getrennt in den Maschen.",
+    "In der Technik laufen blaue Kalkfahnen vom Wasseraufbereiter über die Decke zu einem aufgeplatzten Verteiler.",
+    "In der Technik hat eine Reihe runder Einschläge die Abdeckung der Akkubank von innen ausgebeult.",
+    "In der Kanzel sind auf der Sternkarte mit Bleistift eine Warmfront um den Pilotensitz und ein Sonnensymbol über der Toilette eingetragen.",
+    "In der Kanzel sitzt ein kleiner verzweigter Blitz aus blauem Glas zwischen Funkgestell und einem sternförmigen Wandriss.",
+    "Außen rollt sich eine fast geschlossene Wolkenwalze aus milchigen Hohlkugeln um den Rand der großen Messschüssel."
+  ],
+  "stuecke": [
+    {"id":"jb_glaswolke","r":"kabine","sitz":"decke","x":1.23,"s":8.96,"w":-16},
+    {"id":"jb_glaswolke","r":"kabine","sitz":"decke","x":1.34,"s":7.83,"w":21},
+    {"id":"jb_glaswolke","r":"kabine","sitz":"decke","x":1.34,"s":6.21,"w":-7},
+    {"id":"jb_glasblitz","r":"kabine","sitz":"steuerbord","y":0.86,"s":7.35,"w":-5},
+    {"id":"jb_sternriss","r":"kabine","sitz":"steuerbord","y":0.77,"s":7.36,"w":0},
+    {"id":"jb_haarriss","r":"kabine","sitz":"backbord","y":0.94,"s":7.61,"w":-4},
+    {"id":"jb_belag","r":"kabine","sitz":"steuerbord","y":-0.24,"s":6.37,"w":0},
+    {"id":"jb_staubbett","r":"kabine","sitz":"boden","x":0.04,"s":7.4,"w":90},
+
+    {"id":"jr_sicherung","r":"technik","sitz":"steuerbord","y":-0.14,"s":3.51,"w":-5,"funkt":true},
+    {"id":"jb_kabelabriss","r":"technik","sitz":"steuerbord","y":0.66,"s":3.48,"w":7,"funkt":true},
+    {"id":"jb_glasblitz","r":"technik","sitz":"heck","x":0.37,"y":0.86,"w":0},
+    {"id":"jb_sternriss","r":"technik","sitz":"heck","x":-0.56,"y":0.83,"w":0},
+    {"id":"jb_belag","r":"technik","sitz":"steuerbord","y":0.23,"s":2.36,"w":0},
+    {"id":"jb_glaswolke","r":"technik","sitz":"decke","x":1.34,"s":2.38,"w":12},
+
+    {"id":"jb_glasblitz","r":"kanzel","sitz":"backbord","y":0.14,"s":11.13,"w":-4},
+    {"id":"jb_sternriss","r":"kanzel","sitz":"backbord","y":0.23,"s":11.19,"w":0},
+    {"id":"jb_kabelabriss","r":"kanzel","sitz":"steuerbord","y":0.99,"s":11.96,"w":0,"funkt":true},
+    {"id":"jr_leuchte","r":"kanzel","sitz":"decke","x":1.14,"s":12.31,"w":90,"funkt":true},
+    {"id":"jb_glaswolke","r":"kanzel","sitz":"decke","x":-1.18,"s":13.29,"w":-11},
+    {"id":"jb_haarriss","r":"kanzel","sitz":"steuerbord","y":-0.81,"s":12.16,"w":3},
+
+    {"id":"jb_wetterring","sitz":"aussen","s":7.19,"feld":2,"quer":0.51,"w":-8,"fest":true},
+    {"id":"jb_wetterring","sitz":"aussen","s":9.43,"feld":1,"quer":0.5,"w":12,"fest":true}
+  ],
+  "weg": [],
+  "schief": [
+    {"id":"k_plakat","r":"kabine","um":[0.025,0.02,-0.04],"kipp":[-6,0,0]},
+    {"id":"s_staunetz","r":"kabine","um":[-0.06,0.015,-0.06],"kipp":[4,0,-3]},
+    {"id":"m_pumpe","r":"technik","um":[-0.08,0.04,-0.04],"kipp":[3,6,-3]},
+    {"id":"s_pilotensitz","r":"kanzel","um":[-0.09,0.06,-0.06],"kipp":[6,-11,4]},
+    {"id":"g_kartenwand","r":"kanzel","um":[-0.025,-0.04,0],"kipp":[-4,0,0]}
+  ]
+}

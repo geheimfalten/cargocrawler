@@ -2,7 +2,7 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "raetsel", "abbau", "werftschiff", "kontor", "kraemer", "tauschhof", "orbit"]
+const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "raetsel", "abbau", "werftschiff", "kontor", "kraemer", "tauschhof", "tanker_jenseits", "traeger_jenseits", "bergung_jenseits", "geologe_jenseits", "vermesser_jenseits", "orbit"]   ## ..._jenseits: world/jenseits.gd
 const NACH_RICHTLINIE := ["eigner", "pruefschiff", "raetsel", "abbau", "werftschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
 static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, speicher.gd legt es auf die Festplatte
 static var _befehl := true              ## ort=NAME auf der Befehlszeile gilt nur fuer den ersten Ort

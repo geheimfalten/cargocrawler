@@ -11,6 +11,9 @@ uniform float glow_boost = 3.0;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float lack = 0.0;       // 1: warme Lackflaechen blaettern ab und wirken verbeult (Bauteile ut_..., Look.lack)
 global uniform float cut_clock;
+global uniform vec4 jenseits;                         // Belag, Risse, Leuchten der Risse. Nur auf Schiffen von jenseits (world/jenseits.gd)
+global uniform vec4 jenseits_farbe : source_color;
+global uniform vec4 jenseits_schmutz : source_color;
 varying vec3 opos;
 varying vec3 onor;
 
@@ -30,6 +33,22 @@ vec3 tril(sampler2D t, vec3 p, vec3 w, float lod) { // weichgezeichnet: ergibt F
 // Hoehe des Stoffs auf einer Ebene: k waehlt den Kanal, Ableitungen von aussen, weil im Zweig gelesen wird
 float hoehe(bool zweite, vec3 k, vec2 p, vec2 dx, vec2 dy) {
 	return dot(zweite ? textureGrad(stoff_b, p, dx, dy).rgb : textureGrad(stoff_a, p, dx, dy).rgb, k);
+}
+
+// Abstand zur Grenze zwischen den naechsten Zellen: ergibt ein verzweigtes Rissnetz ohne Textur
+float riss_netz(vec2 p) {
+	vec2 z = floor(p);
+	float a = 9.0;
+	float b = 9.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 c = z + vec2(float(x), float(y));
+			vec2 h = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453);
+			float d = length(c + h - p);
+			if (d < a) { b = a; a = d; } else if (d < b) { b = d; }
+		}
+	}
+	return b - a;
 }
 
 void fragment() {
@@ -103,11 +122,38 @@ void fragment() {
 		grad -= onor * dot(grad, onor);
 		NORMAL = normalize(NORMAL - (VIEW_MATRIX * MODEL_MATRIX * vec4(grad, 0.0)).xyz * (0.012 / max(tex_scale, 0.05)) * (1.0 + paint));
 	}
+	float ader = 0.0;
+	if (jenseits.x + jenseits.y > 0.0 && stoff > 0.0 && wear > 0.01 && UV2.y > 0.2) { // Fels, Figur und Glas nicht
+		vec3 po = opos / tex_scale;
+		vec3 g1 = tril(grunge, po * 0.09 + 2.3, w, 2.0);
+		vec3 g2 = tril(grunge, po * 0.31 + 6.1, w, 1.0);
+		// Belag sammelt sich in grossen Flecken und kriecht an den Kanten entlang
+		float fleck = smoothstep(0.62 - 0.35 * jenseits.x, 0.9 - 0.25 * jenseits.x, g1.r * 0.65 + g2.b * 0.35 + (g.r - 0.5) * 0.35);
+		base = mix(base * (1.0 - 0.35 * jenseits.x), pow(jenseits_schmutz.rgb, vec3(1.0)) * (0.55 + 0.6 * g.b), fleck * 0.85 * step(0.0, 1.0 - UV.x));
+		rough = mix(rough, 0.92, fleck);
+		metal *= 1.0 - fleck;
+		// Risse: grobes Netz mit feinen Aesten, leicht verbogen, nur dort, wo das Blech gelitten hat
+		vec2 e = abs(onor.x) > 0.6 ? po.zy : (abs(onor.y) > 0.6 ? po.xz : po.xy);
+		float weit = fwidth(e.x) + fwidth(e.y);
+		e += (tril(grunge, po * 0.12 + 4.4, w, 4.0).rg - 0.5) * 0.5; // sanft verbogen
+		float wo = sin(po.x * 0.9 + sin(po.y * 1.3) * 1.4) + sin(po.y * 1.1 + sin(po.z * 0.8) * 1.7) + sin(po.z + sin(po.x * 1.2) * 1.5); // grosse weiche Flecken
+		wo = smoothstep(1.7 - 2.1 * jenseits.y, 2.6 - 2.1 * jenseits.y, wo) * (metal < 0.12 && UV2.y > 0.77 ? 0.0 : 1.0); // Stoff reisst nicht so
+		float grob = riss_netz(e * 0.9 + 3.0);
+		float fein = riss_netz(e * 3.1 + 11.0);
+		float breit = 0.01 * wo;
+		float riss = (1.0 - smoothstep(breit, breit + weit * 0.9, grob)) * step(0.05, wo);
+		riss = max(riss, (1.0 - smoothstep(breit * 1.4, breit * 1.4 + weit * 2.8, fein)) * smoothstep(0.22, 0.03, grob) * step(0.05, wo) * 0.7);
+		riss *= smoothstep(0.09, 0.02, weit); // aus der Ferne nur noch Schmutz
+		float rand = (1.0 - smoothstep(0.0, 0.07, grob)) * wo;
+		base *= 1.0 - 0.5 * rand;
+		base = mix(base, vec3(0.006), riss);
+		ader = riss * jenseits.z * smoothstep(0.3, 0.9, wo) * (0.5 + 0.5 * sin(TIME * 0.8 + dot(po, vec3(1.7, 2.3, 1.1))));
+	}
 	ALBEDO = base;
 	METALLIC = mix(metal, 0.85, bare * 0.8);
 	ROUGHNESS = mix(rough, 0.38, bare);
 	SPECULAR = 0.45;
-	EMISSION = pow(COLOR.rgb, vec3(2.2)) * UV.x * glow_boost;
+	EMISSION = pow(COLOR.rgb, vec3(2.2)) * UV.x * glow_boost + jenseits_farbe.rgb * ader * 0.6;
 	if (UV.x > 3.5) { // frische Schnittflaeche: glueht und kuehlt ab, darunter geschmolzenes Metall
 		float heat = exp(-max(cut_clock - UV2.x, 0.0) * 0.55);
 		float grain = 0.55 + 0.45 * sin(opos.x * 160.0 + g.r * 9.0) * sin(opos.y * 170.0 + opos.z * 150.0 + g.b * 7.0);

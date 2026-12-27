@@ -1,0 +1,9 @@
+DRITTER SCHRITT: die zwanzig Modelle der Gruppe "bruch" aus deinem Konzept als eine Datei, models/jenseits_bruch.gd. Gleicher Baukasten, gleiche Vorgaben, gleiche Abweichungen beim Ursprung (kein recenter), dazu:
+- aussen: liegt mit y = 0 auf der Außenhaut, +Y zeigt vom Schiff weg, +Z zum Heck. Das Stück reicht 0.15 m unter y = 0, damit es im Blech wurzelt.
+- Wandstücke, die auf der Platte aufliegen (Riss, Belag, Pegelrand, Paneel): Rückseite 0.01 m hinter z = 0, damit nichts schwebt. Alles, was zu einem Stück gehört, hängt zusammen, auch Belaginseln und Spritzer: dünne gemeinsame Haut oder Stege.
+- Gebrochenes ist echt gebrochen: gezackte Kanten, aufgebogene Bleche mit Dicke, dunkle Tiefe dahinter, Dämmung, Rippen, gerissene Nieten. Keine sauberen Rechtecke, keine glatten Kreise.
+- Leuchten nur in der Tiefe von Rissen und Kehlen, 0.5 bis 1.0, in der Farbe des jeweiligen Schiffs. Für allgemeine Stücke (jb_paneel, jb_rollblech, jb_bodenbruch, jb_haarriss, jb_sternriss, jb_kabelbaum, jb_kabelabriss, jb_belag, jb_staubbett): kaltes Weiß "cfe6e6", sehr sparsam.
+- Glas und Salz sind undurchsichtig, hell, glatt (Rauheit 0.1 bis 0.25).
+- Das Fremde darf staunen machen: Jedes der elf besonderen Stücke soll aus drei Metern Entfernung eine eigene, klare Silhouette haben. Große Außenstücke 4000 bis 14000 Dreiecke, die übrigen 800 bis 5000.
+- Unregelmäßigkeit mit RandomNumberGenerator und festem seed.
+Antworte mit genau einem ```gdscript-Block, erste Zeile: # DATEI: models/jenseits_bruch.gd

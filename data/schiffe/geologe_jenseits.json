@@ -1,0 +1,422 @@
+{
+ "titel": "Der junge Stein",
+ "fremd": "Der Bohrer hat eine Gesteinsschicht angeschnitten, in der sich auch Abdrücke von Gegenständen finden, die erst nach der Probenahme hergestellt wurden.",
+ "farbe": "b19aff",
+ "schmutz": "796e84",
+ "belag": 0.88,
+ "risse": 0.69,
+ "adern": 0.91,
+ "lampen": {
+  "technik": "flackern",
+  "bohrraum": "verzoegert",
+  "labor": "farbwechsel",
+  "kanzel": "atmen"
+ },
+ "kabelschaden": [
+  "bohrraum"
+ ],
+ "funken": [
+  "bohrraum",
+  "technik"
+ ],
+ "rechner": [
+  {
+   "modell": "jr_schicht",
+   "raum": "labor",
+   "titel": "Fundaufnahme",
+   "aufgabe": "Die Laborwaage katalogisiert Besucher als auffallend gut erhaltene Fossilien einer kommenden Gesteinsschicht.",
+   "zeilen": [
+    "FUNDSTELLE L / SCHICHT 7",
+    "Alter: in etwa 400 Jahren",
+    "Erhaltung ausgezeichnet",
+    "Fund noch beweglich",
+    "Einschlüsse: Kleingeld",
+    "Abguss bitte abwarten",
+    "B  Fund einwiegen"
+   ],
+   "antworten": [
+    "So schwer waren Sie später auch.",
+    "Das Gepäck ist ein Leitfossil.",
+    "Bitte bleiben Sie bis morgen frisch.",
+    "Ihr Abdruck ist schon im Schrank."
+   ],
+   "wirkung": "waage",
+   "sitz": "boden",
+   "x": 1.56,
+   "s": 14.51,
+   "w": 90
+  },
+  {
+   "modell": "jr_bohrkern",
+   "raum": "bohrraum",
+   "titel": "Schichtenfolge",
+   "aufgabe": "Der Bohrrechner versucht das Schiff so auszurichten, dass die ältesten Dinge wieder unten liegen.",
+   "zeilen": [
+    "SCHICHTENFOLGE / KERN 12",
+    "Oben: alter Meeresboden",
+    "Mitte: frische Lackierung",
+    "Unten: nächster Mittwoch",
+    "Lagerung verkehrt",
+    "Einfallen 90 Grad",
+    "B  Schichten absetzen"
+   ],
+   "antworten": [
+    "Unten ist jetzt am Fenster.",
+    "Der Mittwoch sinkt zuerst.",
+    "Die Probe setzt sich noch.",
+    "Bitte nichts Neues obenauf legen."
+   ],
+   "wirkung": "schwere",
+   "sitz": "backbord",
+   "y": 0.6,
+   "s": 8.65,
+   "w": -3
+  }
+ ],
+ "spuren": [
+  "Im Labor steckt im aufgeschnittenen Bohrkern der versteinert wirkende Abdruck eines Teesiebs mitsamt dem kleinen Knick im Griff des Siebs am Waschplatz.",
+  "Im Labor hat jemand drei Probenröhrchen mit Gestern, Heute und Ungefähr beschriftet und in dieser Reihenfolge ins Karussell gesetzt.",
+  "Im Labor zieht sich eine dünne violette Sedimentschicht durch die gesprungene Wandplatte und auf gleicher Höhe durch den Sockel der Zentrifuge.",
+  "Im Bohrraum blättern schwere, papierdünne Gesteinslagen am Bohrgestell wie die Seiten eines aufgeschlagenen Buches auseinander.",
+  "Im Bohrraum endet die abgerissene Zuleitung in einem Stein mit einem zweiten, bereits verwitterten Abdruck desselben Kabelendes.",
+  "In der Technik ist der Staub unter der Akkubank zu einem kleinen gestreiften Steilhang mit abgebrochenen Schollen geworden.",
+  "In der Kanzel zeichnet sich im Wandgestein der flache Abdruck eines Pilotensitzes mit einer zusätzlichen, am echten Sitz fehlenden Armlehne ab.",
+  "Außen steckt ein schräg aus der Unterseite ragender Schichtkeil im Rumpf, dessen oberste Lage die Nietenreihen der Hülle fortsetzt."
+ ],
+ "stuecke": [
+  {
+   "id": "jb_schichtbuch",
+   "r": "labor",
+   "sitz": "boden",
+   "x": -1.11,
+   "s": 14.76,
+   "w": 90,
+   "fest": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "labor",
+   "sitz": "boden",
+   "x": -0.35,
+   "s": 13.96,
+   "w": 4
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "labor",
+   "sitz": "backbord",
+   "y": -0.91,
+   "s": 12.8,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "labor",
+   "sitz": "backbord",
+   "y": -0.91,
+   "s": 12.8,
+   "w": 0
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "labor",
+   "sitz": "backbord",
+   "y": 0.92,
+   "s": 14.15,
+   "w": -7
+  },
+  {
+   "id": "jb_paneel",
+   "r": "labor",
+   "sitz": "steuerbord",
+   "y": 0.87,
+   "s": 14.76,
+   "w": -5,
+   "fest": true
+  },
+  {
+   "id": "jb_belag",
+   "r": "labor",
+   "sitz": "steuerbord",
+   "y": -0.38,
+   "s": 14.81,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "labor",
+   "sitz": "heck",
+   "x": 1.32,
+   "y": 0.66,
+   "w": -6
+  },
+  {
+   "id": "jb_belag",
+   "r": "labor",
+   "sitz": "heck",
+   "x": 1.29,
+   "y": 0.28,
+   "w": -5
+  },
+  {
+   "id": "jb_schichtbuch",
+   "r": "bohrraum",
+   "sitz": "boden",
+   "x": -0.95,
+   "s": 8.58,
+   "w": -8,
+   "fest": true
+  },
+  {
+   "id": "jb_schichtbuch",
+   "r": "bohrraum",
+   "sitz": "boden",
+   "x": -1.06,
+   "s": 9.82,
+   "w": -17,
+   "fest": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "bohrraum",
+   "sitz": "boden",
+   "x": 0.81,
+   "s": 7.08,
+   "w": 0
+  },
+  {
+   "id": "jb_rollblech",
+   "r": "bohrraum",
+   "sitz": "steuerbord",
+   "y": 0.65,
+   "s": 9.44,
+   "w": -8,
+   "fest": true
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "bohrraum",
+   "sitz": "steuerbord",
+   "y": 0.02,
+   "s": 9.88,
+   "w": -9,
+   "funkt": true
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "bohrraum",
+   "sitz": "steuerbord",
+   "y": -0.69,
+   "s": 9.93,
+   "w": 6,
+   "funkt": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "bohrraum",
+   "sitz": "decke",
+   "x": 1.64,
+   "s": 9.54,
+   "w": -17,
+   "funkt": true
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "bohrraum",
+   "sitz": "steuerbord",
+   "y": 1.42,
+   "s": 9.02,
+   "w": 6
+  },
+  {
+   "id": "jb_belag",
+   "r": "bohrraum",
+   "sitz": "backbord",
+   "y": 0.79,
+   "s": 8.81,
+   "w": -5
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "bohrraum",
+   "sitz": "heck",
+   "x": 1.09,
+   "y": 0.46,
+   "w": 0
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "bohrraum",
+   "sitz": "heck",
+   "x": 1.82,
+   "y": 0.77,
+   "w": 0
+  },
+  {
+   "id": "jb_schichtbuch",
+   "r": "technik",
+   "sitz": "boden",
+   "x": 1.22,
+   "s": 3.14,
+   "w": 90,
+   "fest": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "technik",
+   "sitz": "boden",
+   "x": 0.65,
+   "s": 3.56,
+   "w": 11
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "technik",
+   "sitz": "steuerbord",
+   "y": 0.51,
+   "s": 3.17,
+   "w": 5,
+   "funkt": true
+  },
+  {
+   "id": "jr_leuchte",
+   "r": "technik",
+   "sitz": "decke",
+   "x": 1.54,
+   "s": 3.08,
+   "w": 90,
+   "funkt": true
+  },
+  {
+   "id": "jb_belag",
+   "r": "technik",
+   "sitz": "steuerbord",
+   "y": -0.26,
+   "s": 2.79,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "technik",
+   "sitz": "heck",
+   "x": 0.98,
+   "y": 1.05,
+   "w": -7
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "kanzel",
+   "sitz": "steuerbord",
+   "y": 0.87,
+   "s": 19.2,
+   "w": -4
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "kanzel",
+   "sitz": "steuerbord",
+   "y": -0.05,
+   "s": 19.76,
+   "w": -6
+  },
+  {
+   "id": "jb_belag",
+   "r": "kanzel",
+   "sitz": "backbord",
+   "y": 0.79,
+   "s": 18.58,
+   "w": 0
+  },
+  {
+   "id": "jb_schichtkeil",
+   "sitz": "aussen",
+   "s": 10.04,
+   "feld": 3,
+   "quer": 0.48,
+   "w": -7,
+   "fest": true
+  },
+  {
+   "id": "jb_schichtkeil",
+   "sitz": "aussen",
+   "s": 13.35,
+   "feld": 5,
+   "quer": 0.49,
+   "w": 4,
+   "fest": true
+  }
+ ],
+ "weg": [],
+ "schief": [
+  {
+   "id": "g_drehhocker",
+   "r": "labor",
+   "um": [
+    0.14,
+    0.08,
+    0.08
+   ],
+   "kipp": [
+    9,
+    -14,
+    6
+   ]
+  },
+  {
+   "id": "ge_zentrifuge",
+   "r": "labor",
+   "um": [
+    0.07,
+    0.05,
+    0.01
+   ],
+   "kipp": [
+    2,
+    3,
+    -4
+   ]
+  },
+  {
+   "id": "m_werkzeugwand",
+   "r": "bohrraum",
+   "um": [
+    0.05,
+    0.06,
+    0.03
+   ],
+   "kipp": [
+    -6,
+    0,
+    2
+   ]
+  },
+  {
+   "id": "l_winde",
+   "r": "bohrraum",
+   "um": [
+    -0.1,
+    0.06,
+    0.02
+   ],
+   "kipp": [
+    4,
+    7,
+    -4
+   ]
+  },
+  {
+   "id": "s_pilotensitz",
+   "r": "kanzel",
+   "um": [
+    -0.09,
+    0.06,
+    -0.07
+   ],
+   "kipp": [
+    -4,
+    9,
+    3
+   ]
+  }
+ ]
+}

@@ -1,0 +1,472 @@
+{
+ "titel": "Die Ebbe",
+ "fremd": "Der Tanker hat ein Gewässer durchfahren, dessen Wasserstand sich auch auf der Außenseite geschlossener Behälter abzeichnet.",
+ "farbe": "46ffca",
+ "schmutz": "456457",
+ "belag": 0.81,
+ "risse": 0.54,
+ "adern": 0.72,
+ "lampen": {
+  "maschine": "atmen",
+  "wohnen": "atmen",
+  "bruecke": "verzoegert",
+  "pumpen": "flackern",
+  "lager": "aus"
+ },
+ "kabelschaden": [
+  "pumpen",
+  "lager"
+ ],
+ "funken": [
+  "pumpen",
+  "maschine"
+ ],
+ "rechner": [
+  {
+   "modell": "jr_pegel",
+   "raum": "pumpen",
+   "titel": "Pegelamt",
+   "aufgabe": "Die Pumpensteuerung hält das Schiff für einen Küstenort und regelt den örtlichen Gezeitenwechsel.",
+   "zeilen": [
+    "PEGELAMT / AUSSENREVIER",
+    "Hochwasser       06:12",
+    "Niedrigwasser    06:13",
+    "Uferlänge        118 km",
+    "Davon Küche      3,2 m",
+    "Pegel unter Soll",
+    "Mond nicht zuständig",
+    "B  Flut vorziehen"
+   ],
+   "antworten": [
+    "Die Flut kommt von links.",
+    "Bitte nehmen Sie die Wäsche ab.",
+    "Die Küche ist jetzt Hafen.",
+    "Das Wasser wird nachgereicht."
+   ],
+   "wirkung": "schwere",
+   "sitz": "boden",
+   "x": 3.42,
+   "s": 44.06,
+   "w": 90
+  },
+  {
+   "modell": "jr_lot",
+   "raum": "bruecke",
+   "titel": "Tiefgang",
+   "aufgabe": "Das Echolot vermisst jeden Besucher als neu aufgetauchte Insel und berechnet die nötige Fahrrinne.",
+   "zeilen": [
+    "AMTLICHE SEEKARTE 8",
+    "Untiefe am Leitstand",
+    "Insel in Bewegung",
+    "Bewuchs unbekannt",
+    "Anleger fehlt",
+    "Letzte Lotung: Dienstag",
+    "B  Insel aufnehmen"
+   ],
+   "antworten": [
+    "Die Insel trägt Gepäck.",
+    "Ihr Südufer ist sehr steil.",
+    "Sie sind bei Flut noch da.",
+    "Ein Leuchtturm wird empfohlen."
+   ],
+   "wirkung": "waage",
+   "sitz": "steuerbord",
+   "y": 2.12,
+   "s": 50.88,
+   "w": -3
+  }
+ ],
+ "spuren": [
+  "Im Wohnraum läuft ein breiter grüner Gezeitenrand über Schranktüren, Tischbein und die Innenseite der oberen Koje.",
+  "Auf dem Rundtisch im Wohnraum stehen drei verschieden hohe Salzringe um die Abdrücke einer einzigen Tasse.",
+  "Im Pumpenraum sitzen dünne, durchscheinende Fächer aus Salz auf den Speichen der Handräder wie ausgeklappte Sonnenschirme.",
+  "Im Pumpenraum ist ein Wandblech vom Rohrflansch her aufgerollt und die blanken Kabelenden tragen kleine weiße Krusten.",
+  "Im Maschinenraum zieht sich eine zweite Wasserlinie senkrecht über den Wärmetauscher bis zur Decke.",
+  "Auf der Brücke hat jemand mit Fettstift eine Badeleiter an den unteren Rand der Seekarte gezeichnet.",
+  "Im Lager liegen die Kisten hinter einem Saum aus trockenem, fein geripptem Schlick, der sich bis auf die Rückseite des Staunetzes fortsetzt.",
+  "Außen umschließen helle, unvollständige Salzterrassen mehrere Kugeltanks über die Zwischenräume des Tragwerks hinweg."
+ ],
+ "stuecke": [
+  {
+   "id": "jb_pegelrand",
+   "r": "wohnen",
+   "sitz": "steuerbord",
+   "y": 2.04,
+   "s": 43.28,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "wohnen",
+   "sitz": "bug",
+   "x": 2.0,
+   "y": 2.04,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "wohnen",
+   "sitz": "bug",
+   "x": 2.0,
+   "y": 2.04,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "wohnen",
+   "sitz": "heck",
+   "x": 2.55,
+   "y": 2.04,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "wohnen",
+   "sitz": "backbord",
+   "y": 2.04,
+   "s": 44.53,
+   "w": 0
+  },
+  {
+   "id": "jb_belag",
+   "r": "wohnen",
+   "sitz": "bug",
+   "x": 2.74,
+   "y": 1.36,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "wohnen",
+   "sitz": "steuerbord",
+   "y": 2.76,
+   "s": 44.76,
+   "w": 8
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "wohnen",
+   "sitz": "steuerbord",
+   "y": 2.83,
+   "s": 45.4,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "wohnen",
+   "sitz": "boden",
+   "x": -0.91,
+   "s": 43.93,
+   "w": 8
+  },
+  {
+   "id": "jb_rollblech",
+   "r": "pumpen",
+   "sitz": "heck",
+   "x": 0.05,
+   "y": -1.31,
+   "w": -5,
+   "fest": true
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "pumpen",
+   "sitz": "heck",
+   "x": 1.67,
+   "y": -1.12,
+   "w": 5,
+   "funkt": true
+  },
+  {
+   "id": "jr_sicherung",
+   "r": "pumpen",
+   "sitz": "heck",
+   "x": 3.08,
+   "y": -2.11,
+   "w": -6,
+   "funkt": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "pumpen",
+   "sitz": "decke",
+   "x": 0.41,
+   "s": 43.01,
+   "w": -9,
+   "funkt": true
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "pumpen",
+   "sitz": "backbord",
+   "y": -1.58,
+   "s": 43.37,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "pumpen",
+   "sitz": "backbord",
+   "y": -1.58,
+   "s": 45.65,
+   "w": 0
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "pumpen",
+   "sitz": "steuerbord",
+   "y": -1.58,
+   "s": 46.16,
+   "w": 0
+  },
+  {
+   "id": "jb_belag",
+   "r": "pumpen",
+   "sitz": "steuerbord",
+   "y": -2.82,
+   "s": 46.35,
+   "w": 0
+  },
+  {
+   "id": "jb_bodenbruch",
+   "r": "pumpen",
+   "sitz": "boden",
+   "x": 0.8,
+   "s": 43.6,
+   "w": -9,
+   "fest": true
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "pumpen",
+   "sitz": "boden",
+   "x": -1.43,
+   "s": 44.62,
+   "w": 18
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": 0.47,
+   "y": 0.7,
+   "w": 90
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": 0.47,
+   "y": -1.58,
+   "w": 90
+  },
+  {
+   "id": "jb_paneel",
+   "r": "maschine",
+   "sitz": "steuerbord",
+   "y": 0.64,
+   "s": 4.05,
+   "w": 8,
+   "fest": true
+  },
+  {
+   "id": "jb_kabelbaum",
+   "r": "maschine",
+   "sitz": "decke",
+   "x": 2.73,
+   "s": 3.15,
+   "w": 17,
+   "funkt": true
+  },
+  {
+   "id": "jr_leuchte",
+   "r": "maschine",
+   "sitz": "decke",
+   "x": 2.48,
+   "s": 4.28,
+   "w": -13,
+   "funkt": true
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "maschine",
+   "sitz": "steuerbord",
+   "y": 0.24,
+   "s": 5.68,
+   "w": -10
+  },
+  {
+   "id": "jb_belag",
+   "r": "maschine",
+   "sitz": "heck",
+   "x": 2.43,
+   "y": -0.23,
+   "w": 4
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 1.52,
+   "s": 51.21,
+   "w": 0
+  },
+  {
+   "id": "jb_haarriss",
+   "r": "bruecke",
+   "sitz": "steuerbord",
+   "y": 2.96,
+   "s": 51.53,
+   "w": -4
+  },
+  {
+   "id": "jb_sternriss",
+   "r": "bruecke",
+   "sitz": "heck",
+   "x": 2.81,
+   "y": 2.19,
+   "w": 4
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "lager",
+   "sitz": "boden",
+   "x": -1.35,
+   "s": 50.67,
+   "w": 0
+  },
+  {
+   "id": "jb_staubbett",
+   "r": "lager",
+   "sitz": "boden",
+   "x": 1.07,
+   "s": 51.25,
+   "w": -7
+  },
+  {
+   "id": "jb_pegelrand",
+   "r": "lager",
+   "sitz": "bug",
+   "x": 1.67,
+   "y": -2.71,
+   "w": 0
+  },
+  {
+   "id": "jb_belag",
+   "r": "lager",
+   "sitz": "steuerbord",
+   "y": -2.91,
+   "s": 51.44,
+   "w": -5
+  },
+  {
+   "id": "jb_kabelabriss",
+   "r": "lager",
+   "sitz": "heck",
+   "x": 2.58,
+   "y": -1.55,
+   "w": -6,
+   "funkt": true
+  },
+  {
+   "id": "jb_salzriff",
+   "sitz": "aussen",
+   "s": 49.35,
+   "feld": 3,
+   "quer": 0.52,
+   "w": -6,
+   "fest": true
+  },
+  {
+   "id": "jb_salzriff",
+   "sitz": "aussen",
+   "s": 5.31,
+   "feld": 1,
+   "quer": 0.54,
+   "w": 8,
+   "fest": true
+  },
+  {
+   "id": "jb_salzriff",
+   "sitz": "aussen",
+   "s": 44.21,
+   "feld": 7,
+   "quer": 0.48,
+   "w": -9,
+   "fest": true
+  }
+ ],
+ "weg": [],
+ "schief": [
+  {
+   "id": "g_drehhocker",
+   "r": "wohnen",
+   "um": [
+    -0.12,
+    0.07,
+    -0.09
+   ],
+   "kipp": [
+    8,
+    17,
+    -6
+   ]
+  },
+  {
+   "id": "k_plakat",
+   "r": "wohnen",
+   "um": [
+    0.016,
+    0.03,
+    0.02
+   ],
+   "kipp": [
+    -7,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "j_frachtkiste",
+   "r": "lager",
+   "um": [
+    0.16,
+    0.08,
+    -0.19
+   ],
+   "kipp": [
+    7,
+    -13,
+    5
+   ]
+  },
+  {
+   "id": "g_leitstuhl",
+   "r": "bruecke",
+   "um": [
+    0.13,
+    0.05,
+    0.08
+   ],
+   "kipp": [
+    4,
+    12,
+    -3
+   ]
+  },
+  {
+   "id": "m_pumpe",
+   "r": "pumpen",
+   "um": [
+    -0.04,
+    0.05,
+    -0.1
+   ],
+   "kipp": [
+    -4,
+    5,
+    3
+   ]
+  }
+ ]
+}

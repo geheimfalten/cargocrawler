@@ -191,7 +191,7 @@ func _desk_view(c: Vector2, teal: Color) -> void:
 			row.call(2 if stellbar else 1, "Tot: " + g.grund, 15, Color(1, 0.6, 0.3))
 			if not stellbar:
 				return
-		row.call(1, {"arm": "B: Kran steuern", "netz": "B: Störstellen anzeigen", "ventil": "B: Ventil drehen", "archiv": "B: Teilekatalog aufschlagen", "automatik": "B: Regeln schreiben", "kasse": "B: bezahlen", "waage": "Etwas in den Korb legen, B: Preis annehmen"}.get(g.pult, (netz as Stellwerk).hinweis(g) if netz is Stellwerk else "B: ein oder aus"), 15, teal)
+		row.call(1, {"arm": "B: Kran steuern", "netz": "B: Störstellen anzeigen", "ventil": "B: Ventil drehen", "archiv": "B: Teilekatalog aufschlagen", "automatik": "B: Regeln schreiben", "jenseits": "B: tun, was er vorschlägt", "kasse": "B: bezahlen", "waage": "Etwas in den Korb legen, B: Preis annehmen"}.get(g.pult, (netz as Stellwerk).hinweis(g) if netz is Stellwerk else "B: ein oder aus"), 15, teal)
 		var k := 3 if steht else 2
 		for q: Array in netz.zeilen(g):
 			row.call(k, q[0], 14, Color(0.8, 0.86, 0.88) if q[1] else Color(1, 0.6, 0.3))

@@ -1,0 +1,594 @@
+{
+  "schiffe": {
+    "tanker": {
+      "titel": "Die Ebbe",
+      "fremd": "Der Tanker hat ein Gewässer durchfahren, dessen Wasserstand sich auch auf der Außenseite geschlossener Behälter abzeichnet.",
+      "farbe": "46ffca",
+      "schmutz": "456457",
+      "belag": 0.81,
+      "risse": 0.54,
+      "adern": 0.72,
+      "lampen": {
+        "maschine": "atmen",
+        "wohnen": "atmen",
+        "bruecke": "verzoegert",
+        "pumpen": "flackern",
+        "lager": "aus"
+      },
+      "kabelschaden": ["pumpen", "lager"],
+      "funken": ["pumpen", "maschine"],
+      "rechner": [
+        {
+          "modell": "jr_pegel",
+          "raum": "pumpen",
+          "titel": "Pegelamt",
+          "aufgabe": "Die Pumpensteuerung hält das Schiff für einen Küstenort und regelt den örtlichen Gezeitenwechsel.",
+          "zeilen": [
+            "PEGELAMT / AUSSENREVIER",
+            "Hochwasser       06:12",
+            "Niedrigwasser    06:13",
+            "Uferlänge        118 km",
+            "Davon Küche      3,2 m",
+            "Pegel unter Soll",
+            "Mond nicht zuständig",
+            "B  Flut vorziehen"
+          ],
+          "antworten": [
+            "Die Flut kommt von links.",
+            "Bitte nehmen Sie die Wäsche ab.",
+            "Die Küche ist jetzt Hafen.",
+            "Das Wasser wird nachgereicht."
+          ],
+          "wirkung": "schwere"
+        },
+        {
+          "modell": "jr_lot",
+          "raum": "bruecke",
+          "titel": "Tiefgang",
+          "aufgabe": "Das Echolot vermisst jeden Besucher als neu aufgetauchte Insel und berechnet die nötige Fahrrinne.",
+          "zeilen": [
+            "AMTLICHE SEEKARTE 8",
+            "Untiefe am Leitstand",
+            "Insel in Bewegung",
+            "Bewuchs unbekannt",
+            "Anleger fehlt",
+            "Letzte Lotung: Dienstag",
+            "B  Insel aufnehmen"
+          ],
+          "antworten": [
+            "Die Insel trägt Gepäck.",
+            "Ihr Südufer ist sehr steil.",
+            "Sie sind bei Flut noch da.",
+            "Ein Leuchtturm wird empfohlen."
+          ],
+          "wirkung": "waage"
+        }
+      ],
+      "spuren": [
+        "Im Wohnraum läuft ein breiter grüner Gezeitenrand über Schranktüren, Tischbein und die Innenseite der oberen Koje.",
+        "Auf dem Rundtisch im Wohnraum stehen drei verschieden hohe Salzringe um die Abdrücke einer einzigen Tasse.",
+        "Im Pumpenraum sitzen dünne, durchscheinende Fächer aus Salz auf den Speichen der Handräder wie ausgeklappte Sonnenschirme.",
+        "Im Pumpenraum ist ein Wandblech vom Rohrflansch her aufgerollt und die blanken Kabelenden tragen kleine weiße Krusten.",
+        "Im Maschinenraum zieht sich eine zweite Wasserlinie senkrecht über den Wärmetauscher bis zur Decke.",
+        "Auf der Brücke hat jemand mit Fettstift eine Badeleiter an den unteren Rand der Seekarte gezeichnet.",
+        "Im Lager liegen die Kisten hinter einem Saum aus trockenem, fein geripptem Schlick, der sich bis auf die Rückseite des Staunetzes fortsetzt.",
+        "Außen umschließen helle, unvollständige Salzterrassen mehrere Kugeltanks über die Zwischenräume des Tragwerks hinweg."
+      ]
+    },
+    "traeger": {
+      "titel": "Das Zwischenlager",
+      "fremd": "Zwischen den Containern haftet gefalteter Raum, der an seinen offenen Kanten dieselbe Frachtecke in mehreren Maßstäben zeigt.",
+      "farbe": "ffb331",
+      "schmutz": "796044",
+      "belag": 0.63,
+      "risse": 0.78,
+      "adern": 0.83,
+      "lampen": {
+        "maschine": "verzoegert",
+        "gang": "morse",
+        "messe": "verzoegert",
+        "bruecke": "flackern",
+        "lager": "farbwechsel"
+      },
+      "kabelschaden": ["gang"],
+      "funken": ["gang", "bruecke"],
+      "rechner": [
+        {
+          "modell": "jr_fach",
+          "raum": "bruecke",
+          "titel": "Stellplatzvergabe",
+          "aufgabe": "Der Ladeplan vermietet die Abstände zwischen den Frachtstücken als zusätzliche Stellplätze.",
+          "zeilen": [
+            "STELLPLATZVERGABE",
+            "Belegt       48 von 36",
+            "Frei         19 von 12",
+            "Neu: zwischen 4 und 4",
+            "Breite       innen 8 m",
+            "Breite       außen 2 mm",
+            "Gang als Paket erfasst",
+            "B  Freiraum zustellen"
+          ],
+          "antworten": [
+            "Ihr Platz liegt hinter sich.",
+            "Der Gang wurde umgepackt.",
+            "Bitte halten Sie die Lücke frei.",
+            "Die Zustellung erfolgt von innen."
+          ],
+          "wirkung": "stoss"
+        },
+        {
+          "modell": "jr_sortierer",
+          "raum": "lager",
+          "titel": "Kleinteile",
+          "aufgabe": "Die Bestandsführung sortiert den Vorrat nach der Größe der Räume, die in die einzelnen Packungen passen.",
+          "zeilen": [
+            "KLEINTEILE / FACH 0",
+            "1 Dose Erbsen",
+            "Inhalt: 2 Vorratsräume",
+            "1 Vorratsraum",
+            "Inhalt: 1 Dose Erbsen",
+            "Differenz: 1 Deckel",
+            "B  Bestand ausschütten"
+          ],
+          "antworten": [
+            "Die Erbsen sind vollständig.",
+            "Ein Raum ist unter das Regal gerollt.",
+            "Der Deckel wird einzeln geführt.",
+            "Bitte zählen Sie von außen."
+          ],
+          "wirkung": "aufwirbeln"
+        },
+        {
+          "modell": "jr_fach",
+          "raum": "messe",
+          "titel": "Tischausgabe",
+          "aufgabe": "Die Essensausgabe sucht für jede Mahlzeit einen unbesetzten Raum und markiert ihn als freien Tisch.",
+          "zeilen": [
+            "MITTAG / ZWEITE SCHICHT",
+            "Gedecke             5",
+            "Tische              1",
+            "Tisch innen         6",
+            "Reserviert: Fensterplatz",
+            "Fenster separat verpackt",
+            "B  Tisch anzeigen"
+          ],
+          "antworten": [
+            "Ihr Tisch leuchtet jetzt.",
+            "Der Nachtisch hat ein eigenes Abteil.",
+            "Ein Platz im Besteck ist frei.",
+            "Bitte bringen Sie den Stuhl zurück."
+          ],
+          "wirkung": "licht"
+        }
+      ],
+      "spuren": [
+        "In der Messe sitzt unter dem Rundtisch eine faustgroße, vollständige Ecke eines blauen Frachtcontainers samt winziger Verriegelung.",
+        "In der Messe ist das kariert gefaltete Butterbrotpapier mit vier Stellplatznummern und einem Kaffeefleck versehen.",
+        "Im Gang quellen an drei weit auseinanderliegenden Blechstößen bernsteinfarbene Rechteckrahmen ineinander, der kleinste kaum größer als eine Briefmarke.",
+        "Im Gang verschwindet ein sauber gebündelter Kabelbaum in einer flachen Falte und kommt unmittelbar daneben mit deutlich dickeren Adern wieder heraus.",
+        "Im Lager stehen immer kleinere Abdrücke desselben Kistenbodens bis hinauf an die niedrige Decke.",
+        "Auf der Brücke ist die Ecke des Ladeplans mitsamt der Wandplatte mehrfach wie ein Eselsohr umgeknickt.",
+        "Im Maschinenraum klebt brauner Verpackungsstaub in rechteckigen Bahnen um den Reaktor, während die Flächen dazwischen blank geblieben sind.",
+        "Außen ragt zwischen zwei Containerreihen eine große offene Schachtelfalte mit mehreren nach innen gestaffelten Frachttüren hervor."
+      ]
+    },
+    "bergung": {
+      "titel": "Die Zugabe",
+      "fremd": "Der Bergungsarm hat einen frei schwebenden Akkord berührt, dessen einzelne Töne als gespannte Metallbögen am Schiff zurückgeblieben sind.",
+      "farbe": "ff719e",
+      "schmutz": "684852",
+      "belag": 0.7,
+      "risse": 0.86,
+      "adern": 0.64,
+      "lampen": {
+        "maschine": "flackern",
+        "gang": "aus",
+        "werkstatt": "morse",
+        "bruecke": "farbwechsel",
+        "kojen": "atmen"
+      },
+      "kabelschaden": ["gang", "maschine"],
+      "funken": ["werkstatt", "gang", "maschine"],
+      "rechner": [
+        {
+          "modell": "jr_dirigent",
+          "raum": "werkstatt",
+          "titel": "Stimmprobe",
+          "aufgabe": "Die Windensteuerung stimmt sämtliche losen Gegenstände auf den Grundton des Schmelzofens.",
+          "zeilen": [
+            "STIMMPROBE / WERKSTATT",
+            "Ofen            tiefes Es",
+            "Winde           zu straff",
+            "Schlüssel 13    zu hoch",
+            "Schlüssel 14    fehlt",
+            "Eimer           sehr gut",
+            "Alle bitte einzeln",
+            "B  Gemeinsamer Einsatz"
+          ],
+          "antworten": [
+            "Der Eimer darf bleiben.",
+            "Die Schrauben kommen zu früh.",
+            "Noch einmal ohne den Ofen.",
+            "Danke, das war fast rund."
+          ],
+          "wirkung": "aufwirbeln"
+        },
+        {
+          "modell": "jr_applaus",
+          "raum": "bruecke",
+          "titel": "Saallicht",
+          "aufgabe": "Die Armsteuerung hält die offene Bergungsbucht für eine Bühne und wartet auf das Ende des Beifalls.",
+          "zeilen": [
+            "SAALLICHT / HAUPTBÜHNE",
+            "Vorstellung seit 91 Tagen",
+            "Plätze verkauft       0",
+            "Beifall anhaltend",
+            "Vorhang in Reparatur",
+            "Greifer bitte verbeugen",
+            "B  Schlusszeichen"
+          ],
+          "antworten": [
+            "Der Saal ist kurz dunkel.",
+            "Das Publikum bleibt sitzen.",
+            "Der Greifer bedankt sich.",
+            "Wir hängen eine Zugabe an."
+          ],
+          "wirkung": "kurzschluss"
+        }
+      ],
+      "spuren": [
+        "In der Werkstatt spannen sich rosig angelaufene Metallbögen in abnehmender Größe zwischen Windenfundament und Wand.",
+        "In der Werkstatt hat jemand die Umrisse der Schraubenschlüssel an der Werkzeugwand mit Notenhälsen versehen.",
+        "Um den Schmelzofen in der Werkstatt liegt schwarzer Schleifstaub in feinen symmetrischen Wellen mit messerscharf sauberen Zwischenräumen.",
+        "Im Gang sind die Wandplatten an den Schrauben fest geblieben und dazwischen wie Lautsprechermembranen aufgesprungen.",
+        "Im Maschinenraum fächert sich ein abgerissener Kabelstrang über dem Wärmetauscher zu einer kleinen Harfe auf.",
+        "Auf der Brücke trägt die Scheibeneinfassung zur Bucht eine Reihe verschieden langer, nach innen gebogener Metallzungen.",
+        "In den Kojen klemmen zwei zusammengerollte Socken als Dämpfer zwischen Bettgestell und Wand, eine dritte steckt im Spalt des Spinds.",
+        "Außen wächst ein schräger Fächer mannshoher Stimmgabeln aus dem Gelenk des Bergungsarms über die offene Bucht."
+      ]
+    },
+    "geologe": {
+      "titel": "Der junge Stein",
+      "fremd": "Der Bohrer hat eine Gesteinsschicht angeschnitten, in der sich auch Abdrücke von Gegenständen finden, die erst nach der Probenahme hergestellt wurden.",
+      "farbe": "b19aff",
+      "schmutz": "796e84",
+      "belag": 0.88,
+      "risse": 0.69,
+      "adern": 0.91,
+      "lampen": {
+        "technik": "flackern",
+        "bohrraum": "verzoegert",
+        "labor": "farbwechsel",
+        "kanzel": "atmen"
+      },
+      "kabelschaden": ["bohrraum"],
+      "funken": ["bohrraum", "technik"],
+      "rechner": [
+        {
+          "modell": "jr_schicht",
+          "raum": "labor",
+          "titel": "Fundaufnahme",
+          "aufgabe": "Die Laborwaage katalogisiert Besucher als auffallend gut erhaltene Fossilien einer kommenden Gesteinsschicht.",
+          "zeilen": [
+            "FUNDSTELLE L / SCHICHT 7",
+            "Alter: in etwa 400 Jahren",
+            "Erhaltung ausgezeichnet",
+            "Fund noch beweglich",
+            "Einschlüsse: Kleingeld",
+            "Abguss bitte abwarten",
+            "B  Fund einwiegen"
+          ],
+          "antworten": [
+            "So schwer waren Sie später auch.",
+            "Das Gepäck ist ein Leitfossil.",
+            "Bitte bleiben Sie bis morgen frisch.",
+            "Ihr Abdruck ist schon im Schrank."
+          ],
+          "wirkung": "waage"
+        },
+        {
+          "modell": "jr_bohrkern",
+          "raum": "bohrraum",
+          "titel": "Schichtenfolge",
+          "aufgabe": "Der Bohrrechner versucht das Schiff so auszurichten, dass die ältesten Dinge wieder unten liegen.",
+          "zeilen": [
+            "SCHICHTENFOLGE / KERN 12",
+            "Oben: alter Meeresboden",
+            "Mitte: frische Lackierung",
+            "Unten: nächster Mittwoch",
+            "Lagerung verkehrt",
+            "Einfallen 90 Grad",
+            "B  Schichten absetzen"
+          ],
+          "antworten": [
+            "Unten ist jetzt am Fenster.",
+            "Der Mittwoch sinkt zuerst.",
+            "Die Probe setzt sich noch.",
+            "Bitte nichts Neues obenauf legen."
+          ],
+          "wirkung": "schwere"
+        }
+      ],
+      "spuren": [
+        "Im Labor steckt im aufgeschnittenen Bohrkern der versteinert wirkende Abdruck eines Teesiebs mitsamt dem kleinen Knick im Griff des Siebs am Waschplatz.",
+        "Im Labor hat jemand drei Probenröhrchen mit Gestern, Heute und Ungefähr beschriftet und in dieser Reihenfolge ins Karussell gesetzt.",
+        "Im Labor zieht sich eine dünne violette Sedimentschicht durch die gesprungene Wandplatte und auf gleicher Höhe durch den Sockel der Zentrifuge.",
+        "Im Bohrraum blättern schwere, papierdünne Gesteinslagen am Bohrgestell wie die Seiten eines aufgeschlagenen Buches auseinander.",
+        "Im Bohrraum endet die abgerissene Zuleitung in einem Stein mit einem zweiten, bereits verwitterten Abdruck desselben Kabelendes.",
+        "In der Technik ist der Staub unter der Akkubank zu einem kleinen gestreiften Steilhang mit abgebrochenen Schollen geworden.",
+        "In der Kanzel zeichnet sich im Wandgestein der flache Abdruck eines Pilotensitzes mit einer zusätzlichen, am echten Sitz fehlenden Armlehne ab.",
+        "Außen steckt ein schräg aus der Unterseite ragender Schichtkeil im Rumpf, dessen oberste Lage die Nietenreihen der Hülle fortsetzt."
+      ]
+    },
+    "vermesser": {
+      "titel": "Das kleine Wetter",
+      "fremd": "Die Schüssel des Vermessungsboots hat eine Wetterfront von knapp zwei Metern Durchmesser eingefangen, deren Niederschlag aus hohlen Glaskügelchen besteht.",
+      "farbe": "82d9ff",
+      "schmutz": "496b7b",
+      "belag": 0.57,
+      "risse": 0.47,
+      "adern": 0.79,
+      "lampen": {
+        "technik": "aus",
+        "kabine": "atmen",
+        "kanzel": "morse"
+      },
+      "kabelschaden": ["technik"],
+      "funken": ["technik", "kanzel"],
+      "rechner": [
+        {
+          "modell": "jr_wetter",
+          "raum": "kanzel",
+          "titel": "Ortsvorhersage",
+          "aufgabe": "Der Messrechner erstellt Wetterberichte für einzelne Möbel und verlegt Tiefdruckgebiete auf Wunsch um eine Handbreit.",
+          "zeilen": [
+            "ORTSVORHERSAGE  07:00",
+            "Sitzfläche heiter",
+            "Unter dem Pult örtlich Eis",
+            "Sicht bis zur Tür",
+            "Tief HILDE über der Lehne",
+            "Zugrichtung Frühstück",
+            "B  Tief weiterschieben"
+          ],
+          "antworten": [
+            "Der Wind dreht auf Tür.",
+            "Hilde zieht über Ihre Schulter.",
+            "Am Knie wird es böig.",
+            "Die Lehne hat wieder Sonne."
+          ],
+          "wirkung": "stoss"
+        },
+        {
+          "modell": "jr_sonne",
+          "raum": "kabine",
+          "titel": "Sonnendienst",
+          "aufgabe": "Die Zeitschaltuhr der Schlafnische verteilt die verbleibenden Sonnenstunden auf die Räume des Boots.",
+          "zeilen": [
+            "SONNENDIENST / WOCHENPLAN",
+            "Vorrat      11 Minuten",
+            "Davon Wäsche 8 Minuten",
+            "Kresse       2 Minuten",
+            "Besatzung    1 Minute",
+            "Schatten unbegrenzt",
+            "B  Sonne ausleihen"
+          ],
+          "antworten": [
+            "Die Sonne ist nebenan.",
+            "Bitte geben Sie sie trocken zurück.",
+            "Die Kresse war zuerst dran.",
+            "Eine Minute geht aufs Haus."
+          ],
+          "wirkung": "licht"
+        }
+      ],
+      "spuren": [
+        "In der Kabine hängt eine handtellergroße mattweiße Wolke aus hohlen Glasperlen über dem Kopfende der Koje.",
+        "In der Kabine steckt über der Kombüse ein aufgeklappter Papierfilter als Regendach über einer Schale mit kurzen Kressestängeln.",
+        "Im Staunetz der Kabine liegen winzige gläserne Hagelkörner nach Größe getrennt in den Maschen.",
+        "In der Technik laufen blaue Kalkfahnen vom Wasseraufbereiter über die Decke zu einem aufgeplatzten Verteiler.",
+        "In der Technik hat eine Reihe runder Einschläge die Abdeckung der Akkubank von innen ausgebeult.",
+        "In der Kanzel sind auf der Sternkarte mit Bleistift eine Warmfront um den Pilotensitz und ein Sonnensymbol über der Toilette eingetragen.",
+        "In der Kanzel sitzt ein kleiner verzweigter Blitz aus blauem Glas zwischen Funkgestell und einem sternförmigen Wandriss.",
+        "Außen rollt sich eine fast geschlossene Wolkenwalze aus milchigen Hohlkugeln um den Rand der großen Messschüssel."
+      ]
+    }
+  },
+  "modelle": {
+    "rechner": [
+      {
+        "id": "jr_pegel",
+        "was": "Ein hohes, grünspaniges Pumpenpult mit tief eingelassenem Bildschirm, zwei gläsernen Pegelrohren, verschobenen Messlatten und einem großen Handrad unter der Anzeige.",
+        "sitz": "boden",
+        "mass": [0.86, 1.65, 0.52]
+      },
+      {
+        "id": "jr_lot",
+        "was": "Ein gedrungener Echolotkasten mit rechteckigem Bildschirm unter einer breiten Schirmhaube, einem seitlich angehängten Messinglot und einer verkrusteten Papierrolle.",
+        "sitz": "wand",
+        "mass": [0.74, 0.69, 0.32]
+      },
+      {
+        "id": "jr_fach",
+        "was": "Ein gelber Buchungskasten mit Bildschirm zwischen drei ineinander versetzten Blechrahmen, schiefem Etikettenspender und einem viel zu kleinen zweiten Ausgabeschlitz.",
+        "sitz": "wand",
+        "mass": [0.78, 0.7, 0.29]
+      },
+      {
+        "id": "jr_sortierer",
+        "was": "Ein flacher blauer Lagerschrank mit schrägem Bildschirm, sechs unterschiedlich großen Schüben und einem offenen Schub, in dem eine kleinere Schubladenfront steckt.",
+        "sitz": "boden",
+        "mass": [0.94, 1.18, 0.48]
+      },
+      {
+        "id": "jr_dirigent",
+        "was": "Ein schwerer Windenregler auf Gummifüßen mit breitem Bildschirm, einer Reihe ungleich hoher Zughebel und drei gespannten Kupfersaiten über dem offenen Seitenteil.",
+        "sitz": "boden",
+        "mass": [1.02, 1.37, 0.58]
+      },
+      {
+        "id": "jr_applaus",
+        "was": "Ein rotbraunes Steuergerät mit Bildschirm im schwarzen Blendschutz, fächerförmigen Zeigerinstrumenten und zwei einander zugewandten, handgroßen Relaisplatten.",
+        "sitz": "wand",
+        "mass": [0.88, 0.64, 0.31]
+      },
+      {
+        "id": "jr_schicht",
+        "was": "Eine cremefarbene Laborwaage mit rundem Probenteller, violett verstaubtem Bildschirm auf einem schmalen Hals und einer schräg durch das Gehäuse laufenden Steinlage.",
+        "sitz": "boden",
+        "mass": [0.76, 1.31, 0.62]
+      },
+      {
+        "id": "jr_bohrkern",
+        "was": "Ein schmales Bohrpult mit Bildschirm, halb freigelegter Walzentrommel und einem großen mechanischen Neigungsmesser, dessen Skala seitlich weitergeführt ist.",
+        "sitz": "wand",
+        "mass": [0.72, 0.94, 0.36]
+      },
+      {
+        "id": "jr_wetter",
+        "was": "Ein blaugrauer Messkasten mit entspiegeltem Bildschirm, seitlichem Schalenkreuz, gerissenem Barometerglas und einer winzigen Windfahne auf der Oberkante.",
+        "sitz": "wand",
+        "mass": [0.79, 0.76, 0.34]
+      },
+      {
+        "id": "jr_sonne",
+        "was": "Eine vergilbte Schaltuhr mit kleinem rechteckigem Bildschirm, mechanischer Tageswalze und einem Kranz aus unterschiedlich weit herausgezogenen gelben Schaltstiften.",
+        "sitz": "wand",
+        "mass": [0.55, 0.58, 0.22]
+      },
+      {
+        "id": "jr_sicherung",
+        "was": "Ein aufgesprungener Verteiler mit schräg hängender Tür, geschmolzenen Sicherungssockeln, blanken Kupferbrücken und einer verrußten Kontrollleiste.",
+        "sitz": "wand",
+        "mass": [0.58, 0.72, 0.24]
+      },
+      {
+        "id": "jr_leuchte",
+        "was": "Eine schief aus dem Deckenrahmen gezogene Industrieleuchte mit gesprungenem Streuglas, verbogenem Schutzkorb und frei liegender Drosselspule.",
+        "sitz": "decke",
+        "mass": [0.98, 0.27, 0.39]
+      }
+    ],
+    "bruch": [
+      {
+        "id": "jb_paneel",
+        "was": "Eine rechteckige Wandplatte mit diagonal aufgerissener Haut, nach vorn gebogenen Dreieckslaschen und sichtbarer dunkler Unterkonstruktion.",
+        "sitz": "wand",
+        "mass": [1.34, 1.12, 0.27]
+      },
+      {
+        "id": "jb_rollblech",
+        "was": "Ein von einer ausgerissenen Schraubenreihe her eingerolltes Wandblech mit blanker Schnittkante und freigelegten Querrippen.",
+        "sitz": "wand",
+        "mass": [1.16, 0.86, 0.39]
+      },
+      {
+        "id": "jb_bodenbruch",
+        "was": "Zwei gegeneinander verschobene Bodenplatten mit aufgeplatzter Fuge, gestauchten Ecken und einem sichtbaren Streifen geriffelter Dämmung.",
+        "sitz": "boden",
+        "mass": [1.47, 0.13, 1.03]
+      },
+      {
+        "id": "jb_haarriss",
+        "was": "Ein langer verzweigter Spannungsriss mit feinen dunklen Nebenästen, schmalen blanken Bruchkanten und einer stellenweise sichtbaren Leuchtader.",
+        "sitz": "wand",
+        "mass": [1.82, 0.73, 0.035]
+      },
+      {
+        "id": "jb_sternriss",
+        "was": "Ein eingedrückter runder Einschlag mit sieben unterschiedlich langen radialen Rissen und leuchtendem Rückstand im tiefsten Punkt.",
+        "sitz": "wand",
+        "mass": [0.91, 0.84, 0.09]
+      },
+      {
+        "id": "jb_kabelbaum",
+        "was": "Ein aus der Deckenschiene gerissener Strang mehrfarbiger Leitungen mit offenen Schellen, geknicktem Schutzschlauch und ausgefransten Kupferenden.",
+        "sitz": "decke",
+        "mass": [1.23, 0.64, 0.38]
+      },
+      {
+        "id": "jb_kabelabriss",
+        "was": "Zwei voneinander weggebogene Hälften eines durchtrennten Wandkabels mit verrußten Isolierungen und kurzen freiliegenden Einzeldrähten.",
+        "sitz": "wand",
+        "mass": [1.08, 0.46, 0.15]
+      },
+      {
+        "id": "jb_belag",
+        "was": "Ein unregelmäßiger flacher Belag aus überlappenden Schmutzinseln mit körnigen Rändern, Laufspuren und ausgesparten Schraubenköpfen.",
+        "sitz": "wand",
+        "mass": [1.67, 1.14, 0.014]
+      },
+      {
+        "id": "jb_staubbett",
+        "was": "Ein flaches Feld aus gekräuselten Staubrippen, kleinen Splittern und einzelnen blank gefegten Bögen auf dem Boden.",
+        "sitz": "boden",
+        "mass": [1.51, 0.045, 1.12]
+      },
+      {
+        "id": "jb_pegelrand",
+        "was": "Ein langes schmales Band aus grünem Schlick mit mehreren parallelen weißen Salzsäumen und vereinzelten durchscheinenden Kristallfächern.",
+        "sitz": "wand",
+        "mass": [2.28, 0.36, 0.085]
+      },
+      {
+        "id": "jb_salzriff",
+        "was": "Drei versetzt übereinanderliegende, halbkreisförmige Salzterrassen mit kreidigen Bruchflächen und türkis leuchtenden Hohlkehlen für die Außenseite der Tanks.",
+        "sitz": "aussen",
+        "mass": [5.8, 2.25, 3.6]
+      },
+      {
+        "id": "jb_falte",
+        "was": "Eine Folge ineinander gesteckter bernsteinfarbener Rechteckkanten mit immer kleineren Kopien derselben lackierten Containerecke und ihrer Verriegelung.",
+        "sitz": "wand",
+        "mass": [0.94, 0.83, 0.21]
+      },
+      {
+        "id": "jb_schachtel",
+        "was": "Eine große schief geöffnete Raumfalte aus fünf tief gestaffelten, nach innen kleiner werdenden Frachttürrahmen mit hellen bernsteinfarbenen Falzkanten.",
+        "sitz": "aussen",
+        "mass": [4.6, 4.1, 3.2]
+      },
+      {
+        "id": "jb_klangbogen",
+        "was": "Fünf frei auslaufende rosig oxidierte Metallbögen verschiedener Länge mit eingeschnürten Enden und haarfeinen gespannten Querverbindungen.",
+        "sitz": "wand",
+        "mass": [1.56, 1.19, 0.42]
+      },
+      {
+        "id": "jb_gabelkranz",
+        "was": "Ein schräg auffächernder Kranz aus sieben ungleichen metallischen Stimmgabeln mit gemeinsamen Wurzeln und rosa glühenden Spalten an den Zinken.",
+        "sitz": "aussen",
+        "mass": [4.8, 3.7, 2.4]
+      },
+      {
+        "id": "jb_schichtbuch",
+        "was": "Ein Bündel aufblätternder grauvioletter Gesteinslagen mit dünnen leuchtenden Zwischenräumen und einem scharf abgeformten Teesieb auf der obersten Scholle.",
+        "sitz": "boden",
+        "mass": [1.19, 0.64, 0.86]
+      },
+      {
+        "id": "jb_schichtkeil",
+        "was": "Ein mächtiger gebänderter Gesteinskeil mit treppenförmigen Abbrüchen, violetten Minerallinsen und einer Reihe versteinerter Schiffsnieten entlang der Deckschicht.",
+        "sitz": "aussen",
+        "mass": [3.7, 2.8, 4.3]
+      },
+      {
+        "id": "jb_glaswolke",
+        "was": "Eine kleine unregelmäßige Wolke aus teilweise ineinandergewachsenen milchigen Hohlkugeln mit klaren Rändern und einzelnen abgesetzten Hagelperlen.",
+        "sitz": "decke",
+        "mass": [0.57, 0.39, 0.46]
+      },
+      {
+        "id": "jb_glasblitz",
+        "was": "Ein dünner mehrfach gegabelter Blitz aus kantigem hellblauem Glas mit eingeschlossenen Luftblasen und angeschmolzenen Kontaktstellen.",
+        "sitz": "wand",
+        "mass": [0.69, 0.87, 0.18]
+      },
+      {
+        "id": "jb_wetterring",
+        "was": "Eine an einer Seite offene, spiralig gerollte Wolkenwalze aus verschieden großen weißen Glaskugeln mit einem klaren windstillen Auge und einem Schweif aus feinen Tropfen.",
+        "sitz": "aussen",
+        "mass": [2.45, 1.94, 1.28]
+      }
+    ]
+  }
+}
