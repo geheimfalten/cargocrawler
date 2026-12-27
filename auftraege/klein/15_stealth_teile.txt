@@ -1,0 +1,30 @@
+AUFTRAG 15 models/lx_stealth_aussen.gd UND models/lx_stealth_innen.gd: Teile für ein ULTRAMODERNES ZIVILES LUXUSSCHIFF, das wie ein STEALTHJET aussieht (Arbeitsname "Nachtschwalbe"). Look wie bei den lx_-Teilen (Perlweiß f4f4f0, Elfenbein, Hellgrau c9ced0, Chrom, Gold-Messing c9a45a, Glas a5c8cc, sauber, keine Beulen, keine Warnstreifen), aber noch einen Schritt moderner: matte helle Radar-Absorberfliesen in feinem Sechseckraster, flächenbündige Luken, scharfe Kanten (Facetten), blaue Lichtlinien (4a9fd8, leuchtend) statt Positionslichter.
+DIE REGELN DER MODULGESTALTUNG DÜRFEN HIER GEBOGEN WERDEN, um ein ultramodernes Schiff zu bauen: (1) Gewölbte Flächen sind erlaubt, bau sie aus vielen schmalen Segmenten (bis 100000 Dreiecke je Gesamtteil, Kleinteile 2000 bis 12000). (2) Integrierte Formen sind erlaubt: Flügel, Rumpf und Triebwerksgondeln gehen ineinander über (Blended Wing). (3) Verkleidungen dürfen großflächig sein. Unverändert bleiben: nur geschlossene Körper (Blechdicke 8 bis 14 mm), Hohles wirklich hohl, nichts schwebt (außer es steht ausdrücklich lose da), keine deckungsgleichen Flächen, 10 mm Luft zwischen Unverbundenem, jeder Abschnitt schneidbar. Jede Datei steht für sich, Ursprung Mitte Standfläche (Anbauteile: Rücken +Z), Vorderseite -Z, dieselbe Struktur wie ut_fracht.gd (ids() und build(id)). Antworte mit ZWEI gdscript-Blöcken, erste Zeile des ersten "# DATEI: models/lx_stealth_aussen.gd", des zweiten "# DATEI: models/lx_stealth_innen.gd".
+lx_stealth_aussen.gd:
+- lx_st_fluegel (16.0 x 0.7 x 7.0): großer Deltaflügel mit Pfeilung, Wurzel bei +Z, Spannweite 16 m (beide Seiten in einem Teil), Vorderkante scharf, Hinterkante in Zacken (Sägezahn), Klappen und Querruder als eigene Teile, Fliesenraster, blaue Lichtlinie an der Vorderkante, innen Holme sichtbar an offenen Wartungsklappen.
+- lx_st_triebwerk (2.6 x 1.1 x 5.0): in den Flügel integrierter flacher Triebwerkskörper: breiter Schlitzeinlass oben (S-förmiger Kanal, Lamellen), hinten flache Schubvektor-Düse aus vier einzeln beweglichen Klappen (Vectoring, eine leicht verkippt), Hitzeschutzfliesen um den Auslass, Wartungsklappe.
+- lx_st_leitwerk (0.3 x 2.4 x 2.8): V-Leitwerk-Flosse, nach außen geneigt gedacht (gerade modelliert), scharfe Kanten, Lichtlinie.
+- lx_st_ftl (3.0 x 2.4 x 2.2): kompakter "ulterianischer" Sprungantrieb: flache Linse aus Haltering und zwei gegenläufigen Spulenringen, in der Mitte ein Kristallkern (cyan leuchtend, in Käfig aus Rohr), außen schlanke Verkleidung, Kühlrippen, Wartungsluke; wirkt fremdartig-elegant.
+- lx_st_lebenserhaltung (1.6 x 1.2 x 1.4): Lebenserhaltungsblock außen/innen verkleidet: Sauerstoffspeicher (zwei flache Kugeltanks), CO2-Wäscher, Wasseraufbereiter, Leitungen in Reihe, Statusleiste mit LEDs.
+- lx_st_zusatztank (1.3 x 0.9 x 5.5): flacher, linsenförmiger Zusatztank an der Hülle in Schalenbauweise, drei Haltebügel, Schnellverschluss, Anschlussstutzen, Füllstandsstreifen.
+- lx_st_klima_aussen (1.4 x 0.5 x 1.0): Klimaanlagen-Wärmetauscher an der Hülle: flacher Lamellenblock hinter einem Gitter, Lüfter sichtbar, Kältemittelleitungen.
+- lx_st_sensorfenster (2.0 x 0.4 x 0.8): Sensorband mit mehreren Linsen unter flacher Glasabdeckung.
+- lx_st_landebein (0.5 x 1.5 x 0.7): schlankes einfahrbares Fahrwerk mit Verkleidungsklappe.
+- lx_st_luke (1.2 x 0.25 x 1.8): flächenbündige Einstiegsluke mit Rampe und Lichtlinie.
+lx_stealth_innen.gd:
+- lx_st_cockpitpult (4.2 x 1.2 x 1.1): breites Pult für zwei Sitze nebeneinander mit durchgehendem gebogenem Bildschirmband (dunkle Felder mit weich leuchtenden Linien in Cyan und Weiß), drei Touchflächen, zwei Sidesticks, Haptikregler, Holzzierleiste.
+- lx_st_pilotensitz (0.85 x 1.3 x 0.95): Schalensitz, Leder, Kopfstütze mit eingebautem Display, Armlehnen mit Bedienfeld, Gurtsystem.
+- lx_st_cockpitfront (6.0 x 2.4 x 0.8): großes Panoramafenster als flach gewölbte Glasfront (Segmentschale 4 mm) in schlankem Metallgitter-Rahmen, Hud-Projektorbalken oben.
+- lx_st_hud_scheibe (1.6 x 0.9 x 0.1): durchsichtige Anzeigescheibe auf Standfuß, leuchtende Linien.
+- lx_st_gitterfront (3.0 x 2.4 x 0.15): Seiten-Glasfront: Glasscheiben, eingelassen in ein feines Metallgitter (Einzelstäbe, 30 mm Raster) mit Rahmen.
+- lx_st_flurwand (3.0 x 2.4 x 0.12): Flurwand mit glatten Paneelen und einer Lichtleiste, eine Servicetür.
+- lx_st_schiebetuer (1.1 x 2.3 x 0.15): elektrische Schiebetür, einflügelig, Glas mit Metallgitter, Sensorleiste, LED-Rahmen.
+- lx_st_bett (2.2 x 0.6 x 1.9): Schlafbett, schwebend wirkend (Sockel zurückgesetzt), Kopfteil mit Beleuchtung, Kissen, Decke, Nachttisch.
+- lx_st_kleiderwand (2.0 x 2.3 x 0.6): Wandschrank mit Spiegelfront, Griffleisten und LED.
+- lx_st_klima_innen (1.0 x 0.4 x 0.6): Deckenklimagerät mit Luftauslass, Lamellen, Sensor.
+- lx_st_lebenserhaltung_schrank (1.2 x 2.0 x 0.6): Technikschrank mit Anzeigen, Ventilen, Filtern, Sichtfenster.
+- lx_st_sofa_lounge (2.6 x 0.8 x 1.0): schmale Lounge-Sitzbank.
+
+@@DATEI auftraege/ut/regeln.txt
+@@DATEI models/ut_fracht.gd 1 130
+@@DATEI tools/plan_luxus.py 1 40
