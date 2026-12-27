@@ -22,6 +22,8 @@ var _flach: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY, Basi
 var _zeh_alt: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var _h_dreh := Basis.IDENTITY   ## Becken, wie es gezeichnet wird
 var _h_weg := Vector3.ZERO      ## so weit ist das Becken gezeichnet verschoben
+var gemuet: Gemuet            ## Versuch: Zustaende und Schluesselposen, nur gezeichnet
+var _lagen_haar := 1.0
 var fell: Fell                  ## Haarschichten und ihre Physik
 var _tail: MultiMeshInstance3D
 var _tail_mat: ShaderMaterial
@@ -45,6 +47,9 @@ func _ready() -> void:
 	skin = Look.skin()
 	skin.shader.code = Regung.im_shader(_mit_haaren(skin.shader.code), "onor = NORMAL;")
 	regung = Regung.new(p)
+	gemuet = Gemuet.new(p)
+	if buehne:
+		gemuet.an = false
 	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
 		_m[key] = _mi(null, skin)
 	for s in 2:
@@ -186,6 +191,20 @@ func _kleiden() -> void:
 	fell.glatter_schwanz = bau.haar < 0.002
 	fell.stoff.set_shader_parameter("laenge", 0.013 if bau.marder else clampf(0.013 * bau.kopf_g, 0.005, 0.016))
 	fell.neu()
+	gemuet.neu(id)
+	_lagen_haar = 1.0
+
+
+## Gestraeubtes Fell: laengere Haare an Koerper und Schwanz
+func _haare(f: float) -> void:
+	f = clampf(f, 0.8, 2.3)
+	if absf(f - _lagen_haar) < 0.01:
+		return
+	_lagen_haar = f
+	var bau := p.bau
+	fell.stoff.set_shader_parameter("laenge", (0.013 if bau.marder else clampf(0.013 * bau.kopf_g, 0.005, 0.016)) * f)
+	if not fell.glatter_schwanz:
+		_tail_mat.set_shader_parameter("laenge", bau.haar * f)
 
 
 ## Wert fuer Pfote und Fell darauf
@@ -216,6 +235,16 @@ func _process(dt: float) -> void:
 		var hb := h.basis.orthonormalized()
 		_h_weg = (hb.z * str * 0.07 + hb.x * p.gang.wiege * 0.05 + hb.y * minf(str, 0.0) * -0.03) * p.bau.abstand
 		h.basis = h.basis * Basis(Vector3.RIGHT, str * 0.11) * Basis(Vector3.BACK, p.gang.wiege * -0.1)
+	var mut := gemuet.an
+	if mut:
+		gemuet.schritt(dt, fell.funken)
+		_haare(gemuet.w.haar)
+		var hb := p.pelvis.get_global_transform_interpolated().basis.orthonormalized()
+		str = gemuet.w.streck
+		_h_weg = (hb.z * str * 0.11 + hb.x * p.gang.wiege * 0.05 + hb.y * (float(gemuet.w.heben) * 0.05 + minf(str, 0.0) * -0.03)) * p.bau.abstand
+		var zi := gemuet.zittern(0)
+		h.basis = hb * Basis(Vector3.RIGHT, str * 0.2) * Basis(Vector3.BACK, p.gang.wiege * -0.1) * Basis.from_euler(zi)
+		c.basis = c.basis * Basis.from_euler(gemuet.zittern(1) * 0.7)
 	_h_dreh = h.basis
 	var lang := 1.0 # Taille: so viel laenger als in Ruhe
 	_m.chest.global_transform = c
@@ -230,10 +259,10 @@ func _process(dt: float) -> void:
 	c = c.orthonormalized()
 	h = h.orthonormalized()
 	var wb := c.basis.slerp(h.basis, 0.5).orthonormalized()
-	_m.waist.global_transform = Transform3D(Basis.looking_at((a - b).normalized(), wb.y) if a.distance_to(b) > 0.02 else wb, (a + b) * 0.5 - c.basis.y * str * (0.03 if p.gang.an else 0.012) * bau.dicke)
-	if str != 0.0:
-		lang = clampf(lang, 0.9, 1.1)
-		var quer := 1.0 / sqrt(lang)
+	_m.waist.global_transform = Transform3D(Basis.looking_at((a - b).normalized(), wb.y) if a.distance_to(b) > 0.02 else wb, (a + b) * 0.5 - c.basis.y * str * (0.05 if mut else (0.03 if p.gang.an else 0.012)) * bau.dicke)
+	if str != 0.0 or mut:
+		lang = clampf(lang, 0.88 if mut else 0.9, 1.14 if mut else 1.1)
+		var quer := 1.0 / sqrt(lang) * (gemuet.bauch() if mut else 1.0)
 		_m.waist.global_basis = (_m.waist.global_basis as Basis) * Basis.from_scale(Vector3(quer, quer, lang))
 	_head(dt, c)
 	for k in 4:
@@ -278,14 +307,26 @@ func _head(dt: float, c: Transform3D) -> void:
 	if geste_k >= 0 and geste.blick_w > 0.0: # ueber die Schulter, aber nur so weit der Hals mitmacht
 		var hin := (c * (geste.blick as Vector3) - root).normalized()
 		dir = dir.slerp(fwd.slerp(hin, minf(1.0, 1.05 / maxf(fwd.angle_to(hin), 0.01))), geste.blick_w)
+	var mut := gemuet.an
+	if mut:
+		if gemuet.blick_w > 0.0 and geste_k < 0:
+			var hin := (gemuet.blick - root).normalized()
+			dir = dir.slerp(fwd.slerp(hin, minf(1.0, 1.0 / maxf(fwd.angle_to(hin), 0.01))), gemuet.blick_w).normalized()
+		dir = (dir + c.basis.y * float(gemuet.w.nick)).normalized()
 	dir = p.gefuehl.kopf_frei(root, dir)
 	var want := Basis.looking_at(dir, c.basis.y.lerp(p.view.y, 0.35 if c.basis.y.dot(p.view.y) > 0.0 else 0.0))
+	if mut:
+		want = want * Basis.from_euler(Vector3(0, 0, gemuet.neig) + gemuet.zittern(2))
 	var stiff := lerpf(1.5, 11.0 if p.gefuehl.kopf_n == Vector3.ZERO else 20.0, p.tension)
 	_head_b = _head_b.orthonormalized().slerp(want.orthonormalized(), 1.0 - exp(-stiff * dt))
 	_lampe_b = _lampe_b.orthonormalized().slerp(Basis.looking_at(licht, want.y if absf(licht.dot(want.y)) < 0.95 else want.z).orthonormalized(), 1.0 - exp(-stiff * dt))
 	var mid := c.basis.slerp(_head_b, 0.5).orthonormalized()
 	_m.neck.global_transform = Transform3D(mid, root - mid.z * 0.25 * bau.kopf)
 	var hx := Transform3D(_head_b, root - mid.z * 0.643 * bau.kopf - _head_b.z * 0.357 * bau.kopf + mid.y * (0.02 if bau.marder else 0.0))
+	if mut: # vorgereckt oder eingezogen, der Hals geht halb mit
+		var weg := -_head_b.z * float(gemuet.w.vor) * 0.035 * bau.kopf_g
+		hx.origin += weg
+		_m.neck.global_position += weg * 0.5
 	_m.head.global_transform = hx
 	# Ohren schleppen nach, bei Schreck angelegt
 	var dq := (_head_b * _head_last.inverse()).get_euler() / maxf(dt, 0.001)
@@ -293,6 +334,8 @@ func _head(dt: float, c: Transform3D) -> void:
 	var tgt := Vector2(clampf(-dq.x * 0.05, -0.5, 0.5) + (1.0 - p.tension) * 0.9 + clampf(p.vel.length() * 0.04, 0.0, 0.35), clampf(dq.y * 0.04, -0.4, 0.4))
 	if p.gang.an:
 		tgt.x += p.gang.unsicher * 0.55
+	if mut:
+		tgt += Vector2(gemuet.w.ohr, gemuet.ohr_dreh) * float(gemuet._art.ohr)
 	_ear_v += ((tgt - _ear) * 190.0 - _ear_v * 15.0) * minf(dt, 0.033)
 	_ear += _ear_v * minf(dt, 0.033)
 	for s: float in [-1.0, 1.0]:
@@ -300,6 +343,8 @@ func _head(dt: float, c: Transform3D) -> void:
 		var an: float = geste.ohr if geste_k >= 0 and s < 0.0 else 0.0
 		e.global_transform = hx * Transform3D(Basis.from_euler(Vector3(_ear.x, _ear.y, -s * bau.ohr_kippen - s * an * 0.75)), Vector3(s * bau.ohr.x, bau.ohr.y, bau.ohr.z))
 	_blink -= dt
+	if mut and (gemuet.zustand == Gemuet.SCHOCKIERT or gemuet.zustand == Gemuet.PANIK):
+		_blink = maxf(_blink, 0.25) # aufgerissene Augen blinzeln nicht
 	if _blink < -0.13:
 		_blink = randf_range(1.4, 5.0)
 	var shut := 1.0 if _blink < 0.0 or p.tension < 0.25 else 0.0
@@ -307,7 +352,7 @@ func _head(dt: float, c: Transform3D) -> void:
 		var sd := -1.0 if s == 0 else 1.0
 		var lid: MeshInstance3D = _m["lid%d" % s]
 		# Drehpunkt ist die Augenmitte, 0 Grad ist zu
-		lid.global_transform = hx * Transform3D(Basis(Vector3.UP, -sd * bau.auge_dreh) * Basis(Vector3.RIGHT, bau.lid_auf * (1.0 - shut)), Vector3(sd * bau.auge.x, bau.auge.y, bau.auge.z))
+		lid.global_transform = hx * Transform3D(Basis(Vector3.UP, -sd * bau.auge_dreh) * Basis(Vector3.RIGHT, bau.lid_auf * (1.0 - shut) * (float(gemuet.w.lid) if mut else 1.0)), Vector3(sd * bau.auge.x, bau.auge.y, bau.auge.z))
 	lamp.global_transform = Transform3D(_lampe_b, hx.origin + _head_b.y * 0.1 * bau.kopf_g + _lampe_b.z * -0.12 * bau.kopf_g)
 
 
@@ -341,6 +386,16 @@ func _limb(k: int, f: float, dt: float) -> void:
 		paw = 0.0
 	if p.v1: # die Pfoten schweben ein wenig ueber der Flaeche
 		paw = float(_sohle[0 if l.front else 1]) + 0.009 if lage == Player.PLANT or lage == Player.SWING else 0.0
+	if gemuet.an and gw <= 0.0:
+		var hoch_ := gemuet.pfote if k == gemuet.pfote_k else 0.0
+		if hoch_ > 0.0: # neugierig: eine Vorderpfote haengt vor der Brust
+			hoch_ = smoothstep(0.0, 1.0, hoch_)
+			ft += (bx.basis.y * 0.13 + bx.basis.z * 0.05) * l.g * float(gemuet._art.pfote) * hoch_
+			paw = lerpf(paw, 0.0, hoch_)
+			if hoch_ > 0.3:
+				lage = Player.FREE
+		elif l.state == Player.FREE and l.schleif <= 0.0:
+			ft = ft.lerp(bx * (l.anchor + Vector3(-l.side * 0.02, -0.17, 0.02) * l.g), clampf(gemuet.w.eng, 0.0, 1.0) * 0.6)
 	var up := l.normal.normalized() if lage != Player.FREE else bx.basis.y
 	# Freie Pfote dicht ueber einer Flaeche: sie liegt an, statt mit Sohle und Zehen hineinzutauchen
 	var hoch := 1.0
@@ -457,6 +512,15 @@ func _draw_tail(f: float, h: Transform3D) -> void:
 	var roh := PackedVector3Array()
 	for k in p.tail.size():
 		roh.push_back(p.tail_draw[k].lerp(p.tail[k], f) + off)
+	if gemuet.an: # gehoben, eingeklemmt oder um den Koerper gelegt, von der Wurzel an zunehmend
+		var heb: float = gemuet.w.schweif
+		var um: float = gemuet.w.roll
+		if absf(heb) + absf(um) > 0.002:
+			var alt := roh.duplicate()
+			var dreh := Basis.IDENTITY
+			for k in range(1, roh.size()):
+				dreh = Basis(h.basis.x, -heb) * Basis(h.basis.y, um) * dreh
+				roh[k] = roh[k - 1] + dreh.orthonormalized() * (alt[k] - alt[k - 1])
 	if p.v1: # roh, wie simuliert
 		var oben := PackedVector3Array()
 		oben.resize(roh.size())

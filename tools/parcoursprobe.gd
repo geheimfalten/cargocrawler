@@ -26,6 +26,7 @@ func _initialize() -> void:
 	var i := 0
 	var t := 0
 	var lang := 0
+	var mut := 0
 	while i < pfad.size() and t < 60 * 90 and lang < 60 * 25:
 		var d: Vector3 = pfad[i] - m.p.com
 		var fertig: bool = d.length() < (0.35 if i < WEGE[weg].size() else 1.0) or m.fertig
@@ -43,6 +44,9 @@ func _initialize() -> void:
 		m.p.sprint = renn
 		t += 1
 		lang += 1
+		if m.view.gemuet.zustand != mut:
+			mut = m.view.gemuet.zustand
+			print("   %5.1f s  Gemuet: %s" % [t / 60.0, Gemuet.NAMEN[mut]])
 		await physics_frame
 	for k in 5: await physics_frame
 	print("== parcours %s, Weg %s: %s nach %.1f s, Stoesse %d, Ende %s" % [Figure.wahl(), weg, "IM ZIEL" if m.fertig else "HAENGT an Punkt %d" % i, m.zeit, m.stoesse, m.p.com.snapped(Vector3.ONE * 0.1)])

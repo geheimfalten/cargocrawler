@@ -2,6 +2,7 @@ extends Node3D
 ## Bewegungsparcours: jede Figur hat ihren eigenen Weg, danach springen alle ueber die Schlucht. Eigene Szene, kein Spielstand.
 ##   godot --path . res://parcours/parcours.tscn -- [jung|schneckenkatze]
 ## Wege: Marder schiebt eine schwere Kiste durch den breiten Gang, Pip schluepft durch 0.42 m enge Rohre, Mokka haftet im Sturm.
+## Versuch: Gemuetszustaende (gemuet.gd). 1-5 haelt einen fest, 0 laesst ihn selbst fuehlen, G schaltet zum Vergleich ab.
 ## Rot: harter Stoss, kostet Zeit. Bestzeiten je Figur liegen in user://parcours.cfg.
 
 const START := Vector3(0, 0, -2)
@@ -32,6 +33,7 @@ var figur := ""
 var kiste: RigidBody3D
 var _text: Label
 var _gross: Label
+var _mut: Label
 var _best := ConfigFile.new()
 var _mat: Material
 
@@ -51,6 +53,7 @@ func _ready() -> void:
 	view = PlayerView.new()
 	view.p = p
 	add_child(view)
+	view.gemuet.einschalten(true)
 	cam.make_current()
 	p.impact.connect(func(s: float, _w: Vector3) -> void:
 		cam.shake = minf(1.0, s * 0.18)
@@ -253,6 +256,8 @@ func _process(_dt: float) -> void:
 	view.look_at_point = p.com - cam.global_basis.z * 9.0
 	if laeuft:
 		_gross.text = _gross.text if _gross.text.begins_with("Verflogen") else ""
+	var g := view.gemuet
+	_mut.text = "Gemüt: %s%s     1 neutral  2 neugierig  3 frierend  4 schockiert  5 panisch  0 von selbst  G aus" % [Gemuet.NAMEN[g.zustand], " (fest)" if g.fest >= 0 else ""] if g.an else "Gemüt aus     G an"
 	var b: float = _best.get_value("zeit", figur, INF)
 	_text.text = "%.1f s     Stöße %d%s     Bestzeit %s" % [zeit, stoesse, " (+%d s)" % int(stoesse * STRAFE) if stoesse else "", "%.1f s" % b if b < INF else "-"]
 
@@ -268,6 +273,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		match (e as InputEventKey).keycode:
 			KEY_BACKSPACE: neu()
 			KEY_L: view.lamp.visible = not view.lamp.visible
+			KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5: view.gemuet.fest = (e as InputEventKey).keycode - KEY_1
+			KEY_G:
+				view._haare(1.0)
+				view.gemuet.einschalten(not view.gemuet.an)
 			KEY_ESCAPE:
 				if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 					get_tree().quit()
@@ -283,11 +292,14 @@ func _anzeige() -> void:
 	_gross = Label.new()
 	_gross.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_gross.offset_top = 64.0
-	for l: Label in [_text, _gross]:
+	_mut = Label.new()
+	_mut.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_mut.offset_top = -40.0
+	for l: Label in [_text, _gross, _mut]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 6)
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
-		l.add_theme_font_size_override("font_size", 20 if l == _text else 26)
+		l.add_theme_font_size_override("font_size", 26 if l == _gross else (20 if l == _text else 16))
 		c.add_child(l)
 
 
