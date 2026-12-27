@@ -7,7 +7,7 @@ klare Silhouetten, kraeftige Akzentfarben der Hersteller. Kein Spielzeug-Look, k
 ## Technik
 - Alle Modelle werden im Code gebaut, mit `kit/mesh_kit.gd` (Klasse `MeshKit`). **Zuerst ganz lesen**, dann `models/beispiel.gd`.
 - Die Modelldatei hat genau diese Schnittstelle: `extends RefCounted`, `static func ids() -> PackedStringArray`,
-  `static func build(id: String) -> MeshKit`. Ein `match`, pro Modell eine eigene `static func`. Am Ende `k.recenter()`.
+  `static func build(id: String) -> MeshKit`. Ein `match`, pro Modell eine eigene `static func`. Am Ende `k.recenter()`, **außer** bei den Werft-, Boots- und Luxusteilen (Präfix `ut_`, `lx_`): dort kein `recenter()`, der Ursprung steht wie im Auftrag angegeben (Mitte Standfläche, Anbauteile mit dem Rücken bei +Z).
 - Meter, echte Groessen. +Y oben, -Z vorne. `push()` und `pop()` immer paarweise.
 - Farben als `Color("rrggbb")`. `mat(farbe, metall 0..1, rauheit 0..1, leuchten 0..1)`.
   Kantenabrieb, Schmutz und Kratzer macht der Shader von selbst, also NICHT modellieren.
@@ -62,3 +62,35 @@ und den Code besonders sorgfaeltig gegenlesen. Bilder rendert der Auftraggeber.
 ## Regeln
 - Nur die eigene, im Auftrag genannte Datei anlegen oder aendern. Andere arbeiten gleichzeitig an anderen Dateien.
 - Nichts installieren, kein Netz, kein Git.
+
+## Neu seit 27.12.2026
+
+Stand der Arbeit mit Codex (`tools/codex_raetsel.py`, Aufträge unter `auftraege/`). Die Regeln oben gelten weiter, dazu:
+
+### Präfixe und Look
+- **`ut_`**: Werft und Arbeitsboote. Der Shader blättert hier zusätzlich Lack ab und lässt ihn verbeult wirken (`Look.stoff` wählt ihn nach dem Präfix). Farben: Containerorange c4672a, Braun 7b4a2d, Rost 8a4a30, Grundierung 7a3a2c, blanker Stahl 9aa3a6, Warnstreifen e0b324 und 1a1d1f.
+- **`lx_`**: Luxus und zivil. Perlweiß f4f4f0, Elfenbein e8e4d8, Hellgrau c9ced0, Chrom, Messing c9a45a, Glas a5c8cc. Kein Rost, keine Beulen, keine Warnstreifen, Fugen bündig. Der Shader macht dort keinen Lackabrieb.
+- Beide: Dellen und Abrieb macht der Shader, nicht das Modell.
+
+### Mehr Bruchstücke ist gewollt
+Utility-Teile sind absichtlich aus vielen einzelnen Teilen gebaut: dünne Bleche (8 bis 14 mm), Gitter aus Einzelstäben, Kabelbündel aus einzelnen Adern (6 bis 14 mm), Schweißnähte als eigene Raupen, Glas als geschlossene Schale (4 mm). Das Schneiden soll viel hergeben.
+
+### Gewollt lose
+Ausnahme zur Regel "nichts schwebt": Teile, die der Spieler einzeln herausnehmen soll, bleiben lose, zum Beispiel die Ware im Fangnetz (`ut_fangnetz_voll`). Der Prüfer meldet sie als schwebend, das ist dann gewollt und steht im Abschlussbericht. Bei allen anderen bleibt die Regel.
+
+### Abnehmbare Verkleidungen
+Jede Verkleidung ist ein eigenes Teil mit vier bis sechs Clips oder Schnellverschlüssen an den Kanten (`lx_paneel_*`). Die Verschlüsse sind die Halterungen, die der Spieler löst oder durchtrennt. Dahinter liegt der Kabelweg vollständig frei (`lx_kabelbaum_*`), nicht aufgeklebt.
+
+### Stoffe
+- **Erde** (`ut_erd*`): wird beim Zerschneiden zu Staub, das Spiel löscht die Stücke nach etwa einer Sekunde. Modelle bleiben klein und krümelig, ohne Hohlräume.
+- **Wasser**: Behälter hat nur einen Pegel (Meta `pegel`). Wasser im Freien sind nur wenige Blasen (`ut_wasserblase_klein` 4 l, `_gross` 12 l): Kugel aus 24 Segmenten, möglichst wenige Dreiecke.
+- **Sichtrohre** (`ut_sichtrohr_*`) tragen einen durchgehenden Glasstreifen, damit man die Blasen wandern sieht.
+
+### Maße der Zurrtechnik
+Container 6,0 x 2,6 x 2,6 m (Halbcontainer 3,0 m), Zurrrahmen 6,2 x 0,5 x 2,7 m, Rohrsattel 6,0 x 0,8 x 2,8 m, Spanngurt quer 2,8 x 2,8 m. Ein Container steht um 0,38 m über dem Rahmenursprung.
+
+### Aufträge an Codex
+- Eine gemeinsame Sitzung, ein Auftrag je Datei oder Dateipaar, 5 bis 15 Minuten.
+- Nur lesen, nichts ausführen. Codex kennt nur, was angehängt wird (`@@DATEI pfad von bis`). Die Maßliste (`tools/ut_masse.py`) und ein Muster (`models/ut_fracht.gd`) immer mitgeben.
+- Typische Fehler: fehlende Konstanten in zweiter Datei, Tippfehler in Zahlen, ein Leerzeichen im Namen. Nach dem Lauf `tools/check.gd`, dann `tools/bake.gd`, `tools/masse.gd`.
+- Erlaubte Pfade stehen in `ERLAUBT` in `tools/codex_raetsel.py` (`ut`, `lx`, `abbau`, `neue`, `raetsel`).

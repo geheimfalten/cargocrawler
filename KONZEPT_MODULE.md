@@ -329,6 +329,37 @@ Stufe 2 ist die erste spielbare: ein Schiff, in dem man jeder Leitung folgen und
 - **Handarbeit geht verloren:** `tools/plan_risse.py` überschreibt sechs Baupläne. Änderungen gehören in dieses Skript.
 - **Spätere Bewegung:** Leitungen, Lecks und Kraftfelder haben heute feste Orte in der Welt. Neue Teile sollten ihre Lage relativ zum Schiff speichern.
 
+## Neue Möglichkeiten für Module (27.12.2026)
+
+Was seit dem letzten Stand dazugekommen ist und wie Module davon Gebrauch machen:
+
+| Möglichkeit | Wo | Wirkung |
+|---|---|---|
+| **Fangnetz** | `world/fangnetz.gd` | Ein Netzmodell mit Quader hält lose Teile fest und fängt Hereinfliegendes bis 4 m/s. Zerschnitten gibt es alles frei. Gebraucht für Händlerschiffe. |
+| **Erde** | `world/stoffe.gd` | Eigenes Material, zerbröselt beim Schneiden ins Nichts. Module dürfen Erde enthalten, sie ist nie Beute. |
+| **Wasser** | `world/stoffe.gd` | Pegel im Behälter, Blasen beim Aufschneiden, Saugdüse, Sichtrohre, Aufnahme an Tank oder Auffangbecken. Ein Modul "Wasserbehälter" braucht nur das Meta `pegel`. |
+| **Lampen** | `world/werft_lampen.gd` | Jede `ut_lampe_*` leuchtet und zerbricht bei Stoß. Gilt in jedem Level, kein Anschluss nötig. |
+| **Stasefeld** | `world/stasefeld.gd` | Rahmen hält Loses und Bruchstücke fest (aus, träge, voll), 12 kW. |
+| **Traktor** | `world/werft_traktor.gd` | Schale zieht oder stößt, Ring fördert, Stab in der Hand. |
+| **Verpackung, Schweißen** | `world/werft_verpackung.gd`, `werft_schweissen.gd` | Lose Teile werden zum Paket, Schweißarm und -zange verbinden Teile, Flickplatte wird angeschweißt. |
+| **Containerrahmen** | `world/werft_rahmen.gd` | Container rasten mit vier Halterungen ein, Schnitt gibt sie frei. |
+| **Greifarm mit Kopfwechsel** | `world/werft_arm.gd` | Zange, Kralle, Saugnapf. Antrieb am Stellwerk einschalten, Pult mit B. |
+| **Anzeigen** | `world/werft_anzeige.gd` | Monitor- und Skalenwand zeigen echte Werte aus dem Stellwerk. |
+| **Sprengen** | `world/abbau_sprengen.gd` | Ladungsrohre im Bohrloch, Kappe, Zünder, Erzbrocken. |
+| **Railgun** | `world/abbau_railgun.gd` | Metallgeschosse mit Zielfunktion (vom User bestellt, Ausnahme zur Regel "keine Waffen"). |
+
+### Wie ein neues Modul davon Gebrauch macht
+- **Lose Ware im Netz:** Netzmodell als festen Loot setzen, dann `Fangnetz.anlegen(level, netz, lokale_mitte, halbe_Kanten)`. Die Ware als lose Loot hineinlegen.
+- **Verkleidung:** Als eigenes Teil mit Clips bauen, jeden Clip als Halterung (`level._halterung`) anmelden. Wird der letzte durchtrennt, fällt das Paneel ab.
+- **Wasser:** Behälter bekommt Meta `pegel` (Liter), Ziele sind `ut_wassertank_sichtglas` und `ut_auffangbecken`, Rohre `ut_sichtrohr_*`.
+- **Neue Geräte** wie bisher über `_geraet(...)` in `world/abbaubau.gd` oder `world/werftbau.gd` mit Steckbrief und `_bedienung(...)`.
+
+### Modelle für Module
+Teile in `ut_` (Werft, rostig) und `lx_` (zivil, weiß). Regeln und Maße in `MODELL_VORGABEN.md`, Teilelisten in `KONZEPT_UTILITY.md` und `KONZEPT_HANDEL.md`, Bauteilkatalog in `BAUTEILE.md`.
+
+### Noch nicht verdrahtet
+Paneele und Kabelbäume der Yacht, Fangnetze an den Händlerschiffen, Handelswaage und Preise, Erdmodelle im Level. Die neuen Schiffe (Kleinboote, Rohrrig-Boote, Yacht, Händler) sind Plan und Risszeichnung, noch kein Ort.
+
 ## Offene Punkte
 
 1. **Anschlüsse lösen:** nur schneiden oder auch von Hand abkuppeln? Vorschlag: beides. Abkuppeln ist langsam und sauber, Schneiden schnell und kostet Wert.
