@@ -85,6 +85,7 @@ func _physics_process(_d: float) -> bool:
 				ok("vier Spulen", s.spulen() == 4)
 				var orte := Loot.all.filter(func(x: Loot) -> bool: return x.id in ["sg_karte", "sg_kristall"])
 				ok("Karten und Kristalle liegen am Ort (%s)" % ", ".join(orte.map(func(x: Loot) -> String: return x.title)), orte.size() == 2 + Sprung.karten_bei(l.ort).size())
+				ok("jedes davon in einem Rumpf", orte.all(func(x: Loot) -> bool: return l.koerper.any(func(r: Node3D) -> bool: return r != l.eigen and (r.drin(x.global_position) or r.ladung.any(func(q: Array) -> bool: return q[0] == x)))))
 				_hin(l, Vector3(0.7, 0.2, -1.4), Vector3(-1.72, 0, -1.3))
 			if t == 40:
 				_foto("kurs")

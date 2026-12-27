@@ -496,6 +496,9 @@ var _geholt := {}
 
 
 func _vorrat_holen(ziel: int) -> void:
+	if _auftrag >= 0: # abgebrochener Sprung: Ein nie abgeholter Auftrag laesst das Spiel beim Beenden abstuerzen
+		WorkerThreadPool.wait_for_task_completion(_auftrag)
+		_auftrag = -1
 	var o: Dictionary = System.ORTE[ziel]
 	var arten: Array = [o.mitte] + System.schiffe(ziel, flug).map(func(q: Array) -> String: return q[0])
 	var plaene := _plaene.duplicate()
@@ -635,7 +638,7 @@ func _sprungfunde() -> void:
 	for k in dinge.size():
 		var r: Node3D = orte[k % orte.size()]
 		_quelle = "%d/sprung%d" % [ort, k]
-		var q: Array = r.bahn.kloetze[k % r.bahn.kloetze.size()]
+		var q: Array = r.bahn.kloetze[k % r.bahn.kloetze.size() if r.offen else 0] # ohne Wracks in den Raum eines Schiffs, nicht in seinen Aufbau
 		var h: Vector3 = (q[1] as Vector3) * 0.4
 		var l: Loot = dinge[k]
 		_dazu(r, l, _freier_platz(r, q[0] + h * Vector3(0.5, -0.3, 0.4), q[0], h))
