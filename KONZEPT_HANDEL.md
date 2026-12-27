@@ -32,6 +32,15 @@ Wasser gehört dazu, im Behälter vereinfacht simuliert. Regeln der Umsetzung: E
 - Pläne `tools/plan_haendler.py` (Alteisenmann 34 m, Kolonialwaren 24 m), Blatt `docs/bilder/haendler_riss.png`. Im Schnitt sieht man die Klapptheke und die Markise von Kolonialwaren nicht, sie hängen auf der abgeschnittenen Bordseite.
 - Spielideen (32 Questitems, 50 weiße Items, 22 Rätsel): `docs/SPIELIDEEN.md`.
 
+## Fangnetz in der Physik (gebaut)
+
+`world/fangnetz.gd` (`Fangnetz.anlegen(level, netzmodell, lokale_mitte, halbe_Kanten)`), Probe `tools/fangnetzprobe.gd`. Kein Seil, keine Teilchen: ein Quader am Netzmodell.
+- Lose Teile im Beutel werden gedämpft und von einer weichen Netzhaut gehalten. Hereinfliegendes bis 4 m/s wird gefangen.
+- Der Spieler kann ein Teil herausziehen, wenn er es hält und 0,45 m aus dem Netz holt.
+- Ist das Netzmodell zerschnitten (Anteil unter 75 %) oder entfernt, ist das Netz offen und gibt alles frei.
+- Gemessen: alle drei Teile bleiben im Beutel, ein Teil mit 2,5 m/s aus 3 m Entfernung bleibt hängen, nach dem Schnitt fliegen alle drei weg.
+- Noch nicht in einem Schiff angehängt: Die Händlerschiffe sind noch kein Ort im Spiel.
+
 ## Offen
 
 Verhalten für Erde und Wasser, Waage, Preise und Funkwerbung sind noch nicht gebaut, bisher nur Konzept und Aufträge.
