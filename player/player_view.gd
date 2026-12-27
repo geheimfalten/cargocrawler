@@ -22,6 +22,7 @@ var _flach: Array[Basis] = [Basis.IDENTITY, Basis.IDENTITY, Basis.IDENTITY, Basi
 var _zeh_alt: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 var _h_dreh := Basis.IDENTITY   ## Becken, wie es gezeichnet wird
 var _h_weg := Vector3.ZERO      ## so weit ist das Becken gezeichnet verschoben
+var greiffeld: Greiffeld      ## leuchtende Pfoten in der Luft
 var gemuet: Gemuet            ## Versuch: Zustaende und Schluesselposen, nur gezeichnet
 var _lagen_haar := 1.0
 var fell: Fell                  ## Haarschichten und ihre Physik
@@ -48,6 +49,8 @@ func _ready() -> void:
 	skin.shader.code = Regung.im_shader(_mit_haaren(skin.shader.code), "onor = NORMAL;")
 	regung = Regung.new(p)
 	gemuet = Gemuet.new(p)
+	greiffeld = Greiffeld.new(p)
+	add_child(greiffeld)
 	if buehne:
 		gemuet.an = false
 	for key: String in ["chest", "waist", "pelvis", "neck", "head", "ear_l", "ear_r"]:
@@ -265,6 +268,7 @@ func _process(dt: float) -> void:
 		var quer := 1.0 / sqrt(lang) * (gemuet.bauch() if mut else 1.0)
 		_m.waist.global_basis = (_m.waist.global_basis as Basis) * Basis.from_scale(Vector3(quer, quer, lang))
 	_head(dt, c)
+	greiffeld.schritt(dt)
 	for k in 4:
 		_limb(k, f, dt)
 	_draw_tail(f, h)

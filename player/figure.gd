@@ -17,7 +17,7 @@ const UM := {"kopf": "head", "ohr_l": "ear_l", "ohr_r": "ear_r", "forearm_tool":
 const WAHLBAR := ["anzug", "jung", "schneckenkatze"]
 const STECKBRIEF := {
 	"anzug": {"name": "Schiffsmarder", "art": "Bergungsmarder", "eng": 0.4, "halt": 0.6, "text": "Kräftig und erfahren. Reißt Lampen, Verteiler und Rechner mit den Pfoten ab und schleppt schwere Module."},
-	"jung": {"name": "Pip", "art": "Fennek, vier Monate", "eng": 1.0, "halt": 0.22, "text": "Schnell und wendig, passt durch enge Schächte. Zu leicht zum Abreißen: Pip schneidet. Seine Ohren finden Beute hinter Wänden."},
+	"jung": {"name": "Pip", "art": "Fennek, vier Monate", "eng": 1.0, "halt": 0.22, "text": "Schnell und wendig, passt durch enge Schächte. Zu leicht zum Abreißen: Pip schneidet. Seine Ohren finden Beute hinter Wänden. Sein Greiffeld trägt ihn knapp einen Meter über dem Boden."},
 	"schneckenkatze": {"name": "Mokka", "art": "Hafenschneckenkatze", "eng": 0.8, "halt": 1.0, "text": "Geduldig und zäh. Haftet dort, wo Sog und Lecks andere wegreißen. Ihr Haus fängt Stöße ab. Schwach im Abreißen, sicher im Schneiden."},
 }
 static var _wahl := ""

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Laeuft jede Figur ihren Weg im Bewegungsparcours bis ins Ziel? Ohne Fenster:
-##   godot --headless --fixed-fps 60 --path . -s tools/parcoursprobe.gd -- [jung|schneckenkatze] [weg=anzug|jung|schneckenkatze] [renn] [bild=ORDNER]
+##   godot --headless --fixed-fps 60 --path . -s tools/parcoursprobe.gd -- [jung|schneckenkatze] [weg=anzug|jung|schneckenkatze] [renn] [versatz=N] [bild=ORDNER]
 const WEGE := {
 	"anzug": [Vector3(-4, 0, -7), Vector3(-4, 0, -19.5), Vector3(-5.2, 0, -21.6), Vector3(-5.2, 0, -24.6), Vector3(-5, -0.4, -26.5), Vector3(-5, 0.4, -29.1), Vector3(-5, 0, -32.5)],
 	"jung": [Vector3(0, 0, -7.4), Vector3(0, 0, -12.1), Vector3(0.3, 0.7, -12.5), Vector3(0.3, 0.7, -17.2), Vector3(-0.3, 0, -17.6), Vector3(-0.3, 0, -22.5), Vector3(0, 0, -32.5)],
@@ -22,6 +22,10 @@ func _initialize() -> void:
 	m.bot = true
 	root.add_child(m)
 	for k in 30: await physics_frame
+	for a in OS.get_cmdline_user_args(): # versatz=N: etwas anders loslaufen
+		if a.begins_with("versatz="):
+			var q := float(a.trim_prefix("versatz="))
+			m.p.teleport(m.START + Vector3(sin(q * 2.4), cos(q * 1.7), 0) * 0.25, Basis.IDENTITY)
 	var pfad: Array = WEGE[weg] + SCHLUCHT
 	var i := 0
 	var t := 0

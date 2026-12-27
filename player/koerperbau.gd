@@ -53,6 +53,7 @@ var kraft := 1.0
 var haftung := 1.0
 var wendig := 1.0
 var gehoer := 0.0                ## m: so weit hoert er wertvolle Teile, auch durch Waende
+var greiffeld := 0.0             ## m: so weit traegt ein Feld ueber die Pfoten hinaus, sie finden auch in der Luft Halt
 # Abgeleitet
 var g_arm := 1.0
 var g_bein := 1.0
@@ -118,6 +119,7 @@ static func aus(d: Dictionary) -> Koerperbau:
 	b.haftung = clampf(_z(w, "haftung", 1.0), 0.4, 2.5)
 	b.wendig = clampf(_z(w, "wendig", 1.0), 0.4, 1.8)
 	b.gehoer = clampf(_z(w, "gehoer", 0.0), 0.0, 20.0)
+	b.greiffeld = 0.0 if OS.get_cmdline_user_args().has("ohnefeld") else clampf(_z(w, "greiffeld", 0.0), 0.0, 1.5)
 	b._ableiten()
 	return b
 

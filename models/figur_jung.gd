@@ -104,6 +104,7 @@ static func bau() -> Dictionary:
 		"duese": JET * MM,
 		"schneider": CUT * MM,
 		"wesen": {
+			"greiffeld": 0.8,
 			"tempo": 1.14,
 			"kraft": 0.68,
 			"haftung": 1.16,

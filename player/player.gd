@@ -21,6 +21,7 @@ const JET := 3.2              ## m/s2: schwach, korrigiert nur
 const RETRO := 6.5            ## m/s2: Bremsstoss vor einer Wand
 const LEG := 13.0             ## m/s2: stark, aber nur mit Kontakt
 const LEG_BRACE := 26.0       ## m/s2: beim Abfangen
+const FELD_KRAFT := 0.5       ## Anteil der Beinkraft, den eine Pfote auf Luft aufbringt
 const CLEAR := 0.4            ## Wunschabstand zur Wand
 const TAIL_N := 10
 const TAIL_SEG := 0.1
@@ -60,6 +61,7 @@ class Limb:
 	var shove_dir := Vector3.ZERO
 	var schleif := 0.0         ## s: so lange gleitet die Pfote noch nach (gang.gd)
 	var tastet := 0            ## 1: tippt erst an und setzt dann neu
+	var luft := 0.0            ## m: so weit ist es von der Pfote noch bis zur Flaeche, 0: sie liegt auf (Greiffeld)
 	var griff_um := Vector3.ZERO ## Zugreifende Pfote: Richtung der Zehen ueber die Kante (Welt), ZERO: flach
 	var griff_ort := Vector3.ZERO ## Griffpunkt am Gehaltenen (lokal)
 	var griff_n := Vector3.ZERO
@@ -539,6 +541,29 @@ func planted() -> int:
 	return n
 
 
+## Das Greiffeld traegt nur auf freier Bahn. Ist der Weg versperrt oder zielt er auf eine Oeffnung, zaehlt echter Halt:
+## sonst haelt es ihn vor dem Loch fest. Mit X packt er wirklich zu, und quer zerrender Sog ist zu stark fuer Luft.
+func _feld_frei() -> bool:
+	return bau.greiffeld > 0.0 and gang.an and gang.loch <= 0.0 and gang.frei() > 0.5 and grip == null and not brake \
+		and (field - near_n * field.dot(near_n)).length() < 3.0 \
+		and (not has_wish() or durch and steer.dot(wish.normalized()) > 0.95)
+
+
+## Traegt ihn gerade sein Greiffeld ueber einer Flaeche? Dann bleibt er auf dieser Hoehe, statt zu ihr hin zu ziehen.
+func schwebt() -> bool:
+	return _feld_frei() and near_n != Vector3.ZERO and held == null \
+		and near_h > gang.hoehe() + 0.12 and near_h < gang.hoehe() + bau.greiffeld
+
+
+## Halt zaehlt fuer die Duesen nur so viel, wie er traegt
+func _stuetze() -> float:
+	var n := 0.0
+	for l in limbs:
+		if l.state == PLANT:
+			n += 1.0 if l.luft <= 0.0 else FELD_KRAFT
+	return n / 4.0
+
+
 func has_wish() -> bool:
 	return wish.length() > 0.08
 
@@ -573,17 +598,23 @@ func _set_goal(_dt: float) -> void:
 				var zu_hoch := near_d - CLEAR * hoch - sperrig
 				if gang.an:
 					zu_hoch = lerpf(zu_hoch, near_h - gang.hoehe(), gang.frei())
+				if schwebt():
+					zu_hoch = 0.0
+				elif bau.greiffeld > 0.0 and durch and not brake and gang.loch <= 0.0 and held == null and near_h > gang.hoehe() + bau.greiffeld:
+					zu_hoch = (near_h - gang.hoehe() - bau.greiffeld * 0.9) * 0.4 # sacht, nur bis ins Feld hinein
 				goal -= near_n * clampf(zu_hoch * 2.2 / hoch, -1.6, 1.3) * along
 		goal += centre * 4.0 * narrow
 		if near_n != Vector3.ZERO and (near_d < 0.6 * hoch if not gang.an or gang.frei() < 0.5 else near_h < 0.75 * gang.hoehe()):
 			goal -= near_n * minf(0.0, goal.dot(near_n))
 	elif brake or cutting:
 		goal = Vector3.ZERO
-		if brake and not cutting and (gang.an or not bau.marder) and held == null and planted() < 2 and vel.length() < 1.3 and near_d < 1.6 and near_d > CLEAR * hoch * 0.7:
+		if brake and not cutting and (gang.an or not bau.marder) and held == null and not schwebt() and planted() < 2 and vel.length() < 1.3 and near_d < 1.6 and near_d > CLEAR * hoch * 0.7:
 			goal = -near_n * 0.6 # Festhalten heisst anfassen: kurze Beine muessen dafuer erst hin
-	elif vel.length() < 1.3 and near_d < (1.0 if bau.marder else 0.8):
+	elif vel.length() < 1.3 and (near_d < (1.0 if bau.marder else 0.8) or schwebt()):
 		goal = Vector3.ZERO # sich festhalten
-		if not bau.marder and planted() < 2 and near_n != Vector3.ZERO and near_d > CLEAR * hoch * 0.7:
+		if schwebt():
+			pass # das Feld haelt ihn hier oben
+		elif not bau.marder and planted() < 2 and near_n != Vector3.ZERO and near_d > CLEAR * hoch * 0.7:
 			goal = -near_n * 0.5 # kurze Beine: erst noch heran
 		elif gang.an and near_n != Vector3.ZERO and gang.frei() > 0.5 and near_h > gang.hoehe() + 0.04:
 			goal = -near_n * minf((near_h - gang.hoehe()) * 2.0, 0.4) # sich hinstellen statt auf Zehenspitzen schweben
@@ -741,7 +772,7 @@ func _find_hold(l: Limb) -> bool:
 	var danger := threat_d < maxf(1.0, vel.length() * 0.45) and vel.dot(threat_n) < -0.6
 	if not want_move and not danger and vel.length() > 1.6 and not brake:
 		return false
-	if near_d > 1.35 * bau.stand and not danger:
+	if near_d > 1.35 * bau.stand + bau.greiffeld and not danger:
 		return false
 	var b := l.body.global_basis
 	var dur := lerpf(0.2, 0.11, clampf(vel.length() / 6.0, 0.0, 1.0))
@@ -766,10 +797,22 @@ func _find_hold(l: Limb) -> bool:
 		dirs.push_back(-trav + out * 0.6)
 	var best := 0.35
 	var hit := {}
+	var hit_luft := 0.0
+	var feld := not cutting and (_feld_frei() or bau.greiffeld > 0.0 and gang.an and danger and vel.length() > 3.0 and not has_wish())
 	for d: Vector3 in dirs:
 		if d.length() < 0.05:
 			continue
 		var h := _cast(s, s + d.normalized() * l.reach * 0.97)
+		var luft := 0.0
+		if h.is_empty() and feld:
+			h = _cast(s, s + d.normalized() * (l.reach + bau.greiffeld))
+			# Eine Wand quer im Weg ist kein Boden: sonst stuende er vor jeder Oeffnung auf dem Rand
+			if not h.is_empty() and (danger or trav == Vector3.ZERO or trav.dot(h.normal) > -0.35):
+				var spitze := s + d.normalized() * l.reach * 0.74
+				luft = (spitze - (h.position as Vector3)).dot(h.normal)
+				h.position = spitze
+			if luft < 0.03:
+				continue
 		if h.is_empty():
 			continue
 		var hn: Vector3 = h.normal
@@ -778,6 +821,8 @@ func _find_hold(l: Limb) -> bool:
 		if len_ < 0.14 * l.g:
 			continue
 		var score := 0.7 - absf(len_ / l.reach - 0.72) * 0.8
+		if luft > 0.0:
+			score -= 0.12 # eine echte Flaeche geht vor
 		score -= maxf(0.0, 0.45 - hn.dot(-r / len_)) * 1.2     # streifender Kontakt haelt schlecht
 		score -= maxf(0.0, -(b.inverse() * r).x * l.side - 0.06 * l.g) * 2.6 / l.g  # Beine nicht ueberkreuzen
 		if gang.an and not danger: # Beine unter den Koerper, nicht zur Seite
@@ -795,6 +840,7 @@ func _find_hold(l: Limb) -> bool:
 		if score > best:
 			best = score
 			hit = h
+			hit_luft = luft
 	if hit.is_empty():
 		l.cool = 0.05
 		return false
@@ -804,6 +850,7 @@ func _find_hold(l: Limb) -> bool:
 	l.target = hit.position + hit.normal * 0.02
 	l.normal = hit.normal
 	l.on = hit.collider
+	l.luft = hit_luft
 	l.local = l.on.global_transform.affine_inverse() * l.target
 	l.from_rel = l.foot - l.shoulder()
 	if gang.an:
@@ -835,7 +882,8 @@ func _limb_swing(l: Limb, _dt: float) -> void:
 			l.t = 0.0
 			l.foot = l.target
 			stats.plants += 1
-			stepped.emit(l.foot, l.normal, maxf(0.0, -vel.dot(l.normal)))
+			if l.luft <= 0.0: # in der Luft staubt nichts
+				stepped.emit(l.foot, l.normal, maxf(0.0, -vel.dot(l.normal)))
 		else:
 			l.state = FREE
 			l.cool = 0.04
@@ -878,7 +926,7 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	if h < frei:
 		a += nn * maxf(0.0, (frei - h) * 55.0 - vn * 9.0) / maxf(n, 1.0)
 	if vn < -0.7:
-		a += nn * minf(LEG_BRACE, vn * vn / (2.0 * maxf(h - 0.2 * bau.stand, 0.06 * bau.stand))) / maxf(n, 1.0)
+		a += nn * minf(LEG_BRACE, vn * vn / (2.0 * maxf(h + l.luft - 0.2 * bau.stand, 0.06 * bau.stand))) / maxf(n, 1.0)
 	# Krallen und Haftpolster: ziehen geht, aber schwaecher als druecken
 	var an := a.dot(nn)
 	var at := a - nn * an
@@ -886,6 +934,8 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 	at = at.limit_length(LEG * 0.95 * minf(bau.haftung, bau.kraft * 1.2))
 	var f := (nn * an + at) * bau.kg * tension * (1.15 if not l.front else 0.9)
 	f = f.limit_length(1100.0)
+	if l.luft > 0.0:
+		f *= FELD_KRAFT # dichte Luft gibt nach
 	if not v1:
 		f *= smoothstep(0.0, PLANT_RAMP, l.t) # sanft aufbauen, sonst schlaegt das Becken aus
 	if rb:
@@ -965,7 +1015,7 @@ func _limb_shove(l: Limb, _dt: float) -> void:
 # --- Duesen und Ausrichtung ------------------------------------------------------------------
 
 func _jets(_dt: float) -> void:
-	var support := planted() / 4.0
+	var support := _stuetze()
 	var a := (goal - vel) * 3.2
 	if brake or cutting:
 		a -= field # beim Schneiden und Bremsen gegen Sog und Schwerkraft halten
