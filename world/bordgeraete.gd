@@ -286,7 +286,7 @@ func _aufbauen(x: Ding) -> void:
 	match x.art:
 		"klappradiator":
 			for k in 4:
-				_beweglich(x, "nm_radiatorlamelle", Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)))
+				_beweglich(x, "nm_radiatorlamelle", _lamelle(k, 0.0))
 			x.d["auf"] = 0.0
 		"kreisel":
 			_beweglich(x, "nm_kreiselrad", Transform3D.IDENTITY)
@@ -794,10 +794,14 @@ func _klappradiator(x: Ding, dt: float) -> void:
 	if absf(float(x.d.auf) - ziel) > 0.001 or _t % 40 == 0:
 		x.d.auf = move_toward(x.d.auf, ziel, dt * 0.3)
 		var a: float = x.d.auf
-		for k in x.teile.size(): # wie ein Akkordeon, jede Lamelle kippt andersherum
-			var w := lerpf(PI * 0.5, 0.35, a) * (1.0 if k % 2 == 0 else -1.0)
-			var b := Basis(Vector3.RIGHT, (PI * 0.5 - absf(w)) * signf(w))
-			_dreh(x, k, Transform3D(b, Vector3(0, lerpf(0.02 + k * 0.05, 0.25 + k * 0.42, a), 0.54 * (1.0 if k % 2 == 0 else 0.35) * a)))
+		for k in x.teile.size():
+			_dreh(x, k, _lamelle(k, a))
+
+
+## Wie ein Akkordeon: zusammengelegt liegen sie flach uebereinander, ausgeklappt kippt jede andersherum.
+static func _lamelle(k: int, a: float) -> Transform3D:
+	var w := lerpf(PI * 0.5, 0.35, a) * (1.0 if k % 2 == 0 else -1.0)
+	return Transform3D(Basis(Vector3.RIGHT, (PI * 0.5 - absf(w)) * signf(w)), Vector3(0, lerpf(0.02 + k * 0.05, 0.25 + k * 0.42, a), 0.54 * (1.0 if k % 2 == 0 else 0.35) * a))
 
 
 func _kuehlen() -> void:
