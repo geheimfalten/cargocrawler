@@ -14,9 +14,10 @@ Jede Etappe dauert 3 bis 5 Minuten. Notier dir, wo du hängen bleibst und was si
 | 6 | Rätselschiff | bis in den Frachtraum kommen |
 | 7 | Abbaustation | eine kurze Schicht: 60 kg Erz fördern und verkaufen |
 | 8 | Modulmesse | Bordgeräte mit dem Kabelschießer anschließen |
-| 9 | wo du zuletzt warst | weiterspielen |
+| 9 | Werftschiff | Loses verpacken und einen Container andocken |
+| W | wo du zuletzt warst | weiterspielen |
 
-Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 8 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
+Der Parcours steht für sich und gehört zu keinem Spielstand. Die Nummern 2 bis 9 beginnen den Playtest-Spielstand jedes Mal neu, der vorige bleibt als Sicherung liegen.
 
 ### 1 Bewegungsparcours
 
@@ -107,12 +108,28 @@ Gleich am Eingang der Halle stehen die neuen Geräte, noch ohne Strom.
 
 **Achte auf:** Trifft man die Anschlüsse gut? Ist klar, warum ein Schuss nicht geht? Sind 7 Meter je Stück genug?
 
+### 9 Werftschiff
+
+Eine fliegende Werkstatt. Die meisten Geräte sind anfangs aus: Schau sie an und schalte sie mit **B** ein.
+
+1. Schalte die **Verpackungsstation** auf „Wickeln“ und leg zwei oder drei lose Teile auf den Drehteller. Nach ein paar Sekunden wird daraus ein Paket.
+2. Leg zwei lose Teile aneinander unter den **Schweißarm** und stell ihn auf „Naht“. Danach hängen sie zusammen.
+3. Schalte die **Traktorschale** auf Ziehen und lass sie etwas zu sich holen.
+4. Bring außen einen Container an den freien **Rahmen** auf dem Dach. Er rastet von selbst ein.
+
+**Geschafft, wenn** ein Paket gewickelt und zwei Teile verschweißt sind. Eine Prämie gibt es hier nicht.
+
+**Achte auf:** Findest du die Geräte ohne Hilfe? Verstehst du, was gerade eingeschaltet ist?
+
 ## Ohne Startmenü hinkommen
 
-Alles ist von der Anselm Frey aus erreichbar. Steig draußen in ein Schiff mit Bergekorb, etwa einen Kahn. Öffne mit M die Sternenkarte, wähl das Ziel und flieg hin. Dort steigst du in das Schiff mit dem passenden Schild und drückst B.
+Kontor und Werftschiff kreisen am Gürtel, wo du beginnst: Steig in das Schiff mit dem passenden Schild und drück B.
+
+Zu allen anderen Zielen kommst du nur mit dem **Sprungantrieb** in deinem eigenen Schiff. Das muss erst fertig gebaut sein. Dann wählst du mit M das Ziel und ziehst am Sprungpult den Hebel. Für manche Ziele brauchst du vorher eine Datenkarte, die Karte sagt dir, wo sie liegt.
 
 | Ort | Ziel auf der Karte | Schild |
 |---|---|---|
+| Werftschiff | Gürtel am Ringplaneten | WERFTSCHIFF |
 | Containerzug | Asteroidengürtel | keins, er treibt frei |
 | Krämer | Orbit um den Eismond | KRAEMER |
 | Kontor | Gürtel am Ringplaneten (dort beginnst du) | KONTOR |
@@ -131,3 +148,5 @@ Zurück in den Orbit: 30 Meter vom Schiff wegfliegen.
 - Auftrag eines Händlers: Die Regeln, die Waage und das Speichern mit offenem Auftrag sind geprüft. Sammeln und Hinfliegen nicht. Die Sätze der Händler sind Platzhalter.
 - Bewegungsparcours: Alle drei Figuren kamen im automatischen Lauf ins Ziel. Maus und Tastatur, F3, Rücktaste und Bestzeit nicht geprüft.
 - Bordgeräte und Kabelschießer: Alle 18 Wirkungen, das Verlegen und das Speichern sind in Proben geprüft. Mit Maus gezielt hat noch niemand.
+- Werftschiff: An Bord und zurück sowie Verpacken, Schweißen, Traktor, Rahmen und Greifarm sind in Proben geprüft. Mit Maus gespielt ist nichts.
+- Der Weg mit dem Sprungantrieb zu den anderen Zielen gehört zu keiner Etappe und ist nicht von Hand gespielt.

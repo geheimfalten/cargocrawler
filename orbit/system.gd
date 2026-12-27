@@ -24,7 +24,7 @@ const ORTE := [
 	{"name": "Gürtel am Ringplaneten", "bei": "ringplanet", "text": "Hier hat alles angefangen. Dichtes Feld aus altem Frachtverkehr.",
 		"himmel": [["ringplanet", 19.0, Vector3(-0.72, -0.18, -0.62)], ["eis", 1.6, Vector3(0.5, 0.35, -0.75)], ["vulkan", 1.2, Vector3(-0.2, 0.12, -0.95)]],
 		"sonne": 0.9, "licht": 2.6, "farbe": Color(1.0, 0.94, 0.86), "schein": Color(0.85, 0.68, 0.5), "staub": Color(0.8, 0.75, 0.68), "dichte": 1.0,
-		"mitte": "anselm", "schiffe": [["kahn", 4, 0.13], ["platte", 4, -0.12], ["wrack:tanks", 4, 1.2], ["schlepper", 2, 1.6], ["wrack:heck", 2, 4.1], ["tender", 4, 2.5], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 4, 3.8], ["platte", 2, 0.16], ["platte", 2, 5.0], ["bord:kontor", 4, 5.45], ["bord:eigner", 2, -0.1], ["platte", 1, 0.4], ["platte", 0, 3.0], ["wrack:bruecke", 4, 4.6], ["wrack:zug", 2, 2.45]]},
+		"mitte": "anselm", "schiffe": [["kahn", 4, 0.13], ["platte", 4, -0.12], ["wrack:tanks", 4, 1.2], ["schlepper", 2, 1.6], ["wrack:heck", 2, 4.1], ["tender", 4, 2.5], ["wrack:rumpf", 2, 0.5], ["wrack:wohnring", 2, 3.3], ["platte", 4, 3.8], ["platte", 2, 0.16], ["platte", 2, 5.0], ["bord:kontor", 4, 5.45], ["bord:eigner", 2, -0.1], ["platte", 1, 0.4], ["platte", 0, 3.0], ["wrack:bruecke", 4, 4.6], ["wrack:zug", 2, 2.45], ["bord:werftschiff", 4, 1.85]]},
 	{"name": "Orbit um den Eismond", "bei": "eis", "text": "Eisernte. Der Ringplanet geht hinter dem Mond auf und unter.",
 		"himmel": [["eis", 27.0, Vector3(0.1, -0.86, -0.5)], ["ringplanet", 7.0, Vector3(-0.85, 0.25, -0.45)]],
 		"sonne": 0.9, "licht": 2.5, "farbe": Color(0.95, 0.96, 1.0), "schein": Color(0.6, 0.78, 1.0), "staub": Color(0.85, 0.94, 1.0), "dichte": 1.6,
@@ -75,7 +75,8 @@ const BORD := {
 	"labor": {"name": "Laborschiff", "schild": "LABOR", "auf": [["lb_gewaechskuppel", "o", 0.0, 0.0]]},
 	"pruefschiff": {"name": "Prüfschiff", "schild": "PRUEFSCHIFF", "auf": [["c_antennenreihe", "o", 0.0, -2.0], ["c_antennenreihe", "o", 0.0, 2.0]]},
 	"raetsel": {"name": "Rätselschiff", "schild": "RAETSELSCHIFF", "auf": [["ct_container_rot", "o", 0.0, 0.0]]},
-	"abbau": {"name": "Abbaustation", "schild": "ABBAU", "auf": [["ge_bohrturm", "o", 0.0, 1.0]]}}
+	"abbau": {"name": "Abbaustation", "schild": "ABBAU", "auf": [["ge_bohrturm", "o", 0.0, 1.0]]},
+	"werftschiff": {"name": "Werftschiff", "schild": "WERFTSCHIFF", "auf": [["ut_container_halb", "o", 0.0, 1.6], ["ut_greifarm_klein", "o", 0.0, -2.0]]}}
 const BORD_INNEN := Vector3(2.2, 1.8, 4.2)
 const EIGEN := Vector3(2.0, 1.8, 4.5)   ## Innenmass des eigenen Schiffs, halbe Kanten
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}

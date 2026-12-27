@@ -125,4 +125,4 @@ Der Greifarm und die meisten Geräte laufen erst, wenn man sie am Stellwerk eins
 - Ob die Dellen bei kleinen Teilen noch gut wirken: Sie hängen vom Maßstab des Modells ab.
 - Wie viele Bruchstücke beim Schneiden wirklich entstehen und was das mit der Bildrate macht.
 - Alle Wirkungen oben sind Vorschläge. Nichts davon wurde von Hand gespielt, nur gerechnet und im Bild geprüft.
-- Werftschiff: noch kein Eintrag in der Ortsliste, die Hauptsitzung muss `werftschiff` in `main.gd` aufnehmen. Wärme und Stasecontainer fehlen weiter.
+- Werftschiff: kreist seit dem 27.12.2026 am Gürtel und ist von dort zu betreten. Wärme und Stasecontainer fehlen weiter.

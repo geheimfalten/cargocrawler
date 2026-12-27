@@ -270,5 +270,6 @@
     "kraemer": ["Händler", "Verkauft, was in einen Beutel passt, und das Tragegestell dazu."],
     "tauschhof": ["Händler", "Schrott, Container und ein Kran. Man kann hindurchfliegen."],
     "raetsel": ["Frachter", "Acht Räume, ein langer Gang dazwischen und oben ein Turm mit der Brücke. Vieles ist abgeklemmt oder gebrochen."],
-    "abbau": ["Abbaustation", "Ein kleines Schiff neben einem Asteroiden. Bohrer, Fräsarm und Rover holen Erz heraus, ein Tunnel zieht es zum Korb."]}
+    "abbau": ["Abbaustation", "Ein kleines Schiff neben einem Asteroiden. Bohrer, Fräsarm und Rover holen Erz heraus, ein Tunnel zieht es zum Korb."],
+    "werftschiff": ["Werftschiff", "Eine fliegende Werkstatt mit Greifarm, Schweißarm und Verpackungsstation. Außen Rahmen für zwei Container."]}
 }
