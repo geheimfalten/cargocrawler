@@ -30,3 +30,11 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - 4 Tandem: eckiger, mehr Lüftungsschlitze, am Ende verstellbare Lüftungsgitter wie bei Ventilationsschächten.
 - 5 Schubtunnel: keine runde Lichtquelle dahinter, sondern sichtbarer Ventilator in voller Glut, mit Tiefe.
 - 6 Seitenauspuffe: könnte klappen (wie bei Schwerlastern), noch unklar ob verdreht.
+
+## Außenhülle allgemein (Sprachanruf 28.12.2026; Schiff nicht genannt, vermutlich Yacht/neue Schiffe)
+- Zu wenig Diversität: Die Paneele sind zu groß, dadurch wirkt die Geometrie flach.
+- An den Seiten fehlen Einlassungen (Insets, Vertiefungen).
+- Die Brücke vorne darf auf keinen Fall flach sein. Das Glas muss richtig eingelassen sein, mit Glas nach oben und auch an den Seiten.
+- Es fehlt der Aufbau: Details an den Außenpaneelen. Alles ist flach und nichts ist besetzt, nur in der Mitte fängt es an.
+- Die Strebe an der Seite soll über den ganzen Rumpf bis vorn laufen, darf auch schräg werden, nicht nur an einer Seite gerade.
+- Hinten ist Platz für Verstrebungen und diverse Gadgets.
