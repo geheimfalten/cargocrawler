@@ -29,7 +29,7 @@ const STYLES := {
 	"basis": {"base": "6f7d72", "alt": "566158", "accent": "d9b44a", "panel": 1.5, "rough": 0.75, "rib": 0.0},
 	"stollen": {"base": "4e4a45", "alt": "3d3a37", "accent": "b5652f", "panel": 1.1, "rough": 0.85, "rib": 0.0},
 	"tuer": {"base": "5a6064", "alt": "5a6064", "accent": "d9b44a", "panel": 3.0, "rough": 0.5, "rib": 0.0},
-	"luxus": {"base": "f1f0ea", "alt": "e2e0d6", "accent": "c9a45a", "panel": 1.8, "rough": 0.38, "rib": 0.0},
+	"luxus": {"base": "f1f0ea", "alt": "e6e3d9", "accent": "c9a45a", "panel": 3.4, "rough": 0.3, "rib": 0.0, "glatt": true},
 	"kabine": {"base": "b3ab95", "alt": "989179", "accent": "7a3b34", "panel": 1.3, "rough": 0.62, "rib": 0.0},
 	"trakt": {"base": "7d8772", "alt": "687260", "accent": "d9b44a", "panel": 1.4, "rough": 0.62, "rib": 0.0},
 	"schiff": {"base": "b0a88f", "alt": "7f8a76", "accent": "c8743a", "panel": 1.1, "rough": 0.62, "rib": 0.0},
@@ -169,7 +169,7 @@ static func build(cell: Cell, fs: Array, facing: float, rng: RandomNumberGenerat
 				k.mat(rb.col, 0.55, 0.45).box(rb.size, 0.012, rb.at)
 		var mi := MeshInstance3D.new()
 		mi.mesh = k.commit()
-		mi.material_override = Look.variant(0.32 if not wall.hull else 0.12, 0.6, 0.7)
+		mi.material_override = Look.variant(0.32 if not wall.hull else 0.12, 0.6, 0.7) if not bool(st.get("glatt", false)) else Look.variant(0.5, 0.06, 0.04)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		body.add_child(mi)
 		wall.mi = mi
@@ -209,7 +209,7 @@ static func _wall(k: MeshKit, w: float, h: float, st: Dictionary, style: String,
 			k.mat(col, 0.25, st.rough)
 			k.push(c + Vector3(0, 0, -0.03), Vector3(0, 0, 0))
 			k.box(Vector3(pw - 0.016, ph - 0.016, 0.06), 0.012)
-			if not small:
+			if not small and not bool(st.get("glatt", false)):
 				if q < 0.26:      # aufgesetztes Feld
 					k.mat(alt.darkened(0.12), 0.35, 0.5).box(Vector3(pw * 0.72, ph * 0.66, 0.02), 0.008, Vector3(0, 0, 0.036))
 					wall.relief.push_back([_area(mid + Vector2(c.x, c.y), pw * 0.72, ph * 0.66), 0.016])

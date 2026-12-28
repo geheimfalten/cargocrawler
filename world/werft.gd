@@ -167,7 +167,7 @@ func _lampe(raum: String, n: Node3D, m: ShaderMaterial) -> void:
 	o.position = n.position + Vector3(0, -0.35, 0)
 	o.light_color = KUEHL
 	for q: Array in plan.d.raeume:
-		if q[0] == raum and q[8] in ["kabine", "crew"]:
+		if q[0] == raum and q[8] in ["kabine", "crew", "luxus"]:
 			o.light_color = WARM
 	o.light_energy = 1.7 if klein else (5.0 if hoch else 2.3)
 	o.omni_range = 5.0 if klein else (11.0 if hoch else 7.5)
@@ -221,7 +221,7 @@ func _lights() -> void:
 		p.box_projection = true
 		p.interior = true
 		p.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-		p.ambient_color = Color(0.85, 0.76, 0.64) if q[8] in ["kabine", "crew"] else Color(0.62, 0.72, 0.85)
+		p.ambient_color = Color(0.85, 0.76, 0.64) if q[8] in ["kabine", "crew", "luxus"] else Color(0.62, 0.72, 0.85)
 		p.ambient_color_energy = 0.34
 		p.max_distance = 30.0
 		p.intensity = 0.8
