@@ -58,7 +58,7 @@ func _ready() -> void:
 	if ort == "wrack":
 		level = Level.new()
 	else:
-		level = Pruefschiff.new() if ort in NACH_RICHTLINIE else Werft.new()
+		level = Pruefschiff.new() if _richtlinie(ort) else Werft.new()
 		(level as Werft).schiff = ort
 	level.open_doors = bot and not closed_door
 	add_child(level)
@@ -232,6 +232,15 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 ## Der Orbit hat eine eigene Szene (orbit/orbit.gd erbt von dieser hier), alle anderen Orte baut main.tscn.
+## Auch Plaene ohne Eintrag oben (F5) erkennt man an der Bauweise: Paneele statt Luken
+static func _richtlinie(o: String) -> bool:
+	var f := "res://data/schiffe/%s.json" % o
+	if o in NACH_RICHTLINIE or not FileAccess.file_exists(f):
+		return o in NACH_RICHTLINIE
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
+	return d is Dictionary and d.has("paneele") and not d.has("luken")
+
+
 ## F5: alle Orte und Plaene zum Anspringen. Auch orbit.gd ruft es, dort laeuft _ready von main.gd nicht.
 func _debugmenue() -> void:
 	var d := preload("res://debugmenue.gd").new()
