@@ -39,6 +39,10 @@ static func ziele(orte: Array) -> Array[String]:
 				plaene.push_back(n)
 		plaene.sort()
 		out.append_array(plaene)
+	for f in DirAccess.get_files_at("res://world"): # von Grund auf neu gebaute Schiffe, siehe world/neubau.gd. Im Export heissen sie .gdc oder .gd.remap
+		var n := f.get_slice(".", 0)
+		if f.begins_with("neu_") and not n in out:
+			out.push_back(n)
 	return out
 
 
@@ -53,6 +57,8 @@ static func titel(n: String) -> String:
 		return "Anselm Frey"
 	if n == "orbit":
 		return "Orbit"
+	if n.begins_with("neu_"):
+		return n.trim_prefix("neu_").capitalize() + " (neu)"
 	var t := String(_plan(n).get("titel", ""))
 	if n.ends_with("_jenseits"):
 		return "%s, jenseits" % String(_plan(n.trim_suffix("_jenseits")).get("titel", n.trim_suffix("_jenseits").capitalize()))

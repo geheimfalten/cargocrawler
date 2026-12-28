@@ -1,21 +1,11 @@
 extends RefCounted
 
-## PACK ESEL
+## PACK ESEL II
 ##
-## Kurzes elektrisches Arbeitsboot.
-##
-##      -Z
-##       |
-##   Bugschutz
-##   Fahrerkabine
-##   offenes Frachtdeck
-##   Maschinenschacht
-##   Schubtraeger
-##   zwei Haupttriebwerke
-##       |
-##      +Z
-##
-## Bezugshoehe Y = 0 ist die Oberseite des durchgehenden Decks.
+## Kuestenschlepper im Asteroidenguertel.
+## Vorverlegte, geneigte Fahrerkabine.
+## Offene Ladeplattform mit drei unabhaengigen Spanngurten.
+## Die vier Landebeine greifen an den seitlichen Laengstraegern an.
 
 const DECKBREITE: float = 5.20
 const DECKDICKE: float = 0.160
@@ -25,25 +15,37 @@ const KABINE: Vector3 = Vector3(4.00, 2.65, 4.00)
 const MASCHINE: Vector3 = Vector3(2.32, 2.50, 4.12)
 
 const EINGANG: Vector2 = Vector2(1.44, 1.90)
-const SICHT: Vector2 = Vector2(2.00, 1.20)
 
-const BUGLAENGE: float = 0.90
+const BUGLAENGE: float = 1.72
+const BUGSTEIGUNG: float = 0.320
+const BUGPUFFER: float = 0.140
+
 const SCHUBBALKEN: float = 0.46
 const MOTORFLANSCH: float = 0.34
-
 const MOTORABSTAND: float = 0.32
+
 const FRACHTSPIEL: float = 0.80
 const RAHMENRAND: float = 0.09
 
-const ROTORANGE: Color = Color("bd5122")
-const ORANGE: Color = Color("d36b29")
-const REPARATUR: Color = Color("914327")
-const STAHL: Color = Color("4b5c62")
-const DUNKEL: Color = Color("283339")
-const GELB: Color = Color("dfa936")
-const GURT: Color = Color("dc9024")
+const ROTORANGE: Color = Color("b95025")
+const ORANGE: Color = Color("d06b30")
+const REPARATUR: Color = Color("87442e")
+const GRUND: Color = Color("794038")
+const STAHL: Color = Color("526066")
+const DUNKEL: Color = Color("29363b")
+const ALU: Color = Color("a6b0ac")
+const GELB: Color = Color("dba23a")
+const GURT: Color = Color("db922c")
+
+const ADERN: Array[Color] = [
+	Color("a44535"),
+	Color("e2ad39"),
+	Color("477994")
+]
 
 var w: Neubau
+var fahrstil: Neubau.Baustil
+var werkstil: Neubau.Baustil
 
 var deck: AABB
 var kab: AABB
@@ -51,24 +53,34 @@ var mas: AABB
 var kab_aussen: AABB
 var mas_aussen: AABB
 var frachtfeld: AABB
+var nase: AABB
 
 var kiel_mitte: AABB
 var kiel_links: AABB
 var kiel_rechts: AABB
-var motor_links: AABB
-var motor_rechts: AABB
 
-var akku: AABB
-var verteiler: AABB
 var motor_x: float
 var ladung: AABB
 var rahmen_links: AABB
 var rahmen_rechts: AABB
 
+var akku: AABB
+var verteiler: AABB
+var rechner: AABB
+var pult: AABB
+var kopfpult: AABB
+
+var licht_k1: AABB
+var licht_k2: AABB
+var licht_m1: AABB
+var licht_m2: AABB
+
 
 func bauen(werft: Neubau) -> void:
 	w = werft
+	w.plan.d.titel = "Packesel"
 
+	_stile()
 	_aufteilen()
 	_unterbau()
 	_bug()
@@ -80,34 +92,112 @@ func bauen(werft: Neubau) -> void:
 	_freie_wege()
 
 
+func _stile() -> void:
+	fahrstil = Neubau.Baustil.new()
+	fahrstil.bleche = [
+		Color("c85f29"),
+		Color("bc5427"),
+		Color("c36530"),
+		Color("a54a29"),
+		Color("c75b25"),
+		Color("94442c"),
+		Color("824238"),
+		Color("d37132"),
+		Color("ab562d"),
+		Color("bd5b2b"),
+		Color("a94e25")
+	]
+	fahrstil.innen = [
+		Color("b5ab91"),
+		Color("a69a82"),
+		Color("a99f88"),
+		Color("b9af95"),
+		Color("a69d87")
+	]
+	fahrstil.spant = Color("394848")
+	fahrstil.boden = Color("59605a")
+	fahrstil.decke = Color("c2b9a2")
+	fahrstil.kante = Color("95442a")
+	fahrstil.akzent = Color("c46b32")
+	fahrstil.rost = Color("3b4645")
+	fahrstil.licht = Color(1.0, 0.76, 0.51)
+	fahrstil.raster = Vector2(1.27, 1.02)
+	fahrstil.innenraster = Vector2(1.06, 0.88)
+	fahrstil.bodenraster = Vector2(0.88, 0.85)
+	fahrstil.kante_breite = 0.26
+	fahrstil.rost_jedes = 5
+	fahrstil.tex_scale = 0.82
+	fahrstil.grime = 0.30
+	fahrstil.wear = 0.34
+	fahrstil.lichtenergie = 1.38
+	fahrstil.lichtweite = 4.55
+
+	werkstil = Neubau.Baustil.new()
+	werkstil.bleche = [
+		Color("9a482b"),
+		Color("ba5528"),
+		Color("894232"),
+		Color("a9502a"),
+		Color("b16133"),
+		Color("7d4037"),
+		Color("b95225"),
+		Color("bd622f")
+	]
+	werkstil.innen = [
+		Color("697779"),
+		Color("5a686d"),
+		Color("68736f"),
+		Color("74807d")
+	]
+	werkstil.boden = Color("404d53")
+	werkstil.decke = Color("87928c")
+	werkstil.rost = Color("344249")
+	werkstil.spant = Color("34434a")
+	werkstil.kante = Color("784434")
+	werkstil.akzent = Color("af5b30")
+	werkstil.licht = Color(1.0, 0.88, 0.69)
+	werkstil.raster = Vector2(1.03, 0.91)
+	werkstil.innenraster = Vector2(0.81, 0.78)
+	werkstil.bodenraster = Vector2(0.78, 0.74)
+	werkstil.kante_breite = 0.26
+	werkstil.rost_jedes = 2
+	werkstil.tex_scale = 0.91
+	werkstil.grime = 0.39
+	werkstil.wear = 0.40
+	werkstil.lichtenergie = 1.28
+	werkstil.lichtweite = 4.15
+	werkstil.farbstart = 3
+
+	w.stil = fahrstil
+
+
 ## --------------------------------------------------------------------
 ## Hauptmasse
 ## --------------------------------------------------------------------
 
 func _aufteilen() -> void:
 	var wand: float = Neubau.NB_WAND
-
 	var motor: AABB = w.mass("ct_triebwerk")
 	var container: AABB = w.gedrehtes_mass(
 		"ut_container_instrumente",
 		Basis(Vector3.UP, PI * 0.5)
 	)
 
-	var kab_laenge: float = KABINE.z + wand * 2.0
+	var kab_laenge: float = KABINE.z + wand
 	var mas_laenge: float = MASCHINE.z + wand * 2.0
 	var fracht_laenge: float = container.size.z + FRACHTSPIEL * 2.0
 
 	var laenge: float = kab_laenge + fracht_laenge + mas_laenge
 	var gesamt: float = (
 		BUGLAENGE
+		+ BUGPUFFER
 		+ laenge
 		+ SCHUBBALKEN
 		+ MOTORFLANSCH
 		+ motor.size.z
 	)
 
-	# Schiffsmittelpunkt in Z liegt bei Null.
-	var z0: float = -gesamt * 0.5 + BUGLAENGE
+	var z0: float = -gesamt * 0.5 + BUGLAENGE + BUGPUFFER
 
 	deck = AABB(
 		Vector3(-DECKBREITE * 0.5, -DECKDICKE, z0),
@@ -115,7 +205,7 @@ func _aufteilen() -> void:
 	)
 
 	kab = AABB(
-		Vector3(-KABINE.x * 0.5, deck.end.y + wand, z0 + wand),
+		Vector3(-KABINE.x * 0.5, deck.end.y + wand, z0),
 		KABINE
 	)
 
@@ -129,6 +219,9 @@ func _aufteilen() -> void:
 	)
 
 	kab_aussen = kab.grow(wand)
+	kab_aussen.position.z += wand
+	kab_aussen.size.z -= wand
+
 	mas_aussen = mas.grow(wand)
 
 	frachtfeld = AABB(
@@ -148,7 +241,7 @@ func _aufteilen() -> void:
 
 
 ## --------------------------------------------------------------------
-## Tragendes Deck und Kiel
+## Tragwerk
 ## --------------------------------------------------------------------
 
 func _unterbau() -> void:
@@ -164,55 +257,58 @@ func _unterbau() -> void:
 		)
 	]
 
-	# Die Deckplatten sitzen auf durchgehenden Laengstraegern.
-	# An den beiden Abschnittsgrenzen bleibt eine echte Fuge.
 	for i: int in range(abschnitte.size()):
-		var b: AABB = abschnitte[i]
+		var grund: AABB = abschnitte[i]
+		var nx: int = 3
+		var nz: int = 4 if i == 1 else 3
 
-		if i > 0:
-			b.position.z += Neubau.NB_FUGE * 0.5
-			b.size.z -= Neubau.NB_FUGE * 0.5
+		for ix: int in range(nx):
+			for iz: int in range(nz):
+				var r: Rect2 = Rect2(
+					grund.position.x,
+					grund.position.z,
+					grund.size.x,
+					grund.size.z
+				)
 
-		if i < abschnitte.size() - 1:
-			b.size.z -= Neubau.NB_FUGE * 0.5
+				var fl: Rect2 = Neubau._nb_kachel(r, ix, iz, nx, nz)
 
-		w.block(
-			"deck_%d" % i,
-			b,
-			STAHL if i == 1 else REPARATUR,
-			"#haut",
-			0.014,
-			i != 1
-		)
+				if iz == 0 and i > 0:
+					fl.position.y += Neubau.NB_FUGE * 0.5
+					fl.size.y -= Neubau.NB_FUGE * 0.5
+
+				if iz == nz - 1 and i < abschnitte.size() - 1:
+					fl.size.y -= Neubau.NB_FUGE * 0.5
+
+				var b: AABB = AABB(
+					Vector3(fl.position.x, deck.position.y, fl.position.y),
+					Vector3(fl.size.x, DECKDICKE, fl.size.y)
+				)
+
+				var col: Color = STAHL
+				if i == 1:
+					col = Color("4c595c") if (ix + iz) % 3 != 0 else Color("5b6260")
+				else:
+					col = Color("6b493c") if (ix + iz) % 2 == 0 else Color("794a35")
+
+				w.block(
+					"deck_%d_%d_%d" % [i, ix, iz],
+					b,
+					col,
+					"#haut",
+					0.010,
+					false
+				)
 
 	kiel_mitte = _laengstraeger("kiel_mitte", 0.0, 0.42, DUNKEL)
 	kiel_links = _laengstraeger("kiel_bb", -motor_x, 0.34, STAHL)
 	kiel_rechts = _laengstraeger("kiel_sb", motor_x, 0.34, STAHL)
 
-	var randbreite: float = 0.22
-	var rand_x: float = (deck.size.x - randbreite) * 0.5
-
-	var links: AABB = _laengstraeger(
-		"scheuerleiste_bb",
-		-rand_x,
-		randbreite,
-		ROTORANGE
-	)
-	var rechts: AABB = _laengstraeger(
-		"scheuerleiste_sb",
-		rand_x,
-		randbreite,
-		ORANGE
-	)
-
-	# Querverbindungen zwischen den Laengstraegern.
-	# Jeder Abschnitt endet an der Seitenflaeche seines Nachbarn.
+	# Zwischen den drei durchgehenden Kielen bleiben offene Felder.
 	var balken: Array[AABB] = [
-		links,
 		kiel_links,
 		kiel_mitte,
-		kiel_rechts,
-		rechts
+		kiel_rechts
 	]
 
 	var stationen: Array[float] = [
@@ -227,7 +323,6 @@ func _unterbau() -> void:
 		for i: int in range(balken.size() - 1):
 			var a: AABB = balken[i]
 			var b: AABB = balken[i + 1]
-			var breite: float = b.position.x - a.end.x
 			var tief: float = 0.18
 
 			var q: AABB = AABB(
@@ -236,7 +331,7 @@ func _unterbau() -> void:
 					a.position.y,
 					stationen[j] - tief * 0.5
 				),
-				Vector3(breite, a.size.y, tief)
+				Vector3(b.position.x - a.end.x, a.size.y, tief)
 			)
 
 			w.block(
@@ -244,42 +339,13 @@ func _unterbau() -> void:
 				q,
 				STAHL,
 				"#haut",
-				0.009,
+				0.010,
 				false
 			)
 
-	# Die Scheuerleisten tragen einzelne auswechselbare Schuhe.
-	for s: float in [-1.0, 1.0]:
-		var rand: AABB = links if s < 0.0 else rechts
-		var n: Vector3 = Vector3.RIGHT * s
-
-		for j: int in range(3):
-			var z: float = lerpf(
-				frachtfeld.position.z,
-				frachtfeld.end.z,
-				float(j + 1) / 4.0
-			)
-			var groesse: Vector3 = Vector3(0.10, 0.28, 1.12)
-			var delta: Vector3 = Vector3(
-				0.0,
-				0.0,
-				z - rand.get_center().z
-			)
-			var bb: AABB = Neubau.anschluss(
-				rand,
-				n,
-				groesse,
-				delta
-			)
-
-			w.block(
-				"schuh_%s_%d" % ["bb" if s < 0.0 else "sb", j],
-				bb,
-				REPARATUR if j == 1 else DUNKEL,
-				"#haut",
-				0.022,
-				j == 1
-			)
+	_seitenschultern()
+	_landegestell()
+	_steuerduesen()
 
 
 func _laengstraeger(
@@ -303,66 +369,296 @@ func _laengstraeger(
 		farbe,
 		"#haut",
 		0.018,
-		farbe == ROTORANGE or farbe == ORANGE
+		false
+	)
+
+
+func _seitenschultern() -> void:
+	var innen_x: float = kiel_rechts.end.x
+	var rand_x: float = deck.end.x
+	var unten: float = kiel_mitte.position.y
+	var oben: float = deck.position.y
+	var knick_x: float = rand_x - 0.28
+	var knick_y: float = unten + 0.30
+	var zahl: int = 9
+
+	for s: float in [-1.0, 1.0]:
+		var seite: String = "bb" if s < 0.0 else "sb"
+
+		var umriss: PackedVector2Array = PackedVector2Array([
+			Vector2(s * innen_x, unten),
+			Vector2(s * knick_x, unten),
+			Vector2(s * rand_x, knick_y),
+			Vector2(s * rand_x, oben),
+			Vector2(s * innen_x, oben)
+		])
+
+		for i: int in range(zahl):
+			var z0: float = lerpf(
+				deck.position.z,
+				deck.end.z,
+				float(i) / float(zahl)
+			)
+			var z1: float = lerpf(
+				deck.position.z,
+				deck.end.z,
+				float(i + 1) / float(zahl)
+			)
+
+			if i != 0:
+				z0 += Neubau.NB_FUGE * 0.5
+			if i != zahl - 1:
+				z1 -= Neubau.NB_FUGE * 0.5
+
+			var col: Color = w.blechfarbe(werkstil, i, 1, 2)
+
+			w.profil_z(
+				"schulter_%s_%d" % [seite, i],
+				umriss,
+				z0,
+				z1,
+				col,
+				0.014,
+				w.blechmaterial(werkstil)
+			)
+
+		# Kurze Scheuerschuhe auf dem geraden oberen Teil.
+		for i: int in range(3):
+			var z: float = lerpf(
+				frachtfeld.position.z,
+				frachtfeld.end.z,
+				float(i + 1) / 4.0
+			)
+
+			var b: AABB = Neubau.kasten(
+				Vector3(
+					s * (rand_x + 0.052),
+					(oben + knick_y) * 0.5,
+					z
+				),
+				Vector3(0.104, 0.19, 1.08)
+			)
+
+			w.block(
+				"scheuerschuh_%s_%d" % [seite, i],
+				b,
+				DUNKEL,
+				"#haut",
+				0.020,
+				false
+			)
+
+
+func _landegestell() -> void:
+	var x: float = (
+		kiel_rechts.end.x
+		+ deck.end.x
+		- 0.28
+	) * 0.5
+
+	var stationen: Array[float] = [
+		kab_aussen.get_center().z,
+		mas_aussen.get_center().z
+	]
+
+	for s: float in [-1.0, 1.0]:
+		for i: int in range(stationen.size()):
+			var id: String = "bein_%s_%d" % [
+				"bb" if s < 0.0 else "sb",
+				i
+			]
+
+			var anschlag: Vector3 = Vector3(
+				x * s,
+				kiel_mitte.position.y,
+				stationen[i]
+			)
+
+			var sockel: AABB = Neubau.kasten(
+				anschlag + Vector3.DOWN * 0.090,
+				Vector3(0.40, 0.18, 0.68)
+			)
+
+			w.block(id + "_sockel", sockel, REPARATUR)
+
+			var p0: Vector3 = Neubau.flaeche(sockel, Vector3.DOWN)
+			var p1: Vector3 = p0 + Vector3.DOWN * 0.30
+			var p2: Vector3 = p1 + Vector3.DOWN * 0.105
+			var p3: Vector3 = p2 + Vector3.DOWN * 0.30
+
+			w.zylinder(
+				id + "_daempfer",
+				p0,
+				p1,
+				0.155,
+				ROTORANGE,
+				"#haut",
+				0.132
+			)
+
+			w.zylinder(
+				id + "_manschette",
+				p1,
+				p2,
+				0.148,
+				DUNKEL
+			)
+
+			w.zylinder(
+				id + "_kolben",
+				p2,
+				p3,
+				0.080,
+				ALU
+			)
+
+			var fuss: AABB = Neubau.kasten(
+				p3 + Vector3.DOWN * 0.065,
+				Vector3(0.64, 0.13, 0.83)
+			)
+
+			w.block(
+				id + "_fuss",
+				fuss,
+				STAHL,
+				"#haut",
+				0.038,
+				false
+			)
+
+			var sohle: AABB = Neubau.anschluss(
+				fuss,
+				Vector3.DOWN,
+				Vector3(0.58, 0.055, 0.76)
+			)
+
+			w.block(
+				id + "_sohle",
+				sohle,
+				DUNKEL,
+				"#haut",
+				0.014,
+				false
+			)
+
+
+func _steuerduesen() -> void:
+	var z_v: float = kab_aussen.position.z + kab_aussen.size.z * 0.19
+	var z_h: float = mas_aussen.end.z - mas_aussen.size.z * 0.18
+
+	for s: float in [-1.0, 1.0]:
+		for i: int in range(2):
+			var z: float = z_v if i == 0 else z_h
+			var n: Vector3 = Vector3.RIGHT * s
+
+			var p: Vector3 = Vector3(
+				s * deck.size.x * 0.5,
+				deck.position.y - 0.165,
+				z
+			)
+
+			_duese(
+				"steuer_%s_%d" % ["bb" if s < 0.0 else "sb", i],
+				p,
+				n
+			)
+
+	# Zwei nach unten gerichtete Duesen zum Abheben.
+	for s: float in [-1.0, 1.0]:
+		var x: float = s * (
+			kiel_rechts.end.x + deck.end.x - 0.28
+		) * 0.5
+
+		_duese(
+			"hub_" + ("bb" if s < 0.0 else "sb"),
+			Vector3(
+				x,
+				kiel_mitte.position.y,
+				frachtfeld.get_center().z
+			),
+			Vector3.DOWN
+		)
+
+
+func _duese(id: String, p: Vector3, n: Vector3) -> void:
+	var ende: Vector3 = p + n * 0.075
+
+	w.zylinder(
+		id + "_fuss",
+		p,
+		ende,
+		0.145,
+		STAHL
+	)
+
+	var k: MeshKit = MeshKit.new()
+	k.mat(DUNKEL, 0.74, 0.42)
+	k.lathe(PackedVector2Array([
+		Vector2(0.105, 0.000),
+		Vector2(0.086, 0.055),
+		Vector2(0.145, 0.205),
+		Vector2(0.145, 0.225),
+		Vector2(0.115, 0.225),
+		Vector2(0.060, 0.062),
+		Vector2(0.065, 0.000),
+		Vector2(0.105, 0.000)
+	]), 16)
+
+	w.netzteil(
+		id + "_glocke",
+		k,
+		ende,
+		MeshKit.basis_y(n),
+		"#haut",
+		Look.variant(0.92, 0.45, 0.46)
 	)
 
 
 ## --------------------------------------------------------------------
-## Bug
+## Bug und Fahrstand
 ## --------------------------------------------------------------------
 
 func _bug() -> void:
 	var halb: float = deck.size.x * 0.5
-	var hoehe: float = DECKDICKE + KIELHOEHE + 0.38
-	var fase: float = minf(BUGLAENGE * 0.72, halb * 0.32)
+	var y0: float = kiel_mitte.position.y
+	var y1: float = deck.end.y
 
-	# Das Polygon liegt lokal in XY.
-	# Nach der Drehung zeigt sein Y nach -Z.
+	# Die Nase ruht auf einer nach vorn schmaler werdenden
+	# massiven Kielverlaengerung.
 	var umriss: PackedVector2Array = PackedVector2Array([
 		Vector2(-halb, 0.0),
 		Vector2(halb, 0.0),
-		Vector2(halb, BUGLAENGE - fase),
-		Vector2(halb - fase, BUGLAENGE),
-		Vector2(-halb + fase, BUGLAENGE),
-		Vector2(-halb, BUGLAENGE - fase)
+		Vector2(halb, BUGLAENGE * 0.40),
+		Vector2(halb - 0.44, BUGLAENGE),
+		Vector2(-halb + 0.44, BUGLAENGE),
+		Vector2(-halb, BUGLAENGE * 0.40)
 	])
 
 	var k: MeshKit = MeshKit.new()
-	k.mat(ROTORANGE, 0.48, 0.66)
-	k.extrude(umriss, hoehe, 0.035)
+	k.mat(REPARATUR, 0.48, 0.62)
+	k.extrude(umriss, y1 - y0, 0.035)
 
 	var p: Vector3 = Vector3(
 		deck.get_center().x,
-		kiel_mitte.position.y + hoehe * 0.5,
+		(y0 + y1) * 0.5,
 		deck.position.z
 	)
 
 	var bug: AABB = w.netzteil(
-		"bugpanzer",
+		"bugkiel",
 		k,
 		p,
 		Basis(Vector3.RIGHT, -PI * 0.5),
 		"#haut",
-		Look.lack(0.40, 0.75, 0.95)
+		w.blechmaterial(werkstil)
 	)
-
-	# Schlepphaken im geraden Mittelteil des Bugpanzers.
-	w.modell(
-		"schlepphaken",
-		"ut_schlepphaken",
-		bug,
-		Vector3.UP
-	)
-
-	# Zwei getrennte Verschleissplatten auf der Stirnflaeche.
-	var breite: float = (halb - fase) * 0.54
 
 	for s: float in [-1.0, 1.0]:
 		var bb: AABB = Neubau.anschluss(
 			bug,
 			Vector3.FORWARD,
-			Vector3(breite, hoehe * 0.48, 0.10),
-			Vector3(s * (halb - fase) * 0.52, 0.0, 0.0)
+			Vector3(1.32, 0.40, BUGPUFFER),
+			Vector3(s * 1.04, 0.0, 0.0)
 		)
 
 		w.block(
@@ -370,40 +666,28 @@ func _bug() -> void:
 			bb,
 			DUNKEL,
 			"#haut",
-			0.025,
+			0.030,
 			false
 		)
 
 
-## --------------------------------------------------------------------
-## Fahrerkabine
-## --------------------------------------------------------------------
-
 func _kabine() -> void:
 	var tuer: Rect2 = Rect2(
-		kab.end.z - EINGANG.x - 0.38,
+		kab.end.z - EINGANG.x - 0.90,
 		kab.position.y + 0.32,
 		EINGANG.x,
 		EINGANG.y
 	)
 
-	var front: Rect2 = Rect2(
-		kab.get_center().x - SICHT.x * 0.5,
-		kab.position.y + 1.08,
-		SICHT.x,
-		SICHT.y
-	)
-
 	var links: Rect2 = Rect2(
-		kab.position.z + 0.42,
-		kab.position.y + 1.08,
-		SICHT.x,
-		SICHT.y
+		kab.position.z + 0.25,
+		kab.position.y + 0.98,
+		2.08,
+		1.35
 	)
 
 	var loecher: Dictionary = {
 		Vector3.RIGHT: tuer,
-		Vector3.FORWARD: front,
 		Vector3.LEFT: links
 	}
 
@@ -412,23 +696,31 @@ func _kabine() -> void:
 		"kabine",
 		kab,
 		loecher,
-		Color("a79f87")
+		fahrstil,
+		true
+	)
+
+	nase = w.schraegbug(
+		"kanzel",
+		kab,
+		fahrstil,
+		BUGLAENGE,
+		BUGSTEIGUNG,
+		0.96,
+		2.37,
+		0.105,
+		0.19
 	)
 
 	w.portal("tuer_kabine", kab, Vector3.RIGHT, tuer)
-	w.fenster("frontglas", kab, Vector3.FORWARD, front)
 	w.fenster("seitenglas", kab, Vector3.LEFT, links)
 
-	var boden: AABB = _boden(kab)
+	var boden: AABB = Neubau.innenwand(kab, Vector3.DOWN)
 	var pultmass: Vector3 = w.mass("s_steuerpult").size
 
-	var pult_z: float = (
-		kab.position.z
-		+ 0.18
-		+ pultmass.z * 0.5
-	)
+	var pult_z: float = kab.position.z + 0.08 + pultmass.z * 0.5
 
-	var pult: AABB = w.modell(
+	pult = w.modell(
 		"steuerpult",
 		"s_steuerpult",
 		boden,
@@ -441,7 +733,7 @@ func _kabine() -> void:
 	)
 
 	var sitzmass: Vector3 = w.mass("s_pilotensitz").size
-	var sitz_z: float = pult.end.z + 0.32 + sitzmass.z * 0.5
+	var sitz_z: float = pult.end.z + 0.24 + sitzmass.z * 0.5
 
 	var sitz: AABB = w.modell(
 		"pilotensitz",
@@ -453,59 +745,40 @@ func _kabine() -> void:
 		"kabine"
 	)
 
-	# Nebenpult neben dem Hauptpult.
 	var seite: Vector3 = w.mass("s_seitenpult").size
-	var x: float = pult.position.x - 0.18 - seite.x * 0.5
+	var x: float = pult.position.x - 0.15 - seite.x * 0.5
 
 	w.modell(
 		"seitenpult",
 		"s_seitenpult",
 		boden,
 		Vector3.UP,
-		Basis.IDENTITY,
+		Basis(Vector3.UP, PI),
 		Vector3(
-			x - boden.get_center().x,
+			x,
 			0.0,
 			sitz.get_center().z - boden.get_center().z
 		),
 		"kabine"
 	)
 
-	# Der Rechner steht hinten an Backbord.
-	var rechner: Vector3 = w.mass("f_rechner").size
-	var rechner_x: float = kab.position.x + 0.12 + rechner.x * 0.5
-	var rechner_z: float = kab.end.z - 0.12 - rechner.z * 0.5
+	var rm: Vector3 = w.mass("f_rechner").size
+	var rx: float = kab.position.x + 0.12 + rm.x * 0.5
+	var rz: float = kab.end.z - rm.z * 0.5
 
-	w.modell(
+	rechner = w.modell(
 		"rechner",
 		"f_rechner",
 		boden,
 		Vector3.UP,
 		Basis.IDENTITY,
-		Vector3(
-			rechner_x - boden.get_center().x,
-			0.0,
-			rechner_z - boden.get_center().z
-		),
+		Vector3(rx, 0.0, rz - boden.get_center().z),
 		"kabine"
 	)
 
-	# Staunetz an der Rueckwand, rechts vom Rechner.
-	var rueck: AABB = _innenwand(kab, Vector3.BACK)
-	w.modell(
-		"staunetz",
-		"s_staunetz",
-		rueck,
-		Vector3.FORWARD,
-		Basis.IDENTITY,
-		Vector3(0.12, 0.12, 0.0),
-		"kabine",
-		Neubau.NB_BISS
-	)
+	var decke: AABB = Neubau.innenwand(kab, Vector3.UP)
 
-	# Ueberkopfschalter sitzen ueber dem Frontpult.
-	var decke: AABB = _decke(kab)
-	w.modell(
+	kopfpult = w.modell(
 		"schalter_oben",
 		"s_ueberkopf",
 		decke,
@@ -519,30 +792,196 @@ func _kabine() -> void:
 		"kabine"
 	)
 
-	w.deckenlicht(
-		"licht_kabine",
-		"kabine",
-		kab,
-		Vector3(0.0, 0.0, kab.size.z * 0.14)
-	)
-
+	_wohnplatz()
+	_kabinenlicht()
 	_kabine_aussen(tuer)
 
 
+func _wohnplatz() -> void:
+	var rueck: AABB = Neubau.innenwand(kab, Vector3.BACK)
+
+	# Die Koje liegt quer zur Flugrichtung.
+	# Ihr freier Rand bleibt hinter dem Einstiegsquerschnitt.
+	var koje: AABB = w.modell(
+		"ruhekoje",
+		"s_notkoje",
+		rueck,
+		Vector3.FORWARD,
+		Basis.IDENTITY,
+		Vector3(
+			0.38,
+			-0.60,
+			0.0
+		),
+		"kabine"
+	)
+
+	var stau: AABB = w.modell(
+		"staunetz",
+		"s_staunetz",
+		rueck,
+		Vector3.FORWARD,
+		Basis.IDENTITY,
+		Vector3(-0.23, 0.37, 0.0),
+		"kabine",
+		Neubau.NB_BISS
+	)
+
+	if w.has_mesh("k_plakat"):
+		var bild: AABB = w.mass("k_plakat")
+		var f: float = minf(
+			0.68 / bild.size.x,
+			0.88 / bild.size.y
+		)
+		var px: float = stau.end.x + 0.17 + bild.size.x * f * 0.5
+
+		w.modell(
+			"plakat",
+			"k_plakat",
+			rueck,
+			Vector3.FORWARD,
+			Basis.IDENTITY,
+			Vector3(px, 0.39, 0.0),
+			"kabine",
+			0.0,
+			null,
+			Vector3.ONE * f
+		)
+
+	# Ein flacher Staubehaelter unter der Koje.
+	var h: float = koje.position.y - kab.position.y - 0.10
+
+	if h > 0.16:
+		var kiste: AABB = Neubau.kasten(
+			Vector3(
+				koje.get_center().x,
+				kab.position.y + h * 0.5,
+				koje.get_center().z
+			),
+			Vector3(koje.size.x - 0.20, h, koje.size.z - 0.10)
+		)
+
+		w.block(
+			"kojenkasten",
+			kiste,
+			Color("586c5a"),
+			"kabine",
+			0.016,
+			false
+		)
+
+		var griff: AABB = Neubau.anschluss(
+			kiste,
+			Vector3.FORWARD,
+			Vector3(0.28, 0.060, 0.045)
+		)
+
+		w.block(
+			"kojengriff",
+			griff,
+			ALU,
+			"kabine",
+			0.008,
+			false
+		)
+
+	var bb: AABB = Neubau.innenwand(kab, Vector3.LEFT)
+	var sb: AABB = Neubau.innenwand(kab, Vector3.RIGHT)
+
+	# Unter dem Seitenfenster und ueber dem Einstieg.
+	w.modell(
+		"handlauf_fahrer",
+		"f_handlauf",
+		bb,
+		Vector3.RIGHT,
+		Neubau.quer(Vector3.RIGHT),
+		Vector3(0.0, -0.64, -0.72),
+		"kabine",
+		Neubau.NB_BISS
+	)
+
+	w.modell(
+		"handlauf_tuer_k",
+		"f_handlauf",
+		sb,
+		Vector3.LEFT,
+		Neubau.quer(Vector3.LEFT),
+		Vector3(0.0, 1.095, 0.38),
+		"kabine",
+		Neubau.NB_BISS
+	)
+
+
+func _kabinenlicht() -> void:
+	var z1: float = kab.position.z + 1.55
+	var z2: float = kab.end.z - 0.66
+
+	licht_k1 = w.deckenlicht(
+		"licht_kabine",
+		"kabine",
+		kab,
+		Vector3(0.0, 0.0, z1 - kab.get_center().z),
+		fahrstil
+	)
+
+	licht_k2 = w.deckenlicht(
+		"licht_koje",
+		"kabine",
+		kab,
+		Vector3(-0.82, 0.0, z2 - kab.get_center().z),
+		fahrstil
+	)
+
+	var y: float = kab.end.y
+
+	w.kabelkanal(
+		"kanal_pult",
+		"kabine",
+		Vector3(0.0, y, kopfpult.end.z),
+		Vector3(0.0, y, licht_k1.position.z),
+		Vector3.DOWN,
+		ADERN
+	)
+
+	w.kabelkanal(
+		"kanal_fahrstand",
+		"kabine",
+		Vector3(-0.40, y, licht_k1.end.z),
+		Vector3(-0.40, y, licht_k2.position.z),
+		Vector3.DOWN,
+		ADERN
+	)
+
+	var x: float = rechner.get_center().x
+	var z: float = kab.end.z
+
+	w.kabelkanal(
+		"kanal_rechner",
+		"kabine",
+		Vector3(x, rechner.end.y, z),
+		Vector3(x, y, z),
+		Vector3.FORWARD,
+		ADERN
+	)
+
+	w.kabelkanal(
+		"kanal_rechner_decke",
+		"kabine",
+		Vector3(x, y, licht_k2.end.z),
+		Vector3(x, y, z - 0.050),
+		Vector3.DOWN,
+		ADERN
+	)
+
+
 func _kabine_aussen(tuer: Rect2) -> void:
-	# Ein asymmetrischer Dachaufbau laesst die Silhouette
-	# auch aus der Entfernung als Arbeitsboot erkennen.
-	var dach: AABB = _aussenplatte(kab_aussen, Vector3.UP)
+	var dach: AABB = Neubau.aussenplatte(kab_aussen, Vector3.UP)
 
 	var sockel: AABB = Neubau.anschluss(
 		dach,
 		Vector3.UP,
-		Vector3(1.18, 0.18, 1.06),
-		Vector3(
-			-kab.size.x * 0.24,
-			0.0,
-			kab.size.z * 0.20
-		)
+		Vector3(1.08, 0.16, 0.94),
+		Vector3(-0.82, 0.0, 0.60)
 	)
 
 	w.block("radarsockel", sockel, REPARATUR)
@@ -554,20 +993,15 @@ func _kabine_aussen(tuer: Rect2) -> void:
 		Vector3.UP
 	)
 
-	# Die Positionslampen sitzen auf den vorderen Dachecken.
 	for s: float in [-1.0, 1.0]:
 		var lampe: String = "f_poslampe_rot" if s < 0.0 else "f_poslampe_gruen"
 		var lm: Vector3 = w.mass(lampe).size
 
 		var x: float = s * (
-			kab_aussen.size.x * 0.5 - lm.x * 0.5 - 0.14
+			kab.size.x * 0.5 - lm.x * 0.5 - 0.12
 		)
 
-		var z: float = (
-			kab_aussen.position.z
-			+ lm.z * 0.5
-			+ 0.15
-		)
+		var z: float = kab.position.z + lm.z * 0.5 + 0.17
 
 		w.modell(
 			"position_" + ("bb" if s < 0.0 else "sb"),
@@ -578,14 +1012,8 @@ func _kabine_aussen(tuer: Rect2) -> void:
 			Vector3(x, 0.0, z - dach.get_center().z)
 		)
 
-	# Reparaturblech auf dem geschlossenen Teil der Steuerbordwand.
-	var seite: AABB = _aussenplatte(kab_aussen, Vector3.RIGHT)
+	var seite: AABB = Neubau.aussenplatte(kab_aussen, Vector3.RIGHT)
 	var reparatur_rot: Basis = Basis(Vector3.BACK, -PI * 0.5)
-	var reparatur: AABB = w.gedrehtes_mass(
-		"ut_flickplatte",
-		reparatur_rot
-	)
-
 	var z_frei: float = (kab.position.z + tuer.position.x) * 0.5
 
 	w.modell(
@@ -600,10 +1028,9 @@ func _kabine_aussen(tuer: Rect2) -> void:
 			z_frei - seite.get_center().z
 		),
 		"#haut",
-		minf(Neubau.NB_BISS, reparatur.size.x * 0.125)
+		Neubau.NB_BISS
 	)
 
-	# Eine von Hand austauschbare Trittplatte unter dem Einstieg.
 	var tritt: AABB = Neubau.anschluss(
 		seite,
 		Vector3.RIGHT,
@@ -617,7 +1044,18 @@ func _kabine_aussen(tuer: Rect2) -> void:
 
 	w.block("tritt_kabine", tritt, GELB, "#haut", 0.012)
 
-	# Start etwas hinter der Einstiegsmitte mit freier Sicht nach vorn.
+	# Das Arbeitslicht blickt entlang der offenen Ladung.
+	var rueck: AABB = Neubau.aussenplatte(kab_aussen, Vector3.BACK)
+
+	for s: float in [-1.0, 1.0]:
+		w.arbeitslicht(
+			"decklicht_" + ("bb" if s < 0.0 else "sb"),
+			rueck,
+			Vector3.BACK,
+			Vector3(s * 1.89, 0.66, 0.0),
+			"kabine"
+		)
+
 	w.start = Vector3(
 		kab_aussen.end.x + 1.35,
 		tuer.get_center().y,
@@ -637,25 +1075,19 @@ func _maschinenschacht() -> void:
 		EINGANG.y
 	)
 
-	var loecher: Dictionary = {
-		Vector3.RIGHT: tuer
-	}
-
 	mas_aussen = w.raumkasten(
 		"maschine",
 		"schacht",
 		mas,
-		loecher,
-		Color("697779")
+		{Vector3.RIGHT: tuer},
+		werkstil
 	)
 
 	w.portal("tuer_maschine", mas, Vector3.RIGHT, tuer)
 
-	var links: AABB = _innenwand(mas, Vector3.LEFT)
+	var links: AABB = Neubau.innenwand(mas, Vector3.LEFT)
 	var rot: Basis = Basis(Vector3.UP, -PI * 0.5)
 
-	# Der Verteiler ist schmaler als die Akkubank tief ist.
-	# Er sitzt im vorderen Abschnitt derselben Wand.
 	var vm: AABB = w.gedrehtes_mass("f_verteiler", rot)
 	var vz: float = mas.position.z + 0.20 + vm.size.z * 0.5
 
@@ -669,9 +1101,6 @@ func _maschinenschacht() -> void:
 		"maschine"
 	)
 
-	# Zwei mittige Halter stehen exakt normal auf der Wand.
-	# Der Halter ist 100 mm tief.
-	# An beiden Enden greifen jeweils 10 mm ein.
 	var am: AABB = w.mass("f_akkubank")
 	var hm: AABB = w.mass("halterung")
 
@@ -681,11 +1110,7 @@ func _maschinenschacht() -> void:
 	var ay: float = mas.get_center().y
 
 	var ecken: Array = []
-	var halter_z: float = (
-		am.end.z
-		+ hm.size.z * 0.5
-		- Neubau.NB_BISS
-	)
+	var halter_z: float = am.end.z + hm.size.z * 0.5 - Neubau.NB_BISS
 
 	for s: float in [-1.0, 1.0]:
 		ecken.push_back(Vector3(
@@ -706,15 +1131,7 @@ func _maschinenschacht() -> void:
 		"Versorgt Fahrstand und beide elektrischen Hauptantriebe."
 	)
 
-	w.deckenlicht(
-		"licht_maschine",
-		"maschine",
-		mas,
-		Vector3(0.12, 0.0, 0.0)
-	)
-
-	# Kleine Schalttafel an der vorderen Stirnwand.
-	var front: AABB = _innenwand(mas, Vector3.FORWARD)
+	var front: AABB = Neubau.innenwand(mas, Vector3.FORWARD)
 
 	w.modell(
 		"schalttafel",
@@ -727,8 +1144,7 @@ func _maschinenschacht() -> void:
 		Neubau.NB_BISS
 	)
 
-	# Wartungsunterlagen am Heckschott.
-	var hinten: AABB = _innenwand(mas, Vector3.BACK)
+	var hinten: AABB = Neubau.innenwand(mas, Vector3.BACK)
 
 	w.modell(
 		"werkzeugbrett",
@@ -736,20 +1152,103 @@ func _maschinenschacht() -> void:
 		hinten,
 		Vector3.FORWARD,
 		Basis.IDENTITY,
-		Vector3(0.24, 0.0, 0.0),
+		Vector3(0.32, 0.0, 0.0),
 		"maschine",
 		Neubau.NB_BISS
 	)
 
+	var rechts: AABB = Neubau.innenwand(mas, Vector3.RIGHT)
+
+	w.modell(
+		"handlauf_maschine",
+		"f_handlauf",
+		rechts,
+		Vector3.LEFT,
+		Neubau.quer(Vector3.LEFT),
+		Vector3(0.0, 1.075, 0.0),
+		"maschine",
+		Neubau.NB_BISS
+	)
+
+	# Kleines Netz fuer Sicherungen und Werkzeug.
+	var stau_z: float = (mas.position.z + tuer.position.x) * 0.5
+
+	w.modell(
+		"maschinenstau",
+		"s_staunetz",
+		rechts,
+		Vector3.LEFT,
+		Neubau.quer(Vector3.LEFT),
+		Vector3(
+			0.0,
+			-0.12,
+			stau_z - rechts.get_center().z
+		),
+		"maschine",
+		Neubau.NB_BISS,
+		null,
+		Vector3(0.78, 0.85, 0.85)
+	)
+
+	_maschinenlicht()
 	_maschine_aussen(tuer)
 
 
-func _maschine_aussen(tuer: Rect2) -> void:
-	var links: AABB = _aussenplatte(mas_aussen, Vector3.LEFT)
-	var rechts: AABB = _aussenplatte(mas_aussen, Vector3.RIGHT)
-	var dach: AABB = _aussenplatte(mas_aussen, Vector3.UP)
+func _maschinenlicht() -> void:
+	var z0: float = verteiler.get_center().z
+	var z1: float = mas.end.z - 0.86
+	var x: float = 0.16
+	var y: float = mas.end.y
 
-	# Zwei getrennte Kuehlfelder an Backbord.
+	licht_m1 = w.deckenlicht(
+		"licht_maschine",
+		"maschine",
+		mas,
+		Vector3(x, 0.0, z0 - mas.get_center().z),
+		werkstil
+	)
+
+	licht_m2 = w.deckenlicht(
+		"licht_akku",
+		"maschine",
+		mas,
+		Vector3(x, 0.0, z1 - mas.get_center().z),
+		werkstil
+	)
+
+	w.kabelkanal(
+		"kanal_verteiler",
+		"maschine",
+		Vector3(mas.position.x, verteiler.end.y, z0),
+		Vector3(mas.position.x, y, z0),
+		Vector3.RIGHT,
+		ADERN
+	)
+
+	w.kabelkanal(
+		"kanal_verteiler_decke",
+		"maschine",
+		Vector3(mas.position.x + 0.050, y, z0),
+		Vector3(licht_m1.position.x, y, z0),
+		Vector3.DOWN,
+		ADERN
+	)
+
+	w.kabelkanal(
+		"kanal_maschinenlicht",
+		"maschine",
+		Vector3(x, y, licht_m1.end.z),
+		Vector3(x, y, licht_m2.position.z),
+		Vector3.DOWN,
+		ADERN
+	)
+
+
+func _maschine_aussen(tuer: Rect2) -> void:
+	var links: AABB = Neubau.aussenplatte(mas_aussen, Vector3.LEFT)
+	var rechts: AABB = Neubau.aussenplatte(mas_aussen, Vector3.RIGHT)
+	var dach: AABB = Neubau.aussenplatte(mas_aussen, Vector3.UP)
+
 	for s: float in [-1.0, 1.0]:
 		w.modell(
 			"kuehler_" + ("vorn" if s < 0.0 else "hinten"),
@@ -762,7 +1261,6 @@ func _maschine_aussen(tuer: Rect2) -> void:
 			Neubau.NB_BISS
 		)
 
-	# Kabelrolle vor der Maschinenluke.
 	var z_vorn: float = (mas.position.z + tuer.position.x) * 0.5
 
 	w.modell(
@@ -771,16 +1269,11 @@ func _maschine_aussen(tuer: Rect2) -> void:
 		rechts,
 		Vector3.RIGHT,
 		Neubau.quer(Vector3.RIGHT),
-		Vector3(
-			0.0,
-			0.0,
-			z_vorn - rechts.get_center().z
-		),
+		Vector3(0.0, 0.0, z_vorn - rechts.get_center().z),
 		"#haut",
 		Neubau.NB_BISS
 	)
 
-	# Separater Flicken hinter der Luke.
 	var z_achtern: float = (tuer.end.x + mas.end.z) * 0.5
 
 	w.modell(
@@ -798,7 +1291,6 @@ func _maschine_aussen(tuer: Rect2) -> void:
 		Neubau.NB_BISS
 	)
 
-	# Das Ersatzteilrack steht auf dem hinteren Dachfeld.
 	w.modell(
 		"ersatzteile",
 		"ut_ersatzteilrack",
@@ -808,7 +1300,6 @@ func _maschine_aussen(tuer: Rect2) -> void:
 		Vector3(0.0, 0.0, mas.size.z * 0.24)
 	)
 
-	# Flache Inspektionsplatte auf dem vorderen Dachfeld.
 	w.modell(
 		"schweissflicken",
 		"ut_schweissnaht_platte",
@@ -820,9 +1311,34 @@ func _maschine_aussen(tuer: Rect2) -> void:
 		Neubau.NB_BISS
 	)
 
+	# Ein zugreifbarer Ersatzteilkasten auf der freien Deckschulter.
+	var kiste_mass: AABB = w.gedrehtes_mass(
+		"ut_werkzeugkiste_gross",
+		Basis(Vector3.UP, PI * 0.5)
+	)
+
+	var x: float = (
+		mas_aussen.position.x
+		- kiste_mass.size.x * 0.5
+		- 0.16
+	)
+
+	w.modell(
+		"werkzeugkiste",
+		"ut_werkzeugkiste_gross",
+		deck,
+		Vector3.UP,
+		Basis(Vector3.UP, PI * 0.5),
+		Vector3(
+			x,
+			0.0,
+			mas.get_center().z - deck.get_center().z
+		)
+	)
+
 
 ## --------------------------------------------------------------------
-## Frachtdeck
+## Ladung
 ## --------------------------------------------------------------------
 
 func _fracht() -> void:
@@ -838,8 +1354,8 @@ func _fracht() -> void:
 	var schiene_b: float = 0.22
 	var schiene_h: float = 0.16
 
-	# Vier Quertraeger auf der Ladeplatte.
 	var traeger: Array[AABB] = []
+
 	for i: int in range(4):
 		var anteil: float = float(i) / 3.0
 		var zz: float = lerpf(
@@ -861,10 +1377,9 @@ func _fracht() -> void:
 			0.010,
 			false
 		)
+
 		traeger.push_back(q)
 
-	# Die Schienen liegen unter den beiden langen Containerkanten.
-	# Aussen bleiben je 120 mm fuer die Gurtbeschlaege frei.
 	var schiene_x: float = cm.size.x * 0.5 - schiene_b * 0.5 + 0.12
 	var schiene_y: float = traeger[0].end.y + schiene_h * 0.5
 
@@ -882,7 +1397,6 @@ func _fracht() -> void:
 		else:
 			rahmen_rechts = b
 
-	# Die gemeinsame obere Ebene ist die Ladeauflage.
 	var auflage: AABB = rahmen_links.merge(rahmen_rechts)
 
 	ladung = w.modell(
@@ -890,11 +1404,13 @@ func _fracht() -> void:
 		"ut_container_instrumente",
 		auflage,
 		Vector3.UP,
-		rot
+		rot,
+		Vector3.ZERO,
+		"#haut",
+		0.0,
+		Look.lack(0.76, 0.39, 0.44)
 	)
 
-	# Drei unabhaengige, durchgehende Spanngurte.
-	# Ihre Lage folgt ausschliesslich der Containerlaenge.
 	for i: int in range(3):
 		var anteil: float = float(i + 1) / 4.0
 		var zz: float = lerpf(
@@ -904,8 +1420,6 @@ func _fracht() -> void:
 		)
 		_gurt(i, zz)
 
-	# Auf beiden Seiten bleibt ein schmaler Arbeitsstreifen.
-	# Die Anschlagpunkte stehen ausserhalb des Zurrrahmens.
 	var anschlag_rot: Basis = Basis(Vector3.UP, PI * 0.5)
 	var anschlag: AABB = w.gedrehtes_mass(
 		"ut_anschlagpunkt_reihe",
@@ -939,18 +1453,12 @@ func _gurt(nummer: int, z: float) -> void:
 
 	var prefix: String = "gurt_%d" % nummer
 
-	# Die senkrechten Schenkel werden bis zur Unterkante
-	# des oberen Gurtstuecks gefuehrt.
 	for s: float in [-1.0, 1.0]:
 		var seite: String = "bb" if s < 0.0 else "sb"
 		var schiene: AABB = rahmen_links if s < 0.0 else rahmen_rechts
 
 		var schenkel: AABB = Neubau.kasten(
-			Vector3(
-				s * x,
-				unten + hoehe * 0.5,
-				z
-			),
+			Vector3(s * x, unten + hoehe * 0.5, z),
 			Vector3(dicke, hoehe, breite)
 		)
 
@@ -963,8 +1471,8 @@ func _gurt(nummer: int, z: float) -> void:
 			false
 		)
 
-		# Spannschloss an der Aussenseite des Bandes.
 		var norm: Vector3 = Vector3.RIGHT * s
+
 		var schloss: AABB = Neubau.anschluss(
 			schenkel,
 			norm,
@@ -982,8 +1490,6 @@ func _gurt(nummer: int, z: float) -> void:
 			false
 		)
 
-		# Die Lasche sitzt an der Aussenseite der Zurrschiene.
-		# Sie ist unterhalb des senkrechten Gurts angebracht.
 		var lasche: AABB = Neubau.anschluss(
 			schiene,
 			norm,
@@ -1001,8 +1507,6 @@ func _gurt(nummer: int, z: float) -> void:
 			false
 		)
 
-	# Das obere Band liegt auf dem Containerdach.
-	# Die beiden Enden ueberdecken die Stirnflaechen der Schenkel.
 	var dachband: AABB = Neubau.kasten(
 		Vector3(0.0, oben + dicke * 0.5, z),
 		Vector3(x * 2.0 + dicke, dicke, breite)
@@ -1019,7 +1523,7 @@ func _gurt(nummer: int, z: float) -> void:
 
 
 ## --------------------------------------------------------------------
-## Heck und Antriebe
+## Heck
 ## --------------------------------------------------------------------
 
 func _antriebe() -> void:
@@ -1036,16 +1540,8 @@ func _antriebe() -> void:
 		Vector3(balken_b, balken_h, SCHUBBALKEN)
 	)
 
-	w.block(
-		"schubtraeger",
-		balken,
-		REPARATUR,
-		"#haut",
-		0.035
-	)
+	w.block("schubtraeger", balken, REPARATUR, "#haut", 0.035)
 
-	# Jede Gondel besitzt eine eigene Schubplatte.
-	# Der untere Teil der Platte liegt am Quertraeger an.
 	var motor_y: float = (
 		kiel_mitte.position.y
 		+ motor.size.y * 0.5
@@ -1066,19 +1562,19 @@ func _antriebe() -> void:
 			Vector3(x, motor_y - balken.get_center().y, 0.0)
 		)
 
-		var halb_x: float = flansch.size.x * 0.5
-		var halb_y: float = flansch.size.y * 0.5
-		var eck: float = minf(halb_x, halb_y) * 0.35
+		var hx: float = flansch.size.x * 0.5
+		var hy: float = flansch.size.y * 0.5
+		var e: float = minf(hx, hy) * 0.35
 
 		var umriss: PackedVector2Array = PackedVector2Array([
-			Vector2(-halb_x + eck, -halb_y),
-			Vector2(halb_x - eck, -halb_y),
-			Vector2(halb_x, -halb_y + eck),
-			Vector2(halb_x, halb_y - eck),
-			Vector2(halb_x - eck, halb_y),
-			Vector2(-halb_x + eck, halb_y),
-			Vector2(-halb_x, halb_y - eck),
-			Vector2(-halb_x, -halb_y + eck)
+			Vector2(-hx + e, -hy),
+			Vector2(hx - e, -hy),
+			Vector2(hx, -hy + e),
+			Vector2(hx, hy - e),
+			Vector2(hx - e, hy),
+			Vector2(-hx + e, hy),
+			Vector2(-hx, hy - e),
+			Vector2(-hx, -hy + e)
 		])
 
 		var k: MeshKit = MeshKit.new()
@@ -1091,29 +1587,22 @@ func _antriebe() -> void:
 			flansch.get_center(),
 			Basis.IDENTITY,
 			"#haut",
-			Look.lack(0.45, 0.68, 0.90)
+			w.blechmaterial(werkstil)
 		)
 
-		var triebwerk: AABB = w.modell(
+		w.modell(
 			"motor_" + seite,
 			"ct_triebwerk",
 			wirklich,
 			Vector3.BACK
 		)
 
-		if s < 0.0:
-			motor_links = triebwerk
-		else:
-			motor_rechts = triebwerk
-
 
 ## --------------------------------------------------------------------
-## Bordsysteme
+## Stromkreise
 ## --------------------------------------------------------------------
 
 func _bordnetz() -> void:
-	# Die gelbe Akkuschiene liegt im freien Abschnitt zwischen
-	# Batteriegehaeuse und Verteiler.
 	var schiene_x: float = verteiler.get_center().x
 	var schiene_y: float = verteiler.get_center().y
 
@@ -1138,9 +1627,6 @@ func _bordnetz() -> void:
 		"maschine"
 	)
 
-	# Drei getrennte Abgaenge unter den Kieltraegern.
-	# Die Endkaesten sind die Durchfuehrungspunkte ins Schiff.
-	# Innerhalb der Kaesten erfolgt der Anschluss an das Geraet.
 	_kielstrom(
 		"fahrstand",
 		kiel_mitte,
@@ -1165,8 +1651,6 @@ func _bordnetz() -> void:
 		"schub_sb"
 	)
 
-	# Alle Geraeteknoten existieren bereits.
-	# Baukasten._netz uebernimmt ihre Zustandswechsel.
 	w.geraet({
 		"n": "akku",
 		"t": "Akkubank",
@@ -1192,7 +1676,7 @@ func _bordnetz() -> void:
 
 	w.geraet({
 		"n": "licht_kabine",
-		"t": "Kabinenlicht",
+		"t": "Kabinenlicht und Arbeitslicht",
 		"steht": "licht_kabine",
 		"braucht": {"strom": "bugstrom"},
 		"licht": ["kabine"]
@@ -1285,12 +1769,10 @@ func _kielstrom(
 
 
 ## --------------------------------------------------------------------
-## Freie Wege
+## Kontrollvolumen
 ## --------------------------------------------------------------------
 
 func _freie_wege() -> void:
-	# Die Kontrollvolumen enden knapp vor den Anschlussflaechen.
-	# Kein Moebel und kein Stromkasten darf dort hineinragen.
 	var tuer_k: AABB = w.rooms["tuer_kabine"]
 	var tuer_m: AABB = w.rooms["tuer_maschine"]
 
@@ -1310,7 +1792,7 @@ func _freie_wege() -> void:
 	w.freiraum("einstieg_kabine", weg_k)
 
 	var gang_min: float = akku.end.x + 0.06
-	var gang_max: float = mas.end.x - 0.06
+	var gang_max: float = mas.end.x - 0.30
 
 	if gang_max - gang_min < 1.10:
 		push_warning("Packesel: Maschinengang unter 1.10 m")
@@ -1322,7 +1804,7 @@ func _freie_wege() -> void:
 			tuer_m.get_center().z - 0.55
 		),
 		Vector3(
-			gang_max - gang_min,
+			mas.end.x - gang_min,
 			1.40,
 			1.10
 		)
@@ -1351,48 +1833,14 @@ func _freie_wege() -> void:
 	)
 
 	print(
-		"Packesel | lichte Einstiege %.2f x %.2f m"
+		"Packesel II | lichte Einstiege %.2f x %.2f m"
 		% [EINGANG.x, EINGANG.y]
 	)
 	print(
-		"Packesel | Maschinengang %.3f m | Ladedeck %.3f m"
-		% [mas.end.x - akku.end.x, frachtfeld.size.z]
+		"Packesel II | gepruefter Maschinenweg %.3f m"
+		% [gang_max - gang_min]
 	)
-
-
-## --------------------------------------------------------------------
-## Bezugsebenen
-## --------------------------------------------------------------------
-
-func _boden(innen: AABB) -> AABB:
-	return _innenwand(innen, Vector3.DOWN)
-
-
-func _decke(innen: AABB) -> AABB:
-	return _innenwand(innen, Vector3.UP)
-
-
-func _innenwand(innen: AABB, n: Vector3) -> AABB:
-	var achse: int = n.abs().max_axis_index()
-	var b: AABB = innen
-	b.size[achse] = Neubau.NB_INNEN
-
-	if n[achse] > 0.0:
-		b.position[achse] = innen.end[achse]
-	else:
-		b.position[achse] = innen.position[achse] - Neubau.NB_INNEN
-
-	return b
-
-
-func _aussenplatte(aussen: AABB, n: Vector3) -> AABB:
-	var achse: int = n.abs().max_axis_index()
-	var b: AABB = aussen
-	b.size[achse] = Neubau.NB_HAUT
-
-	if n[achse] > 0.0:
-		b.position[achse] = aussen.end[achse] - Neubau.NB_HAUT
-	else:
-		b.position[achse] = aussen.position[achse]
-
-	return b
+	print(
+		"Packesel II | Frontneigung %.2f Grad"
+		% rad_to_deg(atan(BUGSTEIGUNG))
+	)

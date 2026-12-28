@@ -392,17 +392,18 @@ static func _akkubank(k: MeshKit) -> void:
 	# z = -0.30 bis 0.20. Kontakte liegen vollständig dahinter.
 	_b(k, STAHL, Vector3(0, 0, 0.304), Vector3(2.6, 1.9, 0.092), 0.025)
 	for s: float in [-1.0, 1.0]:
-		_b(k, STAHL, Vector3(s * 1.255, 0, -0.008), Vector3(0.09, 1.88, 0.684), 0.017)
-		_b(k, HELL, Vector3(0, s * 0.896, -0.007), Vector3(2.51, 0.108, 0.674), 0.017)
-		_b(k, EISEN, Vector3(s * 1.251, 0, -0.324), Vector3(0.068, 1.76, 0.052), 0.008)
-	for x: float in [-1.2, -0.4, 0.4, 1.2]:
-		_b(k, STAHL, Vector3(x, 0.15, -0.015), Vector3(0.081, 0.76, 0.65), 0.012)
-		_b(k, ORANGE, Vector3(x, 0.15, -0.326), Vector3(0.058, 0.635, 0.046), 0.007)
+		_b(k, STAHL, Vector3(s * 1.255, 0, -0.034), Vector3(0.09, 1.684, 0.584), 0.014)
+		_b(k, HELL, Vector3(0, s * 0.896, -0.043), Vector3(2.60, 0.108, 0.602), 0.014)
+		_b(k, EISEN, Vector3(s * 1.251, 0, -0.333), Vector3(0.068, 1.648, 0.034), 0.006)
+	for x: float in [-1.18, -0.4, 0.4, 1.18]:
+		var breite: float = 0.060 if absf(x) > 1.0 else 0.081
+		_b(k, STAHL, Vector3(x, 0.15, -0.031), Vector3(breite, 0.612, 0.578), 0.008)
+		_b(k, ORANGE, Vector3(x, 0.15, -0.330), Vector3(0.054, 0.600, 0.038), 0.006)
 		for y: float in [-0.136, 0.436]:
 			_bolt(k, Vector3(x, y, -0.349), F, 0.014)
 	for y: float in [-0.198, 0.498]:
-		_b(k, HELL, Vector3(0, y, -0.01), Vector3(2.46, 0.084, 0.672), 0.014)
-		_b(k, EISEN, Vector3(0, y, -0.32), Vector3(2.39, 0.052, 0.054), 0.008)
+		_b(k, HELL, Vector3(0, y, -0.033), Vector3(2.42, 0.084, 0.582), 0.010)
+		_b(k, EISEN, Vector3(0, y, -0.3305), Vector3(2.39, 0.052, 0.033), 0.006)
 	for x: float in [-0.8, 0.0, 0.8]:
 		_b(k, EISEN, Vector3(x, 0.15, 0.254), Vector3(0.688, 0.568, 0.055), 0.022)
 		_b(k, GUMMI, Vector3(x, 0.15, 0.244), Vector3(0.49, 0.23, 0.052), 0.018)
@@ -410,21 +411,21 @@ static func _akkubank(k: MeshKit) -> void:
 			_b(k, KUPFER, Vector3(x + (j - 2) * 0.082, 0.15, 0.225), Vector3(0.045, 0.143, 0.04), 0.007)
 		for s: float in [-1.0, 1.0]:
 			_b(k, SILBER, Vector3(x + s * 0.285, 0.15, 0.241), Vector3(0.032, 0.39, 0.048), 0.006)
-		_b(k, CREME, Vector3(x, 0.694, -0.011), Vector3(0.776, 0.304, 0.644), 0.022)
-		_b(k, EISEN, Vector3(x, 0.69, -0.328), Vector3(0.54, 0.162, 0.039), 0.012)
+		_b(k, CREME, Vector3(x, 0.691, -0.031), Vector3(0.776, 0.302, 0.578), 0.018)
+		_b(k, EISEN, Vector3(x, 0.69, -0.326), Vector3(0.54, 0.162, 0.032), 0.008)
 		for j: int in 4:
-			_b(k, STAHL, Vector3(x, 0.636 + j * 0.036, -0.339), Vector3(0.465, 0.017, 0.03), 0.003)
-		_b(k, GRUEN, Vector3(x, -0.637, 0.002), Vector3(0.755, 0.399, 0.64), 0.019)
-		_b(k, GUMMI, Vector3(x, -0.633, -0.317), Vector3(0.49, 0.198, 0.057), 0.017)
-		_b(k, GLAS, Vector3(x, -0.633, -0.332), Vector3(0.434, 0.142, 0.034), 0.011)
+			_b(k, STAHL, Vector3(x, 0.636 + j * 0.036, -0.344), Vector3(0.465, 0.017, 0.020), 0.003)
+		_b(k, GRUEN, Vector3(x, -0.637, -0.025), Vector3(0.755, 0.399, 0.566), 0.016)
+		_b(k, GUMMI, Vector3(x, -0.633, -0.3135), Vector3(0.49, 0.198, 0.031), 0.009)
+		_b(k, GLAS, Vector3(x, -0.633, -0.330), Vector3(0.434, 0.142, 0.022), 0.006)
 		for j: int in 8:
 			var lit := j < 5
 			k.mat(LICHT if lit else Color("56715d"), 0.1, 0.31, 0.76 if lit else 0.0)
 			k.box(Vector3(0.033, 0.077, 0.03), 0.004, Vector3(x - 0.168 + j * 0.048, -0.633, -0.338))
-	_b(k, EISEN, Vector3(0, -0.338, 0.002), Vector3(2.435, 0.187, 0.62), 0.019)
-	_b(k, STROM, Vector3(0, -0.335, -0.307), Vector3(2.374, 0.093, 0.076), 0.012)
+	_b(k, EISEN, Vector3(0, -0.338, -0.024), Vector3(2.420, 0.187, 0.564), 0.015)
+	_b(k, STROM, Vector3(0, -0.335, -0.317), Vector3(2.374, 0.093, 0.042), 0.008)
 	for x: float in [-1.1, -0.4, 0.4, 1.1]:
-		_b(k, GUMMI, Vector3(x, -0.335, -0.302), Vector3(0.074, 0.156, 0.094), 0.009)
+		_b(k, GUMMI, Vector3(x, -0.335, -0.3245), Vector3(0.074, 0.156, 0.049), 0.007)
 
 
 static func _steckplatz(k: MeshKit) -> void:

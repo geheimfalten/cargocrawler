@@ -412,11 +412,11 @@ static func _skelett(
 		_b(k, Vector3(px, 0.089, 0),
 			Vector3(0.088, 0.106, 2.38), EISEN)
 
-	# Drei miteinander verzahnte Bodenplatten.
+	# Drei Bodenplatten mit 12 mm Fuge auf den Quertraegern.
 	for i: int in 3:
-		_b(k, Vector3(0, 0.142 + i * 0.0007, (i - 1) * 0.783),
-			Vector3(laenge - 0.282, 0.014, 0.795),
-			STAHL if i == 1 else EISEN)
+		_b(k, Vector3(0, 0.149, (i - 1) * 0.783),
+			Vector3(laenge - 0.318, 0.014, 0.771),
+			STAHL if i == 1 else EISEN, 0.002)
 
 
 static func _dach(k: MeshKit, laenge: float, hoehe: float, c: Color) -> void:
@@ -429,9 +429,9 @@ static func _dach(k: MeshKit, laenge: float, hoehe: float, c: Color) -> void:
 			Vector3(0.073, 0.09, 2.39), EISEN)
 
 	for i: int in 3:
-		_b(k, Vector3(0, hoehe - 0.052 + 0.001 * i,
+		_b(k, Vector3(0, hoehe - 0.041,
 			(i - 1) * 0.79),
-			Vector3(laenge - 0.275, 0.014, 0.802), c)
+			Vector3(laenge - 0.318, 0.014, 0.778), c, 0.002)
 
 
 ## Gewellte Wände aus Blechtafeln mit einzelnen aufgesetzten Sicken.
@@ -446,8 +446,8 @@ static func _seitenwand(
 	for i: int in 3:
 		_b(k, Vector3(
 			-breite / 3.0 + i * breite / 3.0,
-			hoehe * 0.5, z + seite * i * 0.001),
-			Vector3(breite / 3.0 + 0.012, h, 0.014), c)
+			hoehe * 0.5, z),
+			Vector3(breite / 3.0 - 0.012, h, 0.014), c, 0.002)
 
 	for i: int in rippen:
 		var x := -breite * 0.5 + (i + 0.5) * breite / float(rippen)
@@ -718,15 +718,15 @@ static func _monitor(
 ) -> void:
 	k.push(p)
 	_b(k, Vector3.ZERO, Vector3(w, h, 0.14), DUNKEL, 0.012)
-	_b(k, Vector3(0, 0, -0.073),
-		Vector3(w - 0.058, h - 0.055, 0.013), BILD)
+	_b(k, Vector3(0, 0, -0.071),
+		Vector3(w - 0.058, h - 0.055, 0.014), BILD)
 
 	k.mat(GRUEN, 0.08, 0.4, 0.4)
 	for i: int in 5:
 		var l := (w - 0.112) * (0.36 + 0.11 * ((i + phase) % 6))
-		k.box(Vector3(l, 0.009, 0.008), 0.0,
+		k.box(Vector3(l, 0.009, 0.014), 0.0,
 			Vector3(-w * 0.5 + 0.056 + l * 0.5,
-				h * 0.29 - i * h * 0.137, -0.08))
+				h * 0.29 - i * h * 0.137, -0.080))
 
 	for i: int in 3:
 		_rad(k, Vector3(w * 0.5 - 0.115 + i * 0.034,
@@ -756,20 +756,20 @@ static func _instrumente(k: MeshKit) -> void:
 				Vector3(0.068, 2.28, 0.144), EISEN, 0.004)
 
 		for y: float in [0.56, 1.026, 1.602, 2.166]:
-			_b(k, Vector3(0, y, -0.248),
-				Vector3(4.935, 0.046, 0.514), STAHL)
+			_b(k, Vector3(0, y, -0.237),
+				Vector3(4.935, 0.046, 0.474), STAHL, 0.003)
 			_b(k, Vector3(0, y + 0.025, -0.49),
-				Vector3(4.95, 0.077, 0.032), OCKER)
+				Vector3(4.95, 0.077, 0.032), OCKER, 0.003)
 
 		for i: int in 3:
 			var x := -1.58 + 1.58 * i
 			_monitor(k, Vector3(x, 1.32, -0.392),
 				1.332, 0.52, i + (1 if d > 0 else 0))
 
-			_b(k, Vector3(x, 1.906, -0.267),
-				Vector3(1.314, 0.533, 0.393), BRAUN, 0.008)
-			_b(k, Vector3(x, 1.907, -0.466),
-				Vector3(1.275, 0.482, 0.019), DUNKEL)
+			_b(k, Vector3(x, 1.884, -0.260),
+				Vector3(1.314, 0.494, 0.378), BRAUN, 0.008)
+			_b(k, Vector3(x, 1.884, -0.460),
+				Vector3(1.275, 0.472, 0.030), DUNKEL, 0.004)
 
 			for j: int in 3:
 				var px := x - 0.416 + 0.416 * j
@@ -788,12 +788,12 @@ static func _instrumente(k: MeshKit) -> void:
 				_rad(k, Vector3(px, 1.77, -0.49),
 					Vector3.FORWARD, 0.04, 0.048, STAHL, 8)
 
-			_b(k, Vector3(x, 0.79, -0.259),
-				Vector3(1.32, 0.438, 0.408), GRUND, 0.009)
+			_b(k, Vector3(x, 0.793, -0.254),
+				Vector3(1.32, 0.396, 0.398), GRUND, 0.009)
 
 			for j: int in 4:
-				_b(k, Vector3(x, 0.702 + j * 0.057, -0.466),
-					Vector3(1.091, 0.019, 0.016), SCHWARZ)
+				_b(k, Vector3(x, 0.702 + j * 0.057, -0.459),
+					Vector3(1.091, 0.019, 0.024), SCHWARZ, 0.003)
 
 		k.pop()
 
@@ -813,9 +813,9 @@ static func _instrumente(k: MeshKit) -> void:
 	# Außen eingelassene Lüftungskassetten.
 	for x: float in [-1.74, 1.61]:
 		_b(k, Vector3(x, 1.66, -1.248),
-			Vector3(0.917, 0.628, 0.068), EISEN, 0.008)
+			Vector3(0.917, 0.628, 0.052), EISEN, 0.008)
 		for j: int in 8:
-			_b(k, Vector3(x, 1.433 + j * 0.066, -1.281),
+			_b(k, Vector3(x, 1.433 + j * 0.066, -1.280),
 				Vector3(0.826, 0.027, 0.028), STAHL, 0.0,
 				Vector3(-18, 0, 0))
 

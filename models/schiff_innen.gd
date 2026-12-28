@@ -421,7 +421,7 @@ static func _ueberkopf(k: MeshKit) -> void:
 # Seitenkonsole
 
 static func _seitenpult(k: MeshKit) -> void:
-	_kasten(k, DUNKELGRUEN, Vector3(190, 423, 0), Vector3(70, 846, 1200), 15)
+	_kasten(k, DUNKELGRUEN, Vector3(185, 423, 0), Vector3(60, 846, 1200), 12)
 	_kasten(k, EISEN, Vector3(10, 44, 0), Vector3(371, 88, 1100), 15)
 	_kasten(k, GRUEN, Vector3(24, 360, 0), Vector3(365, 622, 1110), 24)
 	_kasten(k, CREME, Vector3(-158, 359, 0), Vector3(34, 562, 1066), 11)
@@ -437,7 +437,7 @@ static func _seitenpult(k: MeshKit) -> void:
 			for i: int in range(5):
 				_kasten(k, EISEN, Vector3(-199, 215 + i * 28, z), Vector3(12, 11, 221), 3)
 	for z: float in [-520, 520]:
-		_kasten(k, STAHL, Vector3(217, 418, z), Vector3(16, 735, 73), 5)
+		_kasten(k, STAHL, Vector3(216, 418, z), Vector3(18, 735, 73), 5)
 		for y: float in [112, 717]:
 			_schraube(k, Vector3(225, y, z), Vector3.RIGHT, 12)
 	k.push(Vector3(-6, 682, 0), Vector3(0, 0, 12))

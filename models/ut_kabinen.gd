@@ -1644,22 +1644,24 @@ static func _werkzeugausleger(k: MeshKit) -> void:
 # ---------------------------------------------------------------------------
 
 static func _ersatzteilrack(k: MeshKit) -> void:
-	_b(k, Vector3(0, 24, 0),
-		Vector3(2000, 48, 600), GRUND, 6)
+	_b(k, Vector3(0, 24, 14.5),
+		Vector3(2000, 48, 571), GRUND, 6)
 
 	for x: float in [-965.0, -225.0, 965.0]:
-		_b(k, Vector3(x, 513, 255),
-			Vector3(57, 974, 68), BRAUN, 4)
+		_b(k, Vector3(x, 494, 255),
+			Vector3(57, 892, 68), BRAUN, 4)
 
-		_b(k, Vector3(x, 149, 0),
-			Vector3(58, 229, 549), LACK, 4)
+		_b(k, Vector3(x, 155.75, -24),
+			Vector3(58, 215.5, 490), LACK, 4)
 
 	_b(k, Vector3(0, 970, 258),
 		Vector3(1975, 60, 84), ROST, 4)
 
 	for y: float in [293.0, 616.0]:
-		_b(k, Vector3(0, y, 259),
-			Vector3(1940, 53, 63), BRAUN, 4)
+		_b(k, Vector3(-595, y, 259),
+			Vector3(683, 53, 63), BRAUN, 4)
+		_b(k, Vector3(370, y, 259),
+			Vector3(1133, 53, 63), BRAUN, 4)
 
 	# Drei getrennte Flachbleche, leicht gegeneinander versetzt.
 	for i: int in 3:
@@ -1748,14 +1750,14 @@ static func _ersatzteilrack(k: MeshKit) -> void:
 			h = 690.0 if x < 300.0 else 842.0
 			vorn = -232.0 if x < 300.0 else -245.0
 
-		_b(k, Vector3(x, (h + 38) * 0.5, vorn),
-			Vector3(47, h - 26, 13), GURT, 2)
+		_b(k, Vector3(x, (h + 41) * 0.5, vorn),
+			Vector3(47, h - 55, 13), GURT, 2)
 
-		_b(k, Vector3(x, h, (vorn + 260.0) * 0.5),
-			Vector3(47, 14, 272.0 - vorn), GURT, 2)
+		_b(k, Vector3(x, h, (vorn + 250.0) * 0.5),
+			Vector3(47, 14, 263.0 - vorn), GURT, 2)
 
-		_b(k, Vector3(x, h * 0.5, 249),
-			Vector3(47, h, 15), GURT, 2)
+		_b(k, Vector3(x, (h + 41) * 0.5, 249),
+			Vector3(47, h - 55, 15), GURT, 2)
 
 		_b(k, Vector3(x, 245, vorn - 9),
 			Vector3(76, 101, 28), MESSING, 4)
@@ -1763,7 +1765,9 @@ static func _ersatzteilrack(k: MeshKit) -> void:
 		_b(k, Vector3(x, 246, vorn - 25),
 			Vector3(53, 58, 14), DUNKEL, 2)
 
-	_warnband(k, Vector3(-569, 26, -294), 649, 30, 8)
+	k.push(Vector3(-569, 26, -283.5), Vector3.ZERO, Vector3(1, 1, 2.5))
+	_warnband(k, Vector3.ZERO, 649, 30, 8)
+	k.pop()
 
 
 # ---------------------------------------------------------------------------

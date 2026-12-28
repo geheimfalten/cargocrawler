@@ -1519,8 +1519,8 @@ static func _kabeltrommel(k: MeshKit) -> void:
 	_rad(k, Vector3(0, 400, 42),
 		Vector3.BACK, 63, 384, STAHL, 16)
 
-	_rohr(k, Vector3(0, 400, -126),
-		Vector3(0, 400, 147), 168, 22, BRAUN, 22)
+	_rohr(k, Vector3(0, 400, -116),
+		Vector3(0, 400, 130), 168, 22, BRAUN, 22)
 
 	for d: float in [-1.0, 1.0]:
 		var z := 7.0 + d * 137.0
@@ -1533,8 +1533,8 @@ static func _kabeltrommel(k: MeshKit) -> void:
 
 		for i: int in 8:
 			k.push(Vector3(0, 400, z), Vector3(0, 0, i * 45))
-			_b(k, Vector3(0, 213, 0),
-				Vector3(62, 333, 27), GRUND, 3)
+			_b(k, Vector3(0, 227.5, 0),
+				Vector3(62, 265, 16), GRUND, 3)
 			_schraube(k, Vector3(0, 373, -14),
 				Vector3.FORWARD, 13)
 			k.pop()
@@ -1570,9 +1570,11 @@ static func _kabeltrommel(k: MeshKit) -> void:
 	_rohr(k, Vector3(-139, 55, -170),
 		Vector3(-95, 55, -170), 28, 10, MESSING, 10)
 
-	_b(k, Vector3(0, 400, -160),
-		Vector3(189, 71, 20), BRAUN, 4)
-	_schild(k, Vector3(0, 397, -171), "TKM", 36)
+	_b(k, Vector3(0, 400, -158),
+		Vector3(189, 71, 22), BRAUN, 4)
+	k.push(Vector3(0, 397, -175), Vector3.ZERO, Vector3(1, 1, 2))
+	_schild(k, Vector3.ZERO, "TKM", 36)
+	k.pop()
 
 
 # ---------------------------------------------------------------------------
