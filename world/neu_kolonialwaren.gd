@@ -726,7 +726,7 @@ func _antrieb() -> void:
 		_kasten(
 			"motorlager_" + tag,
 			Vector3(x, 1.70, z + 0.42),
-			Vector3(r * 2.10, r * 2.10, 0.28),
+			Vector3(r * 2.10, r * 2.04, 0.28),
 			SAFRAN if s == 0 else VANILLE,
 			"#haut", 0.045
 		)

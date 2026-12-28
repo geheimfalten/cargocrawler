@@ -561,19 +561,26 @@ static func _regal(k: MeshKit) -> void:
 		for z: float in [-218.0, 218.0]:
 			_b(k, Vector3(s * 763, 1000, z),
 				Vector3(74, 2000, 64), BRAUN, 5)
-		_b(k, Vector3(s * 755, 995, 0),
-			Vector3(12, 1920, 450), LACK)
-		_stab(k, Vector3(s * 760, 130, -210),
-			Vector3(s * 760, 860, 210), 16, EISEN)
+		_b(k, Vector3(s * 748, 995, 0),
+			Vector3(16, 1920, 372), LACK)
+		_stab(k, Vector3(s * 772, 130, -195),
+			Vector3(s * 772, 860, 195), 16, EISEN)
 
-	_b(k, Vector3(0, 998, 238), Vector3(1510, 1950, 12), GRUND)
-	for x: float in [-245.0, 245.0]:
-		_b(k, Vector3(x, 994, 0), Vector3(14, 1910, 464), BRAUN)
+	_b(k, Vector3(0, 998, 238), Vector3(1452, 1950, 16), GRUND)
 
 	for j: int in 6:
-		var y := 54.0 + float(j) * 382.0
-		_b(k, Vector3(0, y, 0), Vector3(1550, 24, 480), HOLZ)
-		_b(k, Vector3(0, y - 12, -228), Vector3(1550, 52, 33), LACK)
+		var y: float = 54.0 + float(j) * 382.0
+
+		_b(k, Vector3(0, y, 17),
+			Vector3(1452, 24, 426), HOLZ)
+
+		_b(k, Vector3(0, y - 12, -220),
+			Vector3(1452, 52, 48), LACK)
+
+		if j < 5:
+			for x: float in [-245.0, 245.0]:
+				_b(k, Vector3(x, y + 191, 17),
+					Vector3(16, 358, 426), BRAUN)
 		if j == 5:
 			continue
 
@@ -581,36 +588,96 @@ static func _regal(k: MeshKit) -> void:
 			var x := -490.0 + float(f) * 490.0
 			if (j + f) % 3 == 0:
 				for i: int in 4:
-					_dose(k, Vector3(x - 165 + i * 110, y + 9, -87),
+					_regaldose(k, Vector3(x - 165 + i * 110, y + 12, -87),
 						49, 166 + (i % 2) * 22,
 						[ROT, OCKER, BLAU, PLASTIKGRUEN][i])
 				for i: int in 3:
-					_dose(k, Vector3(x - 135 + i * 135, y + 9, 75),
+					_regaldose(k, Vector3(x - 135 + i * 135, y + 12, 75),
 						57, 210, BRAUN if i == 1 else OCKER)
 			elif (j + f) % 3 == 1:
 				for i: int in 4:
-					_flasche(k, Vector3(x - 165 + i * 110, y + 9, -72),
+					_regalflasche(k, Vector3(x - 165 + i * 110, y + 12, -72),
 						BLAU if i % 2 else PLASTIKGRUEN)
 			else:
 				for i: int in 3:
-					_paket(k, Vector3(x - 147 + i * 147, y + 9, -28),
+					_regalpaket(k, Vector3(x - 147 + i * 147, y + 12, -28),
 						Vector3(134, 218 + i * 22, 245),
 						[PAPPE, ROSA, OCKER][i])
 
-			_zettel(k, Vector3(x, y - 9, -245),
-				140, 40, "%d CR" % (2 + (j + f * 3) % 9), 0)
+			_b(k, Vector3(x, y - 11, -247),
+				Vector3(140, 40, 6), PAPIER)
+			_schrift(k, "%d CR" % (2 + (j + f * 3) % 9),
+				Vector3(x, y - 11, -255), 16, DUNKEL)
 
-		# Gitterfront mit zwei horizontalen Drähten je Etage.
+		# 120-mm-Raster mit zwei getrennten Stabebenen.
 		for dy: float in [92.0, 186.0]:
-			_stab(k, Vector3(-760, y + dy, -212),
-				Vector3(760, y + dy, -212), 9, STAHL, 6)
-		for i: int in 13:
-			var x := -720.0 + float(i) * 120.0
-			_stab(k, Vector3(x, y + 15, -211),
-				Vector3(x, y + 191, -211), 6, EISEN, 5)
+			_b(k, Vector3(0, y + dy, -224),
+				Vector3(1452, 18, 16), STAHL, 2)
 
-	_b(k, Vector3(0, 1974, -212), Vector3(1490, 52, 35), GRUND)
-	_schrift(k, "ALLES DA", Vector3(0, 1972, -231), 33, CREME)
+		for i: int in 11:
+			var x: float = -600.0 + float(i) * 120.0
+			_b(k, Vector3(x, y + 105, -208),
+				Vector3(16, 182, 16), EISEN, 2)
+
+	_b(k, Vector3(0, 1989, -220),
+		Vector3(1452, 22, 48), GRUND)
+	_schrift(k, "ALLES DA", Vector3(0, 1964, -249), 33, CREME)
+
+
+static func _regaldose(
+	k: MeshKit, p: Vector3, r: float, h: float, c: Color
+) -> void:
+	# Fuenf aufeinanderfolgende Koerper, keine Etikettenhuelse.
+	var y: Array[float] = [0.0, 10.0, h * 0.35, h * 0.68, h - 10.0, h]
+	var farben: Array[Color] = [ALU, c, CREME, c, ALU]
+
+	for i: int in 5:
+		var radius: float = r + 2.0 if i == 0 or i == 4 else r
+		_rad(k, p + Y * ((y[i] + y[i + 1]) * 0.5),
+			Y, radius, y[i + 1] - y[i], farben[i], 12)
+
+
+static func _regalflasche(k: MeshKit, p: Vector3, c: Color) -> void:
+	k.push(p)
+
+	_mat(k, c)
+	k.lathe(PackedVector2Array([
+		Vector2(0, 0), Vector2(40, 0),
+		Vector2(46, 9), Vector2(46, 62),
+		Vector2(0, 62)
+	]), 12)
+
+	_rad(k, Y * 99, Y, 46, 74, CREME, 12)
+
+	_mat(k, c)
+	k.lathe(PackedVector2Array([
+		Vector2(0, 136), Vector2(46, 136),
+		Vector2(46, 156), Vector2(40, 177),
+		Vector2(20, 200), Vector2(18, 239),
+		Vector2(0, 239)
+	]), 12)
+
+	_rad(k, Y * 249.75, Y, 23, 21.5, MESSING, 12)
+	k.pop()
+
+
+static func _regalpaket(
+	k: MeshKit, p: Vector3, mass: Vector3, c: Color
+) -> void:
+	var h: float = mass.y
+	var z: float = -mass.z * 0.5
+
+	_b(k, p + Y * ((h - 10.0) * 0.5),
+		Vector3(mass.x, h - 10.0, mass.z), c, 3)
+
+	_b(k, p + Vector3(0, h - 5.0, 0),
+		Vector3(mass.x, 10, mass.z), BAND, 2)
+
+	_b(k, p + Vector3(0, h * 0.5, z - 4),
+		Vector3(mass.x * 0.71, h * 0.38, 8), CREME)
+
+	_b(k, p + Vector3(0, h * 0.5, z - 12),
+		Vector3(mass.x * 0.44, h * 0.13, 8), BLAU)
 
 
 # ---------------------------------------------------------------------------

@@ -57,7 +57,9 @@ func bauen(werft: Neubau) -> void:
 	stil.lichtenergie = 1.75
 	stil.lichtweite = 5.40
 
+	innenmat = w.glattmaterial(0.88, 0.045, 0.0)
 	_aufbau()
+	_innenbleche()
 	_arbeitsdeck()
 	_bugkufen()
 	_schrottanlage()
@@ -124,6 +126,32 @@ func _aufbau() -> void:
 		"heck_maschine", _hinten("maschine"),
 		HECK, HECK + T, "maschine", 0, true
 	)
+
+
+func _innenbleche() -> void:
+	var m: Material = w.glattmaterial(0.88, 0.045, 0.0)
+
+	for e: Neubau.NbTeil in w._nb_teile:
+		var innen: bool = (
+			(e.id.begins_with("schale_") and e.id.ends_with("_innen"))
+			or e.id.begins_with("schott_")
+			or (
+				e.id.begins_with("bug_kontor")
+				and (
+					e.id.ends_with("_pfosten")
+					or e.id.ends_with("_ecke")
+					or e.id.ends_with("_mittelsteg")
+				)
+			)
+		)
+
+		if not innen:
+			continue
+
+		for kind: Node in e.node.get_children():
+			var mi: MeshInstance3D = kind as MeshInstance3D
+			if mi != null:
+				mi.material_override = m
 
 
 func _arbeitsdeck() -> void:

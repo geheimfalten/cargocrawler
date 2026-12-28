@@ -340,57 +340,57 @@ static func _trommel(k: MeshKit, p: Vector3, r: float, breite: float) -> void:
 static func _mulde(k: MeshKit) -> void:
 	# Zwei Kufen tragen die einzeln eingesetzten Bodenbleche.
 	for x: float in [-1000.0, 1000.0]:
-		_b(k, Vector3(x, 60, 0), Vector3(155, 120, 1830), BRAUN, 8)
-		_b(k, Vector3(x, 13, 0), Vector3(193, 22, 1850), EISEN)
+		_b(k, Vector3(x, 67, 0), Vector3(155, 90, 1770), BRAUN, 6)
+		_b(k, Vector3(x, 11, 0), Vector3(193, 22, 1850), EISEN)
 
 	for i: int in 4:
-		var z := -690.0 + float(i) * 460.0
-		_b(k, Vector3(0, 119 + float(i % 2), z),
-			Vector3(2880, 12, 462), BRAUN if i == 2 else ROST)
+		var z: float = -675.0 + float(i) * 450.0
+		_b(k, Vector3(0, 120, z),
+			Vector3(2860, 16, 450), BRAUN if i == 2 else ROST)
 
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(s * 1436, 647, 0),
-			Vector3(12, 1060, 1860), LACK)
+		_b(k, Vector3(s * 1438, 626, 0),
+			Vector3(16, 1028, 1800), LACK)
 		_b(k, Vector3(s * 1460, 1170, 0),
 			Vector3(80, 60, 2000), BRAUN, 6)
 
-		for z: float in [-870.0, -300.0, 300.0, 870.0]:
-			_b(k, Vector3(s * 1463, 635, z),
-				Vector3(60, 1085, 65), GRUND)
+		for z: float in [-855.0, -300.0, 300.0, 855.0]:
+			_b(k, Vector3(s * 1473, 626, z),
+				Vector3(54, 1028, 65), GRUND)
 
-		_b(k, Vector3(0, 1167, s * 960),
-			Vector3(2930, 60, 80), LACK, 5)
-		_b(k, Vector3(0, 145, s * 933),
-			Vector3(2910, 85, 65), EISEN)
+		_b(k, Vector3(0, 1170, s * 960),
+			Vector3(2840, 60, 80), LACK, 5)
+		_b(k, Vector3(0, 120, s * 932),
+			Vector3(2860, 64, 64), EISEN)
 
 	# Vorderwand mit tatsächlicher Öffnung der Ablaufklappe.
-	_b(k, Vector3(0, 650, 925), Vector3(2870, 1060, 12), BRAUN)
-	_b(k, Vector3(0, 812, -925), Vector3(2870, 730, 12), LACK)
+	_b(k, Vector3(0, 646, 924), Vector3(2860, 988, 16), BRAUN)
+	_b(k, Vector3(0, 795, -924), Vector3(2860, 690, 16), LACK)
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(s * 867, 287, -924),
-			Vector3(1140, 345, 12), GRUND)
-		_b(k, Vector3(s * 307, 300, -946),
-			Vector3(44, 365, 52), STAHL)
+		_b(k, Vector3(s * 880, 301, -924),
+			Vector3(1100, 298, 16), GRUND)
+		_b(k, Vector3(s * 307, 301, -944),
+			Vector3(46, 298, 56), STAHL)
 
-	_b(k, Vector3(0, 299, -947), Vector3(585, 312, 14), BRAUN)
+	_b(k, Vector3(0, 301, -947), Vector3(568, 298, 14), BRAUN)
 	_rad(k, Vector3(0, 454, -952), X, 26, 685, EISEN)
 	for x: float in [-220.0, 220.0]:
 		_rohr(k, Vector3(x, 454, -952), X, 35, 86, 13, STAHL)
 		_b(k, Vector3(x, 197, -966), Vector3(44, 115, 36), OCKER)
 
 	for x: float in [-1370.0, -820.0, 820.0, 1370.0]:
-		_b(k, Vector3(x, 651, -951),
-			Vector3(69, 1060, 60), BRAUN)
+		_b(k, Vector3(x, 646, -956),
+			Vector3(69, 988, 48), BRAUN)
 		for y: float in [240.0, 1040.0]:
-			_bolzen(k, Vector3(x, y, -982), -Z)
+			_bolzen(k, Vector3(x, y, -984), -Z)
 
 	for x: float in [-490.0, 490.0]:
-		_b(k, Vector3(x, 305, 0), Vector3(12, 380, 1855), EISEN)
-		_b(k, Vector3(x, 493, 0), Vector3(48, 30, 1850), STAHL)
+		_b(k, Vector3(x, 303, 0), Vector3(16, 350, 1800), EISEN)
+		_b(k, Vector3(x, 493, 0), Vector3(48, 30, 1800), STAHL)
 
-	_flicken(k, Vector3(-1090, 680, -934), 330, 220, GRUND)
-	_warnung(k, Vector3(0, 1100, -934), 1250, 85, 10)
-	_schrift(k, "FE 04", Vector3(0, 817, -933), 132, CREME)
+	_flicken(k, Vector3(-1090, 680, -938), 330, 220, GRUND)
+	_handelswarnung(k, Vector3(0, 1087, -932), 1250, 85, 10)
+	_schrift(k, "FE 04", Vector3(0, 817, -939), 132, CREME)
 
 	for i: int in 9:
 		var x := 610.0 + float(i) * 65.0
@@ -401,20 +401,20 @@ static func _mulde(k: MeshKit) -> void:
 	# Linkes Fach mit Blechabschnitten.
 	for i: int in 7:
 		var a := float(i)
-		_b(k, Vector3(-969 + sin(a) * 36, 149 + a * 27, -85 + a * 23),
-			Vector3(760 - a * 26, 24, 1190 - a * 47),
+		_b(k, Vector3(-969 + sin(a) * 36, 140 + a * 24, -85 + a * 23),
+			Vector3(736 - a * 26, 24, 1190 - a * 47),
 			[LACK, EISEN, GRUND, STAHL, ROST, BRAUN, OCKER][i],
 			0, Vector3(0, -7 + a * 2, 0))
-	_b(k, Vector3(-920, 396, 550), Vector3(620, 12, 470),
-		STAHL, 0, Vector3(-19, 4, 0))
+	_b(k, Vector3(-920, 304, 350), Vector3(620, 16, 470),
+		STAHL, 0, Vector3(0, 4, 0))
 
 	# Mittleres Fach mit offenen Rohrenden.
 	for i: int in 4:
 		var x := -315.0 + float(i) * 210.0
-		_rohr(k, Vector3(x, 223, -40 + i * 31),
+		_rohr(k, Vector3(x, 231, -40 + i * 31),
 			Z, 103, 1380 - i * 56, 10, ROST if i == 1 else EISEN, 12)
 	for i: int in 3:
-		_rohr(k, Vector3(-210 + i * 210, 395, 65),
+		_rohr(k, Vector3(-210 + i * 210, 401, 65),
 			Z, 100, 1240 - i * 73, 9, BRAUN if i == 2 else STAHL, 12)
 
 	_zahnrad(k, Vector3(964, 169, -330), Y, 360, 80, EISEN, 15)
@@ -780,71 +780,101 @@ static func _waage(k: MeshKit) -> void:
 static func _ballen(k: MeshKit, p: Vector3) -> void:
 	k.push(p)
 
-	# Die Schichten behalten verschiedene Materialien und Schnittkanten.
+	# Unterschiedliche Zuschnitte, gemeinsame Schichthoehen.
 	for j: int in 9:
-		for i: int in 3:
-			var f := float(i + j * 3)
-			var c: Color = [ROST, EISEN, BRAUN, STAHL, GRUND, LACK][(i + j * 2) % 6]
-			_b(k, Vector3(-229 + i * 229 + sin(f) * 9,
-				25 + j * 49, cos(f) * 13),
-				Vector3(235, 49, 720 - float((j * 13 + i * 6) % 45)),
-				c, 2, Vector3(sin(f) * 2, cos(f) * 2, sin(f * 2) * 3))
+		var grenze: Array[float] = [
+			-343.5,
+			-116.0 + 16.0 * sin(j * 1.3),
+			116.0 + 18.0 * cos(j * 1.7),
+			343.5
+		]
 
-	for i: int in 8:
-		_b(k, Vector3(-288 + i * 81, 238, -353),
-			Vector3(45, 335 + (i % 3) * 43, 19),
-			STAHL if i % 2 else BRAUN, 0,
-			Vector3(0, 0, -7 + i * 2))
+		for i: int in 3:
+			var c: Color = [ROST, EISEN, BRAUN, STAHL, GRUND, LACK][(i + j * 2) % 6]
+			var x: float = (grenze[i] + grenze[i + 1]) * 0.5
+			var tiefe: float = 690.0 - 8.0 * float((j * 5 + i) % 4)
+
+			_b(k, Vector3(x, 32.5 + j * 48, 0),
+				Vector3(grenze[i + 1] - grenze[i], 48, tiefe),
+				c, 2)
 
 	for x: float in [-208.0, 208.0]:
-		for z: float in [-369.0, 369.0]:
-			_b(k, Vector3(x, 226, z), Vector3(34, 468, 16), DUNKEL)
-		for y: float in [4.0, 451.0]:
-			_b(k, Vector3(x, y, 0), Vector3(34, 17, 745), DUNKEL)
-		_b(k, Vector3(x, 312, -378), Vector3(57, 66, 18), MESSING)
+		for z: float in [-353.0, 353.0]:
+			_b(k, Vector3(x, 224.5, z),
+				Vector3(34, 432, 16), DUNKEL)
+
+		for y: float in [0.0, 449.0]:
+			_b(k, Vector3(x, y, 0),
+				Vector3(34, 17, 722), DUNKEL)
+
+		_b(k, Vector3(x, 312, -370),
+			Vector3(57, 66, 18), MESSING)
 	k.pop()
+
+
+# Farbige Felder bilden zusammen eine geschlossene Warnleiste.
+# p bezeichnet die hintere Auflageflaeche.
+static func _handelswarnung(
+	k: MeshKit, p: Vector3,
+	breite: float, hoehe: float, zahl: int
+) -> void:
+	var schritt: float = breite / float(zahl * 2)
+
+	for i: int in range(zahl * 2):
+		var x: float = -breite * 0.5 + schritt * (i + 0.5)
+		_b(k, p + Vector3(x, 0, -6),
+			Vector3(schritt, hoehe, 12),
+			GELB if i % 2 == 0 else SCHWARZ)
 
 
 static func _presse(k: MeshKit) -> void:
 	for x: float in [-1360.0, -325.0, 1240.0]:
-		_b(k, Vector3(x, 65, 0), Vector3(225, 130, 1960), BRAUN, 8)
+		_b(k, Vector3(x, 58.5, 0), Vector3(225, 117, 1960), BRAUN, 8)
 	_b(k, Vector3(0, 146, 0), Vector3(3000, 58, 2000), EISEN, 8)
 
 	# Offene Presskammer links, Ausstoßbett rechts.
 	for x: float in [-1370.0, 270.0]:
 		for z: float in [-746.0, 746.0]:
-			_b(k, Vector3(x, 1020, z), Vector3(152, 1750, 169), LACK, 8)
-			for y: float in [245.0, 1650.0]:
-				_b(k, Vector3(x, y, z), Vector3(193, 135, 208), GRUND, 6)
-				_bolzen(k, Vector3(x, y, z - 106), -Z, 22)
-		_b(k, Vector3(x, 552, 0),
-			Vector3(14, 784, 1490), BRAUN)
-		for z: float in [-520.0, -45.0, 450.0]:
-			_b(k, Vector3(x, 515, z),
-				Vector3(102, 730, 60), EISEN)
+			_b(k, Vector3(x, 947.5, z),
+				Vector3(152, 1275, 169), LACK, 8)
+			_b(k, Vector3(x, 242.5, z),
+				Vector3(193, 135, 208), GRUND, 6)
+			_b(k, Vector3(x, 1672.5, z),
+				Vector3(193, 175, 208), GRUND, 6)
 
-	_b(k, Vector3(-550, 595, 764),
-		Vector3(1630, 860, 14), GRUND)
-	_b(k, Vector3(-550, 249, -758),
-		Vector3(1580, 163, 91), LACK, 6)
-	_warnung(k, Vector3(-550, 250, -805), 1400, 99, 14)
+			for y: float in [245.0, 1650.0]:
+				_bolzen(k, Vector3(x, y, z - 108), -Z, 22)
+
+		_b(k, Vector3(x, 559.5, 0),
+			Vector3(16, 769, 1284), BRAUN)
+		for z: float in [-520.0, -45.0, 450.0]:
+			var s: float = -1.0 if x < 0.0 else 1.0
+			_b(k, Vector3(x + s * 53, 527.5, z),
+				Vector3(90, 705, 60), EISEN)
+
+	_b(k, Vector3(-550, 600, 764),
+		Vector3(1447, 850, 16), GRUND)
+	_b(k, Vector3(-550, 252.5, -758),
+		Vector3(1447, 155, 91), LACK, 6)
+	_handelswarnung(k, Vector3(-550, 250, -803.5), 1400, 99, 14)
 
 	for z: float in [-698.0, 698.0]:
 		_b(k, Vector3(-550, 1860, z),
 			Vector3(1870, 200, 230), BRAUN, 8)
 	for x: float in [-1130.0, -550.0, 30.0]:
 		_b(k, Vector3(x, 1865, 0),
-			Vector3(170, 190, 1420), LACK, 7)
+			Vector3(170, 190, 1166), LACK, 7)
 
 	# Zylinder, blanke Kolbenstangen und mehrlagiger Stempel.
 	for x: float in [-941.0, -159.0]:
-		_b(k, Vector3(x, 1835, 0), Vector3(330, 205, 1460), GRUND, 8)
-		_rad(k, Vector3(x, 1622, 0), Y, 164, 570, OCKER, 18, 5)
-		_rad(k, Vector3(x, 1902, 0), Y, 190, 116, EISEN, 18)
-		_rad(k, Vector3(x, 1963, 0), Y, 122, 74, BRAUN, 16)
-		_rohr(k, Vector3(x, 1363, 0), Y, 182, 74, 44, STAHL)
-		_rad(k, Vector3(x, 1198, 0), Y, 83, 335, STAHL, 16)
-		_rad(k, Vector3(x, 1046, 0), Y, 133, 96, DUNKEL, 14)
+		_b(k, Vector3(x, 1820, 0),
+			Vector3(196, 152, 1166), GRUND, 7)
+		_rad(k, Vector3(x, 1572, 0), Y, 164, 344, OCKER, 18, 5)
+		_rad(k, Vector3(x, 1928, 0), Y, 190, 64, EISEN, 18)
+		_rad(k, Vector3(x, 1980, 0), Y, 122, 40, BRAUN, 16)
+		_rad(k, Vector3(x, 1363, 0), Y, 182, 74, STAHL, 18)
+		_rad(k, Vector3(x, 1210, 0), Y, 83, 232, STAHL, 16)
+		_rad(k, Vector3(x, 1064, 0), Y, 133, 60, DUNKEL, 14)
 
 		for i: int in 2:
 			var dx := 35.0 * float(i)
@@ -856,11 +886,11 @@ static func _presse(k: MeshKit) -> void:
 				Vector3(x + 190, 1850, 662),
 			]), 18, GUMMI)
 
-	_b(k, Vector3(-550, 972, 0), Vector3(1485, 124, 1335), EISEN, 8)
-	_b(k, Vector3(-550, 905, 0), Vector3(1495, 28, 1350), STAHL)
+	_b(k, Vector3(-550, 972, 0), Vector3(1460, 124, 1260), EISEN, 8)
+	_b(k, Vector3(-550, 896, 0), Vector3(1460, 28, 1260), STAHL)
 	for i: int in 8:
-		_b(k, Vector3(-1180 + i * 180, 885, 0),
-			Vector3(32, 25, 1290), DUNKEL)
+		_b(k, Vector3(-1180 + i * 180, 869.5, 0),
+			Vector3(32, 25, 1240), DUNKEL)
 
 	# Ausstoßrollen und fertiger Ballen.
 	for i: int in 7:
@@ -875,7 +905,7 @@ static func _presse(k: MeshKit) -> void:
 		var c: Color = [GRUEN, GELB, ROT][i]
 		_rad(k, Vector3(275 + i * 104, 744, -920), Z, 33, 47, c, 12)
 	_schrift(k, "HBS 41", Vector3(380, 636, -909), 39, CREME)
-	_flicken(k, Vector3(-1123, 1871, -817), 340, 120, LACK)
+	_flicken(k, Vector3(-1123, 1871, -819), 340, 120, LACK)
 
 
 # ---------------------------------------------------------------------------
@@ -901,39 +931,75 @@ static func _walze(k: MeshKit, p: Vector3, ziffer: int) -> void:
 
 static func _preise(k: MeshKit) -> void:
 	_b(k, Vector3(0, 450, 54), Vector3(1200, 900, 12), BRAUN)
-	_rahmen(k, Vector3(0, 450, 14), 1200, 900, 90, 45, LACK)
-	_b(k, Vector3(0, 764, 30), Vector3(1120, 187, 44), GRUND)
-	_schrift(k, "ALTEISEN", Vector3(0, 770, 6), 108, CREME)
+
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(s * 577.5, 450, 8.5),
+			Vector3(45, 900, 79), LACK)
+		_b(k, Vector3(0, 450 + s * 427.5, 8.5),
+			Vector3(1110, 45, 79), LACK)
+
+	_b(k, Vector3(0, 760, 26),
+		Vector3(1110, 190, 44), GRUND)
+	_schrift(k, "ALTEISEN", Vector3(0, 770, -2), 108, CREME)
 
 	for y: float in [296.0, 636.0]:
-		_b(k, Vector3(0, y, 9), Vector3(1120, 37, 84), EISEN)
+		_b(k, Vector3(0, y, 7.5),
+			Vector3(1110, 37, 81), EISEN)
 
-	_rad(k, Vector3(0, 491, 0), X, 12, 1130, STAHL, 10)
+	_rad(k, Vector3(0, 491, -6), X, 12, 1110, STAHL, 10)
 	var zahlen: Array[int] = [0, 1, 2, 0, 8, 5]
+
 	for i: int in 6:
-		var x := -437.5 + float(i) * 175.0
-		_walze(k, Vector3(x, 491, 0), zahlen[i])
-		_b(k, Vector3(x, 388, 24), Vector3(150, 65, 50), BRAUN)
+		var x: float = -437.5 + float(i) * 175.0
+
+		k.push(Vector3(x, 491, -6))
+		_rad(k, Vector3.ZERO, X, 38, 122, SCHWARZ, 10)
+
+		for j: int in 10:
+			k.push(Vector3.ZERO, Vector3(j * 36.0, 0, 0))
+			_b(k, Vector3(0, 0, -42),
+				Vector3(122, 23, 12),
+				DUNKEL if j % 2 else EISEN)
+
+			if j in [0, 1, 9]:
+				_schrift(k, str((zahlen[i] + j) % 10),
+					Vector3(0, 0, -53), 22, CREME)
+			k.pop()
+
+		for s: float in [-1.0, 1.0]:
+			_rad(k, X * 65 * s, X, 49, 8, MESSING, 12)
+		k.pop()
+
+		_b(k, Vector3(x, 388, 23),
+			Vector3(140, 65, 50), BRAUN)
 		_schrift(k, ["FE", "CU", "AL", "NI", "ZN", "SN"][i],
-			Vector3(x, 389, -3), 34, CREME)
-		_b(k, Vector3(x, 580, 24), Vector3(150, 66, 50), GRUND)
-		_rad(k, Vector3(x, 575, -4), Z, 15, 22, MESSING, 8)
+			Vector3(x, 389, -8), 34, CREME)
+
+		_b(k, Vector3(x, 580, 23),
+			Vector3(140, 62, 50), GRUND)
+		_rad(k, Vector3(x, 575, -13), Z, 15, 22, MESSING, 8)
 
 	for i: int in 7:
-		var x := -525.0 + float(i) * 175.0
-		_b(k, Vector3(x, 493, 14), Vector3(22, 306, 73), ROST)
-		_bolzen(k, Vector3(x, 492, -24), -Z, 10)
+		var x: float = -525.0 + float(i) * 175.0
+		_b(k, Vector3(x, 466, 12),
+			Vector3(22, 303, 72), ROST)
+		_bolzen(k, Vector3(x, 492, -28), -Z, 10)
 
-	_b(k, Vector3(0, 163, 30), Vector3(1100, 215, 43), GRUND)
-	k.push(Vector3(-75, 160, 4), Vector3(0, 0, -3))
+	_b(k, Vector3(0, 161, 26),
+		Vector3(1110, 208, 44), GRUND)
+
+	k.push(Vector3(-75, 160, -2), Vector3(0, 0, -3))
 	_b(k, Vector3.ZERO, Vector3(835, 152, 12), PAPPE)
-	_schrift(k, "CU HEUTE +5", Vector3(0, 0, -7), 65, SCHWARZ)
+	_schrift(k, "CU HEUTE +5", Vector3(0, 0, -12), 65, SCHWARZ)
+
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(345 * s, 47, -6),
-			Vector3(84, 40, 7), KLEBER, 0, Vector3(0, 0, s * 13))
+		_b(k, Vector3(345 * s, 47, -10),
+			Vector3(84, 40, 8), KLEBER, 0, Vector3(0, 0, s * 13))
 	k.pop()
 
-	_siegel(k, Vector3(455, 169, 5), 59, "31")
+	_rad(k, Vector3(455, 169, -2), Z, 59, 12, MESSING, 20)
+	_ring(k, Vector3(455, 169, -13), Z, 49, 5, KUPFERALT, 20, 8)
+	_schrift(k, "31", Vector3(455, 169, -14), 31, DUNKEL)
 	for s: float in [-1.0, 1.0]:
 		for y: float in [78.0, 823.0]:
 			_bolzen(k, Vector3(s * 576, y, -31), -Z, 13)

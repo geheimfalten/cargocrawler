@@ -194,7 +194,40 @@ func _feld(
 	for p: Vector3 in a:
 		b.push_back(p + Vector3.BACK * (z1 - z0))
 
-	w.ringplatte(id, a, b, c, raum, mat)
+	# Bei lackierten Arbeitsschiffen bekommt der Stirnabschluss
+	# eine eigene innere Blechlage ohne Aussenlack.
+	if (
+		stil.lack
+		and mat == blech
+		and is_equal_approx(z1 - z0, T)
+		and (id.begins_with("bug_") or id.begins_with("heck_"))
+	):
+		var bugseite: bool = id.begins_with("bug_")
+		var schnitt: float = z1 - 0.14 if bugseite else z0 + 0.14
+		var m: PackedVector3Array = a.duplicate()
+
+		for i: int in range(m.size()):
+			var p: Vector3 = m[i]
+			p.z = schnitt
+			m[i] = p
+
+		var innenfarbe: Color = stil.innen[0]
+		var innenblech: Material = w.glattmaterial(0.88, 0.045, 0.0)
+
+		if bugseite:
+			w.ringplatte(id, a, m, c, "#haut", mat)
+			w.ringplatte(
+				id + "_innen", m, b,
+				innenfarbe, raum, innenblech
+			)
+		else:
+			w.ringplatte(
+				id + "_innen", a, m,
+				innenfarbe, raum, innenblech
+			)
+			w.ringplatte(id, m, b, c, "#haut", mat)
+	else:
+		w.ringplatte(id, a, b, c, raum, mat)
 
 
 ## art 0 = geschlossen, 1 = Durchgang, 2 = Frontverglasung,
