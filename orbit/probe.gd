@@ -48,12 +48,12 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	p = m.p
 	if art != "reise" or t < 100: # unterwegs gibt es nur das eigene Schiff
-		a = m.level.koerper[1]
-		b = m.level.koerper[4]
+		a = m.feld.koerper[1]
+		b = m.feld.koerper[4]
 		if arg.has("wrack"): # statt des Kahns die Triebwerkssektion
-			a = m.level.koerper[5]
+			a = m.feld.koerper[5]
 		if arg.has("modul") or arg.has("boden"):
-			a = m.level.koerper[0]
+			a = m.feld.koerper[0]
 	t += 1
 	if t == 1 and art in ["halt", "lauf", "schnitt", "sprung"]:
 		for l: Loot in Loot.all.duplicate():
@@ -113,13 +113,13 @@ func sprung() -> bool:
 	if t == 1:
 		d = {"los": 0, "gas": 1.0, "min": 99.0, "ok": 0, "n": 0, "zeit": 0.0, "warten": 0, "ab": 60}
 	if t == 5:
-		_setz(Vector3(3.2, 0, 3.0), Vector3(1, 0, 0), m.level.koerper[0])
+		_setz(Vector3(3.2, 0, 3.0), Vector3(1, 0, 0), m.feld.koerper[0])
 	p.brake = d.los == 0
 	if d.los == 0:
 		p.move = Vector3.ZERO
 		if t < d.ab:
 			return false
-		for r in m.level.koerper:
+		for r in m.feld.koerper:
 			if r != p.schiff and r.luecke(p.com) < 14.0 and r.bahn.masse > (0.0 if arg.has("alle") else 10.0):
 				d.ziel = r
 				d.los = t
@@ -155,7 +155,7 @@ func sprung() -> bool:
 			return true
 		d.los = 0
 		d.ab = t + 120
-		_setz(Vector3(3.2, 0, 3.0), Vector3(1, 0, 0), m.level.koerper[0])
+		_setz(Vector3(3.2, 0, 3.0), Vector3(1, 0, 0), m.feld.koerper[0])
 	return false
 
 
@@ -219,15 +219,15 @@ func schnitt() -> bool:
 func _rammen(weg: Vector3, eile: float) -> void:
 	var x: RefCounted = b.bahn
 	var y: RefCounted = a.bahn
-	m.level.uhr._sperre.clear()
+	m.feld.uhr._sperre.clear()
 	x.ziel = null
 	y.ziel = null
 	y.schub_v = Vector3.ZERO
-	m.level.uhr._versetzen(x, y.lage.origin + a.global_basis * weg - x.lage.origin)
+	m.feld.uhr._versetzen(x, y.lage.origin + a.global_basis * weg - x.lage.origin)
 	x.schub_v += y.v - x.v - (a.global_basis * weg).normalized() * eile
-	x.lage = m.level.uhr._lage(x)
+	x.lage = m.feld.uhr._lage(x)
 	x.v = y.v
-	m.level.uhr.kurs(x, y, eile)
+	m.feld.uhr.kurs(x, y, eile)
 	_durch = 4 # das Versetzen selbst darf nichts anstossen
 	for n in b.teile_da.get_children():
 		if n is AnimatableBody3D:
@@ -360,19 +360,19 @@ func schaden() -> bool:
 func tempo() -> bool:
 	if t == 5:
 		if arg.has("labor"):
-			_setz(Feld.Monde.platz("frost_a") * Vector3(0.4, 1.5, 3.6), Vector3(-0.2, -0.15, 1), m.level.koerper[0])
+			_setz(Feld.Monde.platz("frost_a") * Vector3(0.4, 1.5, 3.6), Vector3(-0.2, -0.15, 1), m.feld.koerper[0])
 		elif arg.has("hoehle"):
-			_setz(Vector3(12, 3, 4), Vector3(-1, -0.25, -0.3), m.level.koerper[0])
+			_setz(Vector3(12, 3, 4), Vector3(-1, -0.25, -0.3), m.feld.koerper[0])
 		elif arg.has("kuppel"):
-			_setz(Feld.Monde.platz("grube_a") * Vector3(0, 1.5, -4.2), Vector3(0.3, -0.15, -1), m.level.koerper[0])
+			_setz(Feld.Monde.platz("grube_a") * Vector3(0, 1.5, -4.2), Vector3(0.3, -0.15, -1), m.feld.koerper[0])
 		elif arg.has("innen"):
 			_setz(Vector3(0.2, 0, 2.6), Vector3(-0.2, -0.05, -1))
 		else:
-			_setz(Vector3(3.4, 0.4, 4.5), Vector3(0.3, 0.0, -1), m.level.koerper[0])
+			_setz(Vector3(3.4, 0.4, 4.5), Vector3(0.3, 0.0, -1), m.feld.koerper[0])
 		uhr = Time.get_ticks_usec()
 	p.brake = true
 	if t == 20: # einzelne Kostentreiber ausschalten
-		var h: Node3D = m.level.himmel
+		var h: Node3D = m.feld.himmel
 		for x in arg:
 			match x:
 				"ohnestaub": h.get_meta("mm").visible_instance_count = 0; h._stoff.shader = null
@@ -380,22 +380,22 @@ func tempo() -> bool:
 					h.visible = false
 					h.set_process(false)
 				"ohneschiffe":
-					for r in m.level.koerper.slice(1):
+					for r in m.feld.koerper.slice(1):
 						r.visible = false
 						r.teile_da.visible = false
-				"ohneschatten": m.level._sun.shadow_enabled = false
+				"ohneschatten": m.feld._sun.shadow_enabled = false
 				"ohneui": m.hud.visible = false
 				"ohnelicht":
-					for n in m.level.koerper[0].teile_da.get_children():
+					for n in m.feld.koerper[0].teile_da.get_children():
 						if n is OmniLight3D:
 							n.visible = false
 				"ohnelampe": m.view.lamp.visible = false
 				"ohnemoebel":
-					for n in m.level.koerper[0].teile_da.get_children():
+					for n in m.feld.koerper[0].teile_da.get_children():
 						n.visible = not n.has_meta("innen")
-				"ohneboden": m.level.koerper[0].teile_da.get_child(0).visible = false
+				"ohneboden": m.feld.koerper[0].teile_da.get_child(0).visible = false
 				"ohnemodule":
-					for n in m.level.koerper[0].teile_da.get_children():
+					for n in m.feld.koerper[0].teile_da.get_children():
 						n.visible = not String(n.get_meta("was", "")).begins_with("mb_")
 	return false
 
@@ -419,12 +419,12 @@ func _process(_dt: float) -> bool:
 func bilder() -> bool:
 	p.brake = true
 	match t:
-		5: _setz(Vector3(3.6, 1.2, 6.5), Vector3(-0.72, -0.1, -0.62), m.level.koerper[0])
+		5: _setz(Vector3(3.6, 1.2, 6.5), Vector3(-0.72, -0.1, -0.62), m.feld.koerper[0])
 		200: _foto("planet")
 	# je Wrack ein Bild aus der Naehe
 	var k := (t - 210) / 130
 	if t >= 210 and k < 6:
-		var liste: Array = m.level.koerper.filter(func(r: Node3D) -> bool: return r.offen or r.einzeln)
+		var liste: Array = m.feld.koerper.filter(func(r: Node3D) -> bool: return r.offen or r.einzeln)
 		if k >= liste.size():
 			return true
 		var r: Node3D = liste[k]
@@ -437,7 +437,7 @@ func bilder() -> bool:
 
 
 func _monddings() -> Node3D:
-	return m.level.koerper[0]
+	return m.feld.koerper[0]
 
 
 ## Bodenhoehe unter dem Marder entlang der Anziehung
@@ -643,7 +643,7 @@ func haeuser() -> bool:
 
 ## Mondanlage in Gang setzen: Batteriekern ans Fach, Luecken flicken, Ware abwarten, verlassen und wiederkommen
 func aufgabe() -> bool:
-	var l: Node3D = m.level
+	var l: Node3D = m.feld
 	if t == 180:
 		var netz: Netz = l.netz
 		print("aufgabe %s: %s" % [_monddings().titel, l.anlage.zeilen().map(func(q: Array) -> String: return q[0])])
@@ -688,7 +688,7 @@ func aufgabe() -> bool:
 
 ## Verkaufen im Bergekorb, Haendler betreten, Ladung und Beute merken
 func handel() -> bool:
-	var l: Node3D = m.level
+	var l: Node3D = m.feld
 	if t == 5:
 		_setz(Vector3(0.6, 0, 1.6), Vector3(0, 0, -1))
 		d = {"geld": m.hud.credits}
@@ -760,9 +760,9 @@ func basis() -> bool:
 ## Einmal durchs ganze System: Karte, Abflug, Flug, Ankunft an jedem Ort. bild: mit Fotos
 func reise() -> bool:
 	var jetzt := Time.get_ticks_usec()
-	if d.has("n") and m.level.reise.size() and (jetzt - uhr) / 1000.0 > d.get("ruck", 0.0):
+	if d.has("n") and m.feld.reise.size() and (jetzt - uhr) / 1000.0 > d.get("ruck", 0.0):
 		d.ruck = (jetzt - uhr) / 1000.0
-		d.ruck_t = m.level.reise.t
+		d.ruck_t = m.feld.reise.t
 	uhr = jetzt
 	if t == 5:
 		_setz(Vector3(0.2, 0, 2.6), Vector3(0.9, 0.1, -0.5))
@@ -770,7 +770,7 @@ func reise() -> bool:
 	if t < 100:
 		p.brake = true
 		return false
-	var l: Node3D = m.level
+	var l: Node3D = m.feld
 	if arg.has("bild") and t == 110:
 		m.karte.auf()
 		m.karte.waehlen(2)
@@ -830,13 +830,13 @@ func _blick(l: Node3D) -> void:
 ## Planetenschatten: Sonne wandert hinter den Planeten und wieder heraus. Blick von der Mitte auf den Planeten
 func schatten() -> bool:
 	p.brake = true
-	var h: Node3D = m.level.himmel
+	var h: Node3D = m.feld.himmel
 	if t % 60 == 5:
-		var r: Node3D = m.level.koerper[0]
+		var r: Node3D = m.feld.koerper[0]
 		var ab: Vector3 = r.global_basis.inverse() * (h._saetze[0].dinge[0].dir as Vector3)
 		_setz(ab * 9.5, ab, r)
 	if t == 8:
-		m.level.uhr.zeit = 240.0 * 0.36 - 30.0
+		m.feld.uhr.zeit = 240.0 * 0.36 - 30.0
 	for q: Array in [[300, "a"], [980, "b"], [1800, "c"], [2700, "d"]]:
 		if t == q[0]:
 			_foto("schatten_" + q[1])

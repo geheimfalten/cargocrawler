@@ -10,6 +10,7 @@ const Boden := preload("res://orbit/boden.gd")
 const Monde := preload("res://orbit/monde.gd")
 const Anlagen := preload("res://orbit/anlagen.gd")
 const Anselm := preload("res://orbit/anselm.gd")
+const Huelle := preload("res://orbit/huelle.gd")
 const Bergung := preload("res://orbit/bergung.gd")
 const Sprung := preload("res://orbit/sprung.gd")
 const Beutel := preload("res://rucksack.gd")
@@ -23,13 +24,16 @@ static var zu := false          ## Testlauf: Luke des Kahns verschlossen
 static var still := false       ## Testlauf: nichts bewegt sich
 static var samen := 1
 static var ort := 0
+static var im := ""             ## bei diesem Schiff ist man: Es steht echt im Feld, alles andere zieht daran vorbei. "" im freien Raum
 static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
 static var mit := ""             ## Art des Schiffs, mit dem man hergeflogen ist. Es bleibt da, bis man mit einem anderen weiterfliegt
 static var mein := ""            ## Name des Schiffs, in dem man zuletzt war: dort liegt die Ladung, solange das eigene nicht fliegt
 static var fracht: Array = []   ## [Daten, Lage]: Ladung im eigenen Schiff, waehrend man beim Haendler oder im Wrack ist
 var koerper: Array = []
-var anselm: Node3D              ## das echte Wrack, nur am Ringplaneten
+var anselm: Node3D              ## das echte Schiff, siehe im. null im freien Raum
+var kern: Level                 ## sein Inneres mit allen Raeumen, Kabeln und Teilen, gebaut wie in main.tscn
+var _frei := []                 ## [Sicht, Schneider] fuer die Zeit ohne echtes Schiff
 var nach_wrack := Callable()    ## orbit.gd raeumt mitgenommene Beute weg, bevor die Schiffe da sind
 var eigen: Node3D               ## das selbst gebaute Schiff, null solange es nicht fliegt
 var uhr: RefCounted
@@ -44,8 +48,10 @@ var _splitter: Array = []
 var _ruhe := {}                 ## Loot -> Ticks, die es schon still liegt
 var _plaene := {}
 
+static var weiter_mit := {}      ## Stand des Uhrwerks, wenn man im selben Feld von Schiff zu Schiff fliegt
+
 signal angekommen(ort: int)
-signal uebersetzen(ziel: int)   ## Reise von oder zu der Anselm: orbit.gd blendet ab und baut den neuen Ort auf
+signal verlassen                ## Es geht fort von hier: orbit.gd baut erst das echte Schiff ab, dann zieht das Feld weiter
 
 
 ## Bahnen fuer einen Ort anlegen. -> [[Art, Schiff im Uhrwerk]]
@@ -58,15 +64,23 @@ static func bahnen(u: RefCounted, nr: int) -> Array:
 		out.push_back(["eigen", bahn(u, "eigen", 4, -0.42) if nr == 0 else bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
 	if mit != "":
 		out.push_back([mit, bahn(u, mit, 4, -0.28) if nr == 0 else bahn(u, mit, 1, luecke_im_ring(o, 1))])
-	if nr == 0:
-		for q: Array in out:
-			if q[1].ring == 4: # ueber dem Unterschlupf hinweg
-				q[1].ebene = 13.0
-				q[1].hoch0 += 13.0
-				q[1].hoch = q[1].hoch0
-			elif q[0] == "bord:eigner": # bleibt neben der Anselm
-				q[1].takt = Uhrwerk.RINGE[2].takt / Uhrwerk.AUSSEN[0].takt
+	if im != "" and im != "wrack" and not out.any(func(q: Array) -> bool: return q[0] == "bord:" + im): # eins ohne festen Platz, oder das eigene von innen
+		out = out.filter(func(q: Array) -> bool: return q[0] != "eigen" or im != "eigner")
+		out.push_back(["bord:" + im, bahn(u, "bord:" + im, 4, luecke_im_ring({"schiffe": System.schiffe(nr, flug)}, 4))])
+	for q: Array in out:
+		_hoehe(nr, q[0], q[1])
 	return out
+
+
+static func _hoehe(nr: int, art: String, s: RefCounted) -> void:
+	if nr != 0:
+		return
+	if s.ring == 4: # ueber dem Unterschlupf hinweg
+		s.ebene = 13.0
+		s.hoch0 += 13.0
+		s.hoch = s.hoch0
+	elif art == "bord:eigner": # bleibt neben der Anselm
+		s.takt = Uhrwerk.RINGE[2].takt / Uhrwerk.AUSSEN[0].takt
 
 
 ## Mitte der groessten Luecke auf einem Ring
@@ -88,14 +102,11 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 	if art == "anselm":
 		return Anselm.auf_bahn(u, System.BORD.wrack.name, ring, winkel)
 	if art.begins_with("bord:"):
-		var h := System.BORD_INNEN + Vector3.ONE * Rumpf_.DICKE
-		var ganz := h + puffer
-		var kl := [[Vector3.ZERO, h + puffer]]
-		for q: Array in System.aufbauten(art.get_slice(":", 1), h):
-			var um: Vector3 = q[1] + q[3]
-			kl.push_back([um, q[2]])
-			ganz = ganz.max(um.abs() + q[2])
-		return u.dazu(System.BORD[art.get_slice(":", 1)].name, ganz, 160.0, ring, winkel, kl)
+		var n := art.get_slice(":", 1)
+		var m := System.masse(n)
+		var s: RefCounted = u.dazu(System.titel(n), m.halb, 3000.0, ring, winkel, m.kloetze)
+		s.wackeln = 0.15
+		return s
 	if art == "eigen": # Rumpf, vorn die Kanzel, hinten die Duesen, oben der Tank
 		var h := System.EIGEN + Vector3.ONE * Rumpf_.DICKE
 		return u.dazu("Dein Schiff", Vector3(h.x + 0.45, h.y + 1.0, h.z + 2.4), 80.0, ring, winkel, [[Vector3.ZERO, h + puffer],
@@ -137,10 +148,9 @@ static func besetzen(samen_: int) -> RefCounted:
 
 
 func _ready() -> void:
-	if System.ORTE[ort].mitte == "anselm":
-		_wrack_bauen()
-	else:
-		_leer_bauen()
+	_leer_bauen()
+	if kern:
+		_schiff_bauen()
 	rng.seed = 5
 	seed(5)
 	bergung.feld = self
@@ -150,6 +160,12 @@ func _ready() -> void:
 	Uhrwerk.mitte = Vector3.ZERO
 	uhr.gestossen.connect(_gestossen)
 	var neu := bahnen(uhr, ort)
+	if weiter_mit.size(): # dasselbe Feld, nur ein anderes Schiff echt
+		uhr.setzen(weiter_mit)
+	for q: Array in neu:
+		if im != "" and _ort_von(q[0]) == im:
+			uhr.anker = q[1]
+			uhr.anker_ort = Transform3D(Basis.IDENTITY, System.masse(im).mitte if im != "wrack" else Anselm.MITTE)
 	if not still or uhr.anker: # beim ersten Tick springt alles an seinen Platz, erst der zweite kennt das Tempo
 		uhr.schritt(1.0 / 60.0)
 		uhr.schritt(1.0 / 60.0)
@@ -163,50 +179,195 @@ func _ready() -> void:
 	add_child(eisregen)
 	_licht()
 	_sprungfunde()
+	_bekannt_machen()
 
 
-## Das ganze Wrack mit Raeumen, Kabeln, Bordnetz und Unterschlupf, gebaut wie in main.tscn.
-func _wrack_bauen() -> void:
-	super._ready()
-	var alt := cutter
-	cutter = preload("res://orbit/schnitt.gd").new()
-	cutter.level = self
-	add_child(cutter)
-	cutter.setup()
-	cutter.fixed = alt.fixed
-	cutter.hot = alt.hot
+## Das Schiff in kern steht ab jetzt echt da. nach_wrack raeumt weg, was der Spieler dort schon mitgenommen hat.
+func _schiff_bauen() -> void:
+	var andere := Loot.all.duplicate() # der Aufbau haelt sonst alles Lose im Feld fuer sein eigenes
+	Loot.all.clear()
+	add_child(kern)
+	ship_box = kern.ship_box
+	if im != "wrack":
+		System.masse(im, ship_box)
+	sight = kern.sight
+	if _sun:
+		_sun.queue_free()
+	_sun = kern._sun
+	cutter = _schneider(kern)
+	_guertel.clear()
+	_umgebung_weg(kern)
+	if nach_wrack.is_valid():
+		nach_wrack.call()
+	Loot.all.append_array(andere)
+
+
+static func _ort_von(art: String) -> String:
+	return "wrack" if art == "anselm" else art.get_slice(":", 1) if art.begins_with("bord:") else ""
+
+
+## schnittstand.gd und seesaecke.gd sehen im Schiff nach, was in einem anderen liegt
+func _bekannt_machen() -> void:
+	if kern:
+		kern.set("koerper", koerper.filter(func(r: Node3D) -> bool: return r != anselm))
+		if im == "wrack":
+			kern.set("anselm", anselm)
+
+
+## Bei einem anderen Schiff ankommen (nach: dieses Schiff mit seinen Raeumen) oder alle hinter sich lassen (name_ leer). Das Feld
+## bleibt, wie es ist, nur steht danach ein anderes Schiff echt darin. -> siehe uhrwerk.gd umstellen
+func umstellen(name_: String, nach: Level = null) -> Dictionary:
+	if anlage: # sie rechnet mit festen Plaetzen, die gibt es nur ohne echtes Schiff
+		anlage.abbauen()
+		anlage = null
+	for r in koerper: # Loses darin faehrt mit
+		if r.nah and r != anselm:
+			r._wechseln(false)
+	if kern:
+		_schiff_weg()
+	im = name_
+	var ziel: Node3D = null
+	for r in koerper:
+		if name_ != "" and _ort_von(r.art) == name_:
+			ziel = r
+	if ziel:
+		var k := koerper.find(ziel)
+		var teile_alt := cutter
+		kern = nach
+		_schiff_bauen()
+		_teile_geben(teile_alt, cutter)
+		_echt(ziel.art, ziel.bahn)
+		koerper[k] = anselm
+		ziel.queue_free()
+	var q: Dictionary = uhr.umstellen(ziel.bahn if ziel else null, Transform3D(Basis.IDENTITY, anselm.mitte) if ziel else Transform3D.IDENTITY)
+	for r in koerper:
+		r.fahren(1.0 / 60.0, INF)
+		r.reset_physics_interpolation()
+	var um: Transform3D = q.um
+	for l: Loot in Loot.all:
+		if not l.freeze and not (kern and kern.is_ancestor_of(l)):
+			l.linear_velocity = q.tempo.call(l.global_position, l.linear_velocity)
+			l.angular_velocity = um.basis * l.angular_velocity
+			l.global_transform = um * l.global_transform
+			l.reset_physics_interpolation()
+	for b: Dictionary in bergung.bojen:
+		b.dir = um.basis * (b.dir as Vector3)
+	eisregen.free()
+	eisregen = preload("res://orbit/eisregen.gd").new()
+	eisregen.feld = self
+	add_child(eisregen)
+	for r: Node3D in koerper + _splitter:
+		if r != anselm:
+			r.visible = true
+			if kern:
+				sight.add(r, "")
+	if kern == null:
+		for r in koerper:
+			if r.mond.size():
+				_quelle = "%d/anlage" % ort
+				_anlage_bauen(r, r.art)
+	himmel.sonne = _sun
+	_bekannt_machen()
+	return q
+
+
+## Das echte Schiff abbauen. Von aussen sieht man es weiter, und was daraus frei treibt, bleibt im Feld.
+func _schiff_weg() -> void:
+	for l: Loot in Loot.all.duplicate():
+		if not kern.is_ancestor_of(l):
+			continue
+		var verstaut: bool = koerper.any(func(r: Node3D) -> bool: return r.ladung.any(func(q: Array) -> bool: return is_instance_valid(q[0]) and q[0] == l))
+		if verstaut or not l.freeze and l.get_parent() == kern and not anselm.gehoert(l.global_position):
+			l.reparent(self)
+			l.remove_meta("beute")
+	_teile_geben(cutter, _frei[1])
+	sight = _frei[0]
+	cutter = _frei[1]
+	_guertel.clear()
+	_sun = null
+	kern.free()
+	kern = null
+	var k := koerper.find(anselm)
+	var r := _huelle(anselm.art, anselm.bahn)
+	r.aufstellen()
+	add_child(r)
+	koerper[k] = r
+	anselm.free()
+	anselm = null
+	im = ""
+	_sonne()
+
+
+## Schneidbar bleibt alles, was im Feld faehrt
+func _teile_geben(von: Cutter, an: Cutter) -> void:
+	for r in koerper:
+		for t: Cutter.Solid in r.teile:
+			von.fixed.erase(t)
+			von.hot.erase(t)
+			if not an.fixed.has(t):
+				an.fixed.push_back(t)
+
+
+func _huelle(art: String, s: RefCounted) -> Node3D:
+	var r := Huelle.new()
+	r.art = art
+	r.name_ = _ort_von(art)
+	r.level = self
+	r.titel = s.name
+	r.bahn = s
+	r.laden()
+	return r
+
+
+func _echt(art: String, s: RefCounted) -> void:
+	anselm = Anselm.new()
+	anselm.level = self
+	anselm.innen_ = kern
+	anselm.name_ = im
+	if im != "wrack":
+		anselm.mitte = System.masse(im).mitte
+	anselm.art = art
+	anselm.titel = s.name
+	anselm.bahn = s
+	anselm.aufstellen()
+	add_child(anselm)
+
+
+## Der Schneider, der auch Bewegtes schneidet, an die Stelle des gewoehnlichen
+static func _schneider(l: Level) -> Cutter:
+	var alt := l.cutter
+	var neu := preload("res://orbit/schnitt.gd").new()
+	l.cutter = neu
+	neu.level = l
+	l.add_child(neu)
+	neu.setup()
+	neu.fixed = alt.fixed
+	neu.hot = alt.hot
 	alt.fixed = []
 	alt.seam.queue_free()
 	alt.queue_free()
-	for n in get_children():
+	return neu
+
+
+## Die stehenden Felsen um das Schiff: hier fahren jetzt die anderen
+func _umgebung_weg(l: Level) -> void:
+	for n in l.get_children():
 		if n is StaticBody3D and n.get_child_count() == 2 and not n.has_meta("was") and n.get_child(1) is MeshInstance3D and (n.get_child(1) as MeshInstance3D).mesh.resource_path.contains("asteroid_"):
 			var at: Vector3 = n.position
 			var r: float = 6.8 * (n.get_child(1) as Node3D).scale.x
-			if at.distance_to(Hideout.AT) > 5.0 and (at.x + r > 28.0 or at.x - r < -14.0 and at.x + r > -48.0 and at.y + r > -4.0): # hier fahren jetzt die anderen
-				for s in cutter.fixed.duplicate():
+			if im != "wrack" or at.distance_to(Hideout.AT) > 5.0 and (at.x + r > 28.0 or at.x - r < -14.0 and at.x + r > -48.0 and at.y + r > -4.0):
+				for s in l.cutter.fixed.duplicate():
 					if s.node == n:
-						cutter.fixed.erase(s)
-				(sight.things[""] as Array).erase(n)
+						l.cutter.fixed.erase(s)
+				if l.sight.things.has(""):
+					(l.sight.things[""] as Array).erase(n)
 				n.free()
 		elif n is MultiMeshInstance3D and n.has_meta("draussen"):
 			_guertel.push_back(n)
 			n.multimesh.mesh = _grob(n.multimesh.mesh)
-	if nach_wrack.is_valid():
-		nach_wrack.call()
 
 
-var _guertel: Array = []        ## ferner Asteroidenguertel des Wracks
-
-
-## Die drei Schiffe des Wracks fliegen jetzt ueber und unter den Ringen.
-func _ships() -> void:
-	for k in LANES.size():
-		var q: Array = LANES[k].duplicate()
-		q[2] = q[2] + [Vector3(0, 18, 0), Vector3(0, -8, 0), Vector3(0, 66, 0)][k]
-		var s := Ship.make(self, q[0], q)
-		add_child(s)
-		s.build()
-		ships.push_back(s)
+var _guertel: Array = []        ## ferner Asteroidenguertel des Schiffs
 
 
 func _leer_bauen() -> void:
@@ -224,20 +385,16 @@ func _leer_bauen() -> void:
 	add_child(cutter)
 	cutter.setup()
 	handgeraete()
+	_frei = [sight, cutter]
 
 
 func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
-	if art == "anselm":
-		anselm = Anselm.new()
-		anselm.level = self
-		anselm.art = art
-		anselm.titel = s.name
-		anselm.bahn = s
-		anselm.aufstellen()
-		add_child(anselm)
+	var name_ := _ort_von(art)
+	if name_ != "" and name_ == im:
+		_echt(art, s)
 		koerper.push_back(anselm)
 		return anselm
-	var r := Rumpf_.new()
+	var r: Node3D = _huelle(art, s) if name_ != "" else Rumpf_.new()
 	r.art = art
 	r.langsam = langsam
 	if langsam: # erst unsichtbar in die Szene, dann Teil fuer Teil
@@ -248,7 +405,9 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	r.titel = s.name
 	r.bahn = s
 	var teil := art.get_slice(":", 1)
-	if System.SCHIFFE.has(art):
+	if name_ != "":
+		pass
+	elif System.SCHIFFE.has(art):
 		r.innen = System.SCHIFFE[art][1]
 		r.huette(1.4)
 		if zu and art == "kahn":
@@ -267,13 +426,6 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 			r.modell("schubduese", Transform3D(Basis.IDENTITY, Vector3(x, 0, h.z + 0.62)), [], false, "huellenfeld")
 	elif art == "platte":
 		r.platte(PLATTE)
-	elif art.begins_with("bord:"):
-		r.innen = System.BORD_INNEN
-		r.huette(1.4)
-		r.bord = teil
-		r.schild(System.BORD[teil].schild)
-		for q: Array in System.aufbauten(teil, r.halb):
-			r.modell(q[0], Transform3D(Basis.IDENTITY, q[1]), [], false, "huellenfeld")
 	elif art.begins_with("wrack:"):
 		if not _plaene.has(teil):
 			_plaene[teil] = Wracks.plan(teil)
@@ -297,7 +449,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	r.aufstellen()
 	if not langsam:
 		add_child(r)
-	if anselm: # aus einem geschlossenen Raum sieht man sie nicht
+	if im != "": # aus einem geschlossenen Raum sieht man sie nicht
 		sight.add(r, "")
 	koerper.push_back(r)
 	r.anmelden()
@@ -310,7 +462,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		sprung.aufstellen(r)
 		if langsam: # beim Start legt orbit.gd die Ladung hinein
 			auslagern(r)
-	elif art.begins_with("bord:"):
+	elif name_ != "":
 		pass
 	elif r.innen != Vector3.ZERO:
 		_kisten(r, 7)
@@ -318,7 +470,7 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		_beute(r)
 	elif r.mond.size():
 		_kram(r, _plaene[art])
-		if not langsam: # unterwegs erst, wenn der Mond an seinem Platz steht
+		if not langsam and kern == null: # erst, wenn der Mond an seinem Platz steht, siehe umstellen()
 			_anlage_bauen(r, art)
 	return r
 
@@ -374,11 +526,15 @@ func losfliegen(ziel: int) -> String:
 		return "Springen kann nur dein eigenes Schiff. " + ("Steig ein" if flug else "Bau es erst fertig")
 	if r == null or r.korb.size.x == 0.0 or not r.drin(player.com):
 		return "Steig erst in ein Schiff mit Bergekorb, etwa einen Kahn"
-	if anselm or System.ORTE[ziel].mitte == "anselm":
-		if r != eigen:
-			mit = r.art
-		uebersetzen.emit(ziel)
-		return ""
+	var los := func() -> void:
+		if anselm: # das echte Schiff bleibt hier
+			verlassen.emit()
+		_abfahren(ziel, r)
+	los.call_deferred() # die Karte, die das aufruft, entsteht dabei neu
+	return ""
+
+
+func _abfahren(ziel: int, r: Node3D) -> void:
 	if r != eigen:
 		mit = r.art
 	uhr.eigen = r.bahn
@@ -386,7 +542,6 @@ func losfliegen(ziel: int) -> String:
 	reise = {"t": 0.0, "ziel": ziel, "dir": -r.global_basis.z, "liste": [], "schiff": r, "tempo": 0.0, "weg": false, "alt": ort, "baut": 0}
 	_vorrat_holen(ziel)
 	himmel.wechseln(ziel)
-	return ""
 
 
 ## Sprung im eigenen Schiff, aufgerufen, wenn das Bild weiss ist. Der neue Ort entsteht, waehrend draussen der Tunnel vorbeizieht.
@@ -458,7 +613,7 @@ func _umziehen() -> void:
 	var o: Dictionary = System.ORTE[ort]
 	_mitte_setzen(o.get("weite", 0.0))
 	uhr.versatz = (reise.dir as Vector3) * WEIT
-	for q: Array in [[o.mitte, -1, 0.0]] + System.schiffe(ort, flug):
+	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(ort, flug):
 		reise.liste.push_back(q)
 	if flug and reise.schiff != eigen:
 		eigen = null
@@ -490,6 +645,7 @@ func _ankommen() -> void:
 func _nachbauen(art: String, ring: int, w: float) -> void:
 	reise.baut += 1
 	var s: RefCounted = bahn(uhr, art, ring, w)
+	_hoehe(ort, art, s)
 	await _bauen(art, s, true)
 	reise.baut -= 1
 
@@ -500,9 +656,26 @@ var _geholt := {}
 
 
 func _vorrat_holen(ziel: int) -> void:
-	if _auftrag >= 0: # abgebrochener Sprung: Ein nie abgeholter Auftrag laesst das Spiel beim Beenden abstuerzen
-		WorkerThreadPool.wait_for_task_completion(_auftrag)
-		_auftrag = -1
+	if _holt: # abgebrochener Sprung: Der alte Auftrag muss erst fertig werden
+		_dann = ziel
+		return
+	_holt = true
+	_dann = -1
+	_auftrag_geben(ziel)
+	while not WorkerThreadPool.is_task_completed(_auftrag): # nie im Stand warten: Er braucht den Hauptfaden
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(_auftrag)
+	_auftrag = -1
+	_holt = false
+	if _dann >= 0:
+		_vorrat_holen(_dann)
+
+
+var _holt := false
+var _dann := -1                 ## danach dieses Ziel holen
+
+
+func _auftrag_geben(ziel: int) -> void:
 	var o: Dictionary = System.ORTE[ziel]
 	var arten: Array = [o.mitte] + System.schiffe(ziel, flug).map(func(q: Array) -> String: return q[0])
 	var plaene := _plaene.duplicate()
@@ -510,6 +683,7 @@ func _vorrat_holen(ziel: int) -> void:
 	var auch: Array = ["cockpit", "tank", "schubduese"] if flug else []
 	_auftrag = WorkerThreadPool.add_task(func() -> void:
 		var neu := {}
+		var huellen := []
 		var ids := auch.duplicate()
 		for art: String in arten:
 			var teil := art.get_slice(":", 1)
@@ -519,27 +693,29 @@ func _vorrat_holen(ziel: int) -> void:
 			elif art.begins_with("mond:"):
 				neu[art] = plaene[art] if plaene.has(art) else Monde.plan(teil)
 				ids.append_array(neu[art].teile.map(func(q: Dictionary) -> String: return q.id))
-			elif art.begins_with("bord:"):
-				ids.append_array((System.BORD[teil].get("auf", []) as Array).map(func(q: Array) -> String: return q[0]))
+			elif art.begins_with("bord:") or art == "anselm":
+				huellen.push_back(System.huelle("wrack" if art == "anselm" else teil))
 			elif art.begins_with("ding:") or art.begins_with("fels:"):
 				ids.push_back(teil)
-		_geholt = {"plaene": neu, "netze": Rumpf_.vorbereiten(ids)})
+		_geholt = {"huellen": huellen, "plaene": neu, "netze": Rumpf_.vorbereiten(ids)})
 
 
 func _vorrat_fertig() -> bool:
-	if _auftrag < 0:
-		return true
-	if not WorkerThreadPool.is_task_completed(_auftrag):
+	if _holt:
 		return false
-	WorkerThreadPool.wait_for_task_completion(_auftrag)
-	_auftrag = -1
+	if _geholt.is_empty():
+		return true
 	_plaene.merge(_geholt.plaene, true)
 	Rumpf_.vorrat = _geholt.netze # was am alten Ort war, darf der Speicher wieder hergeben
+	_geholt = {}
 	return true
 
 
 func _exit_tree() -> void:
-	if _auftrag >= 0:
+	if _auftrag >= 0: # ein nie abgeholter Auftrag laesst das Spiel beim Beenden abstuerzen
+		while not WorkerThreadPool.is_task_completed(_auftrag):
+			RenderingServer.force_sync()
+			OS.delay_msec(4)
 		WorkerThreadPool.wait_for_task_completion(_auftrag)
 
 
@@ -726,16 +902,8 @@ func _dazu(r: Node3D, l: Loot, at: Vector3) -> void:
 
 
 func _licht() -> void:
-	if anselm == null:
-		var sun := DirectionalLight3D.new()
-		sun.shadow_enabled = true
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		sun.directional_shadow_max_distance = 70.0
-		sun.directional_shadow_split_1 = 0.22
-		sun.shadow_normal_bias = 2.6
-		sun.shadow_bias = 0.12
-		add_child(sun)
-		_sun = sun
+	if kern == null:
+		_sonne()
 	for v in Uhrwerk.RINGE.size(): # Splitter ziehen mit ihrem Ring: so sieht man die Stroemung
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -751,6 +919,19 @@ func _licht() -> void:
 			sight.add(mi, "")
 		_splitter.push_back(mi)
 		_splitter_setzen(v)
+
+
+## Ein echtes Schiff bringt seine eigene mit
+func _sonne() -> void:
+	var sun := DirectionalLight3D.new()
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 70.0
+	sun.directional_shadow_split_1 = 0.22
+	sun.shadow_normal_bias = 2.6
+	sun.shadow_bias = 0.12
+	add_child(sun)
+	_sun = sun
 
 
 static var _grobe := {}
@@ -800,7 +981,8 @@ func _splitter_setzen(v: int) -> void:
 
 func _physics_process(dt: float) -> void:
 	_tick += 1
-	Forces.clock += dt
+	if kern == null: # sonst zaehlt das Schiff
+		Forces.clock += dt
 	if anlage:
 		anlage.schritt(dt)
 	bergung.schritt(dt)
@@ -808,18 +990,10 @@ func _physics_process(dt: float) -> void:
 	for l in Loot.all:
 		if l.freeze:
 			continue
-		if anselm and l.sleeping and (_tick + l.get_index()) % 30 != 0:
+		var ort_: Vector3 = l.global_position
+		if kern and anselm.gehoert(ort_): # darum kuemmert sich das Schiff
 			continue
 		l.wegrechnung()
-		var ort_: Vector3 = l.global_position
-		if anselm and Anselm.bereich(ort_):
-			var a := Forces.accel_at(ort_)
-			if a.length_squared() > 0.01:
-				l.apply_central_force(a * l.mass)
-			if l.vent.length_squared() > 1.0:
-				l.apply_central_force(l.global_basis * l.vent)
-				l.vent = l.vent.lerp(Vector3.ZERO, dt * 0.7)
-			continue
 		l.continuous_cd = true
 		var zug := _schwere(l.global_position)
 		if zug != Vector3.ZERO: # liegt es still auf dem Mond, schlaeft es. Ab und zu nachsehen, ob der Boden noch da ist
@@ -838,8 +1012,6 @@ var _nahe: Array = []           ## Ruempfe mit echten Teilen, je Tick einmal ges
 
 
 func _schwere(p: Vector3) -> Vector3:
-	if anselm:
-		return Vector3.ZERO
 	for r in koerper:
 		if r.mond.size() and r.nah:
 			return Monde.zug(r.mond, p - r.global_position)
@@ -860,9 +1032,8 @@ func _treibt(l: Loot) -> Vector3:
 	return ((uhr.strom_szene(p) - l.linear_velocity) * 0.05).limit_length(0.1)
 
 
-func _process(dt: float) -> void:
-	if anselm:
-		super(dt)
+func _process(_dt: float) -> void:
+	if kern:
 		if not sight.out:
 			return
 		for n: Node3D in _guertel: # steht still am Himmel, waehrend die Anselm sich darunter dreht

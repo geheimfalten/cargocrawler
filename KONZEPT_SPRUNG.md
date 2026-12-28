@@ -40,12 +40,12 @@ Von Anfang an kennt der Kursrechner den Gürtel und den Eismond. In den Wracks j
 | Kursrechner | `sg_kurs` | nur noch der Weg zurück zum Gürtel |
 | Sprungpult mit Hebel | `sg_pult`, `sg_hebel` | B am geladenen Kern schließt ihn kurz |
 
-Schnitte an der Anlage gelten nur bis zum nächsten Szenenwechsel, danach ist sie wieder ganz. Noch ohne Aufgabe: die Glasleiter (`sg_leiter`, nur Zierde), die Sprungboje (`sg_boje`) und die Sprungzelle (`sg_zelle`, durch den Kristall ersetzt).
+Schnitte an der Anlage gelten nur bis zum nächsten Neuladen, danach ist sie wieder ganz. Noch ohne Aufgabe: die Glasleiter (`sg_leiter`, nur Zierde), die Sprungboje (`sg_boje`) und die Sprungzelle (`sg_zelle`, durch den Kristall ersetzt).
 
 ## Was dafür wegfällt
 
-- **Die leeren Kästen mit den gelben Eckblöcken** (Kahn, Schlepper, Tender, die Platten und die Stellvertreter der großen Schiffe, `orbit/rumpf.gd`). Der Autor will sie nicht. Sie können erst weg, wenn der Sprung läuft: Bisher reist man mit ihnen, verkauft in ihrem Bergekorb und geht durch sie an Bord der großen Schiffe.
-- **Der Levelwechsel durch Wegfliegen** mit Standbild (`orbit/ausgang.gd`). Händler und große Schiffe werden eigene Sprungziele auf der Karte, zurück geht es mit demselben Hebel.
+- **Die leeren Kästen mit den gelben Eckblöcken** (Kahn, Schlepper, Tender und die Platten, `orbit/rumpf.gd`). Der Autor will sie nicht. Sie können erst weg, wenn der Sprung läuft: Bisher verkauft man in ihrem Bergekorb, und sie sind Trittsteine. Die Stellvertreter der großen Schiffe sind seit dem 28.12.2026 weg.
+- **Der Levelwechsel durch Wegfliegen** ist seit dem 28.12.2026 weg: Alle Schiffe einer Region ziehen in voller Größe durch dasselbe Feld, man fliegt einfach hinüber (`KONZEPT_ORBIT.md`).
 
 ## Reihenfolge
 
@@ -53,9 +53,9 @@ Schnitte an der Anlage gelten nur bis zum nächsten Szenenwechsel, danach ist si
 |---|---|---|
 | 1 | Modelle | fertig |
 | 2 | Sprung zwischen den neun Orten im eigenen Schiff, mit Karten, Kristallen und Folgen von Schnitten | eingebaut |
-| 3 | Händler und große Schiffe als Sprungziele, kein Wegfliegen mehr | offen |
+| 3 | Kein Wegfliegen mehr, große Schiffe in voller Größe im Feld | fertig |
 | 4 | Leere Kästen entfernen, Wracks, Felsen und die Schiffe aus den Skizzen füllen die Ringe | offen |
-| 5 | Zur Anselm ohne Standbild | offen |
+| 5 | Sprung vom und zum Gürtel ohne neue Szene | fertig |
 
 ## Offen
 

@@ -23,9 +23,9 @@ func _physics_process(_dt: float) -> bool:
 	var m := current_scene
 	if t == 60:
 		m.hud.credits = 777
-		var h: Node3D = m.level.koerper.filter(func(r: Node3D) -> bool: return System.BORD.get(r.bord, {}).has("haendler"))[0]
+		var h: Node3D = m.feld.koerper.filter(func(r: Node3D) -> bool: return System.BORD.get(r.bord, {}).has("haendler"))[0]
 		n = _im_schiff(m)
-		orte = m.level._quellen.size()
+		orte = m.feld._quellen.size()
 		m.p.teleport(h.global_position, h.global_basis)
 	if t == 90:
 		var s: Node3D = m.p.schiff

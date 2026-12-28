@@ -3,5 +3,5 @@ extends "res://rucksack.gd"
 
 
 func _ins_netz() -> void:
-	if haupt.level.anselm:
+	if haupt.feld.im == "wrack":
 		super()

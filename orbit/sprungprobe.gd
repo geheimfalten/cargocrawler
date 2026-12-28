@@ -24,6 +24,9 @@ func ok(text: String, gut: bool) -> void:
 
 func _initialize() -> void:
 	arg = OS.get_cmdline_user_args()
+	var main: GDScript = load("res://main.gd")
+	main.ort = "orbit"
+	main._davor = "orbit"
 	for x in arg:
 		if x.begins_with("ort") and x.substr(3).is_valid_int():
 			Feld.ort = int(x.substr(3))
@@ -54,7 +57,7 @@ func _hin(l: Node3D, at: Vector3, nach: Vector3) -> void:
 
 
 func _an_bord() -> int:
-	return Loot.all.filter(func(x: Loot) -> bool: return x.title == "Probekiste" and not x.freeze and m.level.eigen.drin(x.global_position)).size()
+	return Loot.all.filter(func(x: Loot) -> bool: return x.title == "Probekiste" and not x.freeze and m.feld.eigen.drin(x.global_position)).size()
 
 
 func _physics_process(_d: float) -> bool:
@@ -66,7 +69,7 @@ func _physics_process(_d: float) -> bool:
 	if m.p == null or not m.p.is_node_ready():
 		return false
 	t += 1
-	var l: Node3D = m.level
+	var l: Node3D = m.feld
 	var s: Node = l.sprung
 	var p: Player = m.p
 	var j := Time.get_ticks_usec()

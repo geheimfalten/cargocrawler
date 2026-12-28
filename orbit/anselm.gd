@@ -1,11 +1,17 @@
 extends "res://orbit/rumpf.gd"
-## Die Anselm Frey auf ihrer Bahn: das echte Wrack aus world/level.gd, samt Unterschlupf. Sie kreist wie alle anderen.
+## Das Schiff, bei dem man ist, echt und mit allen Raeumen auf seiner Bahn: die Anselm Frey aus world/level.gd samt Unterschlupf
+## oder ein anderes aus world/werft.gd (feld.im). Es kreist wie alle anderen.
 ## Gerechnet wird von ihr aus (uhrwerk.gd, anker): Ihre Waende, Kabel und Teile bleiben an ihrem Platz in der Welt, dafuer
 ## ziehen Himmel, Ringe und die anderen Schiffe vorbei. Fuer den Marder ist das dasselbe, und nichts im Wrack zittert.
 
 const MITTE := Vector3(0, 2, -10)          ## dieser Punkt der Welt faehrt auf dem Ring
 const TEILE := [[Vector3(-9.6, -5.5, -28), Vector3(9, 6, 26)], [Vector3(-6, -5.2, -50), Vector3(6, 7.5, -28)], [Vector3(6, -4, -35), Vector3(27.3, 6, -19)],
 	[Vector3(-8, 6, -35), Vector3(8, 21.8, -13.5)], [Vector3(-3, 6, -21), Vector3(5, 12, -4)], [Vector3(8, 6, -33), Vector3(23, 13, -29)]]
+
+
+var mitte := MITTE
+var innen_: Level             ## seine Raeume
+var name_ := "wrack"
 
 
 static func auf_bahn(u: RefCounted, name_: String, ring: int, winkel: float) -> RefCounted:
@@ -24,13 +30,12 @@ static func auf_bahn(u: RefCounted, name_: String, ring: int, winkel: float) -> 
 	s.hoch0 = 0.0
 	s.hoch = 0.0
 	s.wackeln = 0.12
-	u.anker = s
-	u.anker_ort = Transform3D(Basis.IDENTITY, MITTE)
 	return s
 
 
 func aufstellen() -> void:
-	transform = Transform3D(Basis.IDENTITY, MITTE)
+	transform = Transform3D(Basis.IDENTITY, mitte)
+	halb = bahn.halb
 
 
 func fahren(_dt: float, _abstand: float) -> void:
@@ -49,6 +54,11 @@ func drin(p: Vector3) -> bool:
 	return level.sight.room_at(p) != ""
 
 
+## Hier behandelt das Schiff Loses selbst, draussen nimmt es die Stroemung mit.
+func gehoert(p: Vector3) -> bool:
+	return bereich(p) if name_ == "wrack" else innen_.ship_box.grow(3.0).has_point(p)
+
+
 ## Loses im Wrack und im Unterschlupf behandelt das Wrack selbst.
 static func bereich(p: Vector3) -> bool:
 	return p.x > -12.0 and p.x < 30.0 and p.y > -9.0 and p.y < 25.0 and p.z > -53.0 and p.z < 29.0 or p.distance_squared_to(Hideout.AT) < 1600.0
@@ -58,7 +68,7 @@ static func bereich(p: Vector3) -> bool:
 func treffer(stufe: int, staerke: float, wo: Vector3, aus: Vector3) -> void:
 	stoss.emit(stufe, staerke, wo)
 	for l: Loot in Loot.all:
-		if not l.freeze and bereich(l.global_position):
+		if not l.freeze and gehoert(l.global_position):
 			l.sleeping = false
 			l.linear_velocity -= aus * staerke * randf_range(0.25, 0.6) * (0.5 + stufe * 0.5)
 			l.angular_velocity += Vector3(randfn(0.0, 0.4), randfn(0.0, 0.4), randfn(0.0, 0.4)) * staerke

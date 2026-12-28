@@ -18,7 +18,7 @@ const LEITER := [[Vector3(-1.75, 1.35, 1.3), 1.0, Vector3.BACK], [Vector3(-1.75,
 const TITEL := {"kern": "Sprungkern", "bank": "Kristallbank", "kurs": "Kursrechner", "pult": "Sprungpult"}
 
 static var stand := {"karten": [0, 1], "kern": 0.8, "bank": [-1.0, -1.0, -1.0]}   ## -1: Fach leer
-static var ankunft := false     ## die Szene wurde mitten im Sprung gewechselt (von oder zur Anselm)
+
 
 var feld: Node3D
 var r: Node3D                   ## das eigene Schiff
@@ -164,11 +164,6 @@ func _ready() -> void:
 	_tunnel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_tunnel.visible = false
 	add_child(_tunnel)
-	if ankunft:
-		ankunft = false
-		phase = "heraus"
-		t = 0.0
-		_kraft = 1.0
 
 
 # --- Zustand -----------------------------------------------------------------------------------------
@@ -240,8 +235,7 @@ func laden(nach: int) -> String:
 	ziel = nach
 	phase = "laden"
 	t = 0.0
-	if not feld.anselm and System.ORTE[nach].mitte != "anselm":
-		feld._vorrat_holen(nach)
+	feld._vorrat_holen(nach)
 	return ""
 
 
@@ -379,7 +373,7 @@ func _physics_process(dt: float) -> void:
 			if not heil("kern"):
 				_entladen()
 				return
-			if phase == "laden" and t >= LADEN and (feld._auftrag < 0 or WorkerThreadPool.is_task_completed(feld._auftrag)):
+			if phase == "laden" and t >= LADEN and not feld._holt:
 				phase = "bereit"
 				gemeldet.emit("Kern geladen. " + ("Zieh den Hebel am Sprungpult (B)" if heil("pult") else "Das Pult fehlt: Schließ den Kern kurz (B)"))
 			var sog := minf(t / LADEN, 1.0) * 0.012 # nur ein Hauch: Sonst zoege er alles aus dem Viertel, dessen Spule fehlt
@@ -393,16 +387,13 @@ func _physics_process(dt: float) -> void:
 				for l: Loot in Loot.all.duplicate(): # wo die Spule fehlt, bleibt alles zurueck
 					if not l.freeze and l != p.held and r.drin(l.global_position) and ungedeckt(l.global_position):
 						l.free()
-				if feld.anselm or System.ORTE[ziel].mitte == "anselm":
-					phase = "tunnel"
-					ankunft = true
-					feld.uebersetzen.emit(ziel)
-				else:
-					phase = "tunnel"
-					t = 0.0
-					feld.sprung_beginnen(ziel, r)
+				phase = "tunnel"
+				t = 0.0
+				if feld.anselm: # das Schiff, bei dem man war, bleibt im alten Ort zurueck
+					feld.verlassen.emit()
+				feld.sprung_beginnen(ziel, r)
 		"tunnel":
-			if not ankunft and feld.reise.is_empty():
+			if feld.reise.is_empty():
 				phase = "heraus"
 				t = 0.0
 		"heraus":
@@ -456,7 +447,7 @@ func _process(dt: float) -> void:
 			soll = lerpf(0.3, 1.0, smoothstep(0.0, WELLE, t))
 			front = t / WELLE * 1.5
 		"tunnel":
-			soll = 0.62 if not ankunft else 1.0
+			soll = 0.62
 		"heraus":
 			soll = 1.0 - smoothstep(0.0, HERAUS, t)
 	_kraft = lerpf(_kraft, soll, 1.0 - exp(-dt * (9.0 if phase != "" else 3.0)))
@@ -468,7 +459,7 @@ func _process(dt: float) -> void:
 	if phase == "welle":
 		blitz = smoothstep(WELLE - 0.35, WELLE, t)
 	elif phase == "tunnel":
-		blitz = 1.0 if ankunft else maxf(1.0 - smoothstep(0.0, 0.6, t), float(feld.reise.get("schluss", 0.0)))
+		blitz = maxf(1.0 - smoothstep(0.0, 0.6, t), float(feld.reise.get("schluss", 0.0)))
 	elif phase == "heraus":
 		blitz = 1.0 - smoothstep(0.0, 0.7, t)
 	_mat.set_shader_parameter("blitz", blitz)

@@ -35,7 +35,7 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	t += 1
 	if t == 5:
-		wracks = m.level.koerper.filter(func(r: Node3D) -> bool: return r.beute.size() > 0 and (r.art == "wrack:zug" if konsole else not "nur" in OS.get_cmdline_user_args() or r.art == "wrack:hangar"))
+		wracks = m.feld.koerper.filter(func(r: Node3D) -> bool: return r.beute.size() > 0 and (r.art == "wrack:zug" if konsole else not "nur" in OS.get_cmdline_user_args() or r.art == "wrack:hangar"))
 		print("Wracks: %s" % [wracks.map(func(r: Node3D) -> String: return r.titel)])
 		return _weiter()
 	if t < 5:
@@ -46,7 +46,7 @@ func _physics_process(_dt: float) -> bool:
 	if konsole:
 		return _konsole(r)
 	if seit == 40:
-		print("%s: %s" % [r.titel, m.level.bergung.zeilen(r)])
+		print("%s: %s" % [r.titel, m.feld.bergung.zeilen(r)])
 		r._halt_pruefen()
 		print("ungeschnitten halten %d von %d" % [r.teile.filter(func(s: Variant) -> bool: return s.node.has_meta("bergung") and not s.node.is_queued_for_deletion()).size(), r.beute.size()])
 		for s: Variant in r.teile.duplicate():
@@ -56,15 +56,15 @@ func _physics_process(_dt: float) -> bool:
 	if seit == 100:
 		for l: Loot in Loot.all.duplicate():
 			if l.has_meta("bergung") and not l.has_meta("boje"):
-				var c: Vector3 = m.level.bergung.mitte(l)
+				var c: Vector3 = m.feld.bergung.mitte(l)
 				schnell = maxf(schnell, (l.linear_velocity - r.tempo(c)).length())
 				var raus: Vector3 = (c - r.global_position).normalized()
 				if r.art == "wrack:hangar": # nur hinten ist er offen
 					raus = r.global_basis.z
-				m.level.bergung.boje(c, raus)
+				m.feld.bergung.boje(c, raus)
 				ab += 1
 	if seit == 900:
-		print("%s: %d geloest, %d Bojen, schnellstes nach 1 s %.2f m/s, Geld %d, %s" % [r.titel, los, ab, schnell, m.hud.credits, m.level.bergung.zeilen(r).map(func(q: Array) -> String: return "%s %s" % q)])
+		print("%s: %d geloest, %d Bojen, schnellstes nach 1 s %.2f m/s, Geld %d, %s" % [r.titel, los, ab, schnell, m.hud.credits, m.feld.bergung.zeilen(r).map(func(q: Array) -> String: return "%s %s" % q)])
 		return _weiter()
 	return false
 
@@ -73,7 +73,7 @@ func _physics_process(_dt: float) -> bool:
 func _konsole(r: Node3D) -> bool:
 	var ziel: Array = r.teile.filter(func(s: Variant) -> bool: return is_instance_valid(s.node) and s.node.get_meta("was", "") == "ct_container_blau")
 	if seit == 40:
-		print("vorher %s" % [m.level.bergung.zeilen(r)[0]])
+		print("vorher %s" % [m.feld.bergung.zeilen(r)[0]])
 		r._halt_pruefen()
 	if seit == 60:
 		print("ungeschnitten haelt alles: %s" % [r.teile.filter(func(s: Variant) -> bool: return s.node.has_meta("bergung")).size()])
@@ -92,7 +92,7 @@ func _konsole(r: Node3D) -> bool:
 		los = seit
 		print("Container frei nach Tick %d, Traegerstuecke %d" % [seit, traeger.size()])
 	if seit == 1400:
-		print("Statistik %s, Zeile %s, Traegerstuecke %d" % [m.level.cutter.stats, m.level.bergung.zeilen(r)[0], traeger.size()])
+		print("Statistik %s, Zeile %s, Traegerstuecke %d" % [m.level.cutter.stats, m.feld.bergung.zeilen(r)[0], traeger.size()])
 		return true
 	return false
 

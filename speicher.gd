@@ -104,7 +104,7 @@ static func lesen() -> String:
 		else:
 			g.set(f[2], d[f[0]])
 	_uhren(d, Time.get_ticks_msec() - int(d.uhr))
-	return d.szene
+	return "res://orbit/orbit.tscn" if d.szene == "res://main.tscn" else d.szene # auch die Schiffe stehen jetzt im Orbit
 
 
 ## Haendler und Mondbasen rechnen mit der Zeit seit dem Start. Die Pause zwischen zwei Sitzungen zaehlt nicht.

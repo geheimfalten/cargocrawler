@@ -498,3 +498,62 @@ func _regie(dt: float, bei: Schiff) -> void:
 		if best.size():
 			kurs(best[0], best[1], rng.randf_range(0.4, 1.5))
 			letzter = zeit - geduld + 160.0 # klappt es nicht, bald noch einmal
+
+
+## Von einem anderen Schiff aus rechnen, null: von der Feldmitte aus. Die Szene steht danach anders im Raum, die Bahnen bleiben.
+## -> {um: Transform3D, tempo: Callable(Ort, Tempo) -> Tempo}, beides von der alten in die neue Szene
+func umstellen(neu: Schiff, neu_ort := Transform3D.IDENTITY) -> Dictionary:
+	var alt := anker
+	var her := welt.affine_inverse()
+	anker = neu
+	anker_ort = neu_ort
+	welt = neu_ort * neu.lage.affine_inverse() if neu else Transform3D.IDENTITY
+	var hin := welt
+	var bezug := func(q: Vector3, u: Vector3) -> Vector3: # Tempo auf der Bahn -> in der neuen Szene
+		return hin.basis * (u - neu.v - neu.dw.cross(q - neu.lage.origin) if neu else u)
+	for s in schiffe:
+		s.szene = hin * s.lage
+		s.szene_v = bezug.call(s.lage.origin, s.v)
+		s.szene_dw = hin.basis * (s.dw - neu.dw if neu else s.dw)
+	return {"um": hin * her, "tempo": func(wo: Vector3, v: Vector3) -> Vector3:
+		var q := her * wo
+		return bezug.call(q, her.basis * v + (alt.v + alt.dw.cross(q - alt.lage.origin) if alt else Vector3.ZERO))}
+
+
+# --- Mitnehmen ------------------------------------------------------------------------------------------
+
+const BLEIBT := ["ring", "w", "gier", "takt", "r", "r_v", "quer", "hoch", "hoch_v", "hoch0", "samen", "schub_v", "dreh", "dreh_v", "pause", "ebene"]
+
+
+## Wo gerade alles ist. Damit geht es weiter, wenn ein anderes Schiff echt aufgebaut wird: kein Schiff springt.
+func merken() -> Dictionary:
+	var out := {"zeit": zeit, "letzter": letzter, "geduld": geduld, "schiffe": {}}
+	for s in schiffe:
+		var q := {}
+		for f: String in BLEIBT:
+			q[f] = s.get(f)
+		out.schiffe[_kennung(s, out.schiffe)] = q
+	return out
+
+
+func setzen(d: Dictionary) -> void:
+	zeit = d.zeit
+	letzter = d.letzter
+	geduld = d.geduld
+	var schon := {}
+	for s in schiffe:
+		var k := _kennung(s, schon)
+		schon[k] = true
+		if d.schiffe.has(k):
+			for f: String in BLEIBT:
+				s.set(f, d.schiffe[k][f])
+			if not s.fest:
+				s.lage = _lage(s)
+
+
+## Gleichnamige unterscheidet ihre Reihenfolge
+static func _kennung(s: Schiff, schon: Dictionary) -> String:
+	var n := 0
+	while schon.has("%s/%d" % [s.name, n]):
+		n += 1
+	return "%s/%d" % [s.name, n]

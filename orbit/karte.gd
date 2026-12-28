@@ -124,13 +124,13 @@ func _ort(n: String) -> Vector3:
 func auf() -> void:
 	offen = true
 	visible = true
-	wahl = haupt.level.ort
+	wahl = haupt.feld.ort
 	_hinweis = ""
 	_maus = Maus.modus
 	Maus.modus = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	_zeit = haupt.level.uhr.zeit
+	_zeit = haupt.feld.uhr.zeit
 
 
 func zu() -> void:
@@ -142,10 +142,10 @@ func zu() -> void:
 
 
 func los() -> void:
-	var warum: String = haupt.level.losfliegen(wahl)
+	var warum: String = haupt.feld.losfliegen(wahl)
 	if warum == "":
 		zu()
-		haupt.hud.say("Kurs auf %s. %s" % [System.ORTE[wahl].name, "Der Kern lädt." if haupt.level.sprung and haupt.level.sprung.phase != "" else "Halt dich fest."], 5.0)
+		haupt.hud.say("Kurs auf %s. %s" % [System.ORTE[wahl].name, "Der Kern lädt." if haupt.feld.sprung and haupt.feld.sprung.phase != "" else "Halt dich fest."], 5.0)
 	else:
 		_hinweis = warum
 
@@ -228,9 +228,9 @@ func _process(dt: float) -> void:
 
 ## Was man dort betreten kann. Das eigene Schiff ist, sobald es fliegt, immer dort, wo man selbst ist.
 func _an_bord(nr: int) -> String:
-	var flug: bool = haupt.level.flug
+	var flug: bool = haupt.feld.flug
 	var namen: Array = System.an_bord(nr, flug).map(func(q: String) -> String: return System.BORD[q].name + (" (Händler)" if System.BORD[q].has("haendler") else ""))
-	if flug and nr == haupt.level.ort:
+	if flug and nr == haupt.feld.ort:
 		namen.push_back(System.BORD.eigner.name)
 	return ", ".join(namen)
 
@@ -244,7 +244,7 @@ func _malen() -> void:
 	var g := _oben.size
 	var f := ThemeDB.fallback_font
 	var teal := Color(0.5, 0.95, 0.88)
-	var hier: int = haupt.level.ort
+	var hier: int = haupt.feld.ort
 	_marken.clear()
 	_oben.draw_string(f, Vector2(42, 58), "Sternenkarte", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
 	_oben.draw_string(f, Vector2(42, 82), "Alle Namen sind Arbeitstitel", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.6, 0.68, 0.72))

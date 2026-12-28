@@ -14,7 +14,7 @@ Der Orbit ist ein **Uhrwerk mit Spielregeln, keine Physiksimulation**. Physik gi
 - An Bord darf es unordentlich werden.
 - Der Schatten des Planeten bringt die Nacht.
 - Der Marder rettet sich bei einem Zusammenstoß am besten in ein Loch und schaut zu.
-- **Unerwünscht (27.12.2026):** der Levelwechsel durch Wegfliegen vom Schiff, mit Standbild beim Laden. Er stellt keinen Orbit dar. So ist es derzeit noch gebaut (`orbit/ausgang.gd`), nicht weiter darauf aufbauen. Ersatz ist der Sprungantrieb (`KONZEPT_SPRUNG.md`, bisher zwischen den neun Orten).
+- **Fliegen und Springen (28.12.2026):** Der Orbit ist eine bewegte Masse aus Teilen, und man ist mittendrin. Im Orbit fliegen heißt, sich in dieser Masse weiterzubewegen, nie die Karte zu wechseln. Von Karte zu Karte geht es nur mit dem Sprungantrieb (`KONZEPT_SPRUNG.md`).
 
 Zahlen sind Startwerte zum Ausprobieren.
 
@@ -133,9 +133,13 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 **Die Anselm Frey kreist mit:** Das Spiel beginnt im Hangar des echten Wracks, und das Wrack fliegt selbst auf einer Bahn um den Ringplaneten, samt Unterschlupf (Umlauf 10 Minuten). Innen und außen ziehen die anderen Schiffe vorbei. Man springt ohne Taste und ohne Laden vom Wrack auf ein Schiff und zurück, Schnitte bleiben dabei erhalten. „Dein Schiff“ liegt im Dock und bleibt in der Nähe. Wird die Anselm gerammt, fliegt Loses durch die Räume, bei stärkeren Stößen reißen an der Stelle Hüllenplatten ab. Mit einem Schiff mit Bergekorb (Kahn, Schlepper, Tender) und der Sternenkarte (M) geht es zu den anderen Zielen. Auf dem Weg von der Anselm weg und zu ihr hin wird es kurz dunkel, dann wird umgebaut.
 
-**Andere Orte:** Für Händler und die übrigen großen Schiffe steht im Orbit je ein kleines Schiff mit Schild und eigenem Aufbau. Durch die Luke hinein, B drücken, schon ist man an Bord, das wird noch geladen. Die Sternenkarte zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`.
+**Andere Schiffe:** Alle betretbaren Schiffe ziehen in voller Größe durch ihre Region. Das, bei dem man ist, steht echt da, mit allen Räumen, Kabeln und Teilen (`feld.im`, `feld.kern`). Hinausfliegen ändert nichts: Man ist im Feld, und das Schiff zieht mit den anderen weiter. Von den übrigen sieht man die Hülle (`orbit/huelle.gd`, gebacken mit `tools/huellen.gd`, nach Änderungen am Rumpf neu backen).
 
-| Ziel | An Bord gehen |
+Kommt man auf 9 m an ein anderes Schiff heran und hängt gerade an keinem, wird jenes echt und das vorige zur Hülle (`feld.umstellen`). Bahnen, Wracks, loses Gut, Tempo und Blick bleiben. Der Aufbau hält das Bild an, je nach Schiff und Rechner einige Sekunden, bei der Anselm am längsten. An der Hülle eines Schiffs, bei dem man gerade nicht ist, sieht man Schnitte noch nicht.
+
+Die Sternenkarte zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`. Schiffe ohne festen Platz (F5) stehen in der Region, in der man gerade ist.
+
+| Ziel | Schiffe |
 |---|---|
 | Gürtel am Ringplaneten | Wrack der Anselm Frey (echt, ohne Laden), Dein Schiff im Dock, Kontor |
 | Eismond | Krämer, Tanker |
@@ -147,7 +151,7 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 | Frostmond | Containerträger |
 | Hohlmond | Prüfschiff |
 
-Zurück geht es derzeit durch Wegfliegen (vom Autor nicht gewünscht, siehe oben): Wer sich 30 m von der Hülle entfernt, ist wieder im Orbit (`orbit/ausgang.gd`). Im eigenen Schiff geht es auch am Brückenpult.
+Im eigenen Schiff legt man am Brückenpult ab.
 
 **Das eigene Schiff:** Sind alle fünf Teile eingebaut und beide Triebwerke gelaufen, ist es im Orbit dabei und liegt nicht mehr im Dock. B führt hinein. Vorn die Kanzel, hinten zwei Düsen, oben der Tank. Nimmt man für eine Reise ein anderes Schiff, fliegt es von selbst hinterher, samt Ladung. Vorher beginnt man wie bisher in einem fremden Schiff. Die Ladung in anderen Schiffen bleibt dann nicht erhalten.
 

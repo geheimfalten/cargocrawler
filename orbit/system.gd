@@ -59,39 +59,66 @@ const ORTE := [
 		"sonne": 1.4, "licht": 2.9, "farbe": Color(1.0, 0.95, 0.88), "schein": Color(0.45, 0.68, 1.0), "staub": Color(0.85, 0.85, 0.8), "dichte": 1.0,
 		"mitte": "mond:hohl", "schiffe": [["kahn", 0, 0.0], ["platte", 0, 2.0], ["platte", 0, 3.9], ["schlepper", 1, 0.9], ["platte", 1, 2.9], ["wrack:tanks", 1, 4.9], ["platte", 2, 1.6], ["tender", 2, 3.6], ["bord:pruefschiff", 2, 5.7], ["wrack:bruecke", 2, 4.7], ["wrack:zug", 2, 2.6]]}]
 
-## Orte, die man hier betritt: jeder hat eine eigene Szene (main.gd ORTE), im Orbit steht dafuer ein kleines Schiff mit Luke.
-## auf: Modelle [Name, Seite, quer, laengs], damit man sie von weitem unterscheidet. o: auf dem Dach, h: am Heck, v: am Bug
+## Schiffe, die man hier betritt. Sie ziehen in voller Groesse mit (huelle.gd), und das, bei dem man ist, steht echt im Feld (anselm.gd).
 const BORD := {
-	"wrack": {"name": "Wrack der Anselm Frey", "schild": "ANSELM FREY"},
-	"eigner": {"name": "Dein Schiff", "schild": "DOCK", "auf": [["dock_ring", "v", 0.0, 0.0]]},
-	"kontor": {"name": "Kontor", "schild": "KONTOR", "haendler": true},
-	"kraemer": {"name": "Krämer", "schild": "KRAEMER", "haendler": true},
-	"tauschhof": {"name": "Tauschhof", "schild": "TAUSCHHOF", "haendler": true},
-	"tanker": {"name": "Tanker", "schild": "TANKER", "auf": [["f_tank_gross", "o", -1.17, 0.0], ["f_tank_gross", "o", 1.17, 0.0]]},
-	"bauart_a": {"name": "Frachter nach Bauart Anselm", "schild": "FRACHTER", "auf": [["ct_container_rot", "o", 0.0, 0.0], ["bs_triebwerk", "h", 0.0, 0.0]]},
-	"traeger": {"name": "Containerträger", "schild": "CONTAINER", "auf": [["ct_container_blau", "o", -1.32, 0.0], ["ct_container_gelb", "o", 1.32, 0.0]]},
-	"bergung": {"name": "Bergungsschiff", "schild": "BERGUNG", "auf": [["bs_kranarm", "o", 0.0, 0.0]]},
-	"vermesser": {"name": "Vermessungsboot", "schild": "VERMESSUNG", "auf": [["vm_parabol", "v", 0.0, 0.0], ["vm_solarfluegel", "o", 0.0, 1.5]]},
-	"geologe": {"name": "Geologieschiff", "schild": "GEOLOGIE", "auf": [["ge_bohrturm", "o", 0.0, -1.0]]},
-	"labor": {"name": "Laborschiff", "schild": "LABOR", "auf": [["lb_gewaechskuppel", "o", 0.0, 0.0]]},
-	"pruefschiff": {"name": "Prüfschiff", "schild": "PRUEFSCHIFF", "auf": [["c_antennenreihe", "o", 0.0, -2.0], ["c_antennenreihe", "o", 0.0, 2.0]]},
-	"raetsel": {"name": "Rätselschiff", "schild": "RAETSELSCHIFF", "auf": [["ct_container_rot", "o", 0.0, 0.0]]},
-	"abbau": {"name": "Abbaustation", "schild": "ABBAU", "auf": [["ge_bohrturm", "o", 0.0, 1.0]]},
-	"werftschiff": {"name": "Werftschiff", "schild": "WERFTSCHIFF", "auf": [["ut_container_halb", "o", 0.0, 1.6], ["ut_greifarm_klein", "o", 0.0, -2.0]]},
+	"wrack": {"name": "Wrack der Anselm Frey"},
+	"eigner": {"name": "Dein Schiff"},
+	"kontor": {"name": "Kontor", "haendler": true},
+	"kraemer": {"name": "Krämer", "haendler": true},
+	"tauschhof": {"name": "Tauschhof", "haendler": true},
+	"tanker": {"name": "Tanker"},
+	"bauart_a": {"name": "Frachter nach Bauart Anselm"},
+	"traeger": {"name": "Containerträger"},
+	"bergung": {"name": "Bergungsschiff"},
+	"vermesser": {"name": "Vermessungsboot"},
+	"geologe": {"name": "Geologieschiff"},
+	"labor": {"name": "Laborschiff"},
+	"pruefschiff": {"name": "Prüfschiff"},
+	"raetsel": {"name": "Rätselschiff"},
+	"abbau": {"name": "Abbaustation"},
+	"werftschiff": {"name": "Werftschiff"},
 	# von jenseits zurueck (world/jenseits.gd)
-	"tanker_jenseits": {"name": "Die Ebbe", "schild": "EBBE", "auf": [["jb_salzriff", "o", 0.0, 0.0]]},
-	"traeger_jenseits": {"name": "Das Zwischenlager", "schild": "ZW-LAGER", "auf": [["jb_schachtel", "o", 0.0, 0.0]]},
-	"bergung_jenseits": {"name": "Die Zugabe", "schild": "ZUGABE", "auf": [["jb_gabelkranz", "o", 0.0, 0.0]]},
-	"geologe_jenseits": {"name": "Der junge Stein", "schild": "STEIN", "auf": [["jb_schichtkeil", "o", 0.0, 0.0]]},
-	"vermesser_jenseits": {"name": "Das kleine Wetter", "schild": "WETTER", "auf": [["jb_wetterring", "o", 0.0, 0.0]]}}
-const BORD_INNEN := Vector3(2.2, 1.8, 4.2)
+	"tanker_jenseits": {"name": "Die Ebbe"},
+	"traeger_jenseits": {"name": "Das Zwischenlager"},
+	"bergung_jenseits": {"name": "Die Zugabe"},
+	"geologe_jenseits": {"name": "Der junge Stein"},
+	"vermesser_jenseits": {"name": "Das kleine Wetter"}}
 const EIGEN := Vector3(2.0, 1.8, 4.5)   ## Innenmass des eigenen Schiffs, halbe Kanten
 const SCHIFFE := {"kahn": ["Kahn", Vector3(1.8, 1.6, 3.5), 40.0], "schlepper": ["Schlepper", Vector3(2.0, 1.8, 4.5), 60.0], "tender": ["Tender", Vector3(1.8, 1.6, 3.5), 40.0]}
 
 
 ## Was auf den Ringen faehrt. Fliegt das eigene Schiff schon, liegt es nicht mehr im Dock.
 static func schiffe(nr: int, flug: bool) -> Array:
-	return (ORTE[nr].schiffe as Array).filter(func(q: Array) -> bool: return not (flug and q[0] == "bord:eigner"))
+	return (ORTE[nr].schiffe as Array).filter(func(q: Array) -> bool: return not (flug and q[0] == "bord:eigner")).map(func(q: Array) -> Array:
+		return [q[0], q[1] + 2, q[2]] if nr != 0 and String(q[0]).begins_with("bord:") else q) # in voller Groesse brauchen sie die weiten Bahnen
+
+
+static var _masse := {}
+
+
+## Aussenansicht eines betretbaren Schiffs, gebacken von tools/huellen.gd. null: gibt es nicht
+static func huelle(ort: String) -> Mesh:
+	var f := "res://assets/huellen/%s.res" % ort
+	return load(f) if ResourceLoader.exists(f) else null
+
+
+## -> {mitte, halb, kloetze}. mitte: dieser Punkt des Schiffs faehrt auf der Bahn. ersatz: Kasten eines Schiffs ohne Huelle
+static func masse(ort: String, ersatz := AABB(Vector3(-6, -5, -15), Vector3(12, 10, 30))) -> Dictionary:
+	if not _masse.has(ort):
+		var netz := huelle(ort)
+		var boxen: Array = netz.get_meta("teile", []).map(func(q: Array) -> AABB: return AABB(q[0], q[1])) if netz else []
+		if boxen.is_empty():
+			boxen = [ersatz]
+		var ganz: AABB = boxen[0]
+		for b: AABB in boxen:
+			ganz = ganz.merge(b)
+		var m := ganz.get_center()
+		_masse[ort] = {"mitte": m, "halb": ganz.size * 0.5, "kloetze": boxen.map(func(b: AABB) -> Array: return [b.get_center() - m, b.size * 0.5])}
+	return _masse[ort]
+
+
+static func titel(ort: String) -> String:
+	return BORD[ort].name if BORD.has(ort) else load("res://debugmenue.gd").titel(ort)
 
 
 ## Welche Orte man bei diesem Ziel betreten kann
@@ -109,17 +136,3 @@ static func wo(ort: String, flug: bool) -> int:
 		if an_bord(nr, flug).has(ort):
 			return nr
 	return -1
-
-
-## Aufbauten eines Schiffs zum Betreten. -> [[Modell, Platz, halbe Masse, Mitte des Modells]], gerechnet ab der Aussenwand h
-static func aufbauten(ort: String, h: Vector3) -> Array:
-	var out := []
-	for q: Array in BORD[ort].get("auf", []):
-		var b: AABB = (load("res://assets/meshes/%s.res" % q[0]) as Mesh).get_aabb()
-		var at := Vector3(q[2], h.y - b.position.y, q[3])
-		if q[1] == "h":
-			at = Vector3(q[2], 0, h.z - b.position.z)
-		elif q[1] == "v":
-			at = Vector3(q[2], 0, -h.z - b.end.z)
-		out.push_back([q[0], at, b.size * 0.5, b.get_center()])
-	return out

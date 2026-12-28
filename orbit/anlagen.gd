@@ -105,7 +105,9 @@ func _lampen(p: Dictionary) -> void:
 	_licht.clear()
 	for x in mond.teile_da.get_children():
 		if x is OmniLight3D:
-			_licht.push_back([x, x.light_energy])
+			if not x.has_meta("voll"):
+				x.set_meta("voll", x.light_energy)
+			_licht.push_back([x, x.get_meta("voll")])
 	for name_: String in p.geraete:
 		if p.geraete[name_].has("licht"):
 			_schalten(false, name_, p.geraete[name_])
@@ -237,6 +239,16 @@ func abbauen() -> void:
 		if is_instance_valid(x):
 			(x as Node).queue_free()
 	n.lecks.clear()
+	if is_instance_valid(mond): # beim Umziehen verschwindet er samt Rohren, sonst kommen sie neu
+		for s: Netz.Strang in n.straenge:
+			for t: Variant in s.teile:
+				if is_instance_valid(t) and (t as Node).get_parent() == mond.teile_da:
+					for q: Cutter.Solid in mond.teile.duplicate():
+						if q.node == t:
+							level.cutter.fixed.erase(q)
+							level.cutter.hot.erase(q)
+							mond.teile.erase(q)
+					(t as Node).queue_free()
 	n.geraete.clear()
 	n.straenge.clear()
 	n.bereit = false
