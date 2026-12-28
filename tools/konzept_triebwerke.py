@@ -42,63 +42,99 @@ def streben(cx, cy, r1, r2, n, breite=14):
 def schraube(x, y, r=6):
     d.ellipse([x - r, y - r, x + r, y + r], fill=(60, 56, 52), outline=(130, 120, 108))
 
-# 1 Duesenbuendel
-cx, cy = zelle(0, "1  Düsenbündel", "Sieben kurze Rohrdüsen in einem Stahlkorb,\nVerstrebungen, Hitzeschild als Ring.")
-d.ellipse([cx - 250, cy - 250, cx + 250, cy + 250], fill=DUNKEL, outline=ROST, width=16)
-streben(cx, cy, 90, 250, 12, 18)
-pos = [(0, 0)] + [(150 * math.cos(a * math.pi / 3), 150 * math.sin(a * math.pi / 3)) for a in range(6)]
-for dx, dy in pos:
-    d.ellipse([cx + dx - 66, cy + dy - 66, cx + dx + 66, cy + dy + 66], fill=STAHL, outline=(30, 28, 26), width=5)
-    glut(cx + dx, cy + dy, 52)
-rost_flecken(cx - 250, cy - 250, cx + 250, cy + 250)
+# 1 Duesenbuendel (v2: eckig, breit gezogen, Vectoring)
+cx, cy = zelle(0, "1  Düsenbündel (eckig, Vectoring)", "Breiter eckiger Stahlrahmen, sechs Düsen auf\nschwenkbaren Gabeln (Schub lenkbar), Hitzeschild.")
+d.rounded_rectangle([cx - 320, cy - 150, cx + 320, cy + 150], 16, fill=DUNKEL, outline=ROST, width=16)
+d.rectangle([cx - 340, cy - 12, cx + 340, cy + 12], fill=ROST)
+for k in range(3):
+    x = cx - 210 + k * 210
+    for oy, sh in ((-80, -10), (80, 12)):
+        d.rounded_rectangle([x - 84, cy + oy - 52, x + 84, cy + oy + 52], 12, fill=STAHL, outline=(24, 22, 20), width=5)
+        d.ellipse([x - 44 + sh, cy + oy - 40, x + 44 + sh, cy + oy + 40], fill=DUNKEL, outline=ROST, width=6)
+        glut(x + sh, cy + oy, 34, 9)
+        d.line([(x - 84, cy + oy), (x - 120, cy + oy)], fill=ROST, width=12)
+for px in (-300, 300):
+    for py in (-130, 130):
+        schraube(cx + px, cy + py, 9)
+rost_flecken(cx - 320, cy - 150, cx + 320, cy + 150)
 
-# 2 Klappenschub
-cx, cy = zelle(1, "2  Klappenschub", "Zwölf schwere Klappen wie eine Blende,\nje nach Schub offen oder fast zu. Glut im Spalt.")
-glut(cx, cy, 190)
-for k in range(12):
-    a0 = 2 * math.pi * k / 12; a1 = a0 + 2 * math.pi / 12 * 0.86
-    pts = [(cx + 70 * math.cos(a0), cy + 70 * math.sin(a0)), (cx + 250 * math.cos(a0 - .02), cy + 250 * math.sin(a0 - .02)),
-           (cx + 250 * math.cos(a1), cy + 250 * math.sin(a1)), (cx + 110 * math.cos(a1), cy + 110 * math.sin(a1))]
-    d.polygon(pts, fill=STAHL if k % 3 else ROST, outline=(24, 22, 20))
-d.ellipse([cx - 40, cy - 40, cx + 40, cy + 40], fill=DUNKEL, outline=ROST, width=6)
-rost_flecken(cx - 250, cy - 250, cx + 250, cy + 250)
+# 2 Klappenschub (v2: Anlehnung an Battlestar-Galactica-Triebwerke: Dreiergruppe, Rippenringe, tiefe Duesen)
+cx, cy = zelle(1, "2  Klappenschub (Galactica-Stil)", "Drei tiefe Düsen im Dreieck, gerippte Ringe,\nschwenkende Klappen innen, Glut im Schlund.")
+d.polygon([(cx, cy - 250), (cx + 290, cy + 200), (cx - 290, cy + 200)], fill=(44, 41, 38), outline=ROST)
+def duese(x, y, R):
+    for k in range(6):
+        rr = R - k * 7
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=STAHL if k % 2 == 0 else (70, 65, 60), outline=(24, 22, 20), width=3)
+    r0 = R - 48
+    d.ellipse([x - r0, y - r0, x + r0, y + r0], fill=(22, 14, 10))
+    for k in range(5, 0, -1):
+        rr = r0 * k / 5
+        c = (int(60 + 40 * (5 - k)), int(24 + 30 * (5 - k)), 10)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=c)
+    glut(x, y, r0 * 0.8, 12)
+    for k in range(10):
+        a_ = 2 * math.pi * k / 10
+        d.polygon([(x + 0.38 * r0 * math.cos(a_), y + 0.38 * r0 * math.sin(a_)),
+                   (x + r0 * math.cos(a_ - .12), y + r0 * math.sin(a_ - .12)),
+                   (x + r0 * math.cos(a_ + .12), y + r0 * math.sin(a_ + .12))], fill=(80, 70, 62, 200), outline=(24, 22, 20))
+    for k in range(12):
+        a_ = 2 * math.pi * k / 12
+        d.line([(x + (R - 6) * math.cos(a_), y + (R - 6) * math.sin(a_)), (x + (R - 40) * math.cos(a_), y + (R - 40) * math.sin(a_))], fill=ROST, width=6)
+duese(cx, cy - 90, 120); duese(cx - 140, cy + 100, 120); duese(cx + 140, cy + 100, 120)
+rost_flecken(cx - 290, cy - 250, cx + 290, cy + 200)
 
-# 3 Plasmaschlitz
-cx, cy = zelle(2, "3  Offener Plasmaschlitz", "Breiter flacher Schlitz mit Lamellen als Hitzeschutz,\nGlut nur als dünne Linie, keine Düse.")
-d.rounded_rectangle([cx - 320, cy - 130, cx + 320, cy + 130], 18, fill=STAHL, outline=(24, 22, 20), width=5)
-d.rounded_rectangle([cx - 290, cy - 28, cx + 290, cy + 28], 10, fill=(255, 160, 70))
-glut(cx, cy, 120, 10)
-for k in range(-9, 10):
-    x = cx + k * 30
-    d.polygon([(x - 8, cy - 130), (x + 8, cy - 130), (x + 22, cy - 40), (x - 22, cy - 40)], fill=DUNKEL)
-    d.polygon([(x - 8, cy + 130), (x + 8, cy + 130), (x + 22, cy + 40), (x - 22, cy + 40)], fill=DUNKEL)
+# 3 Plasmaschlitz (v2: massiver Stahlrahmen)
+cx, cy = zelle(2, "3  Offener Plasmaschlitz", "Dicker genieteter Stahlrahmen, Hitzeschildlamellen,\nVerstärkungsrippen. Glut nur als Schlitz.")
+d.rounded_rectangle([cx - 350, cy - 230, cx + 350, cy + 230], 26, fill=(78, 72, 66), outline=(24, 22, 20), width=6)
+d.rounded_rectangle([cx - 300, cy - 175, cx + 300, cy + 175], 14, fill=STAHL, outline=(24, 22, 20), width=5)
+d.rounded_rectangle([cx - 270, cy - 30, cx + 270, cy + 30], 10, fill=(255, 160, 70))
+glut(cx, cy, 110, 10)
+for k in range(-8, 9):
+    x = cx + k * 32
+    d.polygon([(x - 9, cy - 175), (x + 9, cy - 175), (x + 22, cy - 42), (x - 22, cy - 42)], fill=DUNKEL)
+    d.polygon([(x - 9, cy + 175), (x + 9, cy + 175), (x + 22, cy + 42), (x - 22, cy + 42)], fill=DUNKEL)
 for sx in (-1, 1):
-    d.rectangle([cx + sx * 330 - 14, cy - 200, cx + sx * 330 + 14, cy + 200], fill=ROST)
-rost_flecken(cx - 320, cy - 130, cx + 320, cy + 130, 22)
+    d.rectangle([cx + sx * 350 - 22, cy - 260, cx + sx * 350 + 22, cy + 260], fill=ROST)
+for k in range(-6, 7):
+    schraube(cx + k * 50, cy - 205, 8); schraube(cx + k * 50, cy + 205, 8)
+for k in range(-2, 3):
+    d.rectangle([cx + k * 120 - 10, cy - 230, cx + k * 120 + 10, cy - 175], fill=ROST)
+    d.rectangle([cx + k * 120 - 10, cy + 175, cx + k * 120 + 10, cy + 230], fill=ROST)
+rost_flecken(cx - 350, cy - 230, cx + 350, cy + 230, 26)
 
-# 4 Tandem
-cx, cy = zelle(3, "4  Tandemtriebwerk", "Zwei lange Rohrtriebwerke übereinander,\nverschraubte Stahlträger, Hitzeblech dazwischen.")
-for oy in (-120, 120):
-    d.rounded_rectangle([cx - 300, cy + oy - 78, cx + 300, cy + oy + 78], 70, fill=STAHL, outline=(24, 22, 20), width=5)
-    d.ellipse([cx + 210, cy + oy - 66, cx + 330, cy + oy + 66], fill=DUNKEL, outline=ROST, width=8)
-    glut(cx + 270, cy + oy, 48)
-    for x in range(-260, 200, 90):
-        d.rectangle([cx + x, cy + oy - 78, cx + x + 14, cy + oy + 78], fill=ROST)
-d.rectangle([cx - 320, cy - 18, cx + 300, cy + 18], fill=(70, 66, 62), outline=(24, 22, 20))
-for x in range(-300, 300, 50):
+# 4 Tandem (v2: eckig, verstellbare Lueftungsgitter)
+cx, cy = zelle(3, "4  Tandemtriebwerk (eckig)", "Zwei eckige Kästen übereinander, verstellbare\nLüftungsgitter am Ende wie bei Schächten.")
+for oy in (-125, 125):
+    d.rounded_rectangle([cx - 310, cy + oy - 95, cx + 250, cy + oy + 95], 8, fill=STAHL, outline=(24, 22, 20), width=5)
+    d.rectangle([cx + 250, cy + oy - 105, cx + 320, cy + oy + 105], fill=DUNKEL, outline=ROST, width=7)
+    for k in range(7):
+        y = cy + oy - 90 + k * 30
+        d.polygon([(cx + 255, y), (cx + 316, y - 10), (cx + 316, y + 4), (cx + 255, y + 14)], fill=(70, 62, 55), outline=(24, 22, 20))
+    glut(cx + 285, cy + oy, 30, 8)
+    for k in range(8):
+        x = cx - 280 + k * 34
+        d.rectangle([x, cy + oy - 70, x + 18, cy + oy + 70], fill=(60, 55, 50))
+    d.rectangle([cx - 310, cy + oy - 20, cx + 250, cy + oy - 8], fill=ROST)
+d.rectangle([cx - 310, cy - 20, cx + 250, cy + 20], fill=(70, 66, 62), outline=(24, 22, 20))
+for x in range(-290, 250, 50):
     schraube(cx + x, cy)
-d.rectangle([cx - 330, cy - 230, cx - 300, cy + 230], fill=ROST)
-rost_flecken(cx - 300, cy - 190, cx + 300, cy + 190, 20)
+rost_flecken(cx - 300, cy - 220, cx + 300, cy + 220, 20)
 
-# 5 Tunnel
-cx, cy = zelle(4, "5  Schubtunnel", "Eckiger Tunnel durch den Rumpf, Gitter und Rippen,\nGlut tief innen. Sieht aus wie ein Schornstein.")
+# 5 Tunnel (v2: sichtbarer Ventilator, volle Glut, Tiefe)
+cx, cy = zelle(4, "5  Schubtunnel (Ventilator)", "Eckiger Tunnel, tief innen ein Ventilator in voller\nGlut. Gitter nur als Schutz davor.")
 d.rectangle([cx - 250, cy - 230, cx + 250, cy + 230], fill=STAHL, outline=(24, 22, 20), width=6)
-d.rectangle([cx - 190, cy - 170, cx + 190, cy + 170], fill=(18, 16, 14))
-glut(cx, cy + 20, 150)
-for k in range(-4, 5):
-    d.rectangle([cx + k * 42 - 6, cy - 170, cx + k * 42 + 6, cy + 170], fill=(80, 70, 62))
-for k in range(-3, 4):
-    d.rectangle([cx - 190, cy + k * 48 - 5, cx + 190, cy + k * 48 + 5], fill=(80, 70, 62))
+for k in range(5):
+    m = 190 - k * 28
+    c = (int(30 + k * 40), int(14 + k * 18), 8)
+    d.rectangle([cx - m, cy - m, cx + m, cy + m], fill=c if k < 4 else (255, 170, 70))
+glut(cx, cy, 120, 12)
+for k in range(9):
+    a = 2 * math.pi * k / 9 + 0.2
+    d.polygon([(cx, cy), (cx + 105 * math.cos(a - 0.22), cy + 105 * math.sin(a - 0.22)),
+               (cx + 105 * math.cos(a + 0.28), cy + 105 * math.sin(a + 0.28))], fill=(60, 40, 30, 235), outline=(255, 190, 110, 200))
+d.ellipse([cx - 24, cy - 24, cx + 24, cy + 24], fill=(50, 46, 42), outline=ROST, width=5)
+for k in range(-2, 3):
+    d.rectangle([cx - 190, cy + k * 80 - 4, cx + 190, cy + k * 80 + 4], fill=(95, 85, 76))
 for px, py in ((-250, -230), (250, -230), (-250, 230), (250, 230)):
     d.rectangle([cx + px - 30, cy + py - 30, cx + px + 30, cy + py + 30], fill=ROST)
 for k in range(8):
