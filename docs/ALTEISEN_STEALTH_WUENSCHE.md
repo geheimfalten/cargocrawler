@@ -31,7 +31,7 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - 5 Schubtunnel: keine runde Lichtquelle dahinter, sondern sichtbarer Ventilator in voller Glut, mit Tiefe.
 - 6 Seitenauspuffe: könnte klappen (wie bei Schwerlastern), noch unklar ob verdreht.
 
-## Außenhülle (Sprachanruf 28.12.2026): gemeint sind Packesel und Karren, vor allem die Front; beide haben fast dieselbe Hülle
+## Außenhülle (Sprachanruf 28.12.2026): gemeint sind Packesel, Karren (vor allem die Front) und der Flickkahn; alle haben fast dieselbe Hülle
 - Zu wenig Diversität: Die Paneele sind zu groß, dadurch wirkt die Geometrie flach.
 - An den Seiten fehlen Einlassungen (Insets, Vertiefungen).
 - Die Brücke vorne darf auf keinen Fall flach sein. Das Glas muss richtig eingelassen sein, mit Glas nach oben und auch an den Seiten.
