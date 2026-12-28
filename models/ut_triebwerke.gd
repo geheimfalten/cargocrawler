@@ -71,7 +71,6 @@ static func ids() -> PackedStringArray:
 	return PackedStringArray([
 		"tw_duesenbuendel",
 		"tw_klappenschub",
-		"tw_plasmaschlitz",
 		"tw_tandem",
 		"tw_seitenauspuff",
 	])
