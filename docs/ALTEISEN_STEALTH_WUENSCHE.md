@@ -14,3 +14,9 @@ Erst Konzeptbilder, dann bauen.
 ## Nachtschwalbe (lx_stealth)
 - Das runde Ding hinten bleibt erstmal.
 - Es fehlt externe Elektronik: herausstehende, sichtbare Conduits (keine Verkleidung für Elektronik), dazu Aufbauten auf dem Dach, z. B. eine kleine Klimaanlage und diverse Geräte.
+
+# Wünsche zu den Arbeitsbooten (Sprachanruf 28.12.2026)
+Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, Schlepper). Aussehen sonst gut.
+- **Triebwerke** stehen zu frei, wirken wie auf ein Stahlstück gesetzt: Verstrebungen, Verstärkungen, Überstände, Hitzeschutz und Ähnliches drumherum.
+- **Flickkahn:** Winde oder größeres Außenmodul (Kiste, Art Computer).
+- **Karren** (vierte Aufnahme): auf dem Dach beim Triebwerkssegment, wo auch die Drehluke ist, nach oben stehende Stahl-Shark-Fins, genauso verrostet; ein vorgesetztes Gitter nach Panzervorbild (Käfigpanzerung gegen Hohlladungsgeschosse, englisch Slat Armor); unten Kufen aus massivem Stahl.
