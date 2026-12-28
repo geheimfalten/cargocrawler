@@ -50,7 +50,8 @@ func _los() -> void:
 		await physics_frame
 	print("== %s, Region %s, %d Koerper" % [von, m.feld.System.ORTE[Feld.ort].name, m.feld.koerper.size()])
 	ok("steht echt im Feld", m.feld.anselm != null and Feld.im == von and m.ort == von)
-	ok("beginnt in einem Raum: " + m.level.sight.room_at(m.p.com), m.level.sight.room_at(m.p.com) != "")
+	var raum: String = m.level.sight.room_at(m.p.com) # neu_... beginnt vor der Tuer
+	ok("beginnt am Schiff: " + (raum if raum != "" else "davor"), raum != "" or m.feld.anselm.luecke(m.p.com) < 3.0)
 	ok("eigenes Laden, wenn Haendler", not m.feld.System.BORD.get(von, {}).has("haendler") or m.laden != null)
 	# hinaus, weit weg
 	m.bot_bleibt = true

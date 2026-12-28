@@ -83,7 +83,7 @@ func _ready() -> void:
 static func _raeume(name_: String) -> Level:
 	if name_ == "wrack":
 		return preload("res://orbit/kern_wrack.gd").new()
-	var k: Werft = preload("res://orbit/kern_pruef.gd").new() if _richtlinie(name_) else preload("res://orbit/kern_werft.gd").new()
+	var k: Werft = preload("res://orbit/kern_neu.gd").new() if name_.begins_with("neu_") else preload("res://orbit/kern_pruef.gd").new() if _richtlinie(name_) else preload("res://orbit/kern_werft.gd").new()
 	k.schiff = name_
 	return k
 
