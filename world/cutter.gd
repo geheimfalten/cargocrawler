@@ -1334,7 +1334,15 @@ func _free_part(s: Solid, p: Dictionary, rot: Transform3D, mat: Material, v: Vec
 	return o
 
 
+static var namen := {} ## Anfang der Kennung -> Name, vom Entwurf eines neu gebauten Schiffs (world/neubau.gd)
+
 static func _name(was: String) -> String:
+	var bester := ""
+	for a: String in namen: # der laengste passende Anfang gilt
+		if was.begins_with(a) and a.length() > bester.length():
+			bester = a
+	if bester != "":
+		return String(namen[bester]) + " (Teil)"
 	var n := {"spant": "Spant", "decktraeger": "Decksträger", "laengstraeger": "Längsträger", "huellenfeld": "Hüllenfeld", "kappe": "Hüllenfeld", "buchtdeck": "Deckplatte", "raumhalter": "Halterung", "leitung_strom": "Stromleitung", "leitung_sprit": "Treibstoffleitung", "leitung_wasser": "Wasserleitung", "leitung_daten": "Datenleitung",
 		"f_triebwerk": "Triebwerk", "f_reaktor": "Reaktor", "f_reaktorpult": "Reaktorpult", "f_verteiler": "Stromverteiler", "f_ladepult": "Ladepult", "f_luftpult": "Luftpult", "f_netzpult": "Netzpult", "f_bruecke_pult": "Brückenpult", "f_akkubank": "Akkubank", "f_rechner": "Rechnerschrank", "f_pumpe": "Treibstoffpumpe", "f_ventil": "Ventil", "f_deckenlampe": "Lampe", "f_notlampe": "Notleuchte", "f_schott": "Schott", "f_wartungsluke": "Wartungsluke", "f_luftaufbereiter": "Luftaufbereiter", "f_wasseraufbereiter": "Wasseraufbereiter", "f_pflanzregal": "Pflanzregal", "f_waermetauscher": "Wärmetauscher", "f_kartentisch": "Kartentisch", "f_kommandosessel": "Kommandosessel", "f_torfluegel": "Torflügel", "f_torrahmen": "Torrahmen", "f_kuehlflaeche": "Kühlfläche", "f_mast": "Mast", "f_aufbau": "Dachaufbau", "f_bugpanzer": "Bugpanzer", "f_schubgeruest": "Schubgerüst", "f_anzeige": "Anzeige", "f_steckplatz": "Steckplatz", "f_handlauf": "Handlauf",
 		"koje": "Koje", "spind": "Spind", "kombuese": "Kombüse", "tisch": "Tisch", "stuhl": "Stuhl", "konsole": "Konsole", "regal": "Regal", "werkbank": "Werkbank", "frachtcontainer": "Frachtcontainer", "lampe_lang": "Lampe",

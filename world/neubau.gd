@@ -81,11 +81,64 @@ class NbTeil:
 	var gruppe: String = ""
 	var flach: AABB = AABB()
 	var neigung: float = 0.0
+	var ecken: PackedVector3Array = PackedVector3Array()
+
+
+class NbKontakt:
+	var tiefe: float = INF
+	var ort: Vector3 = Vector3.ZERO
+	var flaeche: bool = false
+
+
+## Eine Station beschreibt den lichten Innenquerschnitt.
+## z ist die Ebene der Station auf Bodenhoehe.
+## rake verschiebt die Station mit zunehmender Hoehe nach achtern.
+class NbRing:
+	var z: float = 0.0
+	var breite: float = 4.0
+	var hoehe: float = 3.4
+	var unten: float = 0.62
+	var oben: float = 2.62
+	var fuss: float = 1.06
+	var dach: float = 1.18
+	var rake: float = 0.0
+	var mitte: float = 0.0
+
+	func _init(
+		z_: float,
+		breite_: float,
+		hoehe_: float = 3.40,
+		rake_: float = 0.0
+	) -> void:
+		z = z_
+		breite = breite_
+		hoehe = hoehe_
+		rake = rake_
+
+	func ebene(y: float) -> float:
+		return z + y * rake
+
+	func halb(y: float) -> float:
+		if y <= unten:
+			return breite - fuss * (1.0 - clampf(y / unten, 0.0, 1.0))
+		if y >= oben:
+			return breite - dach * clampf(
+				(y - oben) / (hoehe - oben), 0.0, 1.0
+			)
+		return breite
+
+	func punkt(s: float, y: float, tiefe: float = 0.0) -> Vector3:
+		return Vector3(
+			mitte + s * (halb(y) + tiefe),
+			y,
+			ebene(y)
+		)
 
 
 class Freiraum:
 	var id: String = ""
 	var box: AABB = AABB()
+	var auslassen: String = ""
 
 
 var stil: Baustil = Baustil.new()
@@ -158,6 +211,7 @@ func _ready() -> void:
 		return
 
 	var entwurf: RefCounted = skript.new() as RefCounted
+	Cutter.namen = entwurf.call("namen") if entwurf.has_method("namen") else {}
 	entwurf.call("bauen", self)
 
 	_nb_plan_abschliessen()
@@ -1058,12 +1112,12 @@ func _nb_seite(
 	var fi: Array[Rect2] = _nb_schnitt(ri, loch)
 
 	for i: int in range(fi.size()):
-		var r: Rect2 = fi[i].grow(-NB_FUGE * 0.5)
+		var r: Rect2 = fi[i].grow(-NB_FUGE)
 
 		if bug_offen and achse != 2:
 			if absf(fi[i].position.x - innen.position.z) < NB_EPS:
-				r.position.x -= NB_FUGE * 0.5
-				r.size.x += NB_FUGE * 0.5
+				r.position.x -= NB_FUGE
+				r.size.x += NB_FUGE
 
 		if r.size.x < 0.03 or r.size.y < 0.03:
 			continue
@@ -1099,15 +1153,18 @@ func _nb_seite(
 	for i: int in range(fa.size()):
 		var r: Rect2 = fa[i]
 
-		# Nur innere Stoesse der durch den Lochausschnitt
-		# entstandenen Rechtecke zuruecksetzen.
 		if loch.size.x > 0.0:
-			r = r.grow(-NB_FUGE * 0.5)
+			var vor: Rect2 = r
+			r = r.grow(-NB_FUGE)
+
+			# Die Dachkante braucht eine durchgehende Auflage.
+			if achse == 0 and absf(vor.end.y - ra.end.y) < NB_EPS:
+				r.size.y += NB_FUGE
 
 			if bug_offen and achse != 2:
-				if absf(fa[i].position.x - innen.position.z) < NB_EPS:
-					r.position.x -= NB_FUGE * 0.5
-					r.size.x += NB_FUGE * 0.5
+				if absf(vor.position.x - innen.position.z) < NB_EPS:
+					r.position.x -= NB_FUGE
+					r.size.x += NB_FUGE
 
 		if r.size.x < 0.035 or r.size.y < 0.035:
 			continue
@@ -1885,11 +1942,560 @@ func _lampenkabel() -> void:
 ## Geometriepruefung und Tragwerk
 ## --------------------------------------------------------------------
 
-func freiraum(id: String, b: AABB) -> void:
+func freiraum(id: String, b: AABB, auslassen: String = "") -> void:
 	var f: Freiraum = Freiraum.new()
 	f.id = id
 	f.box = b
+	f.auslassen = auslassen
 	_nb_frei.push_back(f)
+
+
+## --------------------------------------------------------------------
+## Konvexe Rumpffelder zwischen Querschnittsringen
+## --------------------------------------------------------------------
+
+const NB_FLAECHEN: Array = [
+	[0, 1, 2, 3],
+	[4, 5, 6, 7],
+	[0, 1, 5, 4],
+	[1, 2, 6, 5],
+	[2, 3, 7, 6],
+	[3, 0, 4, 7]
+]
+
+const NB_KANTEN: Array = [
+	[0, 1], [1, 2], [2, 3], [3, 0],
+	[4, 5], [5, 6], [6, 7], [7, 4],
+	[0, 4], [1, 5], [2, 6], [3, 7]
+]
+
+
+static func ring_mischen(a: NbRing, b: NbRing, t: float) -> NbRing:
+	var r: NbRing = NbRing.new(
+		lerpf(a.z, b.z, t),
+		lerpf(a.breite, b.breite, t),
+		lerpf(a.hoehe, b.hoehe, t),
+		lerpf(a.rake, b.rake, t)
+	)
+	r.unten = lerpf(a.unten, b.unten, t)
+	r.oben = lerpf(a.oben, b.oben, t)
+	r.fuss = lerpf(a.fuss, b.fuss, t)
+	r.dach = lerpf(a.dach, b.dach, t)
+	r.mitte = lerpf(a.mitte, b.mitte, t)
+	return r
+
+
+## Zwei Vierecke mit gleicher Umlaufrichtung bilden
+## einen geschlossenen, einzeln schneidbaren Koerper.
+func ringplatte(
+	id: String,
+	a: PackedVector3Array,
+	b: PackedVector3Array,
+	farbe: Color,
+	raum: String = "#haut",
+	material: Material = null,
+	wurzel: bool = false
+) -> AABB:
+	if a.size() != 4 or b.size() != 4:
+		push_error("Neubau: falsche Eckenzahl bei " + id)
+		return AABB()
+
+	var ecken: PackedVector3Array = a.duplicate()
+	ecken.append_array(b)
+
+	var bb: AABB = AABB(ecken[0], Vector3.ZERO)
+	for p: Vector3 in ecken:
+		bb = bb.expand(p)
+
+	var c: Vector3 = bb.get_center()
+	var aa: PackedVector3Array = PackedVector3Array()
+	var ab: PackedVector3Array = PackedVector3Array()
+
+	for i: int in range(4):
+		aa.push_back(a[i] - c)
+		ab.push_back(b[i] - c)
+
+	var k: MeshKit = MeshKit.new()
+	k.mat(farbe, 0.32, 0.51)
+	Bauplan.hexa(k, aa, ab)
+
+	var m: Material = material if material != null else blechmaterial()
+	var n: StaticBody3D = teil(k, c, id, raum, null, m)
+	_nb_merke(id, n, bb)
+
+	var e: NbTeil = _nb_teile[int(_nb_index[id])]
+	e.ecken = ecken
+
+	# Raumtragende Innenplatten sind die festen Bezugspunkte.
+	# Ihre Kollision folgt der tatsaechlichen schraegen Geometrie.
+	if wurzel:
+		trag.tie(n, null, c)
+		n.set_meta("nb_wurzel", true)
+
+	return bb
+
+
+static func _nb_seitenprofil(
+	r: NbRing,
+	s: float,
+	y0: float,
+	y1: float,
+	t0: float,
+	t1: float
+) -> PackedVector3Array:
+	return PackedVector3Array([
+		r.punkt(s, y0, t0),
+		r.punkt(s, y0, t1),
+		r.punkt(s, y1, t1),
+		r.punkt(s, y1, t0)
+	])
+
+
+func ringseite(
+	id: String,
+	a: NbRing,
+	b: NbRing,
+	s: float,
+	y0: float,
+	y1: float,
+	t0: float,
+	t1: float,
+	farbe: Color,
+	raum: String,
+	material: Material,
+	wurzel: bool = false
+) -> AABB:
+	return ringplatte(
+		id,
+		_nb_seitenprofil(a, s, y0, y1, t0, t1),
+		_nb_seitenprofil(b, s, y0, y1, t0, t1),
+		farbe,
+		raum,
+		material,
+		wurzel
+	)
+
+
+static func _nb_deckprofil(
+	r: NbRing,
+	oben: bool,
+	t0: float,
+	t1: float,
+	anteil0: float,
+	anteil1: float
+) -> PackedVector3Array:
+	var y: float = r.hoehe if oben else 0.0
+	var s: float = 1.0 if oben else -1.0
+	var halb: float = r.halb(y) + NB_WAND
+	var x0: float = r.mitte + halb * anteil0
+	var x1: float = r.mitte + halb * anteil1
+	var a: float = y + s * t0
+	var b: float = y + s * t1
+
+	return PackedVector3Array([
+		Vector3(x0, a, r.ebene(a)),
+		Vector3(x1, a, r.ebene(a)),
+		Vector3(x1, b, r.ebene(b)),
+		Vector3(x0, b, r.ebene(b))
+	])
+
+
+func ringdeck(
+	id: String,
+	a: NbRing,
+	b: NbRing,
+	oben: bool,
+	t0: float,
+	t1: float,
+	anteil0: float,
+	anteil1: float,
+	farbe: Color,
+	raum: String,
+	material: Material,
+	wurzel: bool = false
+) -> AABB:
+	return ringplatte(
+		id,
+		_nb_deckprofil(a, oben, t0, t1, anteil0, anteil1),
+		_nb_deckprofil(b, oben, t0, t1, anteil0, anteil1),
+		farbe,
+		raum,
+		material,
+		wurzel
+	)
+
+
+## Ein vollstaendiges Laengsfeld mit achtseitigem Querschnitt.
+## Seitenmaske:
+## 0 = geschlossen, 1 = Fenster, 2 = freier Durchgang.
+## bb und sb betreffen jeweils nur das senkrechte Mittelfeld.
+func rumpfabschnitt(
+	id: String,
+	a: NbRing,
+	b: NbRing,
+	s: Baustil,
+	raum: String,
+	bb: int = 0,
+	sb: int = 0,
+	muster: int = 0
+) -> void:
+	var laenge: float = b.z - a.z
+
+	if laenge <= 0.20:
+		push_error("Neubau: zu kurzer Rumpfabschnitt: " + id)
+		return
+
+	if absf(a.hoehe - b.hoehe) > NB_EPS:
+		push_error("Neubau: unterschiedliche Deckhoehen: " + id)
+		return
+
+	var metall: Material = Look.variant(0.86, 0.12, 0.18)
+	var innenmat: Material = Look.variant(0.88, 0.08, 0.11)
+	var hautmat: Material = blechmaterial(s)
+
+	var t: float = minf(s.spantbreite, laenge * 0.25) / laenge
+	var anfang: NbRing = ring_mischen(a, b, t)
+	var ende: NbRing = ring_mischen(a, b, 1.0 - t)
+
+	var haut_ende: NbRing = ring_mischen(
+		a,
+		b,
+		1.0 - NB_FUGE / laenge
+	)
+
+	for seite: float in [-1.0, 1.0]:
+		var suffix: String = "bb" if seite < 0.0 else "sb"
+		var maske: int = bb if seite < 0.0 else sb
+		var punkte: Array[float] = [0.0, a.unten, a.oben, a.hoehe]
+
+		for j: int in range(3):
+			var y0: float = punkte[j]
+			var y1: float = punkte[j + 1]
+			var name_: String = "%s_%s_%d" % [id, suffix, j]
+
+			if j == 1 and maske != 0:
+				if maske == 1:
+					_ringfenster(
+						name_, a, b, seite, y0, y1, s
+					)
+				continue
+
+			ringseite(
+				name_ + "_innen",
+				a, b, seite, y0, y1,
+				0.0, NB_INNEN,
+				s.innen[posmod(muster + j, s.innen.size())],
+				"#haut",
+				innenmat,
+				true
+			)
+
+			ringseite(
+				name_ + "_spant_v",
+				a, anfang, seite, y0, y1,
+				NB_INNEN, NB_INNEN + NB_KANAL,
+				s.spant, "#haut", metall
+			)
+
+			ringseite(
+				name_ + "_spant_h",
+				ende, b, seite, y0, y1,
+				NB_INNEN, NB_INNEN + NB_KANAL,
+				s.spant, "#haut", metall
+			)
+
+			ringseite(
+				name_ + "_haut",
+				a, haut_ende, seite, y0, y1,
+				NB_INNEN + NB_KANAL, NB_WAND,
+				blechfarbe(s, muster, j, 1),
+				"#haut", hautmat
+			)
+
+	for oben: bool in [false, true]:
+		var name_: String = id + ("_dach" if oben else "_boden")
+		var farbe: Color = s.decke if oben else s.boden
+
+		# Innenflaechen auf geraden Stationen bleiben normale
+		# Wall-Objekte mit allen Nebenwirkungen des Raumkastens.
+		var gerade: bool = (
+			is_zero_approx(a.rake)
+			and is_zero_approx(b.rake)
+			and is_equal_approx(a.breite, b.breite)
+		)
+
+		if gerade:
+			var y: float = a.hoehe if oben else -NB_INNEN
+			var halb: float = a.halb(a.hoehe if oben else 0.0) + NB_WAND
+
+			var wandbox: AABB = AABB(
+				Vector3(a.mitte - halb, y, a.z),
+				Vector3(halb * 2.0, NB_INNEN, laenge)
+			)
+
+			_nb_innenplatte(
+				name_ + "_innen",
+				raum,
+				wandbox,
+				Vector3.UP if oben else Vector3.DOWN,
+				s,
+				muster
+			)
+		else:
+			ringdeck(
+				name_ + "_innen",
+				a, b, oben, 0.0, NB_INNEN,
+				-1.0, 1.0,
+				farbe, "#haut", innenmat, true
+			)
+
+		ringdeck(
+			name_ + "_spant_v",
+			a, anfang, oben,
+			NB_INNEN, NB_INNEN + NB_KANAL,
+			-1.0, 1.0,
+			s.spant, "#haut", metall
+		)
+
+		ringdeck(
+			name_ + "_spant_h",
+			ende, b, oben,
+			NB_INNEN, NB_INNEN + NB_KANAL,
+			-1.0, 1.0,
+			s.spant, "#haut", metall
+		)
+
+		var teile: int = maxi(
+			2,
+			roundi((a.breite + b.breite) / s.raster.x)
+		)
+
+		for i: int in range(teile):
+			var lo: float = -1.0 + 2.0 * float(i) / float(teile)
+			var hi: float = -1.0 + 2.0 * float(i + 1) / float(teile)
+
+			# Die Fuge wird auf der schmalsten Station bemessen.
+			var halb: float = minf(
+				a.halb(a.hoehe if oben else 0.0),
+				b.halb(b.hoehe if oben else 0.0)
+			) + NB_WAND
+
+			if i > 0:
+				lo += NB_FUGE * 0.5 / halb
+			if i < teile - 1:
+				hi -= NB_FUGE * 0.5 / halb
+
+			ringdeck(
+				"%s_haut_%d" % [name_, i],
+				a, haut_ende, oben,
+				NB_INNEN + NB_KANAL, NB_WAND,
+				lo, hi,
+				blechfarbe(s, i, muster, 2),
+				"#haut", hautmat
+			)
+
+
+func _ringfenster(
+	id: String,
+	a: NbRing,
+	b: NbRing,
+	seite: float,
+	y0: float,
+	y1: float,
+	s: Baustil
+) -> void:
+	var saum: float = 0.115
+	var metall: Material = Look.variant(0.90, 0.08, 0.12)
+
+	ringseite(
+		id + "_sims",
+		a, b, seite, y0, y0 + saum,
+		0.0, NB_WAND,
+		s.kante, "#haut", metall
+	)
+
+	ringseite(
+		id + "_sturz",
+		a, b, seite, y1 - saum, y1,
+		0.0, NB_WAND,
+		s.kante, "#haut", metall
+	)
+
+	ringseite(
+		id + "_glas",
+		a, b, seite, y0 + saum, y1 - saum,
+		0.145, 0.181,
+		Color.WHITE, "#haut", glasmaterial()
+	)
+
+
+## --------------------------------------------------------------------
+## Engere Kontaktpruefung fuer konvexe Rumpfplatten
+## --------------------------------------------------------------------
+
+static func _nb_boxpunkte(b: AABB) -> PackedVector3Array:
+	var p: Vector3 = b.position
+	var q: Vector3 = b.end
+	return PackedVector3Array([
+		Vector3(p.x, p.y, p.z),
+		Vector3(q.x, p.y, p.z),
+		Vector3(q.x, q.y, p.z),
+		Vector3(p.x, q.y, p.z),
+		Vector3(p.x, p.y, q.z),
+		Vector3(q.x, p.y, q.z),
+		Vector3(q.x, q.y, q.z),
+		Vector3(p.x, q.y, q.z)
+	])
+
+
+static func _nb_achsen(
+	p: PackedVector3Array,
+	achsen: Array[Vector3]
+) -> void:
+	for f: Array in NB_FLAECHEN:
+		var n: Vector3 = (
+			(p[f[1]] - p[f[0]]).cross(p[f[2]] - p[f[0]])
+		)
+		_nb_achse_dazu(achsen, n)
+
+
+static func _nb_achse_dazu(achsen: Array[Vector3], n: Vector3) -> void:
+	if n.length_squared() < 0.00000001:
+		return
+
+	var v: Vector3 = n.normalized()
+
+	for a: Vector3 in achsen:
+		if absf(a.dot(v)) > 0.999999:
+			return
+
+	achsen.push_back(v)
+
+
+static func _nb_proj(
+	p: PackedVector3Array,
+	n: Vector3
+) -> Vector2:
+	var lo: float = p[0].dot(n)
+	var hi: float = lo
+
+	for i: int in range(1, p.size()):
+		var d: float = p[i].dot(n)
+		lo = minf(lo, d)
+		hi = maxf(hi, d)
+
+	return Vector2(lo, hi)
+
+
+static func _nb_ebenen(p: PackedVector3Array) -> Array[Plane]:
+	var mitte: Vector3 = Vector3.ZERO
+	for v: Vector3 in p:
+		mitte += v / float(p.size())
+
+	var out: Array[Plane] = []
+
+	for f: Array in NB_FLAECHEN:
+		var n: Vector3 = (
+			(p[f[1]] - p[f[0]]).cross(p[f[2]] - p[f[0]])
+		).normalized()
+
+		if n.dot(mitte - p[f[0]]) > 0.0:
+			n = -n
+
+		out.push_back(Plane(n, p[f[0]]))
+
+	return out
+
+
+static func _nb_clip(
+	p: PackedVector3Array,
+	ebenen: Array[Plane],
+	out: PackedVector3Array
+) -> void:
+	for e: Array in NB_KANTEN:
+		var a: Vector3 = p[e[0]]
+		var b: Vector3 = p[e[1]]
+		var lo: float = 0.0
+		var hi: float = 1.0
+		var gueltig: bool = true
+
+		for pl: Plane in ebenen:
+			var d0: float = pl.distance_to(a)
+			var d1: float = pl.distance_to(b)
+
+			if d0 > NB_EPS and d1 > NB_EPS:
+				gueltig = false
+				break
+
+			if d0 > NB_EPS and d1 <= NB_EPS:
+				lo = maxf(lo, d0 / (d0 - d1))
+
+			if d1 > NB_EPS and d0 <= NB_EPS:
+				hi = minf(hi, d0 / (d0 - d1))
+
+		if gueltig and lo <= hi + NB_EPS:
+			out.push_back(a.lerp(b, clampf(lo, 0.0, 1.0)))
+			out.push_back(a.lerp(b, clampf(hi, 0.0, 1.0)))
+
+
+static func _nb_konvex(a: NbTeil, b: NbTeil) -> NbKontakt:
+	var res: NbKontakt = NbKontakt.new()
+
+	var pa: PackedVector3Array = (
+		a.ecken if not a.ecken.is_empty() else _nb_boxpunkte(a.box)
+	)
+	var pb: PackedVector3Array = (
+		b.ecken if not b.ecken.is_empty() else _nb_boxpunkte(b.box)
+	)
+
+	var achsen: Array[Vector3] = []
+	_nb_achsen(pa, achsen)
+	_nb_achsen(pb, achsen)
+
+	var ka: Array[Vector3] = []
+	var kb: Array[Vector3] = []
+
+	for e: Array in NB_KANTEN:
+		_nb_achse_dazu(ka, pa[e[1]] - pa[e[0]])
+		_nb_achse_dazu(kb, pb[e[1]] - pb[e[0]])
+
+	for u: Vector3 in ka:
+		for v: Vector3 in kb:
+			_nb_achse_dazu(achsen, u.cross(v))
+
+	for n: Vector3 in achsen:
+		var ia: Vector2 = _nb_proj(pa, n)
+		var ib: Vector2 = _nb_proj(pb, n)
+		var tief: float = minf(ia.y - ib.x, ib.y - ia.x)
+
+		res.tiefe = minf(res.tiefe, tief)
+		if tief < -NB_EPS:
+			return res
+
+	var punkte: PackedVector3Array = PackedVector3Array()
+	_nb_clip(pa, _nb_ebenen(pb), punkte)
+	_nb_clip(pb, _nb_ebenen(pa), punkte)
+
+	if punkte.is_empty():
+		return res
+
+	for p: Vector3 in punkte:
+		res.ort += p / float(punkte.size())
+
+	var v0: Vector3 = Vector3.ZERO
+	for p: Vector3 in punkte:
+		var d: Vector3 = p - res.ort
+		if d.length_squared() > v0.length_squared():
+			v0 = d
+
+	if v0.length() > 0.009:
+		var richtung: Vector3 = v0.normalized()
+		for p: Vector3 in punkte:
+			if richtung.cross(p - res.ort).length() > 0.009:
+				res.flaeche = true
+				break
+
+	return res
 
 
 static func _nb_ueberdeckung(a: AABB, b: AABB) -> Vector3:
@@ -1982,6 +2588,19 @@ func pruefen_und_verbinden() -> void:
 
 			var tiefe: float = _nb_minimum(d)
 			var grund: String = _nb_ausnahme(a.id, b.id)
+			var genau: bool = not a.ecken.is_empty() or not b.ecken.is_empty()
+			var kontakt: NbKontakt = null
+
+			if genau:
+				# Bei getrennten Weltkaesten bleibt die normale
+				# Fugenpruefung fuer parallele Flaechen erhalten.
+				if tiefe >= -NB_EPS:
+					kontakt = _nb_konvex(a, b)
+					tiefe = kontakt.tiefe
+					at = kontakt.ort
+
+					if tiefe < -NB_EPS:
+						continue
 
 			if tiefe > 0.030 + NB_EPS and grund == "":
 				push_warning(
@@ -2013,7 +2632,16 @@ func pruefen_und_verbinden() -> void:
 					fehler += 1
 				continue
 
-			if _nb_traegt(d):
+			var traegt: bool = _nb_traegt(d)
+
+			if kontakt != null:
+				traegt = (
+					kontakt.flaeche
+					and tiefe >= -NB_EPS
+					and tiefe <= 0.015 + NB_EPS
+				)
+
+			if traegt:
 				_nb_verbinde(i, j, at)
 				verbindungen += 1
 
@@ -2021,7 +2649,10 @@ func pruefen_und_verbinden() -> void:
 	var stapel: Array[int] = []
 
 	for i: int in range(_nb_teile.size()):
-		if _nb_teile[i].art == Art.WAND:
+		if (
+			_nb_teile[i].art == Art.WAND
+			or _nb_teile[i].node.has_meta("nb_wurzel")
+		):
 			gesehen[i] = true
 			stapel.push_back(i)
 
@@ -2048,6 +2679,8 @@ func pruefen_und_verbinden() -> void:
 
 	for f: Freiraum in _nb_frei:
 		for e: NbTeil in _nb_teile:
+			if e.id == f.auslassen:
+				continue
 			var d: Vector3 = _nb_ueberdeckung(f.box, e.box)
 			if _nb_minimum(d) > NB_EPS:
 				push_warning(

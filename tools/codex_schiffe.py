@@ -7,6 +7,38 @@ ORT = "auftraege/schiffe/"
 ERLAUBT = re.compile(r"^(models/\w+\.gd|world/(rumpf|pruefschiff|werft|baukasten|builder|bauplan)\.gd|tools/(plan_\w+|schiffbau\w*|schiffpruef\w*)\.py|tools/(schiffpruef\w*|bake)\.gd|kit/\w+\.(gd|gdshader)|world/neu\w*\.gd|tools/neu\w*\.(py|gd))$")
 
 
+def modell(id):
+    """Alles, woraus ein Modell entsteht: sein Aufruf in build, alle benutzten Funktionen, die Konstanten der Datei"""
+    import glob
+    for f in sorted(glob.glob("models/*.gd")):
+        z = open(f, encoding="utf8").read().replace("\r\n", "\n").split("\n")
+        st = [i for i, l in enumerate(z) if l.startswith("static func ")]
+        fn = {re.match(r"static func (\w+)", z[a]).group(1): (a, b) for a, b in zip(st, st[1:] + [len(z)])}
+        if "build" not in fn or "ids" not in fn:
+            continue
+        t = z[fn["build"][0]:fn["build"][1]]
+        i = next((i for i, l in enumerate(t) if re.match(r"\t\t.*\"%s\"" % re.escape(id), l)), -1)
+        if i < 0:
+            continue
+        seg = [t[i]]
+        for l in t[i + 1:]:
+            if re.match(r"\t\t[^\t]", l):
+                break
+            seg.append(l)
+        ruft = lambda x: [w for w in re.findall(r"\b(\w+)\(", x) if w in fn and w != "build"]
+        todo, da = ruft("\n".join(seg)), []
+        while todo:
+            w = todo.pop(0)
+            if w not in da:
+                da.append(w)
+                todo += ruft("\n".join(z[fn[w][0] + 1:fn[w][1]]))
+        out = [f"----- {f}: {id}, Aufruf: {' / '.join(x.strip() for x in seg)} -----"] + [l for l in z[:st[0]] if l.startswith("const")]
+        for w in da:
+            out += z[fn[w][0]:fn[w][1]]
+        return out
+    raise SystemExit("Modell nicht gefunden: " + id)
+
+
 def auftrag(p):
     out = []
     for z in open(p, encoding="utf8").read().split("\n"):
@@ -15,6 +47,8 @@ def auftrag(p):
             zeilen = open(q[0], encoding="utf8", errors="replace").read().split("\n")
             zeilen = zeilen[int(q[1]) - 1:int(q[2])] if len(q) > 2 else zeilen
             out += [f"----- {q[0]} -----", *zeilen, "----- Ende -----"]
+        elif z.startswith("@@MODELL "):
+            out += modell(z.split()[1])
         else:
             out.append(z)
     return "\n".join(out)
