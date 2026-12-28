@@ -1,0 +1,11 @@
+AUFTRAG 30 models/ut_spielzeug.gd: ZWEI SPIELZEUG-SCHIFFE. Wortlaut des Spielleiters: "Wir reduzieren die auf eine Größe von 30 Zentimetern mit 'nem entsprechenden Polygon Count und, das sind dann einfach Spielzeuge. Und da ist dann dementsprechend abgemagerte Version." Gemeint sind zwei vorhandene Gesamtmodelle. Diese Gesamtmodelle bestehen aus vielen ineinander steckenden Teilen und lassen sich nicht sauber zerschneiden; die Spielzeuge sollen deshalb NEU und einfach gebaut werden, nach dem Vorbild der Schiffe.
+Du entscheidest künstlerisch, wie jedes Spielzeug aussieht: eine charakteristische, wiedererkennbare Silhouette mit den wichtigsten Merkmalen des jeweiligen Schiffs, abgespeckt, aber mit Liebe gemacht. Jedes Spielzeug ist ein einziger geschlossener, zerschneidbarer Körper oder aus wenigen sich nur berührenden Teilen, nichts überlappt sich, nichts schwebt. Größe: längste Seite 30 cm. Dreiecke: höchstens 2500 je Spielzeug. Ursprung Mitte Unterkante, Bug nach -Z, +Y oben.
+Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt).
+Nur ZWEI Schiffe (Wortlaut des Spielleiters: "Jap, genau die. Nur die, bitte."): die Gesamtmodelle ga_boot (Halbmaße von der Mitte etwa 5.2 x 2.8 x 2.0 m Länge/Breite/Höhe) und mk_modellschiff (etwa 0.2 x 0.5 x 0.2 m). Beide gehören zu früheren Arbeiten; du kennst sie nicht, erfinde ein eigenes charakteristisches Spielzeug, das nach einem kleinen Arbeitsboot (ut_zeug_gaboot) und einem kleinen Modellschiff (ut_zeug_modellschiff) aussieht.
+Ids: ut_zeug_gaboot, ut_zeug_modellschiff.
+Nur MeshKit aus kit/mesh_kit.gd, Struktur wie models/ut_fracht.gd (ids() und build(id)), statische Typen, keine Tippfehler (alle Konstanten und Funktionen müssen in der Datei definiert sein), push/pop paarweise. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_spielzeug.gd", danach je Spielzeug ein Satz.
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI models/ut_fracht.gd 1 130
+@@DATEI kit/mesh_kit.gd

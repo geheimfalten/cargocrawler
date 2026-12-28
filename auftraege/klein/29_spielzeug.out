@@ -1,0 +1,886 @@
+```gdscript
+# DATEI: models/ut_spielzeug.gd
+extends RefCounted
+
+## SPIELZEUG-SCHIFFE
+##
+## Zehn massive Miniaturen nach den großen Schiffen.
+## Konstruktionsmaße intern in Millimetern.
+## Ausgabe in Metern, längste Seite jeweils 300 mm.
+## Ursprung Mitte Unterkante, Bug -Z, Oberseite +Y.
+##
+## Geschlossene Einzelkörper mit gemeinsamen Kontaktflächen.
+## Keine aufgeklebten Bildflächen oder eingeschobenen Bauteile.
+## Die Miniaturen besitzen keine funktionalen Bordleitungen.
+
+const LACK := Color("c4672a")
+const BRAUN := Color("7b4a2d")
+const ROST := Color("8a4a30")
+const GRUND := Color("7a3a2c")
+const OCKER := Color("b88136")
+const ROT := Color("a53e30")
+const GELB := Color("e0b324")
+
+const SCHWARZ := Color("1a1d1f")
+const STAHL := Color("9aa3a6")
+const ALU := Color("bec8ca")
+const EISEN := Color("515c60")
+const DUNKEL := Color("343f44")
+const GUMMI := Color("252a2c")
+const MESSING := Color("b58e50")
+const KUPFER := Color("ae7049")
+
+const CREME := Color("ded6b9")
+const HOLZ := Color("986b43")
+const HOLZHELL := Color("b58a57")
+const PLANE := Color("827253")
+const GLAS := Color("48656a")
+const BILD := Color("122124")
+const BLAU := Color("42677d")
+const GRUEN := Color("538477")
+
+const PERL := Color("f4f4f0")
+const ELFENBEIN := Color("e8e4d8")
+const SILBER := Color("c9ced0")
+const GOLD := Color("c9a45a")
+const PANORAMA := Color("76a7b5")
+
+const NACHT := Color("202932")
+const SCHIEFER := Color("35434e")
+const KOBALT := Color("4a9fd8")
+const GLUT := Color("ef843e")
+
+const SEITEN := [-1.0, 1.0]
+const MM := 0.001
+const BUDGET := 2500
+
+
+static func ids() -> PackedStringArray:
+	return PackedStringArray([
+		"ut_zeug_packesel",
+		"ut_zeug_karren",
+		"ut_zeug_flickkahn",
+		"ut_zeug_greifer",
+		"ut_zeug_geruest",
+		"ut_zeug_schlepper",
+		"ut_zeug_alteisenmann",
+		"ut_zeug_kolonial",
+		"ut_zeug_yacht",
+		"ut_zeug_stealth",
+	])
+
+
+static func build(id: String) -> MeshKit:
+	var k := MeshKit.new()
+
+	k.push(Vector3.ZERO, Vector3.ZERO, Vector3.ONE * MM)
+
+	match id:
+		"ut_zeug_packesel":
+			_packesel(k)
+		"ut_zeug_karren":
+			_karren(k)
+		"ut_zeug_flickkahn":
+			_flickkahn(k)
+		"ut_zeug_greifer":
+			_greifer(k)
+		"ut_zeug_geruest":
+			_geruest(k)
+		"ut_zeug_schlepper":
+			_schlepper(k)
+		"ut_zeug_alteisenmann":
+			_alteisenmann(k)
+		"ut_zeug_kolonial":
+			_kolonial(k)
+		"ut_zeug_yacht":
+			_yacht(k)
+		"ut_zeug_stealth":
+			_stealth(k)
+		_:
+			push_error("Unbekanntes Spielzeug: " + id)
+
+	k.pop()
+
+	if k.tri_count() > BUDGET:
+		push_warning(
+			"%s: %d Dreiecke, vorgesehen sind höchstens %d." %
+			[id, k.tri_count(), BUDGET]
+		)
+
+	return k
+
+
+# ===========================================================================
+# Werkstattgrundformen
+# ===========================================================================
+
+static func _stoff(k: MeshKit, c: Color) -> void:
+	if c in [LACK, BRAUN, ROST, GRUND, OCKER, ROT, GELB, BLAU, GRUEN]:
+		k.mat(c, 0.10, 0.72)
+	elif c in [STAHL, ALU, EISEN, DUNKEL, MESSING, KUPFER, GOLD]:
+		k.mat(c, 0.80, 0.40)
+	elif c in [GLAS, PANORAMA, BILD]:
+		k.mat(c, 0.22, 0.17)
+	elif c in [PERL, ELFENBEIN, SILBER]:
+		k.mat(c, 0.32, 0.29)
+	elif c in [NACHT, SCHIEFER]:
+		k.mat(c, 0.22, 0.81)
+	elif c in [SCHWARZ, GUMMI]:
+		k.mat(c, 0.05, 0.78)
+	elif c in [KOBALT, GLUT]:
+		k.mat(c, 0.12, 0.31)
+	else:
+		k.mat(c, 0.08, 0.72)
+
+
+static func _b(
+	k: MeshKit,
+	p: Vector3,
+	mass: Vector3,
+	c: Color,
+	fase: float = 0.0
+) -> void:
+	_stoff(k, c)
+	k.push(p)
+	k.box(mass, fase)
+	k.pop()
+
+
+## Quader zwischen sechs festgelegten Grenzflächen.
+static func _block(
+	k: MeshKit,
+	x0: float, x1: float,
+	y0: float, y1: float,
+	z0: float, z1: float,
+	c: Color,
+	fase: float = 0.0
+) -> void:
+	var a := Vector3(x0, y0, z0)
+	var b := Vector3(x1, y1, z1)
+	_b(k, (a + b) * 0.5, b - a, c, fase)
+
+
+static func _rad(
+	k: MeshKit,
+	p: Vector3,
+	achse: Vector3,
+	r: float,
+	h: float,
+	c: Color,
+	n: int = 12,
+	fase: float = 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir(p, achse.normalized())
+	k.cyl(r, h, n, fase)
+	k.pop()
+
+
+## Grundriss in XZ, senkrecht zwischen y0 und y1 extrudiert.
+## Jeder Punkt enthält (X, Z).
+static func _deck(
+	k: MeshKit,
+	poly: PackedVector2Array,
+	y0: float,
+	y1: float,
+	c: Color
+) -> void:
+	_stoff(k, c)
+
+	var basis := Basis(
+		Vector3.RIGHT,
+		Vector3.BACK,
+		Vector3.DOWN
+	)
+
+	k.push_x(Transform3D(
+		basis, Vector3(0, (y0 + y1) * 0.5, 0)
+	))
+	k.extrude(poly, y1 - y0, 0.0)
+	k.pop()
+
+
+## Seitenansicht in ZY, quer zur Schiffslängsachse extrudiert.
+## Jeder Punkt enthält (Z, Y).
+static func _seite(
+	k: MeshKit,
+	poly: PackedVector2Array,
+	x0: float,
+	x1: float,
+	c: Color
+) -> void:
+	_stoff(k, c)
+
+	var basis := Basis(
+		Vector3.BACK,
+		Vector3.UP,
+		Vector3.LEFT
+	)
+
+	k.push_x(Transform3D(
+		basis, Vector3((x0 + x1) * 0.5, 0, 0)
+	))
+	k.extrude(poly, x1 - x0, 0.0)
+	k.pop()
+
+
+## Senkrechter, geschlossener Rahmen mit echtem Durchbruch.
+static func _rahmen(
+	k: MeshKit,
+	mitte: Vector3,
+	breite: float,
+	hoehe: float,
+	rand: float,
+	tiefe: float,
+	c: Color
+) -> void:
+	var x := breite * 0.5
+	var y := hoehe * 0.5
+	var u := x - rand
+	var v := y - rand
+
+	var aussen := PackedVector2Array([
+		Vector2(-x, -y),
+		Vector2(x, -y),
+		Vector2(x, y),
+		Vector2(-x, y),
+	])
+
+	var innen := PackedVector2Array([
+		Vector2(-u, -v),
+		Vector2(u, -v),
+		Vector2(u, v),
+		Vector2(-u, v),
+	])
+
+	_stoff(k, c)
+	k.push(mitte)
+	k.frame(aussen, innen, tiefe)
+	k.pop()
+
+
+## Einteiliger Spielzeugrumpf mit eingezogenem Bug.
+static func _rumpf(
+	k: MeshKit,
+	halb: float,
+	bug: float,
+	heck: float,
+	hoehe: float,
+	schulter: float,
+	nase: float,
+	c: Color
+) -> void:
+	_deck(k, PackedVector2Array([
+		Vector2(-nase, bug),
+		Vector2(nase, bug),
+		Vector2(halb, schulter),
+		Vector2(halb, heck - 8.0),
+		Vector2(halb - 6.0, heck),
+		Vector2(-halb + 6.0, heck),
+		Vector2(-halb, heck - 8.0),
+		Vector2(-halb, schulter),
+	]), 0.0, hoehe, c)
+
+
+## Dreiteiliges Fahrerhaus mit durchgefärbtem Fensterband.
+## Alle drei Geschosse besitzen ebene Auflageflächen.
+static func _kabine(
+	k: MeshKit,
+	halb: float,
+	z0: float,
+	z1: float,
+	y0: float,
+	hoehe: float,
+	c: Color,
+	dach: Color = CREME
+) -> void:
+	var fuss := y0 + hoehe * 0.34
+	var fenster := y0 + hoehe * 0.82
+	var tiefe := z1 - z0
+	var einzug := minf(9.0, tiefe * 0.20)
+
+	_seite(k, PackedVector2Array([
+		Vector2(z0, y0),
+		Vector2(z1, y0),
+		Vector2(z1, fuss),
+		Vector2(z0 + 2.0, fuss),
+	]), -halb, halb, c)
+
+	_seite(k, PackedVector2Array([
+		Vector2(z0 + 2.0, fuss),
+		Vector2(z1, fuss),
+		Vector2(z1 - 2.0, fenster),
+		Vector2(z0 + einzug, fenster),
+	]), -halb + 1.0, halb - 1.0, GLAS)
+
+	_block(k,
+		-halb, halb,
+		fenster, y0 + hoehe,
+		z0 + einzug - 1.0, z1,
+		dach, 0.7)
+
+
+## Zwei stumpfe, fest angegossene Spielzeugdüsen.
+## Die dunkle Mündung und der Farbkern liegen hintereinander.
+static func _duesen(
+	k: MeshKit,
+	x: float,
+	y: float,
+	z0: float,
+	z1: float,
+	r: float,
+	c: Color = EISEN
+) -> void:
+	for s: float in SEITEN:
+		var l := z1 - z0 - 3.0
+
+		_rad(k, Vector3(s * x, y, z0 + l * 0.5),
+			Vector3.BACK, r, l, c, 10, 0.7)
+
+		_rad(k, Vector3(s * x, y, z1 - 2.0),
+			Vector3.BACK, r * 0.83, 2.0, SCHWARZ, 10)
+
+		_rad(k, Vector3(s * x, y, z1 - 0.5),
+			Vector3.BACK, r * 0.57, 1.0, GLUT, 10)
+
+
+# ===========================================================================
+# 01 — PACK ESEL
+# 300 × 86 × 64 mm
+# ===========================================================================
+
+static func _packesel(k: MeshKit) -> void:
+	_rumpf(k, 43.0, -150.0, 132.0, 20.0,
+		-119.0, 27.0, BRAUN)
+
+	_kabine(k, 30.0, -129.0, -84.0, 20.0, 44.0, LACK)
+
+	# Drei verschiedenfarbige Ladungsblöcke.
+	var farben: Array[Color] = [BLAU, ROST, PLANE]
+
+	for i: int in 3:
+		var z := -48.0 + float(i) * 59.0
+
+		_b(k, Vector3(0, 36, z),
+			Vector3(60, 32, 51), farben[i], 1.3)
+
+	# Vier geschlossene Containerbügel.
+	for i: int in 4:
+		var z := -77.5 + float(i) * 59.0
+
+		_rahmen(k, Vector3(0, 40, z),
+			76.0, 40.0, 4.0, 6.0, OCKER)
+
+	# Längsgurte ruhen auf den Bügeln.
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 35, 62, 11),
+			Vector3(6, 4, 183), STAHL)
+
+	_block(k, -35, 35, 20, 43, 105, 129, LACK, 1.5)
+
+	_duesen(k, 20.0, 10.0, 132.0, 150.0, 9.0)
+
+
+# ===========================================================================
+# 02 — KARREN
+# 300 × 120 × 86 mm
+# ===========================================================================
+
+static func _karren(k: MeshKit) -> void:
+	_rumpf(k, 48.0, -150.0, 126.0, 34.0,
+		-122.0, 37.0, LACK)
+
+	_kabine(k, 39.0, -127.0, -51.0, 34.0, 52.0,
+		OCKER, GELB)
+
+	# Tiefe offene Mulde aus Boden und drei Wänden.
+	_block(k, -41, 41, 34, 41, -42, 105, DUNKEL)
+
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 37, 56, 31.5),
+			Vector3(8, 30, 147), BRAUN, 1.0)
+
+	_block(k, -33, 33, 41, 68, 97, 105, ROST)
+
+	# Zwei breite seitliche Antriebskästen.
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 54, 25, 16),
+			Vector3(12, 32, 190), EISEN, 2.0)
+
+		_b(k, Vector3(s * 54, 44, 16),
+			Vector3(10, 6, 168), GELB, 0.8)
+
+	_duesen(k, 23.0, 17.0, 126.0, 150.0, 15.0)
+
+
+# ===========================================================================
+# 03 — FLICKKAHN
+# 300 × 118 × 84 mm
+# ===========================================================================
+
+static func _flickkahn(k: MeshKit) -> void:
+	_rumpf(k, 49.0, -150.0, 128.0, 26.0,
+		-110.0, 24.0, ROST)
+
+	_kabine(k, 32.0, -117.0, -54.0, 26.0, 48.0,
+		BRAUN, CREME)
+
+	# Unterschiedlich lackierte Ersatzteile an den Bordwänden.
+	_block(k, -59, -49, 6, 24, -77, 12, BLAU, 1.0)
+	_block(k, 49, 59, 5, 24, -30, 84, LACK, 1.0)
+
+	_block(k, -42, -8, 26, 43, -44, -7, GRUND, 1.0)
+	_block(k, -5, 40, 26, 39, -44, -7, PLANE, 1.0)
+
+	# Windensockel und seitliche Lagerböcke.
+	_block(k, -39, 39, 26, 34, 4, 94, EISEN, 1.0)
+
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 33, 59, 49),
+			Vector3(8, 50, 25), OCKER, 1.0)
+
+	# Die Trommel endet an den inneren Lagerflächen.
+	_rad(k, Vector3(0, 60, 49),
+		Vector3.RIGHT, 15.0, 48.0, DUNKEL, 14)
+
+	for s: float in SEITEN:
+		_rad(k, Vector3(s * 26.5, 60, 49),
+			Vector3.RIGHT, 21.0, 5.0, LACK, 14)
+
+		_rad(k, Vector3(s * 39, 60, 49),
+			Vector3.RIGHT, 7.0, 4.0, STAHL, 8)
+
+	_block(k, -36, 36, 26, 42, 101, 125, BRAUN, 1.0)
+
+	_duesen(k, 23.0, 13.0, 128.0, 150.0, 11.0)
+
+
+# ===========================================================================
+# 04 — GREIFER
+# 300 × 105 × 142 mm
+# ===========================================================================
+
+static func _greifer(k: MeshKit) -> void:
+	_rumpf(k, 52.5, -150.0, 130.0, 28.0,
+		-116.0, 30.0, GRUND)
+
+	_kabine(k, 33.0, -116.0, -61.0, 28.0, 40.0,
+		LACK, OCKER)
+
+	_block(k, -41, 41, 28, 44, -42, 85, EISEN, 1.5)
+
+	_rad(k, Vector3(0, 49, 31),
+		Vector3.UP, 27.0, 10.0, DUNKEL, 12)
+
+	# Einteilig ausgeschnittener Knickarm mit breitem Fuß.
+	_seite(k, PackedVector2Array([
+		Vector2(11, 54),
+		Vector2(48, 54),
+		Vector2(49, 70),
+		Vector2(22, 129),
+		Vector2(11, 142),
+		Vector2(-9, 142),
+		Vector2(-95, 116),
+		Vector2(-104, 107),
+		Vector2(-104, 99),
+		Vector2(-86, 99),
+		Vector2(-4, 121),
+		Vector2(6, 116),
+		Vector2(25, 70),
+		Vector2(11, 66),
+	]), -9.0, 9.0, GELB)
+
+	# Gelenkdeckel auf beiden flachen Armseiten.
+	for s: float in SEITEN:
+		_rad(k, Vector3(s * 11, 130, 5),
+			Vector3.RIGHT, 8.0, 4.0, EISEN, 10)
+
+		_rad(k, Vector3(s * 11, 64, 32),
+			Vector3.RIGHT, 7.0, 4.0, STAHL, 10)
+
+	# Haltekopf und zwei kurze, nach innen geknickte Backen.
+	_block(k, -21, 21, 92, 99, -104, -86, DUNKEL)
+
+	for s: float in SEITEN:
+		var poly := PackedVector2Array([
+			Vector2(s * 13, 92),
+			Vector2(s * 21, 92),
+			Vector2(s * 24, 81),
+			Vector2(s * 17, 74),
+			Vector2(s * 9, 74),
+			Vector2(s * 9, 79),
+			Vector2(s * 16, 83),
+		])
+
+		_stoff(k, STAHL)
+		k.push(Vector3(0, 0, -95))
+		k.extrude(poly, 12.0, 0.0)
+		k.pop()
+
+	_block(k, -37, 37, 28, 58, 91, 124, LACK, 2.0)
+
+	_duesen(k, 24.0, 14.0, 130.0, 150.0, 12.0)
+
+
+# ===========================================================================
+# 05 — GERÜSTBOOT
+# 300 × 142 × 102 mm
+# ===========================================================================
+
+static func _geruest(k: MeshKit) -> void:
+	_rumpf(k, 56.0, -150.0, 128.0, 23.0,
+		-118.0, 34.0, BRAUN)
+
+	_kabine(k, 35.0, -122.0, -69.0, 23.0, 48.0,
+		ROST, CREME)
+
+	# Drei offene Portale mit durchgehenden Querfüßen.
+	for z: float in [-55.0, 23.0, 101.0]:
+		_rahmen(k, Vector3(0, 59, z),
+			142.0, 72.0, 8.0, 8.0, OCKER)
+
+	# Obere Längsholme verbinden die Portale.
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 66, 98.5, 23),
+			Vector3(10, 7, 164), STAHL)
+
+		# Zwei Zwischenholme je Seite.
+		for z: float in [-16.0, 62.0]:
+			_b(k, Vector3(s * 67, 58, z),
+				Vector3(8, 7, 70), EISEN)
+
+	# Eine einzelne niedrige Maschinenkiste unter dem Gerüst.
+	_block(k, -35, 35, 23, 45, -43, 10, BLAU, 1.5)
+
+	_block(k, -38, 38, 23, 40, 109, 125, ROST, 1.0)
+
+	_duesen(k, 27.0, 11.5, 128.0, 150.0, 10.0)
+
+
+# ===========================================================================
+# 06 — SCHLEPPER
+# 300 × 108 × 92 mm
+# ===========================================================================
+
+static func _schlepper(k: MeshKit) -> void:
+	_rumpf(k, 44.0, -150.0, 110.0, 36.0,
+		-119.0, 32.0, OCKER)
+
+	_kabine(k, 32.0, -105.0, -31.0, 36.0, 56.0,
+		LACK, CREME)
+
+	# Breite Gummipuffer an den geraden Seiten.
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 49, 19, -10),
+			Vector3(10, 22, 196), GUMMI, 2.0)
+
+	# Schleppbock mit massiver Auflage.
+	_block(k, -33, 33, 36, 47, -17, 96, EISEN, 1.0)
+	_block(k, -14, 14, 47, 70, 50, 93, BRAUN, 1.5)
+
+	_rad(k, Vector3(0, 75, 71),
+		Vector3.UP, 12.0, 10.0, STAHL, 12)
+
+	# Ein einziger geschlossener J-Haken in der Seitenansicht.
+	_seite(k, PackedVector2Array([
+		Vector2(82, 47),
+		Vector2(100, 47),
+		Vector2(119, 41),
+		Vector2(127, 29),
+		Vector2(139, 29),
+		Vector2(150, 40),
+		Vector2(150, 57),
+		Vector2(141, 67),
+		Vector2(134, 67),
+		Vector2(134, 57),
+		Vector2(140, 52),
+		Vector2(140, 43),
+		Vector2(136, 39),
+		Vector2(131, 39),
+		Vector2(124, 51),
+		Vector2(101, 59),
+		Vector2(93, 59),
+		Vector2(93, 47),
+	]), -6.0, 6.0, GELB)
+
+	# Seitlich am Haken vorbei geführte Heckdüsen.
+	_duesen(k, 24.0, 17.0, 110.0, 136.0, 14.0)
+
+
+# ===========================================================================
+# 07 — ALTEISENMANN
+# 300 × 70 × 49 mm
+# ===========================================================================
+
+static func _alteisenmann(k: MeshKit) -> void:
+	_rumpf(k, 27.0, -150.0, 136.0, 15.0,
+		-125.0, 17.0, GRUND)
+
+	_kabine(k, 21.0, -130.0, -91.0, 15.0, 30.0,
+		ROST, OCKER)
+
+	# Langer Fangkorb mit drei offenen Querspanten.
+	for z: float in [-82.0, 8.0, 98.0]:
+		_rahmen(k, Vector3(0, 30, z),
+			70.0, 30.0, 4.0, 5.0, ROST)
+
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 32, 47, 8),
+			Vector3(6, 4, 185), EISEN)
+
+	# Das Fangnetz ist als starres Spielzeuggitter ausgeführt.
+	# Die Längsstäbe sitzen zwischen den Querspanten.
+	for z: float in [-37.0, 53.0]:
+		for x: float in [-23.0, -11.5, 0.0, 11.5, 23.0]:
+			_b(k, Vector3(x, 17, z),
+				Vector3(3, 4, 85), DUNKEL)
+
+		# Querdrähte liegen auf den Längsstäben.
+		for dz: float in [-25.0, 0.0, 25.0]:
+			_b(k, Vector3(0, 20.5, z + dz),
+				Vector3(52, 3, 3), STAHL)
+
+	# Gepanzerter Heckaggregatblock.
+	_block(k, -23, 23, 15, 34, 104, 133, BRAUN, 1.0)
+
+	_duesen(k, 13.0, 7.5, 136.0, 150.0, 6.5)
+
+
+# ===========================================================================
+# 08 — KOLONIALWAREN
+# 300 × 90 × 63 mm
+# ===========================================================================
+
+static func _kolonial(k: MeshKit) -> void:
+	_rumpf(k, 45.0, -150.0, 132.0, 20.0,
+		-120.0, 28.0, BRAUN)
+
+	_kabine(k, 29.0, -125.0, -78.0, 20.0, 43.0,
+		GRUEN, CREME)
+
+	# Schmaler Ladenkörper mit beidseitigen Auslagen.
+	_block(k, -19, 19, 20, 51, -69, 92, HOLZ, 1.0)
+
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 31, 23, 11.5),
+			Vector3(24, 6, 161), HOLZHELL, 0.8)
+
+		# Vier Warenkästen in unterschiedlichen Farben.
+		var farben: Array[Color] = [ROT, GELB, GRUEN, OCKER]
+
+		for i: int in 4:
+			var z := -48.0 + float(i) * 39.0
+			var h := 11.0 + float(i % 2) * 4.0
+
+			_b(k, Vector3(s * 31, 26.0 + h * 0.5, z),
+				Vector3(19, h, 32), farben[i], 1.0)
+
+	# Das Dach trägt die auskragenden Markisen.
+	_block(k, -22, 22, 51, 57, -72, 95, GRUEN, 0.8)
+
+	for s: float in SEITEN:
+		for i: int in 5:
+			var z0 := -71.0 + float(i) * 33.0
+
+			_b(k, Vector3(s * 33, 54, z0 + 16.5),
+				Vector3(22, 5, 33),
+				CREME if i % 2 == 0 else ROT)
+
+	# Kleines, auf dem Dach befestigtes Lüftergehäuse.
+	_block(k, -10, 10, 57, 63, 49, 76, MESSING, 0.7)
+
+	_block(k, -34, 34, 20, 42, 101, 129, LACK, 1.0)
+
+	_duesen(k, 21.0, 10.0, 132.0, 150.0, 9.0)
+
+
+# ===========================================================================
+# 09 — YACHT
+# 300 × 154 × 86 mm
+# ===========================================================================
+
+static func _yacht(k: MeshKit) -> void:
+	# Schlanker, weißer Schiffskörper mit langem Vorsteven.
+	_deck(k, PackedVector2Array([
+		Vector2(-5, -150),
+		Vector2(5, -150),
+		Vector2(22, -124),
+		Vector2(34, -73),
+		Vector2(39, 18),
+		Vector2(39, 101),
+		Vector2(30, 133),
+		Vector2(-30, 133),
+		Vector2(-39, 101),
+		Vector2(-39, 18),
+		Vector2(-34, -73),
+		Vector2(-22, -124),
+	]), 0.0, 22.0, ELFENBEIN)
+
+	# Zwei weit nach achtern gepfeilte Tragflächen.
+	# Die Wurzeln liegen an den geraden Rumpfseiten.
+	for s: float in SEITEN:
+		_deck(k, PackedVector2Array([
+			Vector2(s * 39, 18),
+			Vector2(s * 77, 75),
+			Vector2(s * 77, 110),
+			Vector2(s * 65, 118),
+			Vector2(s * 39, 98),
+		]), 8.0, 18.0, PERL)
+
+		# Flache Antriebsgondeln auf den Flügeln.
+		_deck(k, PackedVector2Array([
+			Vector2(s * 53, 65),
+			Vector2(s * 61, 69),
+			Vector2(s * 69, 91),
+			Vector2(s * 69, 111),
+			Vector2(s * 55, 107),
+			Vector2(s * 50, 92),
+		]), 18.0, 29.0, SILBER)
+
+	# Weißes Promenadendeck mit verjüngtem Vorschiff.
+	_deck(k, PackedVector2Array([
+		Vector2(-8, -124),
+		Vector2(8, -124),
+		Vector2(27, -72),
+		Vector2(32, 26),
+		Vector2(29, 109),
+		Vector2(-29, 109),
+		Vector2(-32, 26),
+		Vector2(-27, -72),
+	]), 22.0, 36.0, PERL)
+
+	# Durchgehende, schräg ansteigende Panoramafront.
+	_seite(k, PackedVector2Array([
+		Vector2(-82, 36),
+		Vector2(77, 36),
+		Vector2(65, 56),
+		Vector2(-43, 56),
+	]), -24.0, 24.0, PANORAMA)
+
+	# Überstehendes Sonnendach.
+	_deck(k, PackedVector2Array([
+		Vector2(-19, -49),
+		Vector2(19, -49),
+		Vector2(28, -29),
+		Vector2(28, 59),
+		Vector2(20, 72),
+		Vector2(-20, 72),
+		Vector2(-28, 59),
+		Vector2(-28, -29),
+	]), 56.0, 62.0, PERL)
+
+	# Kleine obere Brücke und stromlinienförmige Finne.
+	_seite(k, PackedVector2Array([
+		Vector2(-15, 62),
+		Vector2(45, 62),
+		Vector2(36, 72),
+		Vector2(0, 72),
+	]), -14.0, 14.0, GLAS)
+
+	_block(k, -15, 15, 72, 76, -2, 39, PERL, 0.6)
+
+	_seite(k, PackedVector2Array([
+		Vector2(12, 76),
+		Vector2(34, 76),
+		Vector2(31, 86),
+		Vector2(26, 86),
+	]), -2.0, 2.0, GOLD)
+
+	# Zwei in die Heckfläche eingelassene Farbzonen.
+	for s: float in SEITEN:
+		_b(k, Vector3(s * 15, 11, 140),
+			Vector3(20, 14, 14), SILBER, 1.5)
+
+		_b(k, Vector3(s * 15, 11, 148.5),
+			Vector3(15, 8, 3), KOBALT, 0.6)
+
+
+# ===========================================================================
+# 10 — NACHTSCHWALBE
+# 300 × 212 × 40 mm
+# ===========================================================================
+
+static func _stealth(k: MeshKit) -> void:
+	# Einteiliger Deltaflügel mit ausgeschnittenem Schwalbenschwanz.
+	_deck(k, PackedVector2Array([
+		Vector2(-3, -150),
+		Vector2(3, -150),
+		Vector2(17, -114),
+		Vector2(42, -44),
+		Vector2(106, 88),
+		Vector2(106, 118),
+		Vector2(88, 110),
+		Vector2(66, 139),
+		Vector2(38, 117),
+		Vector2(20, 137),
+		Vector2(0, 116),
+		Vector2(-20, 137),
+		Vector2(-38, 117),
+		Vector2(-66, 139),
+		Vector2(-88, 110),
+		Vector2(-106, 118),
+		Vector2(-106, 88),
+		Vector2(-42, -44),
+		Vector2(-17, -114),
+	]), 0.0, 12.0, NACHT)
+
+	# Flacher Mittelrumpf mit fünf deutlich lesbaren Facetten.
+	_deck(k, PackedVector2Array([
+		Vector2(-4, -127),
+		Vector2(4, -127),
+		Vector2(15, -76),
+		Vector2(28, 25),
+		Vector2(27, 105),
+		Vector2(0, 114),
+		Vector2(-27, 105),
+		Vector2(-28, 25),
+		Vector2(-15, -76),
+	]), 12.0, 22.0, SCHIEFER)
+
+	# Rauchglasartige Cockpithaube.
+	_seite(k, PackedVector2Array([
+		Vector2(-86, 22),
+		Vector2(2, 22),
+		Vector2(-12, 35),
+		Vector2(-39, 40),
+		Vector2(-48, 40),
+	]), -10.0, 10.0, BILD)
+
+	# Zwei dunkle, flache Triebwerkskörper.
+	for s: float in SEITEN:
+		_deck(k, PackedVector2Array([
+			Vector2(s * 31, 6),
+			Vector2(s * 38, 18),
+			Vector2(s * 55, 64),
+			Vector2(s * 55, 112),
+			Vector2(s * 32, 112),
+			Vector2(s * 30, 77),
+		]), 12.0, 23.0, DUNKEL)
+
+		# Flache Austrittskanäle ragen über die Flügelhinterkante.
+		_b(k, Vector3(s * 43.5, 17.5, 129),
+			Vector3(21, 9, 34), NACHT, 0.8)
+
+		_b(k, Vector3(s * 43.5, 17.5, 148),
+			Vector3(17, 5, 4), KOBALT, 0.5)
+
+		# Kurze gepfeilte Leitflächen auf den äußeren Flügeln.
+		var x := s * 74.0
+		_seite(k, PackedVector2Array([
+			Vector2(62, 12),
+			Vector2(108, 12),
+			Vector2(106, 31),
+			Vector2(98, 31),
+		]), x - 2.5, x + 2.5, SCHIEFER)
+```
+
+- **Packesel:** Vier Containerbügel überspannen drei verschiedenfarbige Ladungsblöcke auf einem langen, schmalen Rumpf.
+- **Karren:** Eine gedrungene gelbe Kabine, eine offene Transportmulde und breite Antriebskästen prägen den kleinen Lastenträger.
+- **Flickkahn:** Unterschiedlich lackierte Bordwände und eine große orangefarbene Seilwinde erzählen von zahlreichen Reparaturen.
+- **Greifer:** Der hoch aufragende gelbe Knickarm trägt zwei kleine, nach innen gebogene Greifbacken.
+- **Gerüstboot:** Drei offene Portale und freiliegende Längsholme bilden das charakteristische Arbeitsgerüst.
+- **Schlepper:** Dicke Gummipuffer und ein kräftiger goldgelber Schlepphaken verleihen ihm seine bullige Silhouette.
+- **Alteisenmann:** Ein langer, niedriger Fangkorb mit offenem Stahlgitter bestimmt das Erscheinungsbild.
+- **Kolonialwaren:** Bunte Warenkästen unter rot-weißen Markisen verwandeln den Frachter in einen kleinen fliegenden Marktstand.
+- **Yacht:** Ein perlweißer Rumpf, eine breite Panoramafront und geschwungene Flügel geben der Miniatur ihre elegante Linie.
+- **Nachtschwalbe:** Der flache, dunkle Deltaflügel trägt eine facettierte Cockpithaube und zwei blaue Schubschlitze.
