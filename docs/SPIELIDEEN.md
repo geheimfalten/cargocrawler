@@ -130,3 +130,7 @@ Häufige Beute für Schubladen, Taschen, Lüftungsschächte, Werkzeugkästen und
 - **Hochofen:** Man schiebt Wracks/Teile hinein, sie schmelzen und verschwinden. Offene Frage: wo die Ressourcenwerte (Gewicht des eingeschmolzenen Materials) gespeichert werden. Vorschlag: pro Materialsorte ein Zähler in kg, gespeichert wie Geld und Ausrüstung (`Ausruestung.hat` / Guthaben in `laden.gd`), damit er mitgespeichert wird; Ausgabe zum Beispiel als Barren oder Gutschrift beim Händler (Ankauf in `laden.gd`).
 - **Packkralle** (die "Dockingkralle" an der Anselm Frey, über dem Hangar): zwei versetzte Krallen, von denen sich mindestens eine in einer Ebene bewegt, sodass sie weiter auseinander stehen können. Sie fährt vor, packt ein Raumschiff und schließt, bis die Klemme zu ist (also eine Klemme). Für Schiffe beliebiger Größe, alle kleineren müssen greifbar sein. Siehe docs/DOCKINGKRALLE.md.
 - "Schiffe backen": wohl "packen"; das Schiff kann man auch einschmelzen lassen (Hochofen).
+
+## Schmelzgang statt Hochofen (Sprachanruf 29.12.2026)
+- Nicht "Hochofen" nennen. Ein länglicher Gang, in den man hineinfliegt: er wird immer röter, und dann ist alles desintegriert.
+- Querschnitt 6 x 5 m, ein Achteck mit abgeschrägten Kanten (kein Rechteck).
