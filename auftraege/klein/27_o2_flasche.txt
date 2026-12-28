@@ -1,0 +1,9 @@
+AUFTRAG 27 models/ut_o2_flasche_b.gd: Neufassung der vorhandenen Sauerstoffflasche o2_flasche (Funktion _o2_flasche in models/abbau_kabine.gd, angehängt, mit ihren Konstanten). Wortlaut des Spielleiters: "Die Farbe kriegt 'n neuen Anstrich und die soll richtig verbraucht wirken. Also, diese Farbe ist komplett abgenutzt, komplett abgekratzt, komplett abgeschürft, hat überall Kratzer. Und Dellen und alles. Und es muss 'n bisschen spitzer sein oben, der Kugel." Er meint die Kuppel oben an der Flasche (die Schulter), sie soll etwas spitzer sein.
+Du entscheidest künstlerisch, wie es aussieht: Farbe, Verschleiß, Dellen, Kratzer, Details. Die Maße (etwa 0,4 x 1,44 x 0,4 m), der Ursprung und die Anschlüsse der bisherigen Flasche gelten weiter. Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere eine neue, eigenständige Datei models/ut_o2_flasche_b.gd mit ids() = ["ut_o2_flasche_b"] und build(id) (kopiere benötigte Konstanten und Hilfsfunktionen aus der angehängten Datei hinein, die Datei darf nichts aus anderen Modellen laden; alle Konstanten und Funktionen müssen definiert sein, statische Typen, keine Tippfehler). Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_o2_flasche_b.gd", danach zwei Sätze.
+@@DATEI models/abbau_kabine.gd 1 120
+@@DATEI models/abbau_kabine.gd 685 790
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI kit/mesh_kit.gd
