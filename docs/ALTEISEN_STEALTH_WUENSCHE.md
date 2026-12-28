@@ -21,3 +21,4 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - **Flickkahn:** Winde oder größeres Außenmodul (Kiste, Art Computer).
 - **Karren** (vierte Aufnahme): auf dem Dach beim Triebwerkssegment, wo auch die Drehluke ist, nach oben stehende Stahl-Shark-Fins, genauso verrostet; ein vorgesetztes Gitter nach Panzervorbild (Käfigpanzerung gegen Hohlladungsgeschosse, englisch Slat Armor); unten Kufen aus massivem Stahl.
 - **Triebwerke nicht vereinheitlichen.** Kein gemeinsamer Sockel für alle: sie dürfen und sollen sich deutlich stärker unterscheiden. Das jetzige klassische Raketentriebwerk (Glocke) ist zu einheitlich; es ist ein Sci-Fi-Spiel, die Triebwerke müssen nicht wie Raketen aussehen. Drumherum trotzdem Verstrebungen, Verstärkungen, Hitzeschutz, je Boot eigen.
+- Triebwerke: keine blau leuchtenden Kreise (kein Ring-/Scheibenleuchten als Sci-Fi-Klischee). Glut, Hitzeschlieren, Rost, Flammen, warmes oder gedämpftes Licht sind willkommen.
