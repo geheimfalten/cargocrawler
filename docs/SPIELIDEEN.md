@@ -134,3 +134,7 @@ Häufige Beute für Schubladen, Taschen, Lüftungsschächte, Werkzeugkästen und
 ## Schmelzgang statt Hochofen (Sprachanruf 29.12.2026)
 - Nicht "Hochofen" nennen. Ein länglicher Gang, in den man hineinfliegt: er wird immer röter, und dann ist alles desintegriert.
 - Querschnitt 6 x 5 m, ein Achteck mit abgeschrägten Kanten (kein Rechteck).
+
+## Spielzeug-Schiffe (Sprachanruf 29.12.2026)
+- Die Gesamtmodelle der Schiffe (die Außenansichten, die nur zum Anschauen sind) werden auf etwa 30 cm Größe verkleinert, mit passend reduzierter Dreieckszahl ("abgemagerte Version"). Sie sind dann Spielzeuge im Spiel.
+- Offen: welche Schiffe genau, wo sie im Spiel liegen (Regal, Händler, Kajüte), ob sie sich greifen und bewegen lassen.
