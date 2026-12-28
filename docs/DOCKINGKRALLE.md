@@ -9,3 +9,7 @@
 - Konzept vorlegen (Aufbau, Bewegung, Sitz am Hangar), dann bauen.
 - Anselm Frey gehört der Hauptsitzung; aus docs/story/anselm_frey.html wird nichts ohne Freigabe gebaut.
 - Fragen: soll die Kralle nur halten oder Schiffe auch ein- und ausschleusen, bewegt sie sich im Spiel (Animation/Steuerung)?
+
+## Aufbau (Sprachanruf 29.12.2026)
+- Packkralle: zwei versetzte Krallen, von denen sich mindestens eine in einer Ebene bewegt (verstellbarer Abstand). Sie fährt vor und packt das Schiff, bis die Klemme zugeht.
+- Es soll eine Klemme sein, die sich schließt.
