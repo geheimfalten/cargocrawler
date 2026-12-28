@@ -38,3 +38,7 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - Es fehlt der Aufbau: Details an den Außenpaneelen. Alles ist flach und nichts ist besetzt, nur in der Mitte fängt es an.
 - Die Strebe an der Seite soll über den ganzen Rumpf bis vorn laufen, darf auch schräg werden, nicht nur an einer Seite gerade.
 - Hinten ist Platz für Verstrebungen und diverse Gadgets.
+
+## Dose Pete (Sprachanruf 28.12.2026)
+- HD-Modell mit richtig umgewickeltem Stoffband (Auftrag 20, models/ut_pete.gd).
+- Das Stoffende soll lose herausstehen/hängen, mit etwas Stoffphysik (Nachtrag, Auftrag 21).
