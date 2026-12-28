@@ -22,6 +22,12 @@ var fray_a := 0.0
 var fray_b := 0.0
 var calm := 0.0
 var schnitte := []          ## wo dieses Kabel durchtrennt wurde, alle Haelften teilen sich die Liste
+
+# Optionale Betreuung durch die Neubauwerft.
+# Bestehende Kabel benutzen unveraendert ihre bisherige Schnittbehandlung.
+var nb_schnitt: Callable = Callable()
+var nb_bewegt: bool = false
+
 var _mat: ShaderMaterial
 var _mi: MeshInstance3D
 var _tick := 0
@@ -221,6 +227,8 @@ func step(dt: float, spheres: Array[Vector4], viewer: Vector3) -> void:
 				pts[i + 1] = b - e * 0.5
 	# Biegesteife: Kabel knicken nicht
 	for i in n - 2:
+		if nb_bewegt and pinned[i + 1]:
+			continue
 		var a := pts[i]
 		var b := pts[i + 2]
 		var d := b - a
@@ -258,6 +266,10 @@ func burn(a: Vector3, b: Vector3, dt: float) -> bool:
 
 
 func cut(i: int, where: Vector3) -> void:
+	if nb_schnitt.is_valid():
+		nb_schnitt.call(self, i, where)
+		return
+
 	schnitte.push_back(where)
 	var n := pts.size()
 	var kick := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5).normalized() * 0.022

@@ -160,6 +160,42 @@ var _nb_netze: Dictionary = {}
 var _nb_schiff: AABB = AABB()
 var _nb_hat_schiff: bool = false
 
+
+class NbKabel:
+	var id: String = ""
+	var kabel: Cable
+	var straenge: Array[Netz.Strang] = []
+	var marken: PackedInt32Array = PackedInt32Array()
+	var abschnitte: PackedInt32Array = PackedInt32Array()
+	var raum: String = "#haut"
+	var bewegt: bool = false
+	var letzte_punkte: PackedVector3Array = PackedVector3Array()
+	var sicht: Node3D
+	var letzter_tick: int = -1
+
+
+class NbWeg:
+	var id: String = ""
+	var medium: String = ""
+	var a: String = ""
+	var b: String = ""
+	var anfang: Vector3 = Vector3.ZERO
+	var ende: Vector3 = Vector3.ZERO
+	var strang: Netz.Strang
+
+
+var _nb_kabel: Array[NbKabel] = []
+var _nb_wege: Array[NbWeg] = []
+var _nb_ansicht: Dictionary = {}
+var _nb_dosen: Dictionary = {}
+var _nb_anschluesse: Dictionary = {}
+var _nb_kabel_ids: Dictionary = {}
+var _nb_echt: bool = false
+var _nb_zangenplan: Dictionary = {}
+var _nb_zangenarm: Zange
+var _nb_fertig: bool = false
+
+
 ## Nur konkrete Bauteilpaare mit nachvollziehbarem Grund.
 ## Die Packesel-Baureihe benoetigt derzeit keine Ausnahme.
 const NB_AUSNAHMEN: Array = []
@@ -203,7 +239,7 @@ func _ready() -> void:
 		"offen": true
 	})
 
-	trag = Tragwerk.new()
+	trag = NeubauTragwerk.new()
 	trag.level = self
 
 	netz = Stellwerk.new()
@@ -222,6 +258,12 @@ func _ready() -> void:
 	var entwurf: RefCounted = skript.new() as RefCounted
 	Cutter.namen = entwurf.call("namen") if entwurf.has_method("namen") else {}
 	entwurf.call("bauen", self)
+
+	# Erst jetzt stehen sämtliche Bauteile und Freiräume fest.
+	_nb_kabel_montieren()
+
+	if not _nb_zangenplan.is_empty():
+		_nb_zange_bauen()
 
 	_nb_plan_abschliessen()
 	pruefen_und_verbinden()
@@ -244,6 +286,17 @@ func _ready() -> void:
 	handgeraete(schiff)
 	lose_frei()
 	_netz()
+
+	if _nb_zangenarm != null:
+		_nb_zange_anmelden()
+		_nb_zangenarm.enlist()
+
+	if _nb_echt:
+		_nb_wege_pruefen()
+		_nb_sicht_vorbereiten()
+		netz.rechnen()
+
+	_nb_fertig = true
 
 	for g: Netz.Geraet in netz.geraete.values():
 		if not g.laeuft:
@@ -2171,6 +2224,1644 @@ func geraet(q: Dictionary) -> void:
 	var liste: Array = plan.d.geraete
 	liste.push_back(q)
 
+
+## --------------------------------------------------------------------
+## Physische Versorgung der neuen Baureihen
+## --------------------------------------------------------------------
+
+func echte_leitungen() -> void:
+	_nb_echt = true
+
+
+## Benannter Anschluss eines konkreten Geraets.
+## Eine Dose darf mehrere Anschluesse besitzen.
+func netzanschluss(
+	name_: String,
+	teil_id: String,
+	p: Vector3
+) -> void:
+	if not _nb_anschluesse.has(name_):
+		_nb_anschluesse[name_] = []
+
+	var liste: Array = _nb_anschluesse[name_]
+	liste.push_back([teil_id, p])
+
+
+func netzdose(
+	id: String,
+	p: Vector3,
+	mass_: Vector3,
+	raum: String,
+	farbe: Color = NB_EISEN
+) -> AABB:
+	var b := block(id, kasten(p, mass_), farbe, raum, 0.017)
+	_nb_dosen[id] = b
+	dinge["technik|" + id] = bauteil(id)
+	return b
+
+
+func _nb_weg_merke(
+	id: String,
+	s: Netz.Strang,
+	a: Vector3,
+	b: Vector3
+) -> void:
+	var w := NbWeg.new()
+	w.id = id
+	w.medium = s.medium
+	w.a = s.a
+	w.b = s.b
+	w.anfang = a
+	w.ende = b
+	w.strang = s
+	_nb_wege.push_back(w)
+
+
+func _nb_weg_gueltig(id: String, weg: PackedVector3Array) -> bool:
+	if weg.size() < 2:
+		push_error("Neubau: Leitung ohne Weg: " + id)
+		return false
+
+	for i: int in range(weg.size() - 1):
+		if weg[i].distance_to(weg[i + 1]) < 0.012:
+			push_error(
+				"Neubau: doppelte Anschlussstelle %s bei %d" % [id, i]
+			)
+			return false
+
+	return true
+
+
+## Montage der Kabel auf den tatsächlich gebauten Oberflächen.
+## Die Dreiecke werden nur während des Schiffbaus ausgewertet.
+
+var _nb_kabelplaene: Array[Dictionary] = []
+var _nb_montageflaechen: Dictionary = {}
+var _nb_raumwechsel: Dictionary = {}
+
+
+## Wechsel des Montageraums ab einem bestimmten ursprünglichen Wegpunkt.
+## Besonders für Leitungsdurchführungen zwischen Kabine und Außenhaut.
+func kabelraum(id: String, ab: int, raum: String) -> void:
+	if not _nb_raumwechsel.has(id):
+		_nb_raumwechsel[id] = []
+
+	(_nb_raumwechsel[id] as Array).push_back([ab, raum])
+
+
+func _nb_montageraum(id: String, i: int, standard: String) -> String:
+	var raum := standard
+	var zuletzt := -1
+
+	for q: Array in _nb_raumwechsel.get(id, []):
+		var ab := int(q[0])
+		if ab <= i and ab > zuletzt:
+			raum = String(q[1])
+			zuletzt = ab
+
+	return raum
+
+
+func _nb_dreiecke(e: NbTeil) -> PackedVector3Array:
+	if _nb_montageflaechen.has(e.id):
+		return _nb_montageflaechen[e.id] as PackedVector3Array
+
+	var punkte := PackedVector3Array()
+
+	if not is_instance_valid(e.node):
+		return punkte
+
+	var inv := global_transform.affine_inverse()
+
+	for kind: Node in e.node.get_children():
+		var mi := kind as MeshInstance3D
+
+		if mi == null or mi.mesh == null:
+			continue
+
+		var xf := inv * mi.global_transform
+		var f := mi.mesh.get_faces()
+
+		punkte.append_array(xf * f)
+
+	_nb_montageflaechen[e.id] = punkte
+
+	return punkte
+
+
+## Nächster Punkt eines Dreiecks einschließlich seiner Randkanten.
+static func _nb_dreieckspunkt(
+	p: Vector3,
+	a: Vector3,
+	b: Vector3,
+	c: Vector3
+) -> Vector3:
+	var ab := b - a
+	var ac := c - a
+	var ap := p - a
+
+	var d1 := ab.dot(ap)
+	var d2 := ac.dot(ap)
+
+	if d1 <= 0.0 and d2 <= 0.0:
+		return a
+
+	var bp := p - b
+	var d3 := ab.dot(bp)
+	var d4 := ac.dot(bp)
+
+	if d3 >= 0.0 and d4 <= d3:
+		return b
+
+	var vc := d1 * d4 - d3 * d2
+
+	if vc <= 0.0 and d1 >= 0.0 and d3 <= 0.0:
+		return a + ab * (d1 / maxf(d1 - d3, 0.000000001))
+
+	var cp := p - c
+	var d5 := ab.dot(cp)
+	var d6 := ac.dot(cp)
+
+	if d6 >= 0.0 and d5 <= d6:
+		return c
+
+	var vb := d5 * d2 - d1 * d6
+
+	if vb <= 0.0 and d2 >= 0.0 and d6 <= 0.0:
+		return a + ac * (d2 / maxf(d2 - d6, 0.000000001))
+
+	var va := d3 * d6 - d5 * d4
+
+	if va <= 0.0 and d4 >= d3 and d5 >= d6:
+		var t := (d4 - d3) / maxf(
+			(d4 - d3) + (d5 - d6), 0.000000001
+		)
+		return b + (c - b) * t
+
+	var nenner := va + vb + vc
+
+	if absf(nenner) < 0.000000000001:
+		return a
+
+	return a + ab * (vb / nenner) + ac * (vc / nenner)
+
+
+static func _nb_abstand_kasten(p: Vector3, b: AABB) -> float:
+	return p.distance_squared_to(p.clamp(b.position, b.end))
+
+
+func _nb_teilraum(e: NbTeil) -> String:
+	if not is_instance_valid(e.node):
+		return ""
+
+	if e.node.has_meta("raum"):
+		return String(e.node.get_meta("raum"))
+
+	for kind: Node in e.node.get_children():
+		if kind.has_meta("raum"):
+			return String(kind.get_meta("raum"))
+
+	return "#haut"
+
+
+func _nb_als_unterlage(e: NbTeil, raum: String) -> bool:
+	if not is_instance_valid(e.node):
+		return false
+
+	if e.node.is_queued_for_deletion():
+		return false
+
+	if _nb_teilraum(e) != raum:
+		return false
+
+	var was := String(e.node.get_meta("was", e.id))
+
+	if was == "scheibe":
+		return false
+
+	for wort: String in [
+		"scheibe", "fenster", "glas",
+		"stecker_", "schelle_", "leitung_", "rohrmuffe",
+		"kabelhaube", "kanal_vorn"
+	]:
+		if e.id.contains(wort):
+			return false
+
+	return true
+
+
+func _nb_freier_punkt(p: Vector3, r: float) -> bool:
+	for f: Freiraum in _nb_frei:
+		if f.box.grow(r).has_point(p):
+			return false
+
+	return true
+
+
+func _nb_freie_strecke(a: Vector3, b: Vector3, r: float) -> bool:
+	for f: Freiraum in _nb_frei:
+		var box := f.box.grow(r)
+
+		if box.has_point(a) or box.has_point(b):
+			return false
+
+		if box.intersects_segment(a, b) != null:
+			return false
+
+	return true
+
+
+## Der Schellenring liegt vor der Oberfläche.
+## In bereits ausreichend weit abstehenden Leitungen bleibt die
+## gewünschte Führung erhalten, der Fuß überbrückt den Abstand.
+func _nb_schellenplatz(
+	p: Vector3,
+	achse: Vector3,
+	r: float,
+	raum: String
+) -> Dictionary:
+	var best := {}
+	var bd := 0.6001
+	var ringradius := r + 0.020
+
+	for e: NbTeil in _nb_teile:
+		if _nb_abstand_kasten(p, e.box) > bd * bd:
+			continue
+
+		if not _nb_als_unterlage(e, raum):
+			continue
+
+		var f := _nb_dreiecke(e)
+
+		for i: int in range(0, f.size(), 3):
+			var a := f[i]
+			var b := f[i + 1]
+			var c := f[i + 2]
+
+			# Godot verwendet im Uhrzeigersinn gewickelte Dreiecke.
+			var n := (c - a).cross(b - a)
+
+			if n.length_squared() < 0.000000001:
+				continue
+
+			n = n.normalized()
+
+			# Eine Stirnfläche quer zum Kabel ist kein Schellenbett.
+			if absf(n.dot(achse)) > 0.78:
+				continue
+
+			var signiert := (p - a).dot(n)
+			if signiert < -0.008 or signiert > bd:
+				continue
+
+			var fuss := _nb_dreieckspunkt(p, a, b, c)
+			var dist := p.distance_to(fuss)
+
+			if dist >= bd or dist > 0.60:
+				continue
+
+			# Randtreffer nur bei brauchbarer Auflage übernehmen.
+			var seitlich := (p - fuss).slide(n).length()
+			if seitlich > 0.026:
+				continue
+
+			var hoehe := clampf(
+				maxf(signiert, ringradius + 0.021),
+				ringradius + 0.021, 0.265
+			)
+
+			var mitte := fuss + n * hoehe
+
+			if not _nb_freier_punkt(mitte, ringradius + 0.005):
+				continue
+
+			if not _nb_freie_strecke(
+				fuss + n * 0.006, mitte, 0.017
+			):
+				continue
+
+			bd = dist
+
+			best = {
+				"p": mitte,
+				"fuss": fuss,
+				"n": n,
+				"teil": e.node,
+				"raum": raum,
+				"schelle": true
+			}
+
+	return best
+
+
+## Zuordnung zum ausdrücklich genannten Anschlusskörper.
+## Mehrere Anschlüsse eines Verteilers dürfen denselben Netznamen tragen.
+func _nb_anschlussteil(name_: String, p: Vector3) -> NbTeil:
+	var id := ""
+	var bd := INF
+
+	for q: Array in _nb_anschluesse.get(name_, []):
+		var ort: Vector3 = q[1]
+		var d := ort.distance_squared_to(p)
+		var kandidat := String(q[0])
+
+		if d < bd and _nb_index.has(kandidat):
+			bd = d
+			id = kandidat
+
+	if id == "" and _nb_index.has(name_):
+		id = name_
+
+	if id == "":
+		return null
+
+	return _nb_teile[int(_nb_index[id])]
+
+
+## Die Anschlussfläche wird am echten Gehäuse gesucht.
+## Auch versenkte oder schräg angesetzte Planpunkte werden nach außen
+## auf die Oberfläche des angegebenen Gerätes geführt.
+func _nb_steckerplatz(
+	name_: String,
+	p: Vector3,
+	nach: Vector3,
+	r: float,
+	raum: String,
+	max_laenge: float
+) -> Dictionary:
+	var e := _nb_anschlussteil(name_, p)
+
+	if e == null or not is_instance_valid(e.node):
+		return {}
+
+	var f := _nb_dreiecke(e)
+	var d := (nach - p).normalized()
+
+	if d.length_squared() < 0.1:
+		return {}
+
+	var bd := INF
+	var auf := Vector3.ZERO
+	var normal := Vector3.ZERO
+
+	for i: int in range(0, f.size(), 3):
+		var a := f[i]
+		var b := f[i + 1]
+		var c := f[i + 2]
+
+		var n := (c - a).cross(b - a)
+
+		if n.length_squared() < 0.000000001:
+			continue
+
+		n = n.normalized()
+
+		if n.dot(d) < 0.085:
+			continue
+
+		var q := _nb_dreieckspunkt(p, a, b, c)
+		var dist := p.distance_to(q)
+
+		if dist > 0.40:
+			continue
+
+		var wert := dist + (1.0 - n.dot(d)) * 0.041
+
+		if wert < bd:
+			bd = wert
+			auf = q
+			normal = n
+
+	if not is_finite(bd):
+		return {}
+
+	# Bei aufgesetzten Blenden die äußerste Fläche auf derselben
+	# Anschlussachse benutzen.
+	var aussen := auf + normal * 0.205
+	var dorthin := auf - normal * 0.018
+	var vorgelagert := 0.0
+
+	for i: int in range(0, f.size(), 3):
+		var treffer: Variant = Geometry3D.segment_intersects_triangle(
+			aussen, dorthin, f[i], f[i + 1], f[i + 2]
+		)
+
+		if treffer == null:
+			continue
+
+		var q: Vector3 = treffer
+		var abstand := (q - auf).dot(normal)
+
+		if abstand > vorgelagert:
+			vorgelagert = abstand
+
+	auf += normal * vorgelagert
+
+	var laenge := clampf(max_laenge, 0.024, 0.118)
+
+	var teilraum := _nb_teilraum(e)
+	if teilraum == "":
+		teilraum = raum
+
+	return {
+		"p": auf + normal * (laenge - 0.006),
+		"fuss": auf,
+		"n": normal,
+		"teil": e.node,
+		"raum": teilraum,
+		"schelle": false,
+		"laenge": laenge,
+		"radius": r
+	}
+
+
+## Die einzige feste Verbindung des Beschlags ist sein wirklicher Träger.
+func _nb_beschlag(
+	id: String,
+	montage: Dictionary,
+	achse: Vector3,
+	r: float
+) -> Node3D:
+	var k := MeshKit.new()
+
+	var p: Vector3 = montage.p
+	var fuss: Vector3 = montage.fuss
+	var n: Vector3 = montage.n
+	var traeger := montage.teil as Node3D
+	var raum := String(montage.raum)
+
+	var schelle := bool(montage.schelle)
+
+	if schelle:
+		var a := achse.normalized()
+
+		if a.length_squared() < 0.1:
+			a = MeshKit.basis_y(n).x
+
+		var ri := r + 0.007
+		var ra := r + 0.020
+		var t := 0.016
+
+		# Geschlossener Stahlring.
+		k.mat(Color("a9b5b8"), 0.78, 0.34)
+		k.push_dir(Vector3.ZERO, a)
+		k.lathe(PackedVector2Array([
+			Vector2(ri, -t),
+			Vector2(ra - 0.004, -t),
+			Vector2(ra, -t + 0.004),
+			Vector2(ra, t - 0.004),
+			Vector2(ra - 0.004, t),
+			Vector2(ri, t),
+			Vector2(ri, -t)
+		]), 16)
+		k.pop()
+
+		# Der Sockel steckt 7 mm in der tragenden Oberfläche.
+		var h := p.distance_to(fuss)
+		var sockel := fuss - p + n * 0.005
+
+		k.mat(Color("46545c"), 0.68, 0.39)
+		k.push_dir(sockel, n)
+		k.cyl(0.032, 0.024, 12, 0.004)
+		k.pop()
+
+		var quer := n.slide(a)
+		if quer.length_squared() < 0.001:
+			quer = MeshKit.basis_y(a).x
+		quer = quer.normalized()
+
+		var unten := -n * (h - 0.012)
+		var oben := -quer * (ra - 0.006)
+		var steg := oben - unten
+
+		if steg.length() > 0.004:
+			k.mat(Color("687881"), 0.76, 0.34)
+			k.push_dir((unten + oben) * 0.5, steg)
+			k.cyl(0.014, steg.length() + 0.010, 10, 0.003)
+			k.pop()
+
+	else:
+		var l := float(montage.laenge)
+
+		# Kurze Buchse und Stecker stehen normal zum Gehäuse.
+		# Der kleinste Radius sitzt auf der Gehäuseseite.
+		var r0 := r * 1.19
+		var r1 := r * 1.64
+
+		k.push_dir(fuss - p, n)
+
+		k.mat(Color("46515a"), 0.66, 0.38)
+		k.lathe(PackedVector2Array([
+			Vector2(r * 0.84, -0.007),
+			Vector2(r0, -0.007),
+			Vector2(r0, l * 0.18),
+			Vector2(r1, l * 0.31),
+			Vector2(r1, l * 0.69),
+			Vector2(r * 1.23, l),
+			Vector2(r * 0.84, l),
+			Vector2(r * 0.84, -0.007)
+		]), 16)
+
+		k.mat(Color("c5ab72"), 0.76, 0.31)
+		k.push(Vector3(0, l * 0.50, 0))
+		k.torus(r1, minf(0.006, l * 0.12), 16, 6)
+		k.pop()
+
+		k.pop()
+
+	var knoten: StaticBody3D = teil(
+		k, p, id, raum, null, Look.variant(0.82)
+	)
+
+	knoten.set_meta("bau_id", id)
+	knoten.set_meta("nb_traeger", String(traeger.get_meta("bau_id", "")))
+
+	trag.tie(knoten, traeger, fuss)
+
+	return knoten
+
+
+## Wird eine Schelle selbst entfernt, verliert die Punktkette ihren Halt.
+## Die Marken bleiben auch nach dem Aufteilen eines Kabels erhalten.
+func _nb_halt_verloren(id: String, marke: int) -> void:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+
+	for f: NbKabel in _nb_kabel:
+		if f.id != id:
+			continue
+
+		var c := f.kabel
+
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+
+		for j: int in mini(f.marken.size(), c.pinned.size()):
+			if f.marken[j] == marke:
+				c.pinned[j] = 0
+				f.marken[j] = -1
+				c.calm = 0.0
+
+
+func _nb_zusatzhalter(
+	a: Vector3,
+	b: Vector3,
+	r: float,
+	raum: String
+) -> Dictionary:
+	var d := (b - a).normalized()
+
+	for t: float in [0.50, 0.36, 0.64, 0.25, 0.75]:
+		var q := _nb_schellenplatz(a.lerp(b, t), d, r, raum)
+
+		if q.is_empty():
+			continue
+
+		var p: Vector3 = q.p
+
+		if p.distance_to(a) < 0.18 or p.distance_to(b) < 0.18:
+			continue
+
+		if not _nb_freie_strecke(a, p, r + 0.008):
+			continue
+
+		if not _nb_freie_strecke(p, b, r + 0.008):
+			continue
+
+		return q
+
+	return {}
+
+
+## Lange Spannweiten erhalten, soweit möglich, zusätzliche echte Halter.
+func _nb_abstaende(
+	id: String,
+	montagen: Array[Dictionary],
+	r: float
+) -> void:
+	var j := 0
+	var eingefuegt := 0
+
+	while j + 1 < montagen.size():
+		var a: Vector3 = montagen[j].p
+		var b: Vector3 = montagen[j + 1].p
+		var l := a.distance_to(b)
+
+		if l <= 1.50:
+			j += 1
+			continue
+
+		var raum := String(montagen[j].raum)
+		var q := _nb_zusatzhalter(a, b, r, raum)
+
+		if q.is_empty() and raum != String(montagen[j + 1].raum):
+			q = _nb_zusatzhalter(
+				a, b, r, String(montagen[j + 1].raum)
+			)
+
+		if not q.is_empty() and eingefuegt < 96:
+			var p: Vector3 = q.p
+
+			if maxf(p.distance_to(a), p.distance_to(b)) < l - 0.08:
+				montagen.insert(j + 1, q)
+				eingefuegt += 1
+				continue
+
+		push_warning(
+			"Neubau: Kabel ohne Halt %s, Abschnitt %d: %.2f m"
+			% [id, j, l]
+		)
+
+		j += 1
+
+
+func _nb_kabel_montieren() -> void:
+	for q: Dictionary in _nb_kabelplaene:
+		_nb_kabel_montage(q)
+
+	_nb_kabelplaene.clear()
+	_nb_montageflaechen.clear()
+	_nb_raumwechsel.clear()
+
+
+func _nb_kabel_montage(q: Dictionary) -> void:
+	var id := String(q.id)
+	var alt: PackedVector3Array = q.weg
+	var r := float(q.radius)
+	var raum := String(q.raum)
+	var straenge: Array[Netz.Strang] = q.straenge
+
+	var direkt := alt[0].distance_to(alt[-1])
+
+	var vorn := _nb_steckerplatz(
+		String(q.von), alt[0], alt[1], r,
+		_nb_montageraum(id, 0, raum),
+		minf(direkt * 0.29, alt[0].distance_to(alt[1]) * 0.52)
+	)
+
+	var hinten := _nb_steckerplatz(
+		String(q.zu), alt[-1], alt[-2], r,
+		_nb_montageraum(id, alt.size() - 1, raum),
+		minf(direkt * 0.29, alt[-1].distance_to(alt[-2]) * 0.52)
+	)
+
+	if vorn.is_empty() or hinten.is_empty():
+		push_warning("Neubau: Anschlussfläche fehlt: " + id)
+
+		for s: Netz.Strang in straenge:
+			s.wege.push_back([alt[0], alt[-1]])
+			s.raeume.push_back(raum)
+			s.teile.push_back(null)
+			s.bruch.push_back(s.teile.size() - 1)
+		return
+
+	var montagen: Array[Dictionary] = [vorn]
+	var ende: Vector3 = hinten.p
+
+	for i: int in range(1, alt.size() - 1):
+		var a := alt[i + 1] - alt[i - 1]
+
+		if a.length_squared() < 0.000001:
+			a = alt[i + 1] - alt[i]
+
+		var m := _nb_schellenplatz(
+			alt[i], a.normalized(), r,
+			_nb_montageraum(id, i, raum)
+		)
+
+		if m.is_empty():
+			continue
+
+		var p: Vector3 = m.p
+		var vorher: Vector3 = montagen[-1].p
+
+		# Insbesondere am letzten Stecker keine Schelle in die Buchse setzen.
+		var abstand := maxf(0.124, r * 4.8)
+
+		if p.distance_to(vorher) < abstand:
+			continue
+
+		if p.distance_to(ende) < abstand:
+			continue
+
+		if not _nb_freie_strecke(vorher, p, r + 0.008):
+			continue
+
+		montagen.push_back(m)
+
+	montagen.push_back(hinten)
+
+	_nb_abstaende(id, montagen, r)
+
+	var weg := PackedVector3Array()
+	var raeume: Array[String] = []
+
+	for m: Dictionary in montagen:
+		weg.push_back(m.p)
+		raeume.push_back(String(m.raum))
+
+	if not _nb_weg_gueltig(id, weg):
+		for s: Netz.Strang in straenge:
+			s.wege.push_back([alt[0], alt[-1]])
+			s.raeume.push_back(raum)
+			s.teile.push_back(null)
+			s.bruch.push_back(s.teile.size() - 1)
+		return
+
+	for i: int in range(weg.size() - 1):
+		if not _nb_freie_strecke(weg[i], weg[i + 1], r + 0.006):
+			push_warning(
+				"Neubau: Kabel kreuzt Freiraum: %s / %d" % [id, i]
+			)
+
+	# Die bereits eingetragenen Dosen bleiben als Strangteile erhalten.
+	# Die geometrischen Abschnitte stehen immer vor diesen Zusatzteilen.
+	for s: Netz.Strang in straenge:
+		for i: int in range(weg.size() - 1):
+			s.wege.insert(i, [weg[i], weg[i + 1]])
+			s.raeume.insert(i, raeume[i])
+			s.teile.insert(i, self)
+
+	_nb_kabelkette(
+		id, weg, raum, r, false,
+		q.durchhang, straenge, raeume
+	)
+
+	for i: int in montagen.size():
+		var m := montagen[i]
+		var schelle := bool(m.schelle)
+		var a: Vector3
+
+		if i == 0:
+			a = weg[1] - weg[0]
+		elif i == weg.size() - 1:
+			a = weg[-2] - weg[-1]
+		else:
+			var d0 := (weg[i] - weg[i - 1]).normalized()
+			var d1 := (weg[i + 1] - weg[i]).normalized()
+			a = d0 + d1
+
+			if a.length_squared() < 0.00001:
+				a = d1
+
+		var kennung := (
+			"schelle_%s_%d" % [id, i]
+			if schelle else "stecker_%s_%d" % [id, i]
+		)
+
+		var knoten := _nb_beschlag(kennung, m, a, r)
+
+		knoten.tree_exiting.connect(
+			_nb_halt_verloren.bind(id, i), CONNECT_ONE_SHOT
+		)
+
+		if not schelle:
+			for s: Netz.Strang in straenge:
+				s.wege.push_back([m.fuss, m.p])
+				s.raeume.push_back(String(m.raum))
+				s.teile.push_back(knoten)
+
+
+## Die Haltelaengen ergeben sich aus dem wirklichen Verlauf.
+## Kein Kabel bekommt mehr als Cable.MAX Stuetzpunkte.
+func kabel(
+	id: String,
+	von: String,
+	zu: String,
+	weg: PackedVector3Array,
+	raum: String = "#haut",
+	radius: float = 0.028,
+	daten: bool = false,
+	bewegt: bool = false,
+	durchhang: Vector3 = Vector3.DOWN,
+	nur_daten: bool = false
+) -> void:
+	_nb_echt = true
+
+	if _nb_kabel_ids.has(id):
+		push_error("Neubau: doppelte Kabelkennung: " + id)
+		return
+	if not _nb_weg_gueltig(id, weg):
+		return
+
+	_nb_kabel_ids[id] = true
+
+	var medien: Array[String] = []
+	if not nur_daten:
+		medien.push_back("strom")
+	if daten or nur_daten:
+		medien.push_back("daten")
+
+	var straenge: Array[Netz.Strang] = []
+
+	for medium: String in medien:
+		var s := netz.strang(medium, von, zu, radius)
+
+		straenge.push_back(s)
+		_nb_weg_merke(id, s, weg[0], weg[-1])
+
+	if not bewegt:
+		var q := {
+			"id": id,
+			"von": von,
+			"zu": zu,
+			"weg": weg.duplicate(),
+			"raum": raum,
+			"radius": radius,
+			"durchhang": durchhang,
+			"straenge": straenge
+		}
+
+		if _nb_fertig:
+			_nb_kabel_montage(q)
+			_nb_montageflaechen.clear()
+		else:
+			_nb_kabelplaene.push_back(q)
+
+		return
+
+	# Bewegliche Leitungen besitzen ihre eigenen Halter auf den Gliedern.
+	for s: Netz.Strang in straenge:
+		for i: int in range(weg.size() - 1):
+			s.wege.push_back([weg[i], weg[i + 1]])
+			s.raeume.push_back(raum)
+			s.teile.push_back(self)
+
+	var raeume: Array[String] = []
+	_nb_kabelkette(id, weg, raum, radius, true, durchhang, straenge, raeume)
+
+
+func _nb_kabelkette(
+	id: String,
+	weg: PackedVector3Array,
+	raum: String,
+	radius: float,
+	bewegt: bool,
+	durchhang: Vector3,
+	straenge: Array[Netz.Strang],
+	raeume: Array[String]
+) -> void:
+	var teilung := PackedInt32Array()
+	var schritt := 0.205
+
+	# Wenn möglich bleibt ein kompletter beweglicher Flügel eine Kette.
+	while true:
+		teilung.clear()
+
+		var summe := 1
+
+		for i: int in range(weg.size() - 1):
+			var laenge := weg[i].distance_to(weg[i + 1])
+			var zahl := clampi(ceili(laenge / schritt), 2, Cable.MAX - 1)
+
+			teilung.push_back(zahl)
+			summe += zahl
+
+		if not bewegt or summe <= Cable.MAX or schritt >= 1.0:
+			break
+
+		schritt *= 1.12
+
+	var c := Cable.new()
+	c.radius = radius
+
+	var f := NbKabel.new()
+	f.id = id
+	f.kabel = c
+	f.straenge = straenge
+	f.raum = raum
+	f.bewegt = bewegt
+	f.letzte_punkte = weg.duplicate()
+
+	if not raeume.is_empty():
+		f.raum = raeume[0]
+
+	for i: int in range(weg.size() - 1):
+		var a := weg[i]
+		var b := weg[i + 1]
+		var d := a.distance_to(b)
+		var n := teilung[i]
+
+		var zielraum := raum if raeume.is_empty() else raeume[i]
+
+		# Teilung ausschließlich auf einem wirklichen Haltepunkt.
+		# Keine unbeweglichen Hilfspunkte mitten im freien Kabel.
+		if not c.pts.is_empty() and (
+			c.pts.size() + n + 1 > Cable.MAX
+			or f.raum != zielraum
+		):
+			c._add(a, true)
+			f.marken.push_back(i)
+			_nb_kabel_einhaengen(f)
+
+			c = Cable.new()
+			c.radius = radius
+
+			f = NbKabel.new()
+			f.id = id
+			f.kabel = c
+			f.straenge = straenge
+			f.raum = zielraum
+			f.bewegt = bewegt
+			f.letzte_punkte = weg.duplicate()
+
+		var bauch := durchhang * minf(0.031, d * 0.018)
+
+		if bewegt:
+			bauch = Vector3.ZERO
+		elif not _nb_freier_punkt((a + b) * 0.5 + bauch, radius + 0.008):
+			bauch = Vector3.ZERO
+
+		for j: int in n:
+			var u := float(j) / float(n)
+			var p := a.lerp(b, u) + bauch * sin(PI * u)
+
+			c._add(p, j == 0)
+			f.marken.push_back(i if j == 0 else -1)
+			f.abschnitte.push_back(i)
+
+			var v := float(j + 1) / float(n)
+			var folge := a.lerp(b, v) + bauch * sin(PI * v)
+
+			c.rest.push_back(
+				p.distance_to(folge) * (1.001 if bewegt else 1.003)
+			)
+
+	c._add(weg[-1], true)
+	f.marken.push_back(weg.size() - 1)
+	_nb_kabel_einhaengen(f)
+
+	# Die Beschläge entstehen in _nb_kabel_montage().
+	# Bewegliche Beschläge sind Bestandteil der jeweiligen Gelenke.
+
+
+func _nb_kabel_einhaengen(f: NbKabel) -> void:
+	var c := f.kabel
+
+	c.nb_schnitt = _nb_kabel_trennen.bind(f)
+	c.nb_bewegt = f.bewegt
+	c.set_meta("raum", f.raum)
+	c.set_meta("nb_kabel_id", f.id)
+	add_child(c)
+	_nb_kabel.push_back(f)
+
+	if _nb_fertig:
+		var kandidat: Variant = _nb_ansicht.get(f.raum)
+
+		if is_instance_valid(kandidat) and kandidat is Node3D:
+			f.sicht = kandidat as Node3D
+		else:
+			f.sicht = null
+			_nb_ansicht.erase(f.raum)
+
+
+## Uebernimmt auch kurze Endstuecke am Stecker.
+## Die abgeschnittene Spitze erhaelt einen eigenen freien Punkt.
+func _nb_kabel_trennen(
+	c: Cable,
+	i: int,
+	wo: Vector3,
+	f: NbKabel
+) -> void:
+	if i < 0 or i >= c.pts.size() - 1:
+		return
+
+	var abschnitt := f.abschnitte[i]
+	var p := c.pts.duplicate()
+	var alt := c.prev.duplicate()
+	var pins := c.pinned.duplicate()
+	var marken := f.marken.duplicate()
+	var abschnitte := f.abschnitte.duplicate()
+	var fray_a := c.fray_a
+	var fray_b := c.fray_b
+	var schnitte: Array = c.schnitte
+	schnitte.push_back(wo)
+
+	var richtung := (p[i + 1] - p[i]).normalized()
+	if richtung.length_squared() < 0.1:
+		richtung = Vector3.RIGHT
+
+	var stoss := richtung.cross(Vector3.UP)
+	if stoss.length_squared() < 0.01:
+		stoss = richtung.cross(Vector3.RIGHT)
+	stoss = stoss.normalized() * 0.018
+
+	for seite: int in 2:
+		var neu: Cable = c if seite == 0 else Cable.new()
+		var nf: NbKabel = f if seite == 0 else NbKabel.new()
+
+		if seite == 1:
+			nf.id = f.id
+			nf.kabel = neu
+			nf.straenge = f.straenge
+			nf.raum = f.raum
+			nf.bewegt = f.bewegt
+			nf.letzte_punkte = f.letzte_punkte.duplicate()
+			neu.radius = c.radius
+			neu.wall = c.wall
+			neu.has_wall = c.has_wall
+			neu.schnitte = schnitte
+
+		var punkte := PackedVector3Array()
+		var vorher := PackedVector3Array()
+		var fest := PackedByteArray()
+		var tags := PackedInt32Array()
+		var seg := PackedInt32Array()
+
+		if seite == 0:
+			for j: int in range(i + 1):
+				punkte.push_back(p[j])
+				vorher.push_back(alt[j])
+				fest.push_back(pins[j])
+				tags.push_back(marken[j])
+				if j < i:
+					seg.push_back(abschnitte[j])
+
+			var ende := wo - richtung * 0.006
+			if ende.distance_to(punkte[-1]) < 0.009:
+				ende = punkte[-1] + richtung * 0.012
+			punkte.push_back(ende)
+			vorher.push_back(ende - stoss)
+			fest.push_back(0)
+			tags.push_back(-1)
+			seg.push_back(abschnitt)
+
+		else:
+			var anfang := wo + richtung * 0.006
+			if anfang.distance_to(p[i + 1]) < 0.009:
+				anfang = p[i + 1] - richtung * 0.012
+
+			punkte.push_back(anfang)
+			vorher.push_back(anfang + stoss)
+			fest.push_back(0)
+			tags.push_back(-1)
+			seg.push_back(abschnitt)
+
+			for j: int in range(i + 1, p.size()):
+				punkte.push_back(p[j])
+				vorher.push_back(alt[j])
+				fest.push_back(pins[j])
+				tags.push_back(marken[j])
+				if j < p.size() - 1:
+					seg.push_back(abschnitte[j])
+
+		if punkte.size() == 2:
+			punkte.insert(1, punkte[0].lerp(punkte[1], 0.5))
+			vorher.insert(1, vorher[0].lerp(vorher[1], 0.5))
+			fest.insert(1, 0)
+			tags.insert(1, -1)
+			seg.push_back(seg[0])
+
+		var laengen := PackedFloat32Array()
+		for j: int in range(punkte.size() - 1):
+			laengen.push_back(maxf(0.001, punkte[j].distance_to(punkte[j + 1])))
+
+		nf.marken = tags
+		nf.abschnitte = seg
+
+		neu.stellen(
+			punkte, laengen, fest,
+			fray_a if seite == 0 else 1.0,
+			1.0 if seite == 0 else fray_b
+		)
+		neu.prev = vorher
+
+		if seite == 1:
+			_nb_kabel_einhaengen(nf)
+
+	for s: Netz.Strang in f.straenge:
+		if not s.bruch.has(abschnitt):
+			s.bruch.push_back(abschnitt)
+
+	c.was_cut.emit(wo)
+
+	if has_signal("cable_cut"):
+		emit_signal("cable_cut", wo)
+
+	netz.rechnen()
+
+
+## Mitwandernde Schellen eines Gelenkarms.
+## Freie Schnittenden werden hierbei nie wieder festgesteckt.
+func kabel_stellen(id: String, weg: PackedVector3Array) -> void:
+	for f: NbKabel in _nb_kabel:
+		if f.id != id or not f.bewegt:
+			continue
+
+		var c := f.kabel
+		if not is_instance_valid(c):
+			continue
+		if f.letzte_punkte.size() != weg.size():
+			continue
+
+		var erster := -1
+
+		for j: int in c.pts.size():
+			var m := f.marken[j]
+			if m < 0 or m >= weg.size() or c.pinned[j] == 0:
+				continue
+
+			if erster >= 0:
+				var ma := f.marken[erster]
+				var da := weg[ma] - f.letzte_punkte[ma]
+				var db := weg[m] - f.letzte_punkte[m]
+
+				for h: int in range(erster + 1, j):
+					var u := float(h - erster) / float(j - erster)
+					var delta := da.lerp(db, u)
+					c.pts[h] += delta
+					c.prev[h] += delta
+
+				var l := weg[ma].distance_to(weg[m]) / float(j - erster)
+				for h: int in range(erster, j):
+					c.rest[h] = maxf(0.001, l * 1.001)
+
+			c.pts[j] = weg[m]
+			c.prev[j] = weg[m]
+			erster = j
+
+		f.letzte_punkte = weg.duplicate()
+		c.calm = 0.0
+		c._upload()
+
+		for s: Netz.Strang in f.straenge:
+			for j: int in range(weg.size() - 1):
+				if not s.bruch.has(j):
+					s.wege[j] = [weg[j], weg[j + 1]]
+
+
+## Nach einem mechanischen Abriss fehlen die folgenden Schellen.
+func kabel_abwerfen(id: String, ab_marke: int) -> void:
+	var trennen: NbKabel = null
+	var punkt := -1
+
+	for f: NbKabel in _nb_kabel:
+		if f.id != id:
+			continue
+
+		var c := f.kabel
+		if not is_instance_valid(c):
+			continue
+
+		for j: int in c.pts.size():
+			if f.marken[j] >= ab_marke:
+				c.pinned[j] = 0
+				f.marken[j] = -1
+				c.calm = 0.0
+
+		if trennen == null:
+			for j: int in f.abschnitte.size():
+				if f.abschnitte[j] == maxi(0, ab_marke - 1):
+					trennen = f
+					punkt = j
+					break
+
+	if trennen != null:
+		var c := trennen.kabel
+		var p := c.pts[punkt].lerp(c.pts[punkt + 1], 0.5)
+		c.cut(punkt, p)
+
+
+## --------------------------------------------------------------------
+## Starre, hohle Leitungen
+## --------------------------------------------------------------------
+
+## Ein Rohrabschnitt mit Gehrung an beiden Enden.
+## Die beiden Kreisringe werden auf ihre jeweiligen Schnittebenen
+## projiziert. Der Innenmantel bekommt umgekehrte Normalen.
+static func _nb_rohr_mesh(
+	a: Vector3,
+	b: Vector3,
+	na: Vector3,
+	nb: Vector3,
+	radius: float,
+	wand: float,
+	farbe: Color
+) -> MeshKit:
+	var k := MeshKit.new()
+	var d := (b - a).normalized()
+	var basis := MeshKit.basis_y(d)
+	var mitte := (a + b) * 0.5
+	var zahl := 16
+	var ra := radius
+	var ri := radius - wand
+
+	var aussen_a := PackedVector3Array()
+	var aussen_b := PackedVector3Array()
+	var innen_a := PackedVector3Array()
+	var innen_b := PackedVector3Array()
+	var normalen := PackedVector3Array()
+
+	for i: int in zahl:
+		var winkel := TAU * float(i) / float(zahl)
+		var u := basis.x * cos(winkel) + basis.z * sin(winkel)
+		var ua := u - d * (u.dot(na) / d.dot(na))
+		var ub := u - d * (u.dot(nb) / d.dot(nb))
+
+		aussen_a.push_back(a - mitte + ua * ra)
+		aussen_b.push_back(b - mitte + ub * ra)
+		innen_a.push_back(a - mitte + ua * ri)
+		innen_b.push_back(b - mitte + ub * ri)
+		normalen.push_back(u)
+
+	for i: int in zahl:
+		var j := (i + 1) % zahl
+
+		k.mat(farbe, 0.76, 0.36)
+		k.quad(
+			k.vert(aussen_a[i], normalen[i]),
+			k.vert(aussen_a[j], normalen[j]),
+			k.vert(aussen_b[j], normalen[j]),
+			k.vert(aussen_b[i], normalen[i])
+		)
+
+		k.mat(farbe.darkened(0.41), 0.61, 0.66)
+		k.quad(
+			k.vert(innen_a[i], -normalen[i]),
+			k.vert(innen_b[i], -normalen[i]),
+			k.vert(innen_b[j], -normalen[j]),
+			k.vert(innen_a[j], -normalen[j])
+		)
+
+		k.mat(Color("b4bfc0"), 0.83, 0.32)
+		k.quad(
+			k.vert(aussen_a[i], -na),
+			k.vert(innen_a[i], -na),
+			k.vert(innen_a[j], -na),
+			k.vert(aussen_a[j], -na)
+		)
+		k.quad(
+			k.vert(aussen_b[i], nb),
+			k.vert(aussen_b[j], nb),
+			k.vert(innen_b[j], nb),
+			k.vert(innen_b[i], nb)
+		)
+
+	return k
+
+
+func rohrweg(
+	id: String,
+	medium: String,
+	von: String,
+	zu: String,
+	weg: PackedVector3Array,
+	raum: String = "#haut",
+	radius: float = 0.074,
+	wand: float = 0.012
+) -> void:
+	_nb_echt = true
+
+	if medium not in ["sprit", "wasser"]:
+		push_error("Neubau: unbekanntes Rohrmedium: " + medium)
+		return
+
+	if not _nb_weg_gueltig(id, weg):
+		return
+
+	if wand <= 0.0 or wand >= radius:
+		push_error("Neubau: ungueltige Rohrwand: " + id)
+		return
+
+	var ebenen := PackedVector3Array()
+
+	for i: int in weg.size():
+		var a := (weg[maxi(1, i)] - weg[maxi(0, i - 1)]).normalized()
+		var b := (
+			weg[mini(weg.size() - 1, i + 1)]
+			- weg[mini(weg.size() - 2, i)]
+		).normalized()
+
+		var normal := (a + b).normalized()
+		if normal.dot(a) < 0.42:
+			push_error("Neubau: zu enger Rohrbogen: " + id)
+			return
+
+		ebenen.push_back(normal)
+
+	var farbe := Color("bd8c55") if medium == "sprit" else Color("598ba5")
+	var s := netz.strang(medium, von, zu, radius)
+	var vorher: Node3D = null
+
+	for i: int in range(weg.size() - 1):
+		var a := weg[i]
+		var b := weg[i + 1]
+		var richtung := (b - a).normalized()
+
+		# Kleine Montagefuge innerhalb der uebergreifenden Muffe.
+		var p := a + richtung * (0.008 if i > 0 else 0.0)
+		var q := b - richtung * (0.008 if i < weg.size() - 2 else 0.0)
+
+		var k := _nb_rohr_mesh(
+			p, q, ebenen[i], ebenen[i + 1],
+			radius, wand, farbe
+		)
+
+		var n: StaticBody3D = teil(
+			k, (p + q) * 0.5, "leitung_" + medium,
+			raum, null, Look.variant(0.82)
+		)
+
+		n.set_meta("bau_id", "%s_%d" % [id, i])
+		n.set_meta("fest", true)
+
+		s.wege.push_back([a, b])
+		s.raeume.push_back(raum)
+		s.teile.push_back(n)
+
+		if vorher != null:
+			trag.tie(vorher, n, a)
+
+			var mk := MeshKit.new()
+			mk.mat(Color("9ca9aa"), 0.82, 0.32)
+			mk.lathe(PackedVector2Array([
+				Vector2(radius * 0.86, -0.052),
+				Vector2(radius * 1.39, -0.052),
+				Vector2(radius * 1.39, 0.052),
+				Vector2(radius * 0.86, 0.052),
+				Vector2(radius * 0.86, -0.052)
+			]), 16)
+
+			var muffe: StaticBody3D = teil(
+				mk, Vector3.ZERO, "rohrmuffe", raum, null,
+				Look.variant(0.82),
+				Transform3D(MeshKit.basis_y(ebenen[i]), a)
+			)
+
+			muffe.set_meta("bau_id", "%s_muffe_%d" % [id, i])
+			trag.tie(muffe, vorher, a)
+			trag.tie(muffe, n, a)
+
+		if i == 0:
+			_nb_rohr_ankern(n, von, a)
+		if i == weg.size() - 2:
+			_nb_rohr_ankern(n, zu, b)
+
+		vorher = n
+
+	_nb_weg_merke(id, s, weg[0], weg[-1])
+
+
+func _nb_rohr_ankern(n: Node3D, name_: String, p: Vector3) -> void:
+	var anschluesse: Array = _nb_anschluesse.get(name_, [])
+
+	for e: Array in anschluesse:
+		var id: String = e[0]
+		var q: Vector3 = e[1]
+
+		if q.distance_to(p) <= 0.025 and _nb_index.has(id):
+			trag.tie(n, bauteil(id), p)
+			return
+
+	push_warning("Neubau: Rohr ohne Halter am Anschluss " + name_)
+
+
+## --------------------------------------------------------------------
+## Leitungspruefung und Sicht
+## --------------------------------------------------------------------
+
+func _nb_sicht_vorbereiten() -> void:
+	_nb_ansicht.clear()
+
+	for e: NbTeil in _nb_teile:
+		var n := e.node
+		if not is_instance_valid(n):
+			continue
+
+		var raum := String(n.get_meta("raum", ""))
+		if raum == "" or _nb_ansicht.has(raum):
+			continue
+
+		for kind: Node in n.get_children():
+			if kind is MeshInstance3D:
+				_nb_ansicht[raum] = kind
+				break
+
+	for f: NbKabel in _nb_kabel:
+		f.sicht = _nb_ansicht.get(f.raum) as Node3D
+
+
+func _nb_physis(dt: float) -> void:
+	var kamera := get_viewport().get_camera_3d()
+	var auge := kamera.global_position if kamera != null else Vector3.ZERO
+
+	for f: NbKabel in _nb_kabel:
+		var c := f.kabel
+		if not is_instance_valid(c) or c.is_queued_for_deletion():
+			continue
+
+		if is_instance_valid(f.sicht):
+			c.visible = f.sicht.is_visible_in_tree()
+		else:
+			c.visible = true
+
+		# Falls das Level Cable.all bereits bedient, kommt kein
+		# zweiter Verlet-Schritt hinzu.
+		if c._tick == f.letzter_tick:
+			var kugeln: Array[Vector4] = []
+			c.step(dt, kugeln, auge)
+
+		f.letzter_tick = c._tick
+
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+
+	if _nb_fertig and _nb_echt:
+		_nb_physis(dt)
+
+
+func _nb_hat_anschluss(name_: String, ort: Vector3) -> bool:
+	if _nb_dosen.has(name_):
+		var b: AABB = _nb_dosen[name_]
+		if b.grow(0.025).has_point(ort):
+			return true
+
+	var liste: Array = _nb_anschluesse.get(name_, [])
+
+	for e: Array in liste:
+		var p: Vector3 = e[1]
+		if p.distance_to(ort) <= 0.025:
+			return true
+
+	return false
+
+
+func _nb_wege_pruefen() -> void:
+	var kanten: Dictionary = {}
+
+	for w: NbWeg in _nb_wege:
+		if w.strang == null or w.strang.teile.is_empty():
+			push_warning("Neubau: leerer Strang " + w.id)
+			continue
+
+		if not _nb_hat_anschluss(w.a, w.anfang):
+			push_warning("Neubau: unbestueckter Anschluss %s / %s" % [w.id, w.a])
+		if not _nb_hat_anschluss(w.b, w.ende):
+			push_warning("Neubau: unbestueckter Anschluss %s / %s" % [w.id, w.b])
+
+		if not kanten.has(w.medium):
+			kanten[w.medium] = {}
+
+		var t: Dictionary = kanten[w.medium]
+
+		for paar: Array in [[w.a, w.b], [w.b, w.a]]:
+			var a: String = paar[0]
+			var b: String = paar[1]
+
+			if not t.has(a):
+				t[a] = []
+			(t[a] as Array).push_back(b)
+
+	for g: Netz.Geraet in netz.geraete.values():
+		for medium: String in g.braucht:
+			var name_: String = g.braucht[medium]
+			var graph: Dictionary = kanten.get(medium, {})
+			var todo: Array[String] = [name_]
+			var besucht: Dictionary = {}
+			var gefunden := false
+
+			while not todo.is_empty():
+				var a: String = todo.pop_back()
+
+				if besucht.has(a):
+					continue
+				besucht[a] = true
+
+				for quelle: Netz.Geraet in netz.geraete.values():
+					if quelle == g:
+						continue
+					if quelle.gibt.get(medium, "") == a and a != name_:
+						gefunden = true
+						break
+
+				if gefunden:
+					break
+
+				var nachbarn: Array = graph.get(a, [])
+				for b: String in nachbarn:
+					if not besucht.has(b):
+						todo.push_back(b)
+
+				for ventil: Netz.Geraet in netz.geraete.values():
+					var durch: Array = ventil.leitet.get(medium, [])
+					if durch.has(a):
+						for b: String in durch:
+							if not besucht.has(b):
+								todo.push_back(b)
+
+			if not gefunden:
+				push_warning(
+					"Neubau: Geraet ohne verlegten Weg: %s / %s / %s"
+					% [g.name, medium, name_]
+				)
+
+	for f: NbKabel in _nb_kabel:
+		if f.kabel.pts.size() > Cable.MAX:
+			push_warning("Neubau: Kabel zu lang: " + f.id)
+
+
+## --------------------------------------------------------------------
+## Montage einer zweifluegeligen Zange
+## --------------------------------------------------------------------
+
+func zange(
+	id: String,
+	pult_id: String,
+	steuerung_id: String,
+	halbabstand: float,
+	wurzel_y: float,
+	wurzel_z: float,
+	raum: String = "kabine"
+) -> void:
+	_nb_zangenplan = {
+		"id": id,
+		"pult": pult_id,
+		"steuerung": steuerung_id,
+		"x": halbabstand,
+		"y": wurzel_y,
+		"z": wurzel_z,
+		"raum": raum
+	}
+
+
+func _nb_zange_bauen() -> void:
+	var q := _nb_zangenplan
+
+	kran = Ship.new()
+	kran.level = self
+	kran.title = "Senda Werkzeugzange"
+	kran.parked = true
+
+	_nb_zangenarm = Zange.new()
+	_nb_zangenarm.ship = kran
+	_nb_zangenarm.halbabstand = float(q.x)
+	_nb_zangenarm.wurzel_y = float(q.y)
+	_nb_zangenarm.wurzel_z = float(q.z)
+	_nb_zangenarm.geraet_id = String(q.id)
+	_nb_zangenarm.pult_id = String(q.pult)
+	_nb_zangenarm.set_meta("raum", "#haut")
+
+	kran.arm = _nb_zangenarm
+	add_child(_nb_zangenarm)
+
+	for seite: int in 2:
+		var suffix := "bb" if seite == 0 else "sb"
+		var kabel_id := "zangenkabel_" + suffix
+		var ziel := "kopf_" + suffix
+		var weg := _nb_zangenarm.kabelweg(seite)
+
+		netzanschluss("zange_lager_" + suffix, "drehfuss_" + suffix, weg[0])
+		netzanschluss(ziel, "zangenspitze_" + suffix, weg[-1])
+
+		kabel(
+			kabel_id, "zange_lager_" + suffix, ziel, weg,
+			"#haut", 0.029, true, true
+		)
+
+		geraet({
+			"n": ziel,
+			"t": "Werkzeugflügel " + ("Backbord" if seite == 0 else "Steuerbord"),
+			"braucht": {"strom": ziel, "daten": ziel}
+		})
+
+	# Der Raumrahmen enthaelt den gesamten vorgesehenen Schwenkbereich.
+	var arbeitsraum := grenzen(
+		Vector3(-6.48, -1.60, -8.97),
+		Vector3(6.48, 3.34, float(q.z) + 0.86)
+	)
+	_nb_schiff = _nb_schiff.merge(arbeitsraum)
+
+
+func _nb_zange_anmelden() -> void:
+	var id := String(_nb_zangenplan.id)
+	var pult := String(_nb_zangenplan.pult)
+	var g := netz.geraete.get(id) as Netz.Geraet
+	var p := netz.geraete.get(pult) as Netz.Geraet
+
+	if g == null or p == null:
+		push_error("Neubau: Zange oder Bedienpult fehlt")
+		return
+
+	p.pult = "arm"
+	p.steuert = [id]
+	p.node = bauteil(pult)
+	p.koerper = true
+
+	g.node = bauteil(String(_nb_zangenplan.steuerung))
+	g.koerper = true
+
+	for i: int in 2:
+		var kopf := "kopf_bb" if i == 0 else "kopf_sb"
+		var h := netz.geraete.get(kopf) as Netz.Geraet
+		if h != null:
+			h.node = _nb_zangenarm.spitze(i)
+			h.koerper = true
+
+
+## --------------------------------------------------------------------
+## Bisherige Baureihen
+## --------------------------------------------------------------------
 
 func stromschiene(
 	id: String,

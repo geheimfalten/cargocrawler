@@ -571,7 +571,7 @@ func _gestossen(staerke: float, _wo: Vector3) -> void:
 
 ## Haelt man den Beutel ins Bergenetz, wird sein Inhalt verkauft. Flickzeug, Schiffsteile und Erinnerungen bleiben drin.
 func _ins_netz() -> void:
-	if not Level.NET.has_point(beutel.global_position):
+	if haupt.level is Neubau or not Level.NET.has_point(beutel.global_position):
 		if _erloes:
 			haupt.hud.say("Aus dem Beutel verkauft: +%d Cr" % _erloes, 4.0)
 			_erloes = 0

@@ -4,7 +4,7 @@ ganze Dateien als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen als "D
 import json, os, re, shutil, subprocess, sys
 
 ORT = "auftraege/schiffe/"
-ERLAUBT = re.compile(r"^(models/\w+\.gd|world/(rumpf|pruefschiff|werft|baukasten|builder|bauplan)\.gd|tools/(plan_\w+|schiffbau\w*|schiffpruef\w*)\.py|tools/(schiffpruef\w*|bake)\.gd|kit/\w+\.(gd|gdshader)|world/(neu\w*|haendlerbau|bootsbau|flottenbau)\.gd|tools/neu\w*\.(py|gd))$")
+ERLAUBT = re.compile(r"^(models/\w+\.gd|world/(rumpf|pruefschiff|werft|baukasten|builder|bauplan|zange|fahrkorb|cable)\.gd|tools/(plan_\w+|schiffbau\w*|schiffpruef\w*)\.py|tools/(schiffpruef\w*|bake)\.gd|kit/\w+\.(gd|gdshader)|world/(neu\w*|haendlerbau|bootsbau|flottenbau)\.gd|tools/neu\w*\.(py|gd))$")
 
 
 def modell(id):

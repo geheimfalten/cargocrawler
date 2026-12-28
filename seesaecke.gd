@@ -140,7 +140,7 @@ func _verkaufen(s: Seesack) -> void:
 		return
 	var da := false
 	if haupt.level.get("koerper") == null or haupt.level.get("anselm"):
-		da = Level.NET.has_point(s.l.global_position)
+		da = not haupt.level is Neubau and Level.NET.has_point(s.l.global_position)
 	if not da and haupt.level.get("koerper") != null:
 		for r: Node3D in haupt.level.koerper:
 			da = da or r.nah and r.korb.size.x > 0.0 and r.im_korb(s.l.global_position)
