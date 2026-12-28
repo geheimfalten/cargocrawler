@@ -1,0 +1,282 @@
+[
+ {
+  "id": "lx_st_lebenserhaltung_schrank",
+  "r": "technik",
+  "p": [
+   -3.079,
+   -1.2,
+   2.8
+  ],
+  "w": -90
+ },
+ {
+  "id": "f_akkubank",
+  "r": "technik",
+  "p": [
+   3.025,
+   -0.25,
+   3.0
+  ],
+  "w": 90
+ },
+ {
+  "id": "nm_kondensator",
+  "r": "technik",
+  "p": [
+   0.3,
+   -0.5,
+   2.2
+  ],
+  "w": -90
+ },
+ {
+  "id": "lx_st_bett",
+  "r": "schlaf1",
+  "p": [
+   -2.5,
+   -1.2,
+   7.0
+  ],
+  "w": 90
+ },
+ {
+  "id": "lx_st_bett",
+  "r": "schlaf2",
+  "p": [
+   2.5,
+   -1.2,
+   7.0
+  ],
+  "w": 90
+ },
+ {
+  "id": "lx_st_kleiderwand",
+  "r": "schlaf1",
+  "p": [
+   -1.4,
+   -1.2,
+   5.324
+  ],
+  "w": 0
+ },
+ {
+  "id": "lx_st_kleiderwand",
+  "r": "schlaf2",
+  "p": [
+   1.4,
+   -1.2,
+   5.324
+  ],
+  "w": 0
+ },
+ {
+  "id": "lx_st_gitterfront",
+  "r": "schlaf1",
+  "p": [
+   -0.3,
+   -1.2,
+   7.0
+  ],
+  "w": 90
+ },
+ {
+  "id": "lx_st_gitterfront",
+  "r": "schlaf2",
+  "p": [
+   0.3,
+   -1.2,
+   7.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "lx_st_schiebetuer",
+  "r": "flur",
+  "p": [
+   -2.0,
+   -1.2,
+   9.55
+  ],
+  "w": 0
+ },
+ {
+  "id": "lx_st_schiebetuer",
+  "r": "flur",
+  "p": [
+   2.0,
+   -1.2,
+   9.55
+  ],
+  "w": 0
+ },
+ {
+  "id": "lx_st_sofa_lounge",
+  "r": "flur",
+  "p": [
+   -3.282,
+   -1.2,
+   13.0
+  ],
+  "w": -90
+ },
+ {
+  "id": "lx_st_flurwand",
+  "r": "flur",
+  "p": [
+   -3.7,
+   -1.2,
+   11.6
+  ],
+  "w": 90
+ },
+ {
+  "id": "lx_st_flurwand",
+  "r": "flur",
+  "p": [
+   3.7,
+   -1.2,
+   11.6
+  ],
+  "w": -90
+ },
+ {
+  "id": "lx_st_cockpitpult",
+  "r": "cockpit",
+  "p": [
+   0.0,
+   -1.2,
+   20.0
+  ],
+  "w": 180
+ },
+ {
+  "id": "lx_st_pilotensitz",
+  "r": "cockpit",
+  "p": [
+   -1.0,
+   -1.2,
+   18.8
+  ],
+  "w": 180
+ },
+ {
+  "id": "lx_st_pilotensitz",
+  "r": "cockpit",
+  "p": [
+   1.0,
+   -1.2,
+   18.8
+  ],
+  "w": 180
+ },
+ {
+  "id": "lx_st_cockpitfront",
+  "r": "cockpit",
+  "p": [
+   0,
+   -1.2,
+   21.1
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_verteiler",
+  "r": "technik",
+  "p": [
+   2.7,
+   0.3,
+   4.228
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "technik",
+  "p": [
+   0.0,
+   1.06,
+   2.7
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "schlaf1",
+  "p": [
+   -1.0,
+   0.3,
+   8.828
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "schlaf1",
+  "p": [
+   -2.05,
+   1.06,
+   7.0
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "schlaf2",
+  "p": [
+   3.1,
+   0.3,
+   8.828
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "schlaf2",
+  "p": [
+   0.0,
+   1.06,
+   7.0
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "flur",
+  "p": [
+   3.1,
+   0.3,
+   16.428
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "flur",
+  "p": [
+   0.0,
+   1.06,
+   13.1
+  ],
+  "w": 0
+ },
+ {
+  "id": "f_verteiler",
+  "r": "cockpit",
+  "p": [
+   2.5,
+   0.3,
+   20.828
+  ],
+  "w": 180
+ },
+ {
+  "id": "f_deckenlampe",
+  "r": "cockpit",
+  "p": [
+   0.0,
+   1.06,
+   19.2
+  ],
+  "w": 0
+ }
+]
