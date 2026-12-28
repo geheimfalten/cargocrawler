@@ -119,7 +119,7 @@ func _ort(o: String) -> void:
 
 ## Draussen: ein Schiff vor seinem Mond, einmal nah und einmal aus der Ferne
 func _orbit(m: Node) -> void:
-	var L: Node3D = m.level
+	var L: Node3D = m.feld
 	var r: Node3D = L.koerper.filter(func(x: Node3D) -> bool: return x.art == "schlepper")[0]
 	var hin: Vector3 = (L.uhr.welt.basis * (Feld.System.ORTE[Feld.ort].himmel[0][2] as Vector3)).normalized()
 	var quer := hin.cross(Vector3.UP).normalized()

@@ -13,7 +13,7 @@ func _initialize() -> void:
 		liste = Main.ORTE.filter(func(o: String) -> bool: return o != "orbit")
 	await process_frame
 	for o: String in liste:
-		var l: Level = Level.new() if o == "wrack" else Pruefschiff.new() if Main._richtlinie(o) else Werft.new()
+		var l: Level = Level.new() if o == "wrack" else Neubau.new() if o.begins_with("neu_") else Pruefschiff.new() if Main._richtlinie(o) else Werft.new()
 		if l is Werft:
 			(l as Werft).schiff = o
 		l.set_process(false)
@@ -118,4 +118,6 @@ static func _teile(l: Level) -> Array[AABB]:
 					var at: Vector3 = r.ort(r.plan.p(x * float(q[1]), float(q[4] if q.size() > 4 else 0.0) + y * float(q[2]), q[0]))
 					b = AABB(at, Vector3.ZERO) if b == AABB() else b.expand(at)
 		out.push_back(b)
+	if out.is_empty() and l is Neubau: # hat keine Rumpfteile, sein Kasten stimmt
+		out.push_back(l.ship_box)
 	return out
