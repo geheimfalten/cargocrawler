@@ -423,77 +423,109 @@ static func _finnenpunkt(
 	return Vector3(x, y, lerpf(vorne, hinten, u))
 
 
+# Eine gemeinsame Aussenflaeche. Die Orientierung wird fuer
+# jedes Dreieck einzeln bestimmt, auch bei verwundenen Feldern.
+static func _lx_dreieck(
+	k: MeshKit, a: Vector3, b: Vector3, c: Vector3,
+	richtung: Vector3
+) -> void:
+	var n: Vector3 = (b - a).cross(c - a)
+	if n.length_squared() < 0.000001:
+		return
+
+	n = n.normalized()
+
+	if n.dot(richtung) > 0.0:
+		k.tri(k.vert(a, n), k.vert(c, n), k.vert(b, n))
+	else:
+		n = -n
+		k.tri(k.vert(a, n), k.vert(b, n), k.vert(c, n))
+
+
+static func _lx_flossenfeld(
+	k: MeshKit, a: Vector3, b: Vector3,
+	c: Vector3, d: Vector3, richtung: Vector3, farbe: Color
+) -> void:
+	_stoff(k, farbe)
+	_lx_dreieck(k, a, b, c, richtung)
+	_lx_dreieck(k, a, c, d, richtung)
+
+
+static func _lx_flosse_punkt(t: float, u: float, s: float) -> Vector3:
+	var p: Vector3 = _finnenpunkt(t, u, s)
+	p.y = lerpf(-1288.0, 1250.0, t)
+	return p
+
+
 static func _heckflosse(k: MeshKit) -> void:
 	var uwerte: Array[float] = [
-		0.0, 0.025, 0.08, 0.18, 0.33,
-		0.53, 0.73, 0.83, 1.0,
+		0.0, 0.025, 0.076, 0.087, 0.18, 0.33,
+		0.53, 0.724, 0.736, 0.83, 1.0
 	]
 
 	for i: int in 9:
-		var ta := float(i) / 9.0
-		var tb := float(i + 1) / 9.0
+		var ta: float = float(i) / 9.0
+		var tb: float = float(i + 1) / 9.0
 
 		for j: int in range(uwerte.size() - 1):
-			var ua := uwerte[j]
-			var ub := uwerte[j + 1]
+			var ua: float = uwerte[j]
+			var ub: float = uwerte[j + 1]
+			var farbe: Color = ELFEN if j >= 8 else WEISS
+
+			if j == 0:
+				farbe = CHROM
+			elif j == 2:
+				farbe = GOLD
+			elif j == 7:
+				farbe = FUGE
+			elif i in [2, 6] and j == 9:
+				farbe = GRAU
 
 			for s: float in [-1.0, 1.0]:
-				var a := _finnenpunkt(ta, ua, s)
-				var b := _finnenpunkt(tb, ua, s)
-				var c := _finnenpunkt(tb, ub, s)
-				var d := _finnenpunkt(ta, ub, s)
-
-				_haut(k, a, b, c, d, X * s,
-					ELFEN if j >= 6 else WEISS)
-
-				if j == 6:
-					_stab(k, a, b, 7, FUGE, 6)
-
-				if j == 2:
-					_stab(k, a, b, 5, GOLD, 6)
-
-			_platte(k,
-				_finnenpunkt(tb, ua, -1),
-				_finnenpunkt(tb, ub, -1),
-				_finnenpunkt(tb, ub, 1),
-				_finnenpunkt(tb, ua, 1),
-				Y, WEISS if i == 8 else TITAN, 12)
+				_lx_flossenfeld(k,
+					_lx_flosse_punkt(ta, ua, s),
+					_lx_flosse_punkt(tb, ua, s),
+					_lx_flosse_punkt(tb, ub, s),
+					_lx_flosse_punkt(ta, ub, s),
+					X * s, farbe)
 
 		for u: float in [0.0, 1.0]:
-			_haut(k,
-				_finnenpunkt(ta, u, -1),
-				_finnenpunkt(tb, u, -1),
-				_finnenpunkt(tb, u, 1),
-				_finnenpunkt(ta, u, 1),
-				V if u == 0 else Z, CHROM)
+			_lx_flossenfeld(k,
+				_lx_flosse_punkt(ta, u, -1),
+				_lx_flosse_punkt(tb, u, -1),
+				_lx_flosse_punkt(tb, u, 1),
+				_lx_flosse_punkt(ta, u, 1),
+				V if u == 0.0 else Z, CHROM)
 
-		if i in [1, 4, 7]:
-			var p := _finnenpunkt(tb, 0.73, 1)
-			p.x = 0
-			_rad(k, p, Y, 37, 143, TITAN, 10)
-			_rad(k, p, Y, 23, 167, GOLD, 10)
+	# Nur Wurzel und Spitze schliessen den Profilkoerper.
+	for t: float in [0.0, 1.0]:
+		for j: int in range(uwerte.size() - 1):
+			var ua: float = uwerte[j]
+			var ub: float = uwerte[j + 1]
 
-	for j: int in range(uwerte.size() - 1):
-		_platte(k,
-			_finnenpunkt(0, uwerte[j], -1),
-			_finnenpunkt(0, uwerte[j + 1], -1),
-			_finnenpunkt(0, uwerte[j + 1], 1),
-			_finnenpunkt(0, uwerte[j], 1),
-			-Y, GRAU, 12)
+			_lx_flossenfeld(k,
+				_lx_flosse_punkt(t, ua, -1),
+				_lx_flosse_punkt(t, ub, -1),
+				_lx_flosse_punkt(t, ub, 1),
+				_lx_flosse_punkt(t, ua, 1),
+				Y if t > 0.0 else -Y,
+				WEISS if t > 0.0 else GRAU)
 
-	_b(k, Vector3(0, -1294, -1550),
-		Vector3(350, 12, 3100), ELFEN, 4)
-	_b(k, Vector3(0, -1194, -18),
-		Vector3(310, 212, 36), GRAU, 5)
+	# Bisherige unterste Kante des geneigten Nasenblechs.
+	var tief: float = -1300.0 - 10.0 * 2030.0 / sqrt(
+		2030.0 * 2030.0 + 2550.0 * 2550.0
+	)
 
-	for s: float in [-1.0, 1.0]:
-		_stab(k, Vector3(s * 156, -1289, -2880),
-			Vector3(s * 156, -1289, -220), 8, GOLD, 7)
+	_b(k, Vector3(0, (tief - 1288.0) * 0.5, -1550),
+		Vector3(350, -1288.0 - tief, 3100), ELFEN, 4)
 
-	_b(k, Vector3(0, 1253, -667),
-		Vector3(103, 53, 634), CHROM, 10)
-	_b(k, Vector3(0, 1282, -667),
-		Vector3(81, 36, 473), LICHT, 12)
+	_b(k, Vector3(0, -1188, -18),
+		Vector3(310, 200, 36), GRAU, 5)
+
+	_b(k, Vector3(0, 1260, -667),
+		Vector3(103, 20, 634), CHROM, 4)
+	_b(k, Vector3(0, 1285, -667),
+		Vector3(81, 30, 473), LICHT, 8)
 
 
 # ---------------------------------------------------------------------------
@@ -539,35 +571,60 @@ static func _turbine(k: MeshKit) -> void:
 			var t := _turbinenpunkt(u, b[0], b[1], b[2])
 			var normal := Vector3(cos(u), sin(u), 0)
 
-			_haut(k, p, q, r, t, normal,
-				ELFEN if j >= N / 2 else WEISS)
+			# Durchgehender hohler Mantel mit gleicher Teilung
+			# an allen Stationen, einschliesslich der Innenhaut.
+			var farbe: Color = ELFEN if j >= 14 else WEISS
 
-			if i in [1, 4]:
-				_stab(k, p, q, 6, FUGE, 6)
+			if i == 0 or i == 6:
+				farbe = CHROM
+			elif j in [0, 13, 14, 27]:
+				farbe = GOLD
+			elif i == 3 and j in [3, 4, 9, 10, 17, 18, 23, 24]:
+				farbe = GRAU
 
+			var ip: Vector3 = _turbinenpunkt(
+				u, a[0], float(a[1]) - 42.0, float(a[2]) - 36.0
+			)
+			var iq: Vector3 = _turbinenpunkt(
+				v, a[0], float(a[1]) - 42.0, float(a[2]) - 36.0
+			)
+			var ir: Vector3 = _turbinenpunkt(
+				v, b[0], float(b[1]) - 42.0, float(b[2]) - 36.0
+			)
+			var it: Vector3 = _turbinenpunkt(
+				u, b[0], float(b[1]) - 42.0, float(b[2]) - 36.0
+			)
+
+			# Die seitliche Zierkante ist Bestandteil des Mantels.
 			if j in [0, 14]:
-				_stab(k, p, t, 7, GOLD, 6)
+				p.x += signf(p.x) * 7.0
+				t.x += signf(t.x) * 7.0
+			if j in [13, 27]:
+				q.x += signf(q.x) * 7.0
+				r.x += signf(r.x) * 7.0
 
-			# Schmale, nach innen ragende Spanten.
-			var innen_p := Vector3(p.x * 0.92, p.y * 0.81, p.z)
-			var innen_q := Vector3(q.x * 0.92, q.y * 0.81, q.z)
+			_lx_feld(k, p, q, r, t, normal, farbe)
+			_lx_feld(k, ip, iq, ir, it, -normal, TITAN)
 
-			_platte(k, p, q, innen_q, innen_p, V,
-				CHROM if i == 0 else TITAN, 12)
+			if i == 0:
+				_lx_feld(k, p, q, iq, ip, V, CHROM)
 
-	# Ansaugschlitz mit einzelnen Leitschaufeln.
-	_rahmen(k, Vector3(0, 0, -3970),
-		2780, 710, 60, 59, 270, CHROM)
+			if i == stationen.size() - 2:
+				_lx_feld(k, t, r, ir, it, Z, CHROM)
+
+	# Die Eintrittslippe ist bereits im Mantel enthalten.
+	# Der Mittelholm traegt die aufgeteilten Leitschaufeln.
+	_b(k, Vector3(0, 0, -3840),
+		Vector3(3000, 36, 74), FUGE, 3)
 
 	for i: int in 17:
-		var x := -1170.0 + i * 146.25
-		var h := 575.0 - 165.0 * pow(absf(x) / 1170.0, 4)
-		_b(k, Vector3(x, 0, -3870),
-			Vector3(16, h, 220), TITAN, 2,
-			Vector3(0, 17, 0))
+		var x: float = -1170.0 + i * 146.25
+		var h: float = 284.0 - 82.0 * pow(absf(x) / 1170.0, 4)
 
-	_b(k, Vector3(0, 0, -3840),
-		Vector3(2770, 31, 74), FUGE, 3)
+		for s: float in [-1.0, 1.0]:
+			_b(k, Vector3(x, s * (18.0 + h * 0.5), -3870),
+				Vector3(20, h, 192), TITAN, 3,
+				Vector3(0, 17, 0))
 
 	# Zwei sichtbare, flach eingelassene Schaufelräder.
 	for s: float in [-1.0, 1.0]:
@@ -589,37 +646,39 @@ static func _turbine(k: MeshKit) -> void:
 				p + d * 90 + t * 18 - Z * 53,
 				V, GRAU, 9)
 
-		for t: float in [-1.0, 1.0]:
-			_stab(k, p + X * t * 360,
-				p + X * t * 840, 34, EISEN_FARBE(), 8)
+		_stab(k, p + X * s * 398,
+			p + X * s * 890, 32, TITAN, 10)
 
-		_stab(k, p + Y * 362,
-			p + Y * 456, 33, TITAN, 8)
-		_stab(k, p - Y * 362,
-			p - Y * 456, 33, TITAN, 8)
+		_stab(k, p + Y * 398,
+			p + Y * 453, 24, TITAN, 10)
+		_stab(k, p - Y * 398,
+			p - Y * 453, 24, TITAN, 10)
+
+	_stab(k, Vector3(-278, 0, -3440),
+		Vector3(278, 0, -3440), 34, TITAN, 10)
 
 	# Zwei getrennte Auslasskanäle und verstellbare Schubklappen.
 	for s: float in [-1.0, 1.0]:
-		var x := s * 623
+		var x: float = s * 582.0
 
-		_rahmen(k, Vector3(x, 0, -143),
-			1230, 595, 212, 39, 132, TITAN)
+		_rahmen(k, Vector3(x, 0, -155),
+			1100, 480, 186, 36, 132, TITAN)
 		_rahmen(k, Vector3(x, 0, -31),
-			1220, 577, 62, 31, 124, CHROM)
+			1100, 480, 62, 36, 132, CHROM)
 
-		for y: float in [-211.0, 211.0]:
-			_b(k, Vector3(x, y, -181),
-				Vector3(1064, 23, 332), GRAU, 3,
-				Vector3(signf(y) * 12, 0, 0))
-			_rad(k, Vector3(x, y, -289),
-				X, 23, 1150, TITAN, 10)
+		for y: float in [-162.0, 162.0]:
+			_b(k, Vector3(x, y, -155),
+				Vector3(930, 20, 252), GRAU, 3,
+				Vector3(signf(y) * 10, 0, 0))
+			_rad(k, Vector3(x, y, -267),
+				X, 18, 1020, TITAN, 10)
 
-		for j: int in 5:
-			_b(k, Vector3(x, -138 + j * 69, -326),
-				Vector3(1120, 15, 112), FUGE, 2)
+		for j: int in 3:
+			_b(k, Vector3(x, -96 + j * 96, -326),
+				Vector3(1040, 20, 112), FUGE, 3)
 
-	_b(k, Vector3(0, 0, -167),
-		Vector3(64, 612, 291), WEISS, 8)
+	_b(k, Vector3(0, 0, -150),
+		Vector3(64, 596, 300), WEISS, 6)
 
 
 static func EISEN_FARBE() -> Color:

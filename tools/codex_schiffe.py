@@ -4,7 +4,7 @@ ganze Dateien als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen als "D
 import json, os, re, shutil, subprocess, sys
 
 ORT = "auftraege/schiffe/"
-ERLAUBT = re.compile(r"^(models/\w+\.gd|world/(rumpf|pruefschiff|werft|baukasten|builder|bauplan)\.gd|tools/(plan_\w+|schiffbau\w*|schiffpruef\w*)\.py|tools/(schiffpruef\w*|bake)\.gd|kit/\w+\.(gd|gdshader)|world/neu\w*\.gd|tools/neu\w*\.(py|gd))$")
+ERLAUBT = re.compile(r"^(models/\w+\.gd|world/(rumpf|pruefschiff|werft|baukasten|builder|bauplan)\.gd|tools/(plan_\w+|schiffbau\w*|schiffpruef\w*)\.py|tools/(schiffpruef\w*|bake)\.gd|kit/\w+\.(gd|gdshader)|world/(neu\w*|haendlerbau|bootsbau|flottenbau)\.gd|tools/neu\w*\.(py|gd))$")
 
 
 def modell(id):
@@ -58,7 +58,7 @@ def schicken(n, bilder):
     kenn = ORT + os.environ.get("SITZUNG", "sitzung") + ".txt"
     alt = open(kenn).read().strip() if os.path.exists(kenn) else ""
     cmd = [shutil.which("codex"), "exec"] + (["resume", alt] if alt else ["--no-subagents", "-s", "read-only"]) + ["--json", "-o", ORT + n + ".out"]
-    cmd += ["-c", 'sandbox_mode="read-only"', "-c", 'approval_policy="never"', "-c", "mcp_servers.node_repl.enabled=false", "-c", 'model_reasoning_effort="high"']
+    cmd += ["-c", 'sandbox_mode="read-only"', "-c", 'approval_policy="never"', "-c", "mcp_servers.node_repl.enabled=false", "--effort", "high"]
     for b in bilder:
         cmd += ["-i", b]
     with open(ORT + n + ".log", "wb") as log:

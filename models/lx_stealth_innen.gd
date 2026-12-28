@@ -764,17 +764,17 @@ static func _gitterfront(k: MeshKit) -> void:
 	_b(k, Vector3(0, 75, 5),
 		Vector3(BREITE, SOCKEL, 142), ELFEN, 5)
 
-	# Die beiden Gitterrichtungen liegen auf getrennten Ebenen.
-	# Senkrecht -32 .. -24, waagerecht -24 .. -16.
-	for i: int in 95:
-		var x := -1410.0 + float(i) * 30.0
+	# Sechs Gitterfelder je Scheibenkassette.
+	# Raster 96.4 x 99.82 mm, beide Stabrichtungen 16 mm.
+	for i: int in range(1, 30):
+		var x: float = BREITE * (float(i) / 30.0 - 0.5)
 		_b(k, Vector3(x, MITTE, -28),
-			Vector3(3.5, HOEHE, 8), TITAN)
+			Vector3(16, HOEHE, 8), TITAN)
 
-	for i: int in 73:
-		var y := MITTE + (float(i) - 36.0) * 30.0
+	for i: int in range(1, 22):
+		var y: float = SOCKEL + HOEHE * float(i) / 22.0
 		_b(k, Vector3(0, y, -20),
-			Vector3(BREITE, 3.5, 8), CHROM)
+			Vector3(BREITE, 16, 8), GRAU)
 
 	# Umlaufender Abstandhalter zur Glasscheibe.
 	for s: float in [-1.0, 1.0]:

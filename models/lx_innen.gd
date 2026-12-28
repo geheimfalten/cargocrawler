@@ -426,16 +426,17 @@ static func _gitterglaswand(k: MeshKit) -> void:
 	_b(k, Vector3(0, 154, -55),
 		Vector3(2880, 20, 26), GOLD, 2)
 
-	# Gitter von Z -30 bis -6.
-	for i: int in 71:
-		var x := -1400.0 + i * 40.0
+	# Grobes Metallgitter. Die Kassetten bestimmen das Raster.
+	# 96 mm horizontal, 109.8 mm vertikal.
+	for i: int in range(1, 30):
+		var x: float = -1440.0 + i * 96.0
 		_b(k, Vector3(x, 1242, -24),
-			Vector3(8, 2196, 12), CHROM)
+			Vector3(16, 2196, 12), TITAN)
 
-	for i: int in 54:
-		var y := 182.0 + i * 40.0
+	for i: int in range(1, 20):
+		var y: float = 144.0 + i * 109.8
 		_b(k, Vector3(0, y, -12),
-			Vector3(2880, 8, 12), GRAU)
+			Vector3(2880, 16, 12), GRAU)
 
 	# Ein zusammenhaengendes Glasfeld schliesst am Gitter an.
 	_b(k, Vector3(0, 1242, -2),
@@ -562,69 +563,74 @@ static func _cockpitpult(k: MeshKit) -> void:
 
 		_b(k, Vector3(x, 24, 93),
 			Vector3(703, 48, 734), GRAU, 7)
-		_korpus(k, Vector3(x, 362, 103),
-			Vector3(603, 660, 631), ELFEN)
+		_korpus(k, Vector3(x, 351.5, 103),
+			Vector3(603, 607, 631), ELFEN)
 
-		_b(k, Vector3(x, 367, -211),
-			Vector3(593, 640, 13), WEISS, 3)
+		_b(k, Vector3(x, 350, -220.5),
+			Vector3(593, 592, 16), WEISS, 3)
 
-		for i: int in 5:
-			_b(k, Vector3(x, 152 + i * 29, -220),
-				Vector3(365, 9, 10), TITAN, 2)
+		for i: int in 3:
+			_b(k, Vector3(x, 145 + i * 86, -235.5),
+				Vector3(365, 16, 14), TITAN, 2)
 
-		_griff(k, Vector3(x + s * 199, 470, -216), 194)
+		_griff(k, Vector3(x + s * 199, 470, -228.5), 194)
 
 	_b(k, Vector3(0, 674, 104),
 		Vector3(3480, 38, 735), GRAU, 8)
-	_b(k, Vector3(0, 735, -7),
-		Vector3(3600, 99, 986), ELFEN, 18)
 
-	_b(k, Vector3(0, 737, -492),
-		Vector3(3510, 64, 16), HOLZ, 4)
-	_b(k, Vector3(0, 764, -499),
-		Vector3(3470, 9, 2), GOLD)
+	# Der vordere Abschluss besteht aus drei eigenen Profilen.
+	# Keine auf die Tischhaut gelegte Holz- oder Goldfolie.
+	_b(k, Vector3(0, 738.75, 5),
+		Vector3(3600, 91.5, 962), ELFEN, 12)
+
+	_b(k, Vector3(0, 728, -488),
+		Vector3(3600, 70, 24), HOLZ, 4)
+	_b(k, Vector3(0, 768, -488),
+		Vector3(3600, 10, 24), GOLD, 2)
+	_b(k, Vector3(0, 778.75, -488),
+		Vector3(3600, 11.5, 24), ELFEN, 2)
 
 	# Bildschirmband mit eingedrehten äußeren Segmenten.
 	for i: int in 6:
 		var x := -1425.0 + i * 570
-		var a := -signf(x) * (8.0 if absf(x) > 1000 else 2.0)
-		var z := 299.0 - absf(x) * 0.061
+		var a: float = signf(x) * (8.0 if absf(x) > 1000 else 2.0)
+		var z: float = 299.0 - absf(x) * 0.061
 
 		k.push(Vector3(x, 930, z), Vector3(0, a, 0))
 
-		_b(k, Vector3(0, 0, 27),
-			Vector3(574, 340, 59), WEISS, 9)
-		_schirm(k, Vector3(0, -1, -9), 554, 305, i)
-		_b(k, Vector3(0, -147, -25),
-			Vector3(502, 9, 12), GOLD, 2)
+		_b(k, Vector3(0, 12.25, 30),
+			Vector3(548, 315.5, 52), WEISS, 7)
+		_schirm(k, Vector3(0, 10, -9), 532, 280, i)
+		_b(k, Vector3(0, -138, -3),
+			Vector3(502, 12, 14), GOLD, 2)
 
 		k.pop()
 
 	for s: float in [-1.0, 1.0]:
-		_joystick(k, Vector3(s * 851, 781, -297))
+		_joystick(k, Vector3(s * 851, 789.5, -297))
 
 		for i: int in 8:
-			var x := s * (195.0 + i * 148.0)
-			_b(k, Vector3(x, 789, -75),
+			var x: float = s * (195.0 + i * 148.0)
+			_b(k, Vector3(x, 793, -75),
 				Vector3(112, 17, 104), FUGE, 3)
-			_b(k, Vector3(x, 803, -79),
+			_b(k, Vector3(x, 813, -79),
 				Vector3(63, 23, 58), CHROM, 4)
-			_b(k, Vector3(x, 817, -92),
-				Vector3(42, 6, 9), LED)
+			_b(k, Vector3(x, 828.5, -92),
+				Vector3(42, 8, 12), LED)
 
-		_rad(k, Vector3(s * 1466, 811, -286),
+		_rad(k, Vector3(s * 1466, 815, -286),
 			Y, 64, 61, CHROM, 14, 3)
-		_rad(k, Vector3(s * 1466, 846, -286),
+		_rad(k, Vector3(s * 1466, 853, -286),
 			Y, 56, 15, GOLD, 14)
 
-	_b(k, Vector3(0, 816, -287),
-		Vector3(502, 73, 243), TITAN, 12)
-	_b(k, Vector3(0, 854, -287),
-		Vector3(449, 11, 198), BILD, 3)
+	_b(k, Vector3(0, 818.5, -287),
+		Vector3(502, 68, 243), TITAN, 12)
+	_b(k, Vector3(0, 858.5, -287),
+		Vector3(449, 12, 198), BILD, 3)
 
 	for i: int in 5:
-		_b(k, Vector3(-140 + i * 70, 862, -283),
-			Vector3(8, 6, 142), CYAN)
+		_b(k, Vector3(-140 + i * 70, 868.5, -283),
+			Vector3(12, 8, 142), CYAN)
 
 
 static func _frontpunkt(t: float, y: float) -> Vector3:
@@ -739,38 +745,50 @@ static func _kueche(k: MeshKit) -> void:
 	_b(k, Vector3(0, 32, 26),
 		Vector3(2910, 64, 600), HOLZDUNKEL, 6)
 
-	var breiten: Array[float] = [720.0, 820.0, 700.0, 760.0]
-	var links := -1500.0
+	var breiten: Array[float] = [720.0, 820.0, 850.0, 610.0]
+	var links: float = -1500.0
 
 	for i: int in 4:
-		var w := breiten[i]
-		var x := links + w * 0.5
+		var w: float = breiten[i]
+		var x: float = links + w * 0.5
 
-		_korpus(k, Vector3(x, 362, 0),
-			Vector3(w, 621, 668), ELFEN)
+		if i == 2:
+			# Offener Spuelenschrank. Das Becken liegt vollstaendig
+			# zwischen den beiden Seitenwaenden.
+			for s: float in [-1.0, 1.0]:
+				_b(k, Vector3(x + s * (w * 0.5 - 6), 367.5, 0),
+					Vector3(12, 607, 668), ELFEN, 2)
+
+			_b(k, Vector3(x, 70, 0),
+				Vector3(w - 24, 12, 668), GRAU, 2)
+			_b(k, Vector3(x, 373.5, 328),
+				Vector3(w - 24, 595, 12), ELFEN, 2)
+		else:
+			_korpus(k, Vector3(x, 367.5, 0),
+				Vector3(w, 607, 668), ELFEN)
 
 		if i == 0:
-			_b(k, Vector3(x, 359, -338),
-				Vector3(w - 12, 602, 24), GRAU, 5)
+			_b(k, Vector3(x, 366, -342),
+				Vector3(w - 12, 594, 16), GRAU, 4)
 			_griff(k, Vector3(x + 271, 397, -347), 297)
 
-			for j: int in 5:
-				_b(k, Vector3(x, 119 + j * 22, -349),
-					Vector3(431, 7, 2), FUGE)
+			for j: int in 3:
+				_b(k, Vector3(x, 123 + j * 86, -356),
+					Vector3(431, 16, 12), FUGE, 2)
 
 		elif i == 1:
 			for j: int in 3:
-				var y := 159.0 + j * 201
-				_b(k, Vector3(x, y, -337),
-					Vector3(w - 12, 192, 23), WEISS, 4)
-				_b(k, Vector3(x, y + 71, -349),
-					Vector3(w - 95, 13, 2), GOLD)
+				var y: float = 163.0 + j * 201
+				_b(k, Vector3(x, y, -342),
+					Vector3(w - 12, 190, 16), WEISS, 4)
+				_b(k, Vector3(x, y + 67, -357),
+					Vector3(w - 95, 16, 14), GOLD, 2)
 
 		else:
-			_b(k, Vector3(x, 360, -337),
-				Vector3(w - 12, 598, 23), HOLZ, 4)
-			_b(k, Vector3(x, 620, -349),
-				Vector3(w - 90, 19, 2), GOLD)
+			_b(k, Vector3(x, 366, -342),
+				Vector3(w - 12, 594, 16), HOLZ, 4)
+			_b(k, Vector3(x, 620, -357),
+				Vector3(w - 90, 20, 14), GOLD, 2)
 
 		links += w
 
@@ -781,57 +799,59 @@ static func _kueche(k: MeshKit) -> void:
 		Vector3(686, 48, 700), STEIN, 6)
 
 	_b(k, Vector3(504, 695, -279),
-		Vector3(630, 48, 142), STEIN, 4)
+		Vector3(620, 48, 142), STEIN, 4)
 	_b(k, Vector3(504, 695, 247),
-		Vector3(630, 48, 206), STEIN, 4)
+		Vector3(620, 48, 206), STEIN, 4)
 
-	# Einzelne Beckenwände, Boden und Ablauf.
+	# Aussenbreite 620, Tiefe 352. Die Beckenwaende enden
+	# im gemeinsamen Ausschnitt der Arbeitsplatte.
 	_b(k, Vector3(504, 536, -32),
-		Vector3(621, 10, 358), CHROM, 3)
-	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(504 + s * 306, 622, -32),
-			Vector3(10, 185, 359), CHROM, 2)
-		_b(k, Vector3(504, 622, -32 + s * 174),
-			Vector3(620, 185, 10), CHROM, 2)
+		Vector3(620, 12, 352), CHROM, 2)
 
-	_rad(k, Vector3(504, 542, -32), Y,
-		42, 9, TITAN, 14)
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(504 + s * 304, 630.5, -32),
+			Vector3(12, 177, 352), CHROM, 2)
+		_b(k, Vector3(504, 630.5, -32 + s * 170),
+			Vector3(596, 177, 12), CHROM, 2)
+
+	_rad(k, Vector3(504, 548, -32), Y,
+		42, 12, TITAN, 14)
 
 	_armatur(k, Vector3(504, 716, 180))
 
 	# Flächenbündiges Induktionsfeld.
-	_b(k, Vector3(-407, 723, -28),
-		Vector3(822, 14, 515), BILD, 5)
+	_b(k, Vector3(-365, 726, -28),
+		Vector3(740, 14, 515), BILD, 5)
 
-	for x: float in [-602.0, -212.0]:
-		for z: float in [-133.0, 82.0]:
-			_ring(k, Vector3(x, 731, z),
-				Y, 94, 3, TITAN, 18, 5)
+	for x: float in [-550.0, -180.0]:
+		for z: float in [-126.0, 91.0]:
+			_ring(k, Vector3(x, 738, z),
+				Y, 91, 5, TITAN, 24, 8)
 
 	for i: int in 5:
-		_b(k, Vector3(-543 + i * 61, 732, -250),
-			Vector3(27, 4, 8), LED)
+		_b(k, Vector3(-487 + i * 61, 737, -250),
+			Vector3(27, 8, 12), LED, 2)
 
 	# Niedrige, offene Oberschränke entlang der Rückwand.
 	for x: float in [-1125.0, 1125.0]:
-		_korpus(k, Vector3(x, 858, 213),
-			Vector3(750, 284, 274), WEISS)
-		_b(k, Vector3(x, 848, 212),
-			Vector3(732, 12, 262), HOLZ)
+		_korpus(k, Vector3(x, 859.5, 213),
+			Vector3(750, 281, 274), WEISS)
+		_b(k, Vector3(x, 848, 207),
+			Vector3(726, 12, 262), HOLZ)
 
 		for i: int in 5:
-			_glasbecher(k, Vector3(x - 250 + i * 125, 728, 163))
+			_glasbecher(k, Vector3(x - 250 + i * 125, 731, 163))
 
 		for i: int in 4:
-			_glasbecher(k, Vector3(x - 198 + i * 132, 853, 161))
+			_glasbecher(k, Vector3(x - 198 + i * 132, 854, 161))
 
-		_b(k, Vector3(x, 983, 77),
-			Vector3(719, 13, 19), GOLD, 2)
+		_b(k, Vector3(x, 994, 68),
+			Vector3(719, 12, 16), GOLD, 2)
 
-	_b(k, Vector3(0, 792, 339),
-		Vector3(1500, 168, 22), ELFEN, 3)
-	_b(k, Vector3(0, 847, 325),
-		Vector3(1260, 15, 13), LICHT, 2)
+	_b(k, Vector3(0, 797.5, 339),
+		Vector3(1500, 157, 22), ELFEN, 3)
+	_b(k, Vector3(0, 847, 320),
+		Vector3(1260, 16, 16), LICHT, 2)
 
 
 # ---------------------------------------------------------------------------
