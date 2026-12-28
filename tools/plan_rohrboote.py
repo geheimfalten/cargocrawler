@@ -44,7 +44,7 @@ def kaefer():
     s.aussen("ut_lampe_rundum", 0.5, 1.25, 1.4)
     s.aussen("ut_rohrleiter_aussen", 1.22, -1.0, 7.4, 0, 90, 0)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 1.3, -1.3, 3.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 1.3, 0.2, 1.8, 0, 0, -90 * x)
     s.p["start"] = [0, 0, 7.8]
     s.fertig()
@@ -86,7 +86,7 @@ def mastkahn():
     s.aussen("ut_lampe_strahler", 0, 1.6, 11.2)
     s.aussen("ut_lampe_rundum", 1.0, 1.6, 9.2)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 1.8, -1.6, 4.4, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 2.2, 0.4, 1.8, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 2.2, 0.4, 10.2, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-0.9, 0, -1.05), (0.9, 0, -1.05)], "vm_triebwerk", 1.3, -0.5, (1.2, -0.7, 2.2))
@@ -135,8 +135,8 @@ def rohrlader():
     s.aussen("ut_lampe_rundum", 1.0, 2.35, 13.0)
     s.radar(-1.2, 2.2, 3.0, 30)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.4, -1.9, 6.0, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.4, -1.9, 11.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.0, 0.5, 2.4, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.0, 0.5, 14.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.4, 0, -1.05), (1.4, 0, -1.05)], "vm_triebwerk", 1.6, -0.5, (1.4, -0.8, 2.4))

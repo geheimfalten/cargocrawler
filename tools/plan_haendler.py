@@ -61,8 +61,8 @@ def alteisenmann():
     s.aussen("ut_lampe_rundum", 1.5, 2.5, 5.0)
     s.radar(-1.8, 2.5, 8.0, 30)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 3.2, -2.5, 8.0, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 3.2, -2.5, 24.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 4.0, 0.7, 3.0, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 4.0, 0.7, 31.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.6, 0, -1.05), (1.6, 0, -1.05)], "vm_triebwerk", 1.9, -0.5, (1.8, -1.0, 3.0))
@@ -111,8 +111,8 @@ def kolonial():
     s.aussen("ut_lampe_strahler", 0, 2.3, 22.6)
     s.radar(-1.6, 2.3, 7.0, 25)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.8, -2.4, 6.0, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.8, -2.4, 16.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.35, 0.6, 2.4, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.35, 0.6, 22.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.5, 0, -1.05), (1.5, 0, -1.05)], "vm_triebwerk", 1.7, -0.5, (1.6, -0.9, 2.6))

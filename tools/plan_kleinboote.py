@@ -73,8 +73,8 @@ def packesel():
     s.aussen("ut_lampe_rundum", 1.5, 2.15, 17.2)
     s.radar(1.9, 2.1, 15.4, 35)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.7, -2.4, 6.0, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.7, -2.4, 12.2, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.3, 0.7, 2.6, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.3, 0.7, 17.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.5, 0, -1.05), (1.5, 0, -1.05)], "vm_triebwerk", 1.7, -0.5, (1.6, -0.8, 2.6))
@@ -113,7 +113,7 @@ def karren():
     s.aussen("ut_lampe_rundum", 0.9, 1.95, 11.2)
     s.aussen("ut_lampe_strahler", -1.0, 1.95, 12.4)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.2, -2.1, 5.2, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 2.85, 0.5, 2.2, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 2.85, 0.5, 11.2, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.2, 0, -1.05), (1.2, 0, -1.05)], "vm_triebwerk", 1.5, -0.5, (1.5, -0.8, 2.4))
@@ -161,8 +161,8 @@ def flicker():
     s.aussen("ut_lampe_klemm", -2.8, 1.0, 4.2)
     s.aussen("ut_lampe_rundum", 1.4, 2.0, 11.0)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.4, -2.2, 5.2, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.4, -2.2, 9.4, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.05, 0.5, 2.2, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.05, 0.5, 12.2, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.2, 0, -1.05), (1.2, 0, -1.05)], "vm_triebwerk", 1.6, -0.5, (1.5, -0.8, 2.4))
@@ -212,8 +212,8 @@ def greifer():
     s.technik("ut_schlepphaken", 0, -0.4, -0.45, 0, 180, 0)
     s.aussen("ut_ersatzteilrack", 3.28, -0.3, 8.0, 0, 90, 0)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.9, -2.3, 3.6, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.9, -2.3, 14.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.35, 0.7, 2.6, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.35, 0.7, 15.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.6, 0, -1.05), (1.6, 0, -1.05)], "vm_triebwerk", 1.7, -0.5, (1.6, -0.8, 2.6))
@@ -260,8 +260,8 @@ def geruest():
     s.aussen("ut_lampe_rundum", 0, 1.95, 10.0)
     s.aussen("ut_monitor_arm", 3.0, 0.2, 9.0, 0, 90, 0)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.3, -2.1, 3.0, -70, 0, 0)
-        s.aussen("ge_landekralle", x * 2.3, -2.1, 8.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 3.0, 0.5, 1.6, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 3.0, 0.5, 10.0, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "kabine", "s_steuerpult", [(-1.2, 0, -1.05), (1.2, 0, -1.05)], "vm_triebwerk", 1.4, -0.5, (1.4, -0.8, 2.4))
@@ -294,7 +294,7 @@ def schlepper():
     s.aussen("ut_schlepphaken", 0, -0.3, -0.45, 0, 180, 0)
     s.aussen("ut_anbau_werkzeugbrett", -2.6, 0.2, 6.5, 0, -90, 0)
     for x in (-1, 1):
-        s.aussen("ge_landekralle", x * 2.0, -1.9, 5.0, -70, 0, 0)
+        pass  # Landekralle entfernt auf Wunsch des Users (28.12.2026): Landedinger nur, wo er es sagt, und dann etwas Einfaches
         s.aussen("ct_steuerduese", x * 2.65, 0.5, 2.0, 0, 0, -90 * x)
         s.aussen("ct_steuerduese", x * 2.65, 0.5, 11.2, 0, 0, -90 * x)
     s.netz("technik", "f_akkubank", "technik", "technik", "f_reaktorpult", [(-1.0, 0, -1.05), (1.0, 0, -1.05)], "vm_triebwerk", 1.5, -0.5, (1.4, -0.8, 2.4))
