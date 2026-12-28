@@ -97,9 +97,7 @@ func _ready() -> void:
 	_stand_laden()
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
-	var debug_menue := preload("res://debugmenue.gd").new()   ## F5: alle Orte und Plaene zum Anspringen
-	debug_menue.haupt = self
-	add_child(debug_menue)
+	_debugmenue()
 	katalog = preload("res://katalog.gd").new()
 	katalog.haupt = self
 	add_child(katalog)
@@ -234,6 +232,13 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 ## Der Orbit hat eine eigene Szene (orbit/orbit.gd erbt von dieser hier), alle anderen Orte baut main.tscn.
+## F5: alle Orte und Plaene zum Anspringen. Auch orbit.gd ruft es, dort laeuft _ready von main.gd nicht.
+func _debugmenue() -> void:
+	var d := preload("res://debugmenue.gd").new()
+	d.haupt = self
+	add_child(d)
+
+
 func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
 		_davor = ort

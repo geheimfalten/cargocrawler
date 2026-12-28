@@ -8,6 +8,7 @@ var _suche: LineEdit
 var _namen: Array[String] = []
 var _alt := Input.MOUSE_MODE_CAPTURED
 var _offen := false
+var _lief := true
 
 
 func _ready() -> void:
@@ -27,7 +28,7 @@ func _ready() -> void:
 	_suche = LineEdit.new()
 	_suche.placeholder_text = "Suchen ..."
 	_suche.text_changed.connect(func(_s: String) -> void: _fuellen())
-	_suche.text_submitted.connect(func(_s: String) -> void: _los(_liste.get_selected_items()[0] if _liste.get_selected_items().size() > 0 else 0))
+	_suche.text_submitted.connect(func(_s: String) -> void: _springen())
 	box.add_child(_suche)
 	_liste = ItemList.new()
 	_liste.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -77,7 +78,20 @@ func _fuellen() -> void:
 			_liste.select(i)
 
 
+## Eingabe: das Markierte, sonst der erste Treffer der Suche
+func _springen() -> void:
+	if _liste.get_selected_items().size():
+		_los(_liste.get_selected_items()[0])
+		return
+	for i in _liste.item_count:
+		if _liste.is_item_selectable(i):
+			_los(i)
+			return
+
+
 func _los(i: int) -> void:
+	if i < 0 or i >= _liste.item_count:
+		return
 	var n: Variant = _liste.get_item_metadata(i)
 	if n == null:
 		return
@@ -89,8 +103,10 @@ func _oeffnen() -> void:
 	_namen = _alle()
 	_suche.text = ""
 	_fuellen()
-	_alt = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_alt = Maus.modus
+	Maus.modus = Input.MOUSE_MODE_VISIBLE
+	_lief = not get_tree().paused
+	get_tree().paused = true # sonst laeuft der Marder beim Tippen los
 	visible = true
 	_offen = true
 	_suche.grab_focus()
@@ -99,8 +115,10 @@ func _oeffnen() -> void:
 func _schliessen(zurueck := true) -> void:
 	visible = false
 	_offen = false
+	if _lief:
+		get_tree().paused = false
 	if zurueck:
-		Input.mouse_mode = _alt
+		Maus.modus = _alt
 
 
 func _input(e: InputEvent) -> void:
@@ -124,4 +142,6 @@ func _input(e: InputEvent) -> void:
 			if i >= 0 and i < _liste.item_count:
 				_liste.select(i)
 				_liste.ensure_current_is_visible()
+		else:
+			return # Buchstaben und Eingabe gehoeren dem Suchfeld
 		get_viewport().set_input_as_handled()

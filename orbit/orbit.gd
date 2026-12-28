@@ -115,6 +115,7 @@ func _ready() -> void:
 	_stand_laden()
 	hud.help = false
 	ui.add_child(hud)
+	_debugmenue()
 	katalog = (preload("res://katalog.gd") if level.anselm else preload("res://orbit/katalog_feld.gd")).new()
 	katalog.haupt = self
 	add_child(katalog)
