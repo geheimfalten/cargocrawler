@@ -55,6 +55,8 @@ func _initialize() -> void:
 	cam.global_position = mitte + richt * abstand
 	cam.look_at(mitte, Vector3.UP)
 	cam.make_current()
+	if _arg("licht", "") == "3":
+		_dreipunkt(cam)
 	m.p.teleport(cam.global_position - cam.global_basis.z * 30.0, cam.global_basis)
 	m.p.visible = false
 	for k in 40:
@@ -62,3 +64,25 @@ func _initialize() -> void:
 	root.get_texture().get_image().save_jpg(_arg("bild", ".tmp/szene.jpg"), 0.9)
 	print("Box ", box.size, " Abstand ", abstand)
 	quit()
+
+
+## Dreipunkt-Licht (licht=3): Hauptlicht warm von vorn links oben, Fuellicht kuehl und schwach von vorn rechts, Kantenlicht von hinten oben.
+## Alle bisherigen Richtungslichter (die Sonne des Levels) werden fuer die Aufnahme abgeschaltet.
+func _dreipunkt(cam: Camera3D) -> void:
+	for n in m.find_children("*", "DirectionalLight3D", true, false):
+		(n as DirectionalLight3D).visible = false
+	var b := cam.global_basis
+	var ziel := cam.global_position - b.z * float(_arg("dist", "1.2"))
+	var def := [
+		["haupt", Vector3(-1, 1.1, 1.0), Color(1.0, 0.92, 0.80), 2.6, true],
+		["fuell", Vector3(1.2, 0.2, 1.0), Color(0.62, 0.74, 1.0), 0.7, false],
+		["kante", Vector3(0.3, 0.9, -1.4), Color(1.0, 0.97, 0.92), 3.2, false]]
+	for d in def:
+		var l := DirectionalLight3D.new()
+		l.light_color = d[2]
+		l.light_energy = d[3]
+		l.shadow_enabled = d[4]
+		root.add_child(l)
+		var richt: Vector3 = (b * (d[1] as Vector3)).normalized()
+		l.global_position = cam.global_position
+		l.look_at(cam.global_position - richt, Vector3.UP if absf(richt.y) < 0.95 else Vector3.RIGHT)
