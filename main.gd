@@ -167,8 +167,10 @@ func _environment() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.52, 0.68)
-	env.ambient_light_energy = 0.16
+	# TEMPORAER (User-Wunsch 28.12.2026): Umgebungslicht von allen Seiten, leicht hellblau wie Atmosphaere,
+	# damit es kein absolutes Schwarz gibt. Spaeter durch richtige Beleuchtung ersetzen.
+	env.ambient_light_color = Color(0.55, 0.68, 0.88)
+	env.ambient_light_energy = 0.32
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.15
 	env.tonemap_white = 5.0
@@ -834,6 +836,8 @@ func netzpreis(l: Loot) -> int:
 
 
 func _net() -> void:
+	if level is Neubau: # hier steht kein Bergenetz, sein Kasten laege unsichtbar mitten im Schiff
+		return
 	for l: Loot in Loot.all.duplicate():
 		if l == p.held or l.freeze or not Level.NET.has_point(l.global_position):
 			continue

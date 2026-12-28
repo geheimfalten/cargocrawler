@@ -176,7 +176,9 @@ func _process(dt: float) -> void:
 	# Er wirft keinen Schatten: in geschlossenen Raeumen des Wracks bleibt er aus, in offenen ist er schwach
 	schein.visible = feld.sight.lit
 	schein.light_energy = (0.05 + 0.5 * voll) * minf(gross, 1.4) * (1.0 if feld.sight.where == "" else 0.2)
-	env.ambient_light_energy = (0.07 + 0.1 * licht) * Maus.hell
+	# TEMPORAER (User-Wunsch 28.12.2026): Mindest-Umgebungslicht, leicht hellblau, damit es kein absolutes Schwarz gibt.
+	env.ambient_light_color = Color(0.55, 0.68, 0.88)
+	env.ambient_light_energy = maxf(0.07 + 0.1 * licht, 0.2) * Maus.hell
 	var zeigen: bool = feld.sight.out # aus einem Raum ohne Sicht nach draussen ist nichts davon zu sehen
 	if visible != zeigen:
 		visible = zeigen
