@@ -24,3 +24,16 @@ Wunsch des Users, per Sprachanruf am 28.12.2026. Erst Konzeptbilder, dann bauen.
 ## Schlafzimmer (nachgereicht, Sprachanruf)
 - Nicht wie ein Zimmer auf der Erde. Vorbild: kleine, einfache Offizierskammer, wie ein Offizier in der Ausbildung bei der Bundeswehr oder auf einem Marineschiff sie hat, aber luxuriöser ausgeführt.
 - Kein Schiebeschrank. Kleidung wird anders verstaut (Spinde, Staufächer, Netze, Schubladen im Bettkasten o. ä.). Es ist ein Raumschiff, kein fliegendes Haus.
+
+## Außen (Sprachanruf, später am 28.12.2026)
+- Die Yacht ist ein langer Körper. Sie soll links und rechts Ausbauten haben, wie bei einem Wohnwagen, bei dem man ein Segment herausziehen kann, um ihn zu verbreitern (ausfahrbare Seitenmodule).
+- Das Triebwerk sieht nicht nach Luxus aus. Es soll Luxus schreien (nicht blau leuchtende Kreise, siehe Triebwerkswünsche).
+- Oben vorn über dem Cockpit: ein Aufbau, der auf den ersten Blick wie ein Dachgepäckträger aus Stahlstreben aussieht, mit Lichtern und Navigationselektronik für die Piloten.
+- **Glas fehlt (Riesenproblem):** Für die Zimmer muss Glas vorhanden sein. Dazu ein neues Außenpanel entwerfen, das Glas erlaubt.
+- Hinten ein großer Tank (Treibstoff) für lange Flüge.
+- Der hintere, noch ganz weiße Bereich darf versenkt sein.
+- Fehler: Etwas geht durch das Panel hindurch, Flächen scheinen von zwei 3D-Objekten doppelt belegt (hinteres oberes Segment, hinteres Dach). Prüfen.
+- Unten am hinteren Teil eine Ladeluke, die hoch und runter fährt, falls sie ins Design passt.
+- Ausfahrbare Stützen, damit die Yacht etwas über dem Boden steht.
+- Am Rumpf außen, hinter dem vorstehenden Bewohnerglas, links und rechts angehängtes Gepäck (Koffer o. Ä.).
+- (Der Satz am Ende der Aufnahme brach ab.)
