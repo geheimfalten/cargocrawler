@@ -1,0 +1,16 @@
+# Wünsche zu Alteisenmann und Nachtschwalbe (Sprachanruf 28.12.2026)
+
+Erst Konzeptbilder, dann bauen.
+
+## Alteisenmann (hd_alteisenmann / ut_boot_alteisenmann)
+- Hülle gefällt, ist etwas kitschig, bleibt erstmal so.
+- Am Heck beim Triebwerk: mehr vorstehende Hohlräume aus Stahl.
+- Massive Stahlträger an der unteren Fuge entlang.
+- Utility: Lichterreihe wie am Lkw, eingestanzt in die Schräge vorn links; kleines Antennenarray; Elektrik auf dem Dach.
+- Hinten die kleine Satellitenschüssel ersetzen durch ein Antennenarray wie beim Fuchs in der Eloka-Version.
+- Kleine Hilfstriebwerke an der unteren Schräge oder unter dem Rumpf.
+- Vorn Platz für Arme lassen.
+
+## Nachtschwalbe (lx_stealth)
+- Das runde Ding hinten bleibt erstmal.
+- Es fehlt externe Elektronik: herausstehende, sichtbare Conduits (keine Verkleidung für Elektronik), dazu Aufbauten auf dem Dach, z. B. eine kleine Klimaanlage und diverse Geräte.
