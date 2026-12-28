@@ -54,3 +54,4 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - Seitenauspuffe: sehen gut aus. Das Verbindungsteil in der Mitte mit den Keramikplatten soll wie ein Kühlgerippe aussehen, inspiriert von einer Nuklearbatterie (RTG), aber einer irdischen, nicht einer für den Weltraum.
 - Pete: in Ordnung.
 - Splashscreen soll ein 3D-Render sein (Sauerstoffflasche vor rostigen Paneelen, lose Kabel nah an der Kamera).
+- Klarstellung (29.12.2026): Das Triebwerk mit dem Wunsch "Lüftergitter wie beim Laptop" ist der Plasmaschlitz (tw_plasmaschlitz).

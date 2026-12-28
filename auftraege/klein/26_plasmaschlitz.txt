@@ -1,0 +1,8 @@
+AUFTRAG 26 models/ut_triebwerke_c.gd: Überarbeitung des Triebwerks tw_plasmaschlitz. Wortlaut des Spielleiters zum jetzigen Modell: "Das nächste ist irgendwie nicht so, wie ich mir das vorgestellt habe. Mit diesen, naja, ich gucke jetzt auf die Lüftergitter von dem Laptop. Das sieht geiler aus." Früher sagte er dazu: "Da fehlt so ein bisschen diese Massivität drumherum. Da muss noch mehr Stahl dran sein." und "die Spitzen rausnehmen und dann so fest massives Stahl machen, das nach außen geht und dort angeschweißt ist, wo das halt durchgeht. Und vielleicht im Innenraum irgendwas, dass es ein bisschen komplexer ist."
+Du entscheidest künstlerisch, wie es aussieht. Die Anschlüsse, Maße und Konstanten des bisherigen Modells in models/ut_triebwerke.gd gelten weiter. Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): alles muss im Spiel zerschnitten werden können, nichts überlappt sich oder schwebt.
+Liefere eine neue, eigenständige Datei models/ut_triebwerke_c.gd mit ids() = ["tw_plasmaschlitz_c"] und build(id) (kopiere benötigte Konstanten und Hilfsfunktionen in die neue Datei, sie darf nichts aus der alten laden; alle verwendeten Konstanten und Funktionen müssen definiert sein, statische Typen, keine Tippfehler). Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_triebwerke_c.gd", danach zwei Sätze.
+@@DATEI models/ut_triebwerke.gd
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI kit/mesh_kit.gd
