@@ -283,15 +283,17 @@ static func _korpus(
 	var x := (mass.x - dicke) * 0.5
 	var y := (mass.y - dicke) * 0.5
 	var z := (mass.z - dicke) * 0.5
+	var innen_x := mass.x - 2.0 * dicke
+	var innen_y := mass.y - 2.0 * dicke
 
 	for s: float in [-1.0, 1.0]:
 		_b(k, p + Vector3(s * x, 0, 0),
 			Vector3(dicke, mass.y, mass.z), c, 2)
 		_b(k, p + Vector3(0, s * y, 0),
-			Vector3(mass.x - dicke, dicke, mass.z - 2), c, 2)
+			Vector3(innen_x, dicke, mass.z), c, 2)
 
 	_b(k, p + Vector3(0, 0, z),
-		Vector3(mass.x - dicke, mass.y - dicke, dicke), c, 1)
+		Vector3(innen_x, innen_y, dicke), c, 1)
 
 
 static func _griff(
@@ -408,51 +410,60 @@ static func _schiebetuer(k: MeshKit) -> void:
 
 
 static func _gitterglaswand(k: MeshKit) -> void:
-	_rahmen(k, Vector3(0, 1200, 0),
-		3000, 2400, 150, 60, 82, WEISS)
-
+	# Aussenmass 3000 x 2400 x 150 mm.
+	# Durchgehender Sockel, zwei Pfosten und ein Kopfprofil.
 	_b(k, Vector3(0, 72, 0),
 		Vector3(3000, 144, 150), ELFEN, 5)
 
-	_b(k, Vector3(0, 150, -65),
-		Vector3(2890, 16, 18), GOLD, 2)
-
-	# Stäbe im 40-mm-Raster, auf zwei versetzten Ebenen.
-	for i: int in 73:
-		var x := -1440.0 + i * 40
-
-		_b(k, Vector3(x, 1237, -13),
-			Vector3(8, 2242, 12), CHROM)
-
-	for i: int in 56:
-		var y := 140.0 + i * 40
-
-		_b(k, Vector3(0, y, -4),
-			Vector3(2890, 8, 12), GRAU)
-
-	# Kleine Scheibenkassetten mit getrennten, vier Millimeter
-	# starken Glasschalen und gemeinsamen schlanken Halteprofilen.
-	for i: int in 6:
-		for j: int in 5:
-			var x := -1200.0 + i * 480
-			var y := 360.0 + j * 440
-
-			_b(k, Vector3(x, y, 3),
-				Vector3(478, 438, 4), GLAS)
-
-	for i: int in 7:
-		var x := -1440.0 + i * 480
-		_b(k, Vector3(x, 1240, 8),
-			Vector3(15, 2220, 22), WEISS, 2)
-
-	for j: int in 6:
-		var y := 140.0 + j * 440
-		_b(k, Vector3(0, y, 10),
-			Vector3(2892, 15, 24), ELFEN, 2)
+	_b(k, Vector3(0, 2370, 0),
+		Vector3(3000, 60, 150), WEISS, 4)
 
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(s * 1448, 1240, -39),
-			Vector3(17, 2238, 45), GOLD, 2)
+		_b(k, Vector3(s * 1470, 1242, 0),
+			Vector3(60, 2196, 150), WEISS, 4)
+
+	# Messingleiste im unteren Feld.
+	_b(k, Vector3(0, 154, -55),
+		Vector3(2880, 20, 26), GOLD, 2)
+
+	# Gitter von Z -30 bis -6.
+	for i: int in 71:
+		var x := -1400.0 + i * 40.0
+		_b(k, Vector3(x, 1242, -24),
+			Vector3(8, 2196, 12), CHROM)
+
+	for i: int in 54:
+		var y := 182.0 + i * 40.0
+		_b(k, Vector3(0, y, -12),
+			Vector3(2880, 8, 12), GRAU)
+
+	# Ein zusammenhaengendes Glasfeld schliesst am Gitter an.
+	_b(k, Vector3(0, 1242, -2),
+		Vector3(2880, 2196, 8), GLAS)
+
+	# Vertikale Kassettenprofile, Z 2 bis 24.
+	for i: int in 5:
+		var x := -960.0 + i * 480.0
+		_b(k, Vector3(x, 1242, 13),
+			Vector3(16, 2196, 22), WEISS, 2)
+
+	# Horizontalprofile zwischen den senkrechten Profilen.
+	for j: int in 4:
+		var y := 144.0 + (j + 1) * 439.2
+		for i: int in 6:
+			var x0 := -1440.0 + i * 480.0
+			var x1 := x0 + 480.0
+			if i > 0:
+				x0 += 8.0
+			if i < 5:
+				x1 -= 8.0
+
+			_b(k, Vector3((x0 + x1) * 0.5, y, 13),
+				Vector3(x1 - x0, 16, 22), ELFEN, 2)
+
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(s * 1432, 1252, -50),
+			Vector3(16, 2176, 28), GOLD, 2)
 
 
 # ---------------------------------------------------------------------------
@@ -1212,42 +1223,48 @@ static func _wc(k: MeshKit, p: Vector3) -> void:
 
 
 static func _bad(k: MeshKit) -> void:
-	# Geschlossene Kabinenhülle mit getrennten Boden- und Deckenplatten.
+	# Wandfelder zwischen den tragenden Eckprofilen.
 	_b(k, Vector3(0, 9, 0),
 		Vector3(1600, 18, 1600), GRAU, 4)
 	_b(k, Vector3(0, 2194, 0),
 		Vector3(1600, 12, 1600), WEISS, 3)
 
+	const Y0 := 18.0
+	const Y1 := 2188.0
+	const MITTE := (Y0 + Y1) * 0.5
+	const HOEHE := Y1 - Y0
+
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(s * 794, 1100, 0),
-			Vector3(12, 2180, 1590), ELFEN, 2)
+		_b(k, Vector3(s * 788, MITTE, 0),
+			Vector3(12, HOEHE, 1498), ELFEN, 2)
 
 		for z: float in [-775.0, 775.0]:
-			_b(k, Vector3(s * 775, 1100, z),
-				Vector3(49, 2200, 49), CHROM, 5)
+			_b(k, Vector3(s * 774, MITTE, z),
+				Vector3(52, HOEHE, 52), CHROM, 4)
 
-	_b(k, Vector3(0, 1100, 794),
-		Vector3(1580, 2180, 12), WEISS, 2)
+	_b(k, Vector3(0, MITTE, 788),
+		Vector3(1496, HOEHE, 12), WEISS, 2)
 
 	for x: float in [-406.0, 0.0, 406.0]:
-		_b(k, Vector3(x, 1100, 778),
-			Vector3(28, 2189, 32), GRAU, 2)
+		_b(k, Vector3(x, MITTE, 770),
+			Vector3(28, HOEHE, 24), GRAU, 2)
 
-	# Front mit festem Paneel und geschlossener Glastür.
-	_b(k, Vector3(-459, 1100, -794),
-		Vector3(682, 2180, 12), WEISS, 2)
+	# Festes Wandfeld und Tuerrahmen teilen sich die Frontbreite.
+	_b(k, Vector3(-439, MITTE, -788),
+		Vector3(618, HOEHE, 12), WEISS, 2)
 
-	_rahmen(k, Vector3(331, 1100, -775),
-		922, 2190, 50, 42, 52, CHROM)
-	_b(k, Vector3(331, 1100, -775),
-		Vector3(851, 2118, 4), GLAS)
+	_b(k, Vector3(-105, MITTE, -779),
+		Vector3(50, HOEHE, 52), ELFEN, 4)
 
-	_b(k, Vector3(-104, 1100, -775),
-		Vector3(57, 2200, 50), ELFEN, 4)
-	_griff(k, Vector3(21, 1080, -773), 338)
+	_rahmen(k, Vector3(334, MITTE, -775),
+		828, HOEHE, 40, 42, 52, CHROM)
+	_b(k, Vector3(334, MITTE, -775),
+		Vector3(752, HOEHE - 76, 8), GLAS)
+
+	_griff(k, Vector3(21, 1080, -775), 338)
 
 	for y: float in [390.0, 1750.0]:
-		_rad(k, Vector3(748, y, -774),
+		_rad(k, Vector3(726, y, -780),
 			Y, 22, 152, GOLD, 10)
 
 	# Waschtisch links hinten.

@@ -657,58 +657,150 @@ static func _kugelsessel(k: MeshKit) -> void:
 # Verblichenes Reiseplakat.
 
 static func _plakat(k: MeshKit) -> void:
-	_kasten(k, Vector3(0, 0, 0.0055), Vector3(0.69, 0.94, 0.017), BLECH, 0.005)
-	_rahmen(k, Vector3.ZERO, 0.7, 0.95, 0.026, 0.023, 0.03, GRUEN, 4)
-	_rahmen(k, Vector3(0, 0, -0.009), 0.654, 0.904, 0.008, 0.012, 0.009, STAHL, 3)
-	_kasten(k, Vector3(0, 0, -0.004), Vector3(0.64, 0.89, 0.004), Color("cfc2a1"), 0.001, 0.0, 0.94)
-	_kasten(k, Vector3(0, 0.051, -0.0068), Vector3(0.582, 0.674, 0.0015), Color("405c60"), 0.0, 0.0)
-	_kasten(k, Vector3(0, -0.232, -0.0079), Vector3(0.58, 0.105, 0.001), Color("784b44"), 0.0, 0.0)
+	# Farbige Vorderseite eines einzigen geschlossenen Drucktraegers.
+	const NX := 64
+	const NY := 88
+	const DX := 0.010
+	const DY := 0.010
+	const ZV := -0.009
+	const ZH := 0.009
 
-	# Planetenscheibe, Wolkenbaender und elliptische Umlaufbahn.
-	k.push(Vector3(0.013, 0.088, -0.0089))
-	k.mat(Color("bd875e"), 0.0, 0.92)
-	k.extrude(MeshKit.ngon(0.205, 40), 0.0015, 0.0)
-	k.pop()
-	k.push(Vector3(0.013, 0.088, -0.0105), Vector3(0, 0, -17))
-	for i: int in 7:
-		var y := -0.145 + i * 0.046
-		var h := 0.008 + 0.004 * (i % 3)
-		var bande := PackedVector2Array()
-		for j: int in 9:
-			var yy := y + 0.004 * sin(j * 1.72 + i)
-			var x := sqrt(maxf(0.0, 0.199 * 0.199 - yy * yy))
-			bande.push_back(Vector2(lerpf(-x, x, float(j) / 8.0), yy))
-		for j: int in range(8, -1, -1):
-			var yy := y + h + 0.003 * cos(j * 1.34 + i)
-			var x := sqrt(maxf(0.0, 0.199 * 0.199 - yy * yy))
-			bande.push_back(Vector2(lerpf(-x, x, float(j) / 8.0), yy))
-		k.mat(Color("d4ae7b") if i % 2 == 0 else Color("99604d"), 0.0, 0.94)
-		k.extrude(bande, 0.0007, 0.0)
-	k.pop()
-	var orbit := PackedVector3Array()
-	for i: int in 37:
-		var a := TAU * float(i) / 36.0
-		var q := Vector2(0.278 * cos(a), 0.067 * sin(a)).rotated(0.35)
-		orbit.push_back(Vector3(q.x + 0.006, q.y + 0.086, -0.012))
-	k.mat(Color("dfd0a6"), 0.0, 0.91).tube(orbit, 0.0023, 4, false)
-	_scheibe(k, Vector3(-0.214, 0.281, -0.0094), 0.034, 0.002, Color("d6cfad"), 16)
-	for i: int in 15:
-		var x := -0.259 + 0.037 * i
-		var y := 0.319 + 0.023 * sin(i * 5.12)
-		_kasten(k, Vector3(x, y, -0.009), Vector3(0.004, 0.004, 0.001), ELFENBEIN, 0.0, 0.0)
+	var vorne := Vector3.FORWARD
+	var hinten := Vector3.BACK
+	var breite := NX * DX
+	var hoehe := NY * DY
 
-	# Schraffierte Ecke wie auf der Kabinenskizze.
-	for i: int in 9:
-		var d := 0.014 + i * 0.018
-		var a := Vector3(0.282 - d, 0.382, -0.0095)
-		var b := Vector3(0.282, 0.382 - d, -0.0095)
-		k.mat(Color("c2ab7b"), 0.0, 0.88).tube(PackedVector3Array([a, b]), 0.0026, 4)
-	_schrift(k, Vector3(0, -0.228, -0.0102), "FERNWEH", 0.067, Color("e2d4b0"))
-	_schrift(k, Vector3(0, -0.347, -0.0078), "ORBIT  07", 0.043, Color("795145"))
-	_kasten(k, Vector3(0, -0.399, -0.008), Vector3(0.467, 0.006, 0.0015), WEINROT, 0.0, 0.0)
-	for x: float in [-0.335, 0.335]:
-		for y: float in [-0.458, 0.458]:
-			_scheibe(k, Vector3(x, y, -0.015), 0.006, 0.0025, STAHL, 8)
+	# Rahmen mit vier auf Stoss liegenden Leisten.
+	for s: float in [-1.0, 1.0]:
+		_kasten(k, Vector3(s * 0.335, 0, 0),
+			Vector3(0.030, 0.950, 0.030), GRUEN, 0.004)
+		_kasten(k, Vector3(0, s * 0.4575, 0),
+			Vector3(0.640, 0.035, 0.030), GRUEN, 0.004)
+
+	for iy: int in NY:
+		var y0 := iy * DY - hoehe * 0.5
+		var y1 := y0 + DY
+
+		for ix: int in NX:
+			var x0 := ix * DX - breite * 0.5
+			var x1 := x0 + DX
+			var x := (x0 + x1) * 0.5
+			var y := (y0 + y1) * 0.5
+
+			var farbe := _plakatfarbe(x, y, ix, iy)
+			k.mat(farbe, 0.0, 0.91)
+			k.quad(
+				k.vert(Vector3(x0, y0, ZV), vorne),
+				k.vert(Vector3(x1, y0, ZV), vorne),
+				k.vert(Vector3(x1, y1, ZV), vorne),
+				k.vert(Vector3(x0, y1, ZV), vorne)
+			)
+
+	# Die Randflaechen haben dieselbe Unterteilung wie das Druckbild.
+	k.mat(BLECH, 0.31, 0.68)
+
+	var rand := PackedVector3Array()
+
+	for ix: int in NX:
+		rand.push_back(Vector3(ix * DX - breite * 0.5, -hoehe * 0.5, ZV))
+	for iy: int in NY:
+		rand.push_back(Vector3(breite * 0.5, iy * DY - hoehe * 0.5, ZV))
+	for ix: int in NX:
+		rand.push_back(Vector3(breite * 0.5 - ix * DX, hoehe * 0.5, ZV))
+	for iy: int in NY:
+		rand.push_back(Vector3(-breite * 0.5, hoehe * 0.5 - iy * DY, ZV))
+
+	var rueckmitte := k.vert(Vector3(0, 0, ZH), hinten)
+
+	for i: int in rand.size():
+		var a := rand[i]
+		var b := rand[(i + 1) % rand.size()]
+		var c := Vector3(b.x, b.y, ZH)
+		var d := Vector3(a.x, a.y, ZH)
+		var n := (b - a).cross(Vector3.BACK).normalized()
+
+		k.quad(
+			k.vert(a, n), k.vert(b, n),
+			k.vert(c, n), k.vert(d, n)
+		)
+		k.tri(rueckmitte, k.vert(c, hinten), k.vert(d, hinten))
+
+
+static func _plakatfarbe(
+	x: float, y: float, ix: int, iy: int
+) -> Color:
+	var c := Color("cfc2a1")
+
+	if absf(x) < 0.29 and y > -0.29 and y < 0.39:
+		c = Color("405c60")
+
+		var p := Vector2(x - 0.013, y - 0.088)
+		if p.length() < 0.205:
+			c = Color("bd875e")
+			var q := p.rotated(deg_to_rad(17.0))
+			var v := q.y + 0.004 * sin(q.x * 68.0)
+			for i: int in 7:
+				var unten := -0.145 + i * 0.046
+				var h := 0.008 + 0.004 * (i % 3)
+				if v >= unten and v < unten + h:
+					c = Color("d4ae7b") if i % 2 == 0 else Color("99604d")
+
+		var bahn := Vector2(x - 0.006, y - 0.086).rotated(-0.35)
+		var ellipse := Vector2(bahn.x / 0.278, bahn.y / 0.067)
+		if absf(ellipse.length() - 1.0) < 0.052:
+			if p.length() >= 0.205 or bahn.y < 0.0:
+				c = Color("dfd0a6")
+
+		if Vector2(x + 0.214, y - 0.281).length() < 0.034:
+			c = Color("d6cfad")
+
+		if y > 0.29 and y < 0.36:
+			if (ix * 17 + iy * 7) % 29 == 0:
+				c = ELFENBEIN
+
+		if x > 0.12 and y > 0.22 and x + y > 0.51:
+			if (ix + iy) % 3 == 0:
+				c = Color("c2ab7b")
+
+		if y >= -0.29 and y < -0.18:
+			c = Color("784b44")
+
+	if _plakatschrift("FERNWEH", ix, iy, 11, 17):
+		c = Color("e2d4b0")
+	if _plakatschrift("ORBIT 07", ix, iy, 8, 6):
+		c = Color("795145")
+
+	if iy == 3 and ix >= 9 and ix < 55:
+		c = WEINROT
+
+	return c
+
+
+static func _plakatschrift(
+	wort: String, ix: int, iy: int,
+	links: int, unten: int
+) -> bool:
+	var x := ix - links
+	var y := iy - unten
+	if x < 0 or y < 0 or y >= 7:
+		return false
+
+	var zeichen := floori(float(x) / 6.0)
+	var spalte := x % 6
+
+	if zeichen >= wort.length() or spalte >= 5:
+		return false
+
+	# Von der Vorderseite bei -Z lesbar.
+	zeichen = wort.length() - 1 - zeichen
+	spalte = 4 - spalte
+
+	var hex: String = MeshKit.FONT.get(wort[zeichen], "")
+	if hex.is_empty():
+		return false
+
+	var bits := hex.substr(spalte * 2, 2).hex_to_int()
+	return (bits & (1 << (6 - y))) != 0
 
 
 static func _wandlamellen(k: MeshKit) -> void:

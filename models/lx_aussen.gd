@@ -303,107 +303,109 @@ static func _profilpunkt(
 
 static func _fluegel(k: MeshKit) -> void:
 	var uwerte: Array[float] = [
-		0.0, 0.014, 0.045, 0.10, 0.19,
-		0.32, 0.48, 0.64, 0.79, 0.90, 1.0,
+		0.0, 0.014, 0.045, 0.052, 0.10, 0.19,
+		0.32, 0.43, 0.48, 0.64, 0.79, 0.798,
+		0.90, 0.946, 1.0
+	]
+	var twerte: Array[float] = [
+		0.0, 490.0 / 7000.0, 0.10, 0.20, 0.30,
+		0.40, 0.50, 0.60, 0.70, 0.80, 0.90,
+		0.995, 1.0
 	]
 
 	for s: float in [-1.0, 1.0]:
-		for i: int in 10:
-			var ta := float(i) / 10.0
-			var tb := float(i + 1) / 10.0
+		for i: int in range(twerte.size() - 1):
+			var ta := twerte[i]
+			var tb := twerte[i + 1]
 
 			for j: int in range(uwerte.size() - 1):
 				var ua := uwerte[j]
 				var ub := uwerte[j + 1]
 
 				for o: float in [-1.0, 1.0]:
-					var a := _profilpunkt(s, ta, ua, o)
-					var b := _profilpunkt(s, tb, ua, o)
-					var c := _profilpunkt(s, tb, ub, o)
-					var d := _profilpunkt(s, ta, ub, o)
+					var a := _lx_fluegelpunkt(s, ta, ua, o)
+					var b := _lx_fluegelpunkt(s, tb, ua, o)
+					var c := _lx_fluegelpunkt(s, tb, ub, o)
+					var d := _lx_fluegelpunkt(s, ta, ub, o)
 
-					var farbe := WEISS if o > 0 else ELFEN
-
-					if j >= 8 and i in [3, 4, 5, 6, 7, 8]:
-						farbe = GRAU if o < 0 else ELFEN
-
+					var farbe := WEISS if o > 0.0 else ELFEN
+					if ua >= 0.79 and ta >= 0.30 and tb <= 0.90:
+						farbe = ELFEN if o > 0.0 else GRAU
 					if j == 0:
 						farbe = CHROM
+					if j == 2 and o > 0.0:
+						farbe = GOLD
+					if j == 10:
+						farbe = FUGE
+					if i == 0 and ua >= 0.43:
+						farbe = ELFEN
+					if i == twerte.size() - 2 and j in [7, 8]:
+						farbe = ROT if s < 0.0 else GRUEN
 
-					_haut(k, a, b, c, d, Y * o, farbe)
-
-					if j == 8:
-						_stab(k, a, b, 7, FUGE, 6)
-
-					if j == 2 and o > 0:
-						_stab(k, a - Y * 2, b - Y * 2, 6, GOLD, 6)
+					_lx_feld(k, a, b, c, d, Y * o, farbe)
 
 			for u: float in [0.0, 1.0]:
-				var a := _profilpunkt(s, ta, u, 1)
-				var b := _profilpunkt(s, tb, u, 1)
-				var c := _profilpunkt(s, tb, u, -1)
-				var d := _profilpunkt(s, ta, u, -1)
+				var a := _lx_fluegelpunkt(s, ta, u, 1.0)
+				var b := _lx_fluegelpunkt(s, tb, u, 1.0)
+				var c := _lx_fluegelpunkt(s, tb, u, -1.0)
+				var d := _lx_fluegelpunkt(s, ta, u, -1.0)
+				_lx_feld(
+					k, a, b, c, d,
+					V if u == 0.0 else Z,
+					CHROM if u == 0.0 else GRAU
+				)
 
-				_haut(k, a, b, c, d,
-					V if u == 0 else Z,
-					CHROM if u == 0 else GRAU)
+		for j: int in range(uwerte.size() - 1):
+			var ua := uwerte[j]
+			var ub := uwerte[j + 1]
+			var a := _lx_fluegelpunkt(s, 1.0, ua, 1.0)
+			var b := _lx_fluegelpunkt(s, 1.0, ub, 1.0)
+			var c := _lx_fluegelpunkt(s, 1.0, ub, -1.0)
+			var d := _lx_fluegelpunkt(s, 1.0, ua, -1.0)
+			var farbe := CHROM
+			if j in [7, 8]:
+				farbe = ROT if s < 0.0 else GRUEN
+			_lx_feld(k, a, b, c, d, X * s, farbe)
 
-			# Profilspanten und auswechselbare Klappenlager.
-			for j: int in range(uwerte.size() - 1):
-				var ua := uwerte[j]
-				var ub := uwerte[j + 1]
-				var t := tb
 
-				var a := _profilpunkt(s, t, ua, 1)
-				var b := _profilpunkt(s, t, ub, 1)
-				var c := _profilpunkt(s, t, ub, -1)
-				var d := _profilpunkt(s, t, ua, -1)
+static func _lx_fluegelpunkt(
+	s: float, t: float, u: float, oben: float
+) -> Vector3:
+	var p := _profilpunkt(s, t, u, oben)
+	p.x = s * 7000.0 * t
 
-				_platte(k, a, b, c, d, X * s,
-					WEISS if i == 9 else TITAN, 12)
+	var wurzel := 1.0 - smoothstep(490.0 / 7000.0, 0.20, t)
+	var faktor := smoothstep(0.19, 0.43, u) * wurzel
 
-			if i in [2, 4, 6, 8]:
-				var p := _profilpunkt(s, tb, 0.79, -1)
-				_rad(k, p + Y * 14, X, 27, 177, TITAN, 10)
-				_rad(k, p + Y * 14, X, 18, 205, GOLD, 10)
+	p.y = lerpf(p.y, oben * 250.0, faktor)
+	p.z += 22.0 * wurzel * u
 
-		# Längsholme laufen durch sämtliche Rippen.
-		for u: float in [0.22, 0.55, 0.77]:
-			for i: int in 10:
-				var a := float(i) / 10.0
-				var b := float(i + 1) / 10.0
+	if t <= 490.0 / 7000.0:
+		if u >= 0.43:
+			p.z = lerpf(-2850.0, 0.0, (u - 0.43) / 0.57)
+		else:
+			var vorne := lerpf(-5000.0, -1800.0, t)
+			p.z = lerpf(vorne, -2850.0, u / 0.43)
 
-				var pa := _profilpunkt(s, a, u, 1)
-				var pb := _profilpunkt(s, b, u, 1)
-				var pc := _profilpunkt(s, b, u, -1)
-				var pd := _profilpunkt(s, a, u, -1)
+	return p
 
-				_haut(k, pa, pb, pc, pd, Z, GRAU, 12)
 
-		var licht := ROT if s < 0 else GRUEN
+static func _lx_feld(
+	k: MeshKit, a: Vector3, b: Vector3,
+	c: Vector3, d: Vector3, aus: Vector3,
+	farbe: Color
+) -> void:
+	_stoff(k, farbe)
+	var n := (c - a).cross(d - b).normalized()
+	if n.dot(aus) < 0.0:
+		n = -n
 
-		_b(k, Vector3(s * 6968, 0, -1120),
-			Vector3(64, 112, 486), WEISS, 15)
-		_b(k, Vector3(s * 6986, 0, -1190),
-			Vector3(28, 79, 274), licht, 10)
-		_b(k, Vector3(s * 6970, 0, -862),
-			Vector3(54, 92, 83), CHROM, 8)
-
-	# Mittige Wurzelverkleidung.
-	for o: float in [-1.0, 1.0]:
-		_b(k, Vector3(0, o * 244, -1560),
-			Vector3(980, 12, 2580), ELFEN, 4)
-
-		for x: float in [-475.0, 475.0]:
-			_b(k, Vector3(x, o * 186, -1560),
-				Vector3(18, 128, 2580), GRAU)
-
-	for x: float in [-475.0, 0.0, 475.0]:
-		_b(k, Vector3(x, 0, -138),
-			Vector3(24, 475, 276), TITAN)
-
-	_b(k, Vector3(0, 0, -6),
-		Vector3(985, 493, 12), WEISS, 4)
+	k.quad(
+		k.vert(a, n),
+		k.vert(b, n),
+		k.vert(c, n),
+		k.vert(d, n)
+	)
 
 
 # ---------------------------------------------------------------------------
@@ -629,84 +631,86 @@ static func EISEN_FARBE() -> Color:
 # ---------------------------------------------------------------------------
 
 static func _sprungring(k: MeshKit) -> void:
-	var p := Vector3(0, 0, -500)
+	# Geschlossener Ringquerschnitt in Radius und Z.
+	# Jeder Profilabschnitt besitzt genau eine Oberflaeche.
+	var profil := PackedVector2Array([
+		Vector2(1768, -1002),
+		Vector2(1800, -970),
+		Vector2(1800, -922),
+		Vector2(1788, -910),
+		Vector2(1788, -90),
+		Vector2(1800, -78),
+		Vector2(1800, -30),
+		Vector2(1768, 2),
+		Vector2(1730, 2),
+		Vector2(1716, -12),
+		Vector2(1510, -12),
+		Vector2(1496, -26),
+		Vector2(1400, -26),
+		Vector2(1360, -66),
+		Vector2(1360, -170),
+		Vector2(1330, -192),
+		Vector2(1330, -288),
+		Vector2(1360, -310),
+		Vector2(1360, -430),
+		Vector2(1330, -452),
+		Vector2(1330, -548),
+		Vector2(1360, -570),
+		Vector2(1360, -690),
+		Vector2(1330, -712),
+		Vector2(1330, -808),
+		Vector2(1360, -830),
+		Vector2(1360, -934),
+		Vector2(1400, -974),
+		Vector2(1496, -974),
+		Vector2(1510, -988),
+		Vector2(1716, -988),
+		Vector2(1730, -1002),
+		Vector2(1768, -1002)
+	])
 
-	# Tragende Ringe mit freien, durchgehenden Innenöffnungen.
-	for z: float in [-915.0, -85.0]:
-		_huelse(k, Vector3(0, 0, z), Z,
-			1741, 1350, 65, TITAN, 40)
+	var farben: Array[Color] = [
+		CHROM, CHROM, TITAN, WEISS,
+		TITAN, CHROM, CHROM, CHROM,
+		TITAN, WEISS, TITAN, GRAU,
+		GOLD, GRAU, TITAN, CYAN,
+		TITAN, GRAU, TITAN, CYAN,
+		TITAN, GRAU, TITAN, CYAN,
+		TITAN, GRAU, GOLD, GRAU,
+		TITAN, WEISS, TITAN, CHROM
+	]
 
-	_huelse(k, p, Z, 1790, 1780, 848, WEISS, 48)
-	_huelse(k, p, Z, 1372, 1362, 851, GRAU, 40)
-
-	for i: int in 24:
-		var a := TAU * float(i) / 24.0
-		var b := TAU * float(i + 1) / 24.0
+	const SEG := 48
+	for i: int in SEG:
+		var a := TAU * float(i) / SEG
+		var b := TAU * float((i + 1) % SEG) / SEG
 		var u := Vector3(cos(a), sin(a), 0)
 		var v := Vector3(cos(b), sin(b), 0)
+		var radial := (u + v).normalized()
 
-		for z: float in [-1000.0, 0.0]:
-			var n := V if z < 0 else Z
-			var farbe := WEISS if i % 4 != 2 else ELFEN
+		for j: int in range(profil.size() - 1):
+			var p := profil[j]
+			var q := profil[j + 1]
+			var d := q - p
+			var n := (radial * d.y - Z * d.x).normalized()
 
-			_platte(k,
-				u * 1800 + Z * z,
-				v * 1800 + Z * z,
-				v * 1510 + Z * z,
-				u * 1510 + Z * z,
-				n, farbe, 10)
+			var farbe := farben[j]
+			if farbe == WEISS and i % 8 in [4, 5]:
+				farbe = ELFEN
 
-			_platte(k,
-				u * 1514 + Z * z,
-				v * 1514 + Z * z,
-				v * 1380 + Z * z,
-				u * 1380 + Z * z,
-				n, GRAU, 10)
+			_stoff(k, farbe)
 
-			_stab(k, u * 1390 + Z * (z - n.z * 5),
-				u * 1790 + Z * (z - n.z * 5), 7, FUGE, 6)
+			var a0 := u * p.x + Z * p.y
+			var a1 := v * p.x + Z * p.y
+			var b1 := v * q.x + Z * q.y
+			var b0 := u * q.x + Z * q.y
 
-		# Radialspanten stellen die Verbindung der Deckschalen her.
-		_platte(k,
-			u * 1380 + Z * -993,
-			u * 1786 + Z * -993,
-			u * 1786 + Z * -7,
-			u * 1380 + Z * -7,
-			Vector3(-u.y, u.x, 0), TITAN, 12)
-
-		var mitte := (u + v).normalized()
-		var richtung := Vector3(-mitte.y, mitte.x, 0)
-
-		if i % 3 == 0:
-			_stab(k, mitte * 1366 + Z * -489,
-				mitte * 1730 + Z * -489, 71, GRAU, 10)
-
-			for j: int in 5:
-				_huelse(k,
-					mitte * (1411 + j * 62) + Z * -489,
-					mitte, 101, 67, 45, GOLD, 12)
-
-			_stab(k, mitte * 1371 + Z * -786,
-				mitte * 1432 + Z * -489, 33, CHROM, 8)
-
-		if i == 16:
-			_b(k, mitte * 1652 + Z * -984,
-				Vector3(226, 318, 24), ELFEN, 5,
-				Vector3(0, 0, rad_to_deg(a) + 7.5))
-
-			_stab(k, mitte * 1648 + richtung * 79 + Z * -991,
-				mitte * 1648 - richtung * 79 + Z * -991,
-				9, GOLD, 8)
-
-	for z: float in [-760.0, -500.0, -240.0]:
-		_huelse(k, Vector3(0, 0, z),
-			Z, 1369, 1330, 94, CYAN, 40)
-
-	for z: float in [-960.0, -40.0]:
-		_huelse(k, Vector3(0, 0, z),
-			Z, 1798, 1730, 80, CHROM, 48)
-		_huelse(k, Vector3(0, 0, z),
-			Z, 1395, 1340, 80, GOLD, 40)
+			k.quad(
+				k.vert(a0, n),
+				k.vert(a1, n),
+				k.vert(b1, n),
+				k.vert(b0, n)
+			)
 
 
 # ---------------------------------------------------------------------------
