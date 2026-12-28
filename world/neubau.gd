@@ -68,6 +68,15 @@ class Baustil:
 	var muster: int = 1
 	var farbstart: int = 0
 
+	# Optionale Ausstattung fuer zivile Ringruempfe.
+	var glatt: bool = false
+	var kontur: bool = false
+	var unterseite: Color = Color("87939a")
+	var schulter: Color = Color("c9c8c0")
+	var fensterband: Color = Color("203541")
+	var konturfarbe: Color = Color("b99b63")
+	var konturhoehe: float = 0.040
+
 
 class NbTeil:
 	var id: String = ""
@@ -341,6 +350,101 @@ func mass(id: String) -> AABB:
 	return _nb_modelle[id] as AABB
 
 
+## Ein Dreieck wird an einer senkrechten Begrenzungsebene
+## abgeschnitten. Die Y-Werte bleiben dabei interpoliert erhalten.
+static func _nb_clip_auflage(
+	p: PackedVector3Array,
+	achse: int,
+	grenze: float,
+	positiv: bool
+) -> PackedVector3Array:
+	var out: PackedVector3Array = PackedVector3Array()
+	if p.is_empty():
+		return out
+
+	var a: Vector3 = p[-1]
+	var da: float = a[achse] - grenze
+	if not positiv:
+		da = -da
+
+	for b: Vector3 in p:
+		var db: float = b[achse] - grenze
+		if not positiv:
+			db = -db
+
+		var ia: bool = da >= 0.0
+		var ib: bool = db >= 0.0
+
+		if ia != ib:
+			var t: float = da / (da - db)
+			out.push_back(a.lerp(b, t))
+
+		if ib:
+			out.push_back(b)
+
+		a = b
+		da = db
+
+	return out
+
+
+## Hoechster Punkt der echten Dreiecke innerhalb einer XZ-Auflage.
+## Das Rechteck liegt im Koordinatensystem von xf.
+## Auch Schnittpunkte mitten in einer Dreieckskante werden erfasst.
+static func auflage_y(
+	mesh: Mesh,
+	xf: Transform3D,
+	feld: Rect2
+) -> float:
+	var f: PackedVector3Array = xf * mesh.get_faces()
+	var oben: float = -INF
+
+	for i: int in range(0, f.size(), 3):
+		var a: Vector3 = f[i]
+		var b: Vector3 = f[i + 1]
+		var c: Vector3 = f[i + 2]
+
+		var lo: Vector3 = a.min(b).min(c)
+		var hi: Vector3 = a.max(b).max(c)
+
+		if hi.y <= oben:
+			continue
+		if hi.x < feld.position.x or lo.x > feld.end.x:
+			continue
+		if hi.z < feld.position.y or lo.z > feld.end.y:
+			continue
+
+		var p: PackedVector3Array = PackedVector3Array([a, b, c])
+		p = _nb_clip_auflage(p, 0, feld.position.x, true)
+		p = _nb_clip_auflage(p, 0, feld.end.x, false)
+		p = _nb_clip_auflage(p, 2, feld.position.y, true)
+		p = _nb_clip_auflage(p, 2, feld.end.y, false)
+
+		for q: Vector3 in p:
+			oben = maxf(oben, q.y)
+
+	return oben
+
+
+func modellauflage(id: String, feld: Rect2) -> float:
+	var n: Node3D = bauteil(id)
+	var oben: float = -INF
+
+	for kind: Node in n.get_children():
+		var mi: MeshInstance3D = kind as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		oben = maxf(
+			oben,
+			auflage_y(mi.mesh, n.transform * mi.transform, feld)
+		)
+
+	if not is_finite(oben):
+		push_error("Neubau: keine Auflage unter " + id)
+
+	return oben
+
+
 func gedrehtes_mass(
 	id: String,
 	rot: Basis = Basis.IDENTITY,
@@ -437,8 +541,36 @@ func _nb_ohne_fernstufen(mi: MeshInstance3D) -> void:
 ## Material und Bauteile
 ## --------------------------------------------------------------------
 
+var _nb_glatt_material: Dictionary = {}
+
+
+func glattmaterial(
+	tex_scale: float = 1.0,
+	grime: float = 0.0,
+	wear: float = 0.0
+) -> ShaderMaterial:
+	var key: String = "%.3f/%.3f/%.3f" % [tex_scale, grime, wear]
+
+	if not _nb_glatt_material.has(key):
+		var m: ShaderMaterial = Look.variant(
+			tex_scale, grime, wear
+		).duplicate() as ShaderMaterial
+
+		# Keine Stoffstruktur, keine Lackabplatzungen.
+		# Das gemeinsame Look-Material bleibt unangetastet.
+		m.set_shader_parameter("stoff", 0.0)
+		m.set_shader_parameter("lack", 0.0)
+		m.set_shader_parameter("grime", grime)
+		m.set_shader_parameter("wear", wear)
+		_nb_glatt_material[key] = m
+
+	return _nb_glatt_material[key] as ShaderMaterial
+
+
 func blechmaterial(s: Baustil = null) -> Material:
 	var v: Baustil = stil if s == null else s
+	if v.glatt:
+		return glattmaterial(v.tex_scale, v.grime, v.wear)
 	if v.lack:
 		return Look.lack(v.tex_scale, v.grime, v.wear)
 	return Look.variant(v.tex_scale, v.grime, v.wear)
@@ -641,6 +773,105 @@ func modul_an(
 		)
 
 	return b
+
+
+## Tank mit zwei individuell bemessenen Aufhaengungen.
+## Die Konsolenlaenge wird aus der realen Tankoberflaeche bestimmt.
+## Die Halter bleiben die normalen abtrennbaren Modulhalter.
+func tank_unter_deck(
+	id: String,
+	modell_id: String,
+	titel: String,
+	kg: float,
+	wert: int,
+	mitte_x: float,
+	mitte_z: float,
+	deck_y: float,
+	konsolenhoehe: float,
+	konsolenbreite: float,
+	farbe: Color,
+	info: String
+) -> AABB:
+	var tm: AABB = mass(modell_id)
+	var hm: AABB = mass("halterung")
+	var mesh: Mesh = load(
+		"res://assets/meshes/%s.res" % modell_id
+	) as Mesh
+
+	var frei: float = hm.size.y - 2.0 * NB_BISS
+
+	var ort: Vector3 = Vector3(
+		mitte_x - tm.get_center().x,
+		deck_y - konsolenhoehe - frei - tm.end.y,
+		mitte_z - tm.get_center().z
+	)
+
+	var ecken: Array = []
+	var sitze: Array[float] = []
+
+	for i: int in range(2):
+		var anteil: float = 0.33 if i == 0 else 0.67
+		var lokal_z: float = lerpf(tm.position.z, tm.end.z, anteil)
+
+		# x = 0 haelt die Halterachse parallel zur Tankachse.
+		# Level.module dreht bei negativem Z um 180 Grad.
+		var feld: Rect2 = Rect2(
+			-hm.size.x * 0.5,
+			lokal_z - hm.size.z * 0.5,
+			hm.size.x,
+			hm.size.z
+		)
+
+		var lokal_y: float = auflage_y(
+			mesh, Transform3D.IDENTITY, feld
+		)
+
+		if not is_finite(lokal_y):
+			push_error("Neubau: Tankauflage fehlt: " + id)
+			return AABB()
+
+		var halter_y: float = lokal_y - hm.position.y - NB_BISS
+		var konsole_y: float = ort.y + halter_y + hm.end.y - NB_BISS
+		var konsolen_z: float = ort.z + lokal_z
+
+		var konsole: AABB = grenzen(
+			Vector3(
+				ort.x - konsolenbreite * 0.5,
+				konsole_y,
+				konsolen_z - 0.14
+			),
+			Vector3(
+				ort.x + konsolenbreite * 0.5,
+				deck_y,
+				konsolen_z + 0.14
+			)
+		)
+
+		block(
+			"%s_konsole_%d" % [id, i],
+			konsole, farbe, "#haut", 0.015,
+			false, "", glattmaterial(0.92, 0.01, 0.0)
+		)
+
+		ecken.push_back(Vector3(0.0, halter_y, lokal_z))
+		sitze.push_back(ort.y + lokal_y)
+
+	var ergebnis: AABB = modul_an(
+		id, modell_id, titel, kg, wert,
+		Transform3D(Basis.IDENTITY, ort),
+		ecken, "#haut", info
+	)
+
+	# Die lokale obere Tankflaeche ist fuer dieses konkrete
+	# Kontaktpaar genauer als der Gesamtkasten des Tanks.
+	for i: int in range(sitze.size()):
+		var halter_id: String = "%s_halter_%d" % [id, i]
+		var n: Node3D = bauteil(halter_id)
+		if n != null:
+			n.set_meta("nb_auflage_id", id)
+			n.set_meta("nb_auflage_y", sitze[i])
+
+	return ergebnis
 
 
 ## Geschlossener Drehkoerper zwischen zwei Anschlussflaechen.
@@ -944,7 +1175,16 @@ func _nb_innenplatte(
 					s.rost
 				)
 			else:
-				k.mat(col, 0.31, 0.64)
+				if s.glatt:
+					if boden:
+						k.mat(col, 0.035, 0.46)
+					elif decke:
+						k.mat(col, 0.025, 0.40)
+					else:
+						k.mat(col, 0.075, 0.36)
+				else:
+					k.mat(col, 0.31, 0.64)
+
 				k.box(
 					Vector3(r.size.x, r.size.y, NB_INNEN),
 					s.innenfase,
@@ -958,13 +1198,19 @@ func _nb_innenplatte(
 	var form: BoxShape3D = BoxShape3D.new()
 	form.size = b.size
 
+	var innenmaterial: Material = (
+		glattmaterial(s.tex_scale, s.grime, s.wear)
+		if s.glatt
+		else Look.variant(0.78, 0.34, 0.42)
+	)
+
 	var body: StaticBody3D = teil(
 		k,
 		Vector3.ZERO,
 		id,
 		raum,
 		form,
-		Look.variant(0.78, 0.34, 0.42)
+		innenmaterial
 	)
 
 	body.remove_meta("was")
@@ -1448,7 +1694,7 @@ func prisma_x(
 
 	var rot: Basis = Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT)
 
-	return netzteil(
+	var b: AABB = netzteil(
 		id,
 		k,
 		Vector3((x0 + x1) * 0.5, c.y, c.x),
@@ -1456,6 +1702,27 @@ func prisma_x(
 		"#haut",
 		m
 	)
+
+	# Vierseitige konvexe Prismen besitzen ebenfalls eine
+	# verwendbare exakte Kontaktgeometrie.
+	if umriss.size() == 4:
+		var positiv: bool = false
+		var negativ: bool = false
+
+		for i: int in range(4):
+			var u: Vector2 = umriss[(i + 1) % 4] - umriss[i]
+			var v: Vector2 = umriss[(i + 2) % 4] - umriss[(i + 1) % 4]
+			var kreuz: float = u.cross(v)
+			positiv = positiv or kreuz > 0.000001
+			negativ = negativ or kreuz < -0.000001
+
+		if positiv != negativ:
+			var e: NbTeil = _nb_teile[int(_nb_index[id])]
+			for x: float in [x0, x1]:
+				for p: Vector2 in umriss:
+					e.ecken.push_back(Vector3(x, p.y, p.x))
+
+	return b
 
 
 ## z = grund + y * steigung
@@ -1503,6 +1770,20 @@ func schraegfeld(
 		Vector3(x0, y0, z0),
 		Vector3(x1, y1, z1)
 	)
+
+	# Auch gegen anders ausgerichtete Nachbarn wird das
+	# tatsaechliche geneigte Prisma verwendet.
+	# Die acht Ecken folgen derselben Reihenfolge wie NB_FLAECHEN.
+	e.ecken = PackedVector3Array([
+		Vector3(x0, y0, z0 + y0 * steigung),
+		Vector3(x1, y0, z0 + y0 * steigung),
+		Vector3(x1, y1, z0 + y1 * steigung),
+		Vector3(x0, y1, z0 + y1 * steigung),
+		Vector3(x0, y0, z1 + y0 * steigung),
+		Vector3(x1, y0, z1 + y0 * steigung),
+		Vector3(x1, y1, z1 + y1 * steigung),
+		Vector3(x0, y1, z1 + y1 * steigung)
+	])
 
 	return b
 
@@ -1766,6 +2047,82 @@ func deckenlicht(
 	return b
 
 
+## Flaches Leuchtenprofil mit zurueckgesetztem Diffusor.
+## Das Profil sitzt mit seiner Rueckseite an der Decke.
+## Gehaeuse und Lichtfeld bilden ein gemeinsames schneidbares Teil.
+func lichtband(
+	id: String,
+	raum: String,
+	decke_y: float,
+	x: float,
+	z: float,
+	laenge: float,
+	s: Baustil,
+	breite: float = 0.165
+) -> AABB:
+	var k: MeshKit = MeshKit.new()
+
+	var rand: float = 0.024
+	var tiefe: float = 0.068
+	var ruecken: float = 0.018
+	var diffusor: float = 0.020
+	var innen: float = breite - rand * 2.0
+
+	var profil: PackedVector2Array = PackedVector2Array([
+		Vector2(-breite * 0.5, 0.0),
+		Vector2(breite * 0.5, 0.0),
+		Vector2(breite * 0.5, -tiefe),
+		Vector2(innen * 0.5, -tiefe),
+		Vector2(innen * 0.5, -ruecken),
+		Vector2(-innen * 0.5, -ruecken),
+		Vector2(-innen * 0.5, -tiefe),
+		Vector2(-breite * 0.5, -tiefe)
+	])
+
+	k.mat(Color("b4aea0"), 0.54, 0.30)
+	k.extrude(profil, laenge, 0.003)
+
+	k.mat(s.licht, 0.015, 0.24, 1.15)
+	k.box(
+		Vector3(innen, diffusor, laenge - 0.040),
+		0.004,
+		Vector3(0, -ruecken - diffusor * 0.5, 0)
+	)
+
+	var mat: ShaderMaterial = glattmaterial(
+		1.0, 0.0, 0.0
+	).duplicate() as ShaderMaterial
+
+	var b: AABB = netzteil(
+		id, k, Vector3(x, decke_y, z),
+		Basis.IDENTITY, raum, mat
+	)
+	var n: Node3D = bauteil(id)
+	dinge["technik|" + id] = n
+
+	var o: OmniLight3D = OmniLight3D.new()
+	o.position = Vector3(x, decke_y - 0.34, z)
+	o.light_color = s.licht
+	o.light_energy = s.lichtenergie
+	o.light_specular = 0.20
+	o.omni_range = s.lichtweite
+	o.omni_attenuation = 1.22
+	o.distance_fade_enabled = true
+	o.distance_fade_begin = 32.0
+	o.distance_fade_length = 8.0
+	o.set_meta("raum", raum)
+	o.set_meta("e", s.lichtenergie)
+	add_child(o)
+
+	n.set_meta("licht", o)
+
+	if not _lampen.has(raum):
+		_lampen[raum] = []
+
+	_lampen[raum].push_back([o, mat, false])
+	return b
+
+
 ## Zusammengehoerige Leuchten koennen denselben Stromkreis benutzen.
 func arbeitslicht(
 	id: String,
@@ -1985,6 +2342,31 @@ static func ring_mischen(a: NbRing, b: NbRing, t: float) -> NbRing:
 	return r
 
 
+## Kuerzt jede Laengskante um ihren eigenen metrischen Abstand.
+## An einem geneigten Ring sind diese Kanten unterschiedlich lang.
+static func _nb_fugenprofil(
+	vorn: PackedVector3Array,
+	hinten: PackedVector3Array,
+	fuge: float
+) -> PackedVector3Array:
+	var out: PackedVector3Array = hinten.duplicate()
+
+	if fuge <= 0.0:
+		return out
+
+	for i: int in range(4):
+		var richtung: Vector3 = hinten[i] - vorn[i]
+		var laenge: float = richtung.length()
+
+		if laenge <= fuge + NB_EPS:
+			push_error("Neubau: Laengskante kuerzer als ihre Fuge")
+			continue
+
+		out[i] -= richtung * (fuge / laenge)
+
+	return out
+
+
 ## Zwei Vierecke mit gleicher Umlaufrichtung bilden
 ## einen geschlossenen, einzeln schneidbaren Koerper.
 func ringplatte(
@@ -2016,7 +2398,17 @@ func ringplatte(
 		ab.push_back(b[i] - c)
 
 	var k: MeshKit = MeshKit.new()
-	k.mat(farbe, 0.32, 0.51)
+
+	if stil.glatt:
+		if farbe == stil.konturfarbe:
+			k.mat(farbe, 0.81, 0.27)
+		elif raum == "#haut":
+			k.mat(farbe, 0.19, 0.34)
+		else:
+			k.mat(farbe, 0.055, 0.40)
+	else:
+		k.mat(farbe, 0.32, 0.51)
+
 	Bauplan.hexa(k, aa, ab)
 
 	var m: Material = material if material != null else blechmaterial()
@@ -2063,16 +2455,20 @@ func ringseite(
 	farbe: Color,
 	raum: String,
 	material: Material,
-	wurzel: bool = false
+	wurzel: bool = false,
+	fuge_hinten: float = 0.0
 ) -> AABB:
+	var p: PackedVector3Array = _nb_seitenprofil(
+		a, s, y0, y1, t0, t1
+	)
+	var q: PackedVector3Array = _nb_seitenprofil(
+		b, s, y0, y1, t0, t1
+	)
+
+	q = _nb_fugenprofil(p, q, fuge_hinten)
+
 	return ringplatte(
-		id,
-		_nb_seitenprofil(a, s, y0, y1, t0, t1),
-		_nb_seitenprofil(b, s, y0, y1, t0, t1),
-		farbe,
-		raum,
-		material,
-		wurzel
+		id, p, q, farbe, raum, material, wurzel
 	)
 
 
@@ -2112,16 +2508,20 @@ func ringdeck(
 	farbe: Color,
 	raum: String,
 	material: Material,
-	wurzel: bool = false
+	wurzel: bool = false,
+	fuge_hinten: float = 0.0
 ) -> AABB:
+	var p: PackedVector3Array = _nb_deckprofil(
+		a, oben, t0, t1, anteil0, anteil1
+	)
+	var q: PackedVector3Array = _nb_deckprofil(
+		b, oben, t0, t1, anteil0, anteil1
+	)
+
+	q = _nb_fugenprofil(p, q, fuge_hinten)
+
 	return ringplatte(
-		id,
-		_nb_deckprofil(a, oben, t0, t1, anteil0, anteil1),
-		_nb_deckprofil(b, oben, t0, t1, anteil0, anteil1),
-		farbe,
-		raum,
-		material,
-		wurzel
+		id, p, q, farbe, raum, material, wurzel
 	)
 
 
@@ -2153,15 +2553,13 @@ func rumpfabschnitt(
 	var innenmat: Material = Look.variant(0.88, 0.08, 0.11)
 	var hautmat: Material = blechmaterial(s)
 
+	if s.glatt:
+		metall = glattmaterial(0.92, 0.01, 0.0)
+		innenmat = glattmaterial(s.tex_scale, s.grime, s.wear)
+
 	var t: float = minf(s.spantbreite, laenge * 0.25) / laenge
 	var anfang: NbRing = ring_mischen(a, b, t)
 	var ende: NbRing = ring_mischen(a, b, 1.0 - t)
-
-	var haut_ende: NbRing = ring_mischen(
-		a,
-		b,
-		1.0 - NB_FUGE / laenge
-	)
 
 	for seite: float in [-1.0, 1.0]:
 		var suffix: String = "bb" if seite < 0.0 else "sb"
@@ -2180,12 +2578,16 @@ func rumpfabschnitt(
 					)
 				continue
 
+			var innenraum: String = raum
+			if raum == "gang" and rooms.has("suite_" + suffix):
+				innenraum = "suite_" + suffix
+
 			ringseite(
 				name_ + "_innen",
 				a, b, seite, y0, y1,
 				0.0, NB_INNEN,
 				s.innen[posmod(muster + j, s.innen.size())],
-				"#haut",
+				innenraum,
 				innenmat,
 				true
 			)
@@ -2204,13 +2606,36 @@ func rumpfabschnitt(
 				s.spant, "#haut", metall
 			)
 
+			var aussenfarbe: Color = blechfarbe(s, muster, j, 1)
+			var haut_y1: float = y1
+
+			if s.kontur:
+				if j == 0:
+					aussenfarbe = s.unterseite
+					haut_y1 -= s.konturhoehe
+				elif j == 1:
+					aussenfarbe = s.fensterband
+				else:
+					aussenfarbe = s.schulter
+
 			ringseite(
 				name_ + "_haut",
-				a, haut_ende, seite, y0, y1,
+				a, b, seite, y0, haut_y1,
 				NB_INNEN + NB_KANAL, NB_WAND,
-				blechfarbe(s, muster, j, 1),
-				"#haut", hautmat
+				aussenfarbe,
+				"#haut", hautmat, false, NB_FUGE
 			)
+
+			if s.kontur and j == 0:
+				# Durchgehende Messinglinie im Querschnitt der Haut.
+				# Eigene Platte zwischen denselben beiden Spanten.
+				ringseite(
+					name_ + "_kontur",
+					a, b, seite, haut_y1, y1,
+					NB_INNEN + NB_KANAL, NB_WAND,
+					s.konturfarbe,
+					"#haut", metall, false, NB_FUGE
+				)
 
 	for oben: bool in [false, true]:
 		var name_: String = id + ("_dach" if oben else "_boden")
@@ -2246,7 +2671,7 @@ func rumpfabschnitt(
 				name_ + "_innen",
 				a, b, oben, 0.0, NB_INNEN,
 				-1.0, 1.0,
-				farbe, "#haut", innenmat, true
+				farbe, raum, innenmat, true
 			)
 
 		ringdeck(
@@ -2285,13 +2710,23 @@ func rumpfabschnitt(
 			if i < teile - 1:
 				hi -= NB_FUGE * 0.5 / halb
 
+			var deckfarbe: Color = blechfarbe(s, i, muster, 2)
+
+			if s.kontur:
+				if not oben:
+					deckfarbe = s.unterseite
+				elif i == 0 or i == teile - 1:
+					deckfarbe = s.schulter
+				elif muster % 5 == 2:
+					deckfarbe = deckfarbe.darkened(0.055)
+
 			ringdeck(
 				"%s_haut_%d" % [name_, i],
-				a, haut_ende, oben,
+				a, b, oben,
 				NB_INNEN + NB_KANAL, NB_WAND,
 				lo, hi,
-				blechfarbe(s, i, muster, 2),
-				"#haut", hautmat
+				deckfarbe,
+				"#haut", hautmat, false, NB_FUGE
 			)
 
 
@@ -2305,7 +2740,11 @@ func _ringfenster(
 	s: Baustil
 ) -> void:
 	var saum: float = 0.115
-	var metall: Material = Look.variant(0.90, 0.08, 0.12)
+	var metall: Material = (
+		glattmaterial(0.92, 0.0, 0.0)
+		if s.glatt
+		else Look.variant(0.90, 0.08, 0.12)
+	)
 
 	ringseite(
 		id + "_sims",
@@ -2573,6 +3012,18 @@ func pruefen_und_verbinden() -> void:
 
 			var ba: AABB = a.box
 			var bb: AABB = b.box
+
+			# Gemessene lokale Kontaktflaechen gelten ausschliesslich
+			# fuer das zugehoerige Paar. Alle anderen Paare behalten
+			# ihre vollstaendigen Pruefkaesten.
+			if String(a.node.get_meta("nb_auflage_id", "")) == b.id:
+				var yb: float = float(a.node.get_meta("nb_auflage_y"))
+				bb.size.y = yb - bb.position.y
+
+			if String(b.node.get_meta("nb_auflage_id", "")) == a.id:
+				var ya: float = float(b.node.get_meta("nb_auflage_y"))
+				ba.size.y = ya - ba.position.y
+
 			var schraeg: bool = a.gruppe != "" and a.gruppe == b.gruppe
 
 			if schraeg:
@@ -2588,7 +3039,10 @@ func pruefen_und_verbinden() -> void:
 
 			var tiefe: float = _nb_minimum(d)
 			var grund: String = _nb_ausnahme(a.id, b.id)
-			var genau: bool = not a.ecken.is_empty() or not b.ecken.is_empty()
+			var genau: bool = (
+				not schraeg
+				and (not a.ecken.is_empty() or not b.ecken.is_empty())
+			)
 			var kontakt: NbKontakt = null
 
 			if genau:
@@ -2683,6 +3137,13 @@ func pruefen_und_verbinden() -> void:
 				continue
 			var d: Vector3 = _nb_ueberdeckung(f.box, e.box)
 			if _nb_minimum(d) > NB_EPS:
+				if not e.ecken.is_empty():
+					var probe: NbTeil = NbTeil.new()
+					probe.box = f.box
+					var k: NbKontakt = _nb_konvex(probe, e)
+					if k.tiefe <= NB_EPS:
+						continue
+
 				push_warning(
 					"Neubau: Freiraum %s durch %s blockiert, XYZ %s"
 					% [f.id, e.id, str(d)]

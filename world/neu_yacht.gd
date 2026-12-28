@@ -29,15 +29,21 @@ const GLASWAND: float = 0.15
 const EINSTIEG_V: float = -1.35
 const EINSTIEG_H: float = 0.35
 
-const PORZELLAN: Color = Color("e4e6e3")
-const ELFENBEIN: Color = Color("ddd9cd")
-const PERL: Color = Color("cfd6d6")
-const SILBER: Color = Color("aab8bc")
-const GRAPHIT: Color = Color("29363e")
-const NACHT: Color = Color("19272f")
-const GOLD: Color = Color("b69a65")
-const HOLZ: Color = Color("967658")
+const PORZELLAN: Color = Color("e6e5df")
+const ELFENBEIN: Color = Color("e8e3d6")
+const PERL: Color = Color("c9c8c0")
+const SILBER: Color = Color("aab5b9")
+const GRAPHIT: Color = Color("203541")
+const NACHT: Color = Color("162832")
+const GOLD: Color = Color("b99b63")
+const HOLZ: Color = Color("ae8762")
 const POLSTER: Color = Color("aab9ba")
+const TEPPICH: Color = Color("637984")
+const KIEL: Color = Color("87939a")
+const HOLZ_DUNKEL: Color = Color("795239")
+const HOLZ_HELL: Color = Color("caa77c")
+const ROT: Color = Color("ef6051")
+const GRUEN: Color = Color("50e2ac")
 
 const ADERN: Array[Color] = [
 	Color("6b8794"),
@@ -101,32 +107,40 @@ func _stil() -> void:
 	lux = Neubau.Baustil.new()
 
 	lux.bleche = [
-		Color("e4e6e3"),
-		Color("e0e3e1"),
-		Color("e5e6e2"),
-		Color("dce1e0"),
-		Color("e6e7e4"),
-		Color("dfe3e2"),
-		Color("e2e4df")
+		Color("e6e5df"),
+		Color("d6d7d2"),
+		Color("e4e3dc"),
+		Color("cecfc9"),
+		Color("e7e5df"),
+		Color("dcdcd5"),
+		Color("e2e2da")
 	]
 
 	lux.innen = [
-		Color("d6cfbf"),
-		Color("dcd6c8"),
-		Color("d8d1c1"),
-		Color("ded8cb")
+		Color("e8e3d6"),
+		Color("ede9df"),
+		Color("e4dfd3"),
+		Color("e9e5db")
 	]
 
-	lux.boden = Color("ae9e86")
-	lux.decke = Color("e1ddcf")
-	lux.spant = Color("819197")
+	lux.boden = HOLZ
+	lux.decke = Color("e5e4de")
+	lux.spant = GRAPHIT
 	lux.kante = GRAPHIT
 	lux.akzent = GOLD
-	lux.licht = Color(1.0, 0.88, 0.70)
+	lux.licht = Color(1.0, 0.89, 0.74)
 
-	lux.raster = Vector2(2.15, 1.65)
-	lux.innenraster = Vector2(1.36, 1.20)
-	lux.bodenraster = Vector2(1.34, 1.34)
+	lux.glatt = true
+	lux.kontur = true
+	lux.unterseite = KIEL
+	lux.schulter = PERL
+	lux.fensterband = GRAPHIT
+	lux.konturfarbe = GOLD
+	lux.konturhoehe = 0.042
+
+	lux.raster = Vector2(1.58, 1.35)
+	lux.innenraster = Vector2(1.08, 1.20)
+	lux.bodenraster = Vector2(0.78, 1.70)
 
 	lux.spantbreite = 0.135
 	lux.fase = 0.008
@@ -134,10 +148,10 @@ func _stil() -> void:
 	lux.rost_jedes = 0
 	lux.lack = false
 	lux.tex_scale = 0.92
-	lux.grime = 0.035
-	lux.wear = 0.045
-	lux.lichtenergie = 1.75
-	lux.lichtweite = 5.80
+	lux.grime = 0.0
+	lux.wear = 0.0
+	lux.lichtenergie = 1.95
+	lux.lichtweite = 6.35
 	lux.muster = 2
 
 	technik = Neubau.Baustil.new()
@@ -153,22 +167,34 @@ func _stil() -> void:
 	technik.lichtweite = 5.25
 	technik.rost_jedes = 0
 	technik.lack = false
-	technik.grime = 0.055
-	technik.wear = 0.065
+	technik.grime = 0.0
+	technik.wear = 0.0
+	technik.glatt = true
+	technik.kontur = true
+	technik.bleche = lux.bleche.duplicate()
+	technik.spant = lux.spant
+	technik.kante = lux.kante
+	technik.unterseite = lux.unterseite
+	technik.schulter = lux.schulter
+	technik.fensterband = lux.fensterband
+	technik.konturfarbe = lux.konturfarbe
+	technik.konturhoehe = lux.konturhoehe
+	technik.raster = lux.raster
+	technik.muster = lux.muster
 
 	w.stil = lux
 
 
 func _weiss() -> Material:
-	return Look.variant(0.90, 0.035, 0.045)
+	return w.glattmaterial(0.90, 0.005, 0.0)
 
 
 func _innenmaterial() -> Material:
-	return Look.variant(0.95, 0.055, 0.075)
+	return w.glattmaterial(1.0, 0.0, 0.0)
 
 
 func _metall() -> Material:
-	return Look.variant(0.90, 0.10, 0.18)
+	return w.glattmaterial(0.90, 0.012, 0.0)
 
 
 ## --------------------------------------------------------------------
@@ -182,9 +208,12 @@ func _stationieren() -> void:
 	ringe.push_back(bugring)
 	ringe.push_back(Neubau.NbRing.new(BUG_ENDE, BUGBREITE, H))
 
-	# Die Zwischenstationen bilden die ausgestellte Schulter.
-	ringe.push_back(Neubau.NbRing.new(-9.85, 4.26, H))
-	ringe.push_back(Neubau.NbRing.new(-8.05, 4.97, H))
+	# Sanft ausgestellte Schulter mit engeren Stationen am Bug.
+	ringe.push_back(Neubau.NbRing.new(-10.95, 3.69, H))
+	ringe.push_back(Neubau.NbRing.new(-9.85, 4.18, H))
+	ringe.push_back(Neubau.NbRing.new(-8.85, 4.63, H))
+	ringe.push_back(Neubau.NbRing.new(-8.05, 4.96, H))
+	ringe.push_back(Neubau.NbRing.new(-7.23, 5.26, H))
 	ringe.push_back(Neubau.NbRing.new(SALON_V, HALB, H))
 
 	# Fenster, Einstieg und Schotten bestimmen die Teilung.
@@ -202,7 +231,9 @@ func _stationieren() -> void:
 	]:
 		ringe.push_back(Neubau.NbRing.new(z, HALB, H))
 
-	ringe.push_back(Neubau.NbRing.new(10.05, 4.92, H))
+	ringe.push_back(Neubau.NbRing.new(9.25, 5.27, H))
+	ringe.push_back(Neubau.NbRing.new(10.05, 4.96, H))
+	ringe.push_back(Neubau.NbRing.new(10.95, 4.52, H))
 	ringe.push_back(heckring)
 
 
@@ -360,11 +391,15 @@ func _rumpf() -> void:
 			bb = 1
 			sb = 1
 
+		var abschnittstil: Neubau.Baustil = (
+			technik if raum == "maschine" else lux
+		)
+
 		w.rumpfabschnitt(
 			"rumpf_%02d" % i,
 			a,
 			b,
-			lux,
+			abschnittstil,
 			raum,
 			bb,
 			sb,
@@ -556,7 +591,30 @@ func _frontsegment(
 		Vector3(-b1, y1, h1)
 	])
 
-	w.ringplatte(id, a, b, col, "#haut", _weiss())
+	if id.begins_with("heckabschluss_"):
+		# Eigenstaendige innere und aeussere Heckplatte.
+		# Die Innenplatte bleibt im Maschinenraum sichtbar,
+		# wenn Sight die Aussenhaut abschaltet.
+		var trennung: PackedVector3Array = PackedVector3Array()
+
+		for i: int in range(4):
+			trennung.push_back(
+				a[i].lerp(b[i], Neubau.NB_INNEN / (h0 - v0))
+			)
+
+		w.ringplatte(
+			id + "_innen",
+			a, trennung,
+			technik.innen[1],
+			"maschine", _innenmaterial(), true
+		)
+		w.ringplatte(
+			id,
+			trennung, b,
+			col, "#haut", _weiss()
+		)
+	else:
+		w.ringplatte(id, a, b, col, "#haut", _weiss())
 
 
 ## --------------------------------------------------------------------
@@ -695,6 +753,92 @@ func _heck() -> void:
 		# Die lx-Turbine hat ihren Ursprung an der Montageebene.
 		# Die Schubfunktion des Baukastens erwartet die Netzmitte.
 		_ursprung_mittig("turbine_" + seite, b)
+		_gondel(seite, s, flansch, b)
+
+
+func _gondel(
+	seite: String,
+	s: float,
+	flansch: AABB,
+	motor: AABB
+) -> void:
+	var innen: float = minf(
+		absf(motor.position.x), absf(motor.end.x)
+	)
+	var aussen: float = maxf(
+		absf(motor.position.x), absf(motor.end.x)
+	)
+	var z0: float = flansch.end.z
+	var z1: float = motor.end.z - 0.34
+	var unten: float = motor.position.y
+	var oben: float = motor.end.y
+	var fuss: float = flansch.position.y
+	var kopf: float = flansch.end.y
+
+	# Das Unterbett traegt die Turbine ueber die gesamte Breite.
+	var bett: AABB = Neubau.grenzen(
+		Vector3(s * innen, fuss, z0),
+		Vector3(s * aussen, unten, z1)
+	)
+	w.block(
+		"gondel_bett_" + seite,
+		bett, KIEL, "#haut", 0.018,
+		false, "", _metall()
+	)
+
+	# Innenholm mit Abstand zum zentralen Sprungring.
+	var holm: AABB = Neubau.grenzen(
+		Vector3(s * (innen - 0.105), fuss, z0),
+		Vector3(s * innen, kopf, z1 - 0.12)
+	)
+	w.block(
+		"gondel_holm_" + seite,
+		holm, GRAPHIT, "#haut", 0.014,
+		false, "", _metall()
+	)
+
+	# Dachverkleidung.
+	var haube: AABB = Neubau.grenzen(
+		Vector3(s * innen, oben, z0),
+		Vector3(s * aussen, kopf, z1 - 0.25)
+	)
+	w.block(
+		"gondel_haube_" + seite,
+		haube, PORZELLAN, "#haut", 0.022,
+		false, "", _weiss()
+	)
+
+	# Die Aussenwange verjuengt sich zum Austritt.
+	var a: PackedVector3Array = PackedVector3Array([
+		Vector3(s * aussen, fuss, z0),
+		Vector3(s * (aussen + 0.23), fuss + 0.09, z0),
+		Vector3(s * (aussen + 0.23), kopf - 0.09, z0),
+		Vector3(s * aussen, kopf, z0)
+	])
+	var b: PackedVector3Array = PackedVector3Array([
+		Vector3(s * aussen, unten + 0.04, z1),
+		Vector3(s * (aussen + 0.08), unten + 0.12, z1),
+		Vector3(s * (aussen + 0.08), oben - 0.12, z1),
+		Vector3(s * aussen, oben - 0.04, z1)
+	])
+	w.ringplatte(
+		"gondel_wange_" + seite,
+		a, b, PERL, "#haut", _weiss()
+	)
+
+	# Messingabschluss auf der Haube.
+	var leiste: AABB = Neubau.anschluss(
+		haube,
+		Vector3.UP,
+		Vector3(0.048, 0.024, haube.size.z - 0.24),
+		Vector3(s * (haube.size.x * 0.5 - 0.12), 0, 0)
+	)
+
+	w.block(
+		"gondel_zierleiste_" + seite,
+		leiste, GOLD, "#haut", 0.004,
+		false, "", _metall()
+	)
 
 
 func _ursprung_mittig(id: String, b: AABB) -> void:
@@ -766,7 +910,7 @@ func _querschott(
 			a,
 			b,
 			lux.innen[i % lux.innen.size()],
-			"#haut",
+			"gang",
 			_innenmaterial()
 		)
 
@@ -835,7 +979,7 @@ func _suite_wand(s: float, seite: String) -> void:
 		"gitterglas_" + seite,
 		"lx_gitterglaswand",
 		Transform3D(glasrot, gp),
-		"#haut",
+		raum,
 		_innenmaterial()
 	)
 
@@ -861,7 +1005,7 @@ func _suite_wand(s: float, seite: String) -> void:
 		"schiebetuer_" + seite,
 		"lx_schiebetuer",
 		xf,
-		"#haut",
+		"gang",
 		_weiss()
 	)
 
@@ -887,7 +1031,7 @@ func _suite_wand(s: float, seite: String) -> void:
 		"laufschiene_" + seite,
 		schiene,
 		SILBER,
-		"#haut",
+		"gang",
 		0.008,
 		false,
 		"",
@@ -939,7 +1083,7 @@ func _laengswand(
 		id,
 		b,
 		ELFENBEIN,
-		"#haut",
+		"gang",
 		0.007,
 		false,
 		"",
@@ -1268,22 +1412,213 @@ func _salon() -> void:
 		sofa2.end.z + 0.48 + 0.50
 	)
 
+	_leseablage(tisch2)
+	_bar(kueche)
+	_salonteppich()
+	_pflanzmoebel()
+
+
+func _leseablage(tisch: AABB) -> void:
+	var rot: Basis = Basis(Vector3.RIGHT, PI * 0.5)
+	var buch: AABB = w.gedrehtes_mass("h_buch_technik", rot)
+	var mitte: Vector3 = tisch.get_center()
+	var breite: float = buch.size.x + 0.075
+	var laenge: float = buch.size.z + 0.075
+
+	var feld: Rect2 = Rect2(
+		mitte.x - breite * 0.5,
+		mitte.z - laenge * 0.5,
+		breite, laenge
+	)
+
+	var y: float = w.modellauflage("lesetisch", feld)
+	if not is_finite(y):
+		return
+
+	var tablette: AABB = Neubau.kasten(
+		Vector3(mitte.x, y + 0.014, mitte.z),
+		Vector3(breite, 0.028, laenge)
+	)
+
+	w.block(
+		"buchablage",
+		tablette,
+		HOLZ_DUNKEL,
+		"salon",
+		0.006,
+		false,
+		"",
+		_innenmaterial()
+	)
+
+	var n: Node3D = w.bauteil("buchablage")
+	n.set_meta("nb_auflage_id", "lesetisch")
+	n.set_meta("nb_auflage_y", y)
+
 	w.modell(
 		"lesebuch",
 		"h_buch_technik",
-		tisch2,
+		tablette,
 		Vector3.UP,
-		Basis(Vector3.RIGHT, PI * 0.5),
-		Vector3(0.10, 0.0, 0.0),
-		"salon"
+		rot,
+		Vector3.ZERO,
+		"salon",
+		0.0,
+		_innenmaterial()
 	)
 
-	_boden(
+
+func _bar(kueche: AABB) -> void:
+	# Halbhohe Trennung zwischen Kueche und Sitzgruppe.
+	var x0: float = kueche.end.x + 0.12
+	var x1: float = -1.50
+	var z1: float = kueche.end.z - 0.10
+	var z0: float = z1 - 0.68
+
+	var sockel: AABB = Neubau.grenzen(
+		Vector3(x0 + 0.10, 0.0, z0 + 0.075),
+		Vector3(x1 - 0.10, 0.12, z1 - 0.075)
+	)
+
+	w.block(
+		"bar_sockel", sockel,
+		GRAPHIT, "salon", 0.012,
+		false, "", _metall()
+	)
+
+	var korpus: AABB = Neubau.grenzen(
+		Vector3(x0 + 0.045, sockel.end.y, z0 + 0.035),
+		Vector3(x1 - 0.045, 0.91, z1 - 0.035)
+	)
+
+	w.block(
+		"bar_korpus", korpus,
+		HOLZ_DUNKEL, "salon", 0.019,
+		false, "", _innenmaterial()
+	)
+
+	var saum: AABB = Neubau.anschluss(
+		korpus, Vector3.UP,
+		Vector3(korpus.size.x, 0.024, korpus.size.z)
+	)
+	w.block(
+		"bar_messing", saum,
+		GOLD, "salon", 0.005,
+		false, "", _metall()
+	)
+
+	var platte: AABB = Neubau.grenzen(
+		Vector3(x0, saum.end.y, z0),
+		Vector3(x1, saum.end.y + 0.070, z1)
+	)
+	w.block(
+		"bar_platte", platte,
+		HOLZ_HELL, "salon", 0.021,
+		false, "", _innenmaterial()
+	)
+
+	w.modell(
+		"bar_thermoskanne",
+		"h_thermoskanne",
+		platte,
+		Vector3.UP,
+		Basis.IDENTITY,
+		Vector3(-platte.size.x * 0.25, 0, 0),
+		"salon", 0.0, _innenmaterial()
+	)
+
+	w.modell(
+		"bar_kochbuch",
+		"h_kochbuch",
+		platte,
+		Vector3.UP,
+		Basis(Vector3.RIGHT, PI * 0.5),
+		Vector3(platte.size.x * 0.22, 0, 0),
+		"salon", 0.0, _innenmaterial()
+	)
+
+
+func _salonteppich() -> void:
+	var x: float = 0.74
+	var z0: float = SALON_V + 0.52
+	var z1: float = SALON_H - 0.36
+
+	var b: AABB = Neubau.grenzen(
+		Vector3(-x, 0, z0),
+		Vector3(x, 0.018, z1)
+	)
+
+	var k: MeshKit = MeshKit.new()
+	k.mat(TEPPICH, 0.0, 0.94)
+	k.box(b.size, 0.004)
+
+	w.netzteil(
+		"salon_teppich",
+		k, b.get_center(), Basis.IDENTITY,
+		"salon", _innenmaterial()
+	)
+
+	for s: float in [-1.0, 1.0]:
+		var rand: AABB = Neubau.grenzen(
+			Vector3(s * x, 0.0, z0),
+			Vector3(s * (x + 0.026), b.end.y, z1)
+		)
+
+		w.block(
+			"salon_teppichrand_" + ("bb" if s < 0.0 else "sb"),
+			rand, GOLD, "salon", 0.003,
+			false, "", _metall()
+		)
+
+
+func _pflanzmoebel() -> void:
+	var x: float = 2.18
+	var z: float = SALON_H - 0.54
+	var pflanze: AABB = w.mass("lx_pflanzkasten")
+
+	var fuss: AABB = Neubau.kasten(
+		Vector3(x, 0.055, z),
+		Vector3(pflanze.size.x + 0.38, 0.11, pflanze.size.z + 0.12)
+	)
+
+	w.block(
+		"pflanzbank_fuss", fuss,
+		GRAPHIT, "salon", 0.012,
+		false, "", _metall()
+	)
+
+	var bank: AABB = Neubau.anschluss(
+		fuss,
+		Vector3.UP,
+		Vector3(fuss.size.x + 0.12, 0.32, fuss.size.z + 0.08)
+	)
+
+	w.block(
+		"pflanzbank_korpus", bank,
+		HOLZ, "salon", 0.022,
+		false, "", _innenmaterial()
+	)
+
+	var rand: AABB = Neubau.anschluss(
+		bank,
+		Vector3.UP,
+		Vector3(bank.size.x, 0.025, bank.size.z)
+	)
+
+	w.block(
+		"pflanzbank_messing", rand,
+		GOLD, "salon", 0.005,
+		false, "", _metall()
+	)
+
+	w.modell(
 		"salon_pflanzen",
 		"lx_pflanzkasten",
-		"salon",
-		2.18,
-		SALON_H - 0.54
+		rand,
+		Vector3.UP,
+		Basis.IDENTITY,
+		Vector3.ZERO,
+		"salon", 0.0, _innenmaterial()
 	)
 
 
@@ -1597,67 +1932,83 @@ func _aussen() -> void:
 	)
 
 	_aussentank()
+	_positionslichter()
 
 
 func _aussentank() -> void:
 	var tm: AABB = w.mass("lx_zusatztank_extern")
-	var hm: AABB = w.mass("halterung")
-
 	var z: float = SALON_V + 0.56 + tm.size.z * 0.5
-	var rumpf_y: float = -Neubau.NB_WAND
 
-	# Der Tank haengt unter zwei querliegenden Konsolen.
-	var konsolen_h: float = 0.18
-
-	var frei: float = hm.size.y - Neubau.NB_BISS * 2.0
-	var tank_oben: float = rumpf_y - konsolen_h - frei
-
-	var ort: Vector3 = Vector3(
-		-tm.get_center().x,
-		tank_oben - tm.end.y,
-		z - tm.get_center().z
-	)
-
-	var ecken: Array = []
-
-	for i: int in range(2):
-		var anteil: float = 0.33 if i == 0 else 0.67
-		var lokal_z: float = lerpf(tm.position.z, tm.end.z, anteil)
-		var pos_z: float = ort.z + lokal_z
-
-		var konsole: AABB = Neubau.kasten(
-			Vector3(0.0, rumpf_y - konsolen_h * 0.5, pos_z),
-			Vector3(1.08, konsolen_h, 0.28)
-		)
-
-		w.block(
-			"tankkonsole_%d" % i,
-			konsole,
-			SILBER,
-			"#haut",
-			0.020,
-			false,
-			"",
-			_metall()
-		)
-
-		ecken.push_back(Vector3(
-			0.0,
-			tm.end.y + hm.size.y * 0.5 - Neubau.NB_BISS,
-			lokal_z
-		))
-
-	tank = w.modul_an(
+	tank = w.tank_unter_deck(
 		"aussentank",
 		"lx_zusatztank_extern",
 		"Aurelia Reservetank",
 		890.0,
 		740,
-		Transform3D(Basis.IDENTITY, ort),
-		ecken,
-		"#haut",
+		0.0,
+		z,
+		-Neubau.NB_WAND,
+		0.18,
+		1.08,
+		SILBER,
 		"Abnehmbarer Reservetank fuer Langstreckenfluege."
 	)
+
+
+func _positionslichter() -> void:
+	var dach: float = H + Neubau.NB_WAND
+	var x: float = HALB - 1.18 + Neubau.NB_WAND - 0.23
+	var z: float = (SALON_V - 5.92) * 0.5
+
+	for s: float in [-1.0, 1.0]:
+		var seite: String = "bb" if s < 0.0 else "sb"
+		var farbe: Color = ROT if s < 0.0 else GRUEN
+
+		var fuss: AABB = Neubau.kasten(
+			Vector3(s * x, dach + 0.025, z),
+			Vector3(0.17, 0.050, 0.30)
+		)
+
+		w.block(
+			"position_fuss_" + seite,
+			fuss, GRAPHIT, "#haut", 0.008,
+			false, "", _metall()
+		)
+
+		var k: MeshKit = MeshKit.new()
+		k.mat(farbe, 0.05, 0.18, 2.3)
+		k.box(Vector3(0.128, 0.066, 0.255), 0.018)
+
+		var id: String = "position_licht_" + seite
+		var mat: ShaderMaterial = w.glattmaterial(
+			1.0, 0.0, 0.0
+		).duplicate() as ShaderMaterial
+
+		var b: AABB = w.netzteil(
+			id, k,
+			Vector3(s * x, fuss.end.y + 0.033, z),
+			Basis.IDENTITY, "#haut", mat
+		)
+
+		var n: Node3D = w.bauteil(id)
+		w.dinge["technik|" + id] = n
+
+		var o: OmniLight3D = OmniLight3D.new()
+		o.position = Neubau.flaeche(b, Vector3.UP) + Vector3.UP * 0.055
+		o.light_color = farbe
+		o.light_energy = 0.29
+		o.light_specular = 0.25
+		o.omni_range = 1.10
+		o.set_meta("raum", "#haut")
+		o.set_meta("e", o.light_energy)
+		w.add_child(o)
+		n.set_meta("licht", o)
+
+		if not w._lampen.has(id):
+			w._lampen[id] = []
+
+		w._lampen[id].push_back([o, mat, false])
+		lichtkreise[id] = id
 
 
 ## --------------------------------------------------------------------
@@ -1672,16 +2023,24 @@ func _leuchte(
 	z: float,
 	s: Neubau.Baustil
 ) -> void:
-	w.deckenlicht(
-		id,
-		raum,
-		b,
-		Vector3(
-			x - b.get_center().x,
-			0.0,
-			z - b.get_center().z
-		),
-		s
+	var laenge: float = 2.05
+
+	if raum == "salon":
+		laenge = 2.55
+	elif raum == "gang":
+		laenge = 4.35
+	elif raum.begins_with("suite_"):
+		laenge = 3.85
+	elif raum == "maschine":
+		laenge = 1.62
+
+	# Das Ende des Profils bleibt innerhalb des zugeordneten Raums.
+	var platz: float = 2.0 * minf(z - b.position.z, b.end.z - z)
+	laenge = minf(laenge, platz - 0.12)
+
+	w.lichtband(
+		id, raum, b.end.y,
+		x, z, laenge, s
 	)
 
 	if not lichtkreise.has(raum):
@@ -1897,6 +2256,27 @@ static func namen() -> Dictionary:
 		"lx_scheinwerferarray": "Scheinwerferleiste",
 		"lx_zusatztank_extern": "Reservetank",
 		"tankkonsole_": "Tankhalterung",
+		"aussentank_konsole_": "Tankkonsole",
+		"gondel_bett_": "Turbinenbett",
+		"gondel_holm_": "Gondelholm",
+		"gondel_haube_": "Turbinenhaube",
+		"gondel_wange_": "Gondelverkleidung",
+		"gondel_zierleiste_": "Messingleiste",
+		"position_fuss_": "Leuchtensockel",
+		"position_licht_": "Positionsleuchte",
+		"licht_": "Deckenlichtband",
+		"buchablage": "Buchablage",
+		"salon_teppichrand_": "Teppicheinfassung",
+		"salon_teppich": "Salonteppich",
+		"pflanzbank_fuss": "Pflanzbanksockel",
+		"pflanzbank_korpus": "Pflanzbank",
+		"pflanzbank_messing": "Messingabschluss",
+		"bar_sockel": "Barsockel",
+		"bar_korpus": "Barschrank",
+		"bar_messing": "Messingabschluss",
+		"bar_platte": "Bartresen",
+		"h_thermoskanne": "Thermoskanne",
+		"h_kochbuch": "Kochbuch",
 		"h_fernglas": "Fernglas",
 		"h_schachbrett": "Schachbrett",
 		"h_buch_technik": "Technikbuch",

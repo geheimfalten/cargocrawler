@@ -68,6 +68,10 @@ func bauen(w: Neubau) -> void:
 	w.plan.d["offen"] = true
 
 	_materialien()
+	w.stil = _stil
+	_weiss = w.glattmaterial(0.85, 0.01, 0.0)
+	_metall = w.glattmaterial(0.75, 0.015, 0.0)
+	_innen = w.glattmaterial(1.10, 0.0, 0.0)
 	_raeume(w)
 	_rumpf(w)
 	_bug(w)
@@ -125,8 +129,9 @@ func _materialien() -> void:
 	_stil.rost_jedes = 0
 	_stil.lack = false
 	_stil.tex_scale = 1.0
-	_stil.grime = 0.018
+	_stil.grime = 0.0
 	_stil.wear = 0.0
+	_stil.glatt = true
 
 
 func _box(a: Vector3, b: Vector3) -> AABB:
@@ -249,6 +254,47 @@ func _raeume(w: Neubau) -> void:
 		Vector3(3.01, 2.58, BUG),
 		"tuer", V
 	)
+
+	var namen_raeume: Dictionary = {
+		"cockpit": "Panoramacockpit",
+		"lounge": "Lounge",
+		"gang": "Mittelgang",
+		"suite_bb": "Suite Backbord",
+		"suite_sb": "Suite Steuerbord",
+		"technik": "Lebenserhaltung"
+	}
+
+	var liste: Array = w.plan.d.raeume
+
+	for id: String in namen_raeume:
+		var b: AABB = w.rooms[id]
+		liste.push_back([
+			id, String(namen_raeume[id]),
+			b.position.x, b.position.y, -b.end.z,
+			b.end.x, b.end.y, -b.position.z,
+			"luxus"
+		])
+
+	var e: AABB = w.rooms["einstieg"]
+	var oeffnungen: Array = w.plan.d.oeffnungen
+	oeffnungen.push_back([
+		"einstieg",
+		e.position.x, e.position.y, -e.end.z,
+		e.end.x, e.end.y, -e.position.z,
+		"steuerbord"
+	])
+
+	var tueren: Array = w.plan.d.tueren
+	for seite: String in ["bb", "sb"]:
+		var durchgang: AABB = w.rooms["tuer_" + seite]
+		tueren.push_back([
+			durchgang.position.x,
+			durchgang.position.y,
+			-durchgang.end.z,
+			durchgang.end.x,
+			durchgang.end.y,
+			-durchgang.position.z
+		])
 
 
 func _ring(z: float, halb: float) -> Neubau.NbRing:
@@ -672,12 +718,23 @@ func _einstieg(w: Neubau) -> void:
 	var aussen := HALB + T
 	var breite := EIN_H - EIN_V
 
-	# Freier Durchgang zwischen den Spanten.
-	# Die Schwelle liegt auf der oberen Kante der unteren Facette.
+	# Die untere Facette endet bei UNTEN.
+	# Ihre waagerechte Stirnflaeche traegt die gesamte Schwelle.
+	var dicke := 0.15
+	var oberkante := UNTEN + dicke
+	var halb := breite * 0.43
+
+	_teil(
+		w, "n_einstiegsschwelle",
+		Vector3(HALB, UNTEN, z - halb),
+		Vector3(aussen, oberkante, z + halb),
+		TITAN
+	)
+
 	_teil(
 		w, "n_einstiegssteg",
-		Vector3(aussen, UNTEN - 0.15, z - breite * 0.43),
-		Vector3(aussen + 1.22, UNTEN, z + breite * 0.43),
+		Vector3(aussen, UNTEN, z - halb),
+		Vector3(aussen + 1.22, oberkante, z + halb),
 		TITAN
 	)
 
@@ -685,10 +742,18 @@ func _einstieg(w: Neubau) -> void:
 		var p := z + s * breite * 0.37
 		_teil(
 			w, "n_stegkante_%d" % int(s),
-			Vector3(aussen, UNTEN, p - 0.035),
-			Vector3(aussen + 1.19, UNTEN + 0.048, p + 0.035),
+			Vector3(aussen, oberkante, p - 0.035),
+			Vector3(aussen + 1.19, oberkante + 0.048, p + 0.035),
 			GOLD
 		)
+
+	w.freiraum(
+		"n_einstieg_licht",
+		Neubau.grenzen(
+			Vector3(HALB, oberkante + 0.025, z - 0.60),
+			Vector3(aussen, OBEN - 0.025, z + 0.60)
+		)
+	)
 
 	# Die Innenstufe beginnt erst innerhalb der unteren Facette.
 	var bodenrand := HALB - 1.06
@@ -854,7 +919,15 @@ func _lounge(w: Neubau) -> void:
 	var sofa := _m("lx_st_sofa_lounge")
 	var bodenrand := HALB - 1.06
 	var sofa_x := bodenrand - sofa.size.z * 0.5 - 0.14
-	var sofa_z := -3.85
+
+	# Die Kuechenzeile liegt nach der Drehung mit ihrer
+	# drei Meter langen Seite entlang der Z-Achse.
+	var bar_mass := _m("lx_kuechenzeile_lux")
+	var bar_z := -6.30
+	var bar_ende := bar_z + bar_mass.size.x * 0.5
+	var sofa_z := bar_ende + 0.20 + sofa.size.x * 0.5
+
+	assert(sofa_z + sofa.size.x * 0.5 < SUITE_V - 0.10)
 
 	for s: float in [-1.0, 1.0]:
 		var suffix := "bb" if s < 0.0 else "sb"
@@ -888,7 +961,7 @@ func _lounge(w: Neubau) -> void:
 	# Bugseitige Bar an Backbord.
 	var bar := _bodenmodell(
 		w, "salonbar", "lx_kuechenzeile_lux",
-		-3.77, -6.30, -90.0, "lounge"
+		-3.77, bar_z, -90.0, "lounge"
 	)
 
 	_teil(
@@ -1078,33 +1151,16 @@ func _technik(w: Neubau) -> void:
 
 
 func _aussentechnik(w: Neubau) -> void:
-	var kiel := -T
-	var tank := _m("lx_st_zusatztank")
-	var halter := _m("halterung")
-	var z := -1.85
-
-	# Zusatztank unter dem Mittelkiel.
-	# Nur die Halterungen greifen in die Nachbarflaechen.
-	var oberkante := kiel - halter.size.y + 0.020
-	var ort := Vector3(
-		-tank.get_center().x,
-		oberkante - tank.end.y,
-		z - tank.get_center().z
-	)
-
-	var ecken: Array = []
-	for s: float in [-1.0, 1.0]:
-		ecken.push_back(Vector3(
-			0.0,
-			tank.end.y + halter.size.y * 0.5 - 0.010,
-			tank.get_center().z + s * tank.size.z * 0.20
-		))
-
-	w.modul_an(
-		"zusatztank", "lx_st_zusatztank",
-		"Zusatztank", 260.0, 1250,
-		Transform3D(Basis.IDENTITY, ort),
-		ecken, "#haut",
+	w.tank_unter_deck(
+		"zusatztank",
+		"lx_st_zusatztank",
+		"Zusatztank",
+		260.0, 1250,
+		0.0, -1.85,
+		-T,
+		0.095,
+		0.88,
+		TITAN,
 		"Abnehmbarer Vorratsbehaelter unter dem Kiel."
 	)
 
@@ -1172,13 +1228,15 @@ func _lichtband(
 	o.set_meta("raum", raum)
 	w.add_child(o)
 
-	var n := w.bauteil(id) as Node3D
-	if n != null:
-		n.set_meta("licht", o)
+	var n: Node3D = w.bauteil(id)
+	n.set_meta("licht", o)
+	w.dinge["technik|" + id] = n
 
-	if not w._lampen.has("bord"):
-		w._lampen["bord"] = []
-	w._lampen["bord"].push_back([o, mat, false])
+	# Eigener Schaltkreis je Leuchte.
+	if not w._lampen.has(id):
+		w._lampen[id] = []
+
+	w._lampen[id].push_back([o, mat, false])
 	_lampen_ids.push_back(id)
 
 
@@ -1218,20 +1276,43 @@ func _licht(w: Neubau) -> void:
 
 
 func _bordnetz(w: Neubau) -> void:
+	var akku: AABB = w.abmessung("akku")
+	var verteiler: AABB = w.abmessung("verteiler")
+	var y: float = verteiler.get_center().y
+	var z: float = verteiler.get_center().z
+
+	w.stromschiene(
+		"n_hauptsicherung",
+		"akku_plus",
+		"verteiler_ein",
+		Vector3(akku.end.x, y, z),
+		Vector3(verteiler.position.x, y, z),
+		Vector3(0.0, 0.065, 0.065),
+		"technik"
+	)
+
 	w.geraet({
 		"n": "akku",
 		"t": "Akkubank",
 		"ist": "akku",
-		"gibt": ["strom"]
+		"gibt": {"strom": "akku_plus"}
 	})
 	w.geraet({
 		"n": "verteiler",
 		"t": "Bordverteiler",
 		"steht": "verteiler",
-		"braucht": ["strom"],
-		"gibt": ["strom"],
-		"licht": ["bord"]
+		"braucht": {"strom": "verteiler_ein"},
+		"gibt": {"strom": "bord"}
 	})
+
+	for id: String in _lampen_ids:
+		w.geraet({
+			"n": "beleuchtung_" + id,
+			"t": "Kabinenbeleuchtung",
+			"steht": id,
+			"braucht": {"strom": "bord"},
+			"licht": [id]
+		})
 
 	var verbraucher: Array[Array] = [
 		["navigation", "Navigation"],
@@ -1252,7 +1333,7 @@ func _bordnetz(w: Neubau) -> void:
 			"n": String(q[0]),
 			"t": String(q[1]),
 			"steht": String(q[0]),
-			"braucht": ["strom"]
+			"braucht": {"strom": "bord"}
 		})
 
 
@@ -1280,6 +1361,10 @@ static func namen() -> Dictionary:
 		"n_vleitwerk_": "V-Leitwerk",
 		"n_leitwerkskante_": "Leitwerkspitze",
 		"n_einstiegssteg": "Einstiegssteg",
+		"n_einstiegsschwelle": "Lukenschwelle",
+		"zusatztank_konsole_": "Tankkonsole",
+		"leitung_strom": "Stromschiene",
+		"n_hauptsicherung_": "Hauptsicherung",
 		"n_stegkante_": "Stegkante",
 		"n_einstiegsstufe": "Einstiegsstufe",
 		"n_einstiegsgriff": "Einstiegsgriff",

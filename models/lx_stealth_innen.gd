@@ -210,16 +210,37 @@ static func _kasten(
 	var w := mass.x
 	var h := mass.y
 	var t := mass.z
-	k.push(p)
-	for s: float in [-1.0, 1.0]:
-		_b(k, X * s * (w * 0.5 - 5),
-			Vector3(10, h, t - 8), c)
-	_b(k, Y * (-h * 0.5 + 5), Vector3(w - 8, 10, t), GRAU)
-	_b(k, Z * (t * 0.5 - 5), Vector3(w - 9, h - 8, 10), c)
+	var dicke := minf(10.0, minf(w, minf(h, t)) * 0.24)
+	var innen_w := w - 2.0 * dicke
+	var innen_h := h - dicke
+	var mitte_y := dicke * 0.5
+
 	if oben:
-		_b(k, Y * (h * 0.5 - 5), Vector3(w - 7, 10, t - 3), c)
+		innen_h -= dicke
+		mitte_y = 0.0
+
+	k.push(p)
+
+	# Seiten durchgehend. Boden und Deckel dazwischen.
+	for s: float in [-1.0, 1.0]:
+		_b(k, X * s * (w - dicke) * 0.5,
+			Vector3(dicke, h, t), c)
+
+	_b(k, -Y * (h - dicke) * 0.5,
+		Vector3(innen_w, dicke, t), GRAU)
+
+	if oben:
+		_b(k, Y * (h - dicke) * 0.5,
+			Vector3(innen_w, dicke, t), c)
+
+	# Vorder- und Rueckwand fuellen die verbleibende lichte Flaeche.
+	_b(k, Vector3(0, mitte_y, (t - dicke) * 0.5),
+		Vector3(innen_w, innen_h, dicke), c)
+
 	if vorne:
-		_b(k, Z * (-t * 0.5 + 5), Vector3(w - 8, h - 9, 10), c)
+		_b(k, Vector3(0, mitte_y, -(t - dicke) * 0.5),
+			Vector3(innen_w, innen_h, dicke), c)
+
 	k.pop()
 
 
@@ -267,43 +288,47 @@ static func _lichtleiste(
 	k: MeshKit, p: Vector3, w: float, c := BLAU
 ) -> void:
 	_b(k, p, Vector3(w, 21, 13), FUGE, 3)
-	_b(k, p - Z * 7, Vector3(w - 14, 8, 7), c, 2)
+	_b(k, p - Z * 10, Vector3(w - 14, 8, 7), c, 2)
 
 
 static func _bild(
 	k: MeshKit, p: Vector3, w: float, h: float, art: int
 ) -> void:
 	k.push(p)
-	_b(k, Vector3.ZERO, Vector3(w, h, 18), GRAPHIT, 5)
-	_b(k, Vector3(0, 0, -10), Vector3(w - 14, h - 14, 7), BILD, 3)
+	_b(k, Vector3(0, 0, 2), Vector3(w, h, 14), GRAPHIT, 4)
+	_b(k, Vector3(0, 0, -8), Vector3(w - 14, h - 14, 6), BILD, 2)
 
 	var links := -w * 0.41
 	var oben := h * 0.36
 
 	_b(k, Vector3(0, oben, -14),
-		Vector3(w * 0.84, 3, 3), CYAN)
+		Vector3(w * 0.84, 4, 6), CYAN)
 
 	if art % 3 == 0:
 		for i: int in 5:
 			var laenge := w * (0.25 + float((i * 7 + art) % 11) * 0.042)
 			var y := h * (0.19 - i * 0.12)
 			_b(k, Vector3(links + laenge * 0.5, y, -14),
-				Vector3(laenge, 4, 3), LICHT if i == 1 else BLAU)
-			_rad(k, Vector3(w * 0.36, y, -15), Z,
-				4, 4, GRUEN if i < 3 else CYAN, 7)
+				Vector3(laenge, 4, 6), LICHT if i == 1 else BLAU)
+			_rad(k, Vector3(w * 0.36, y, -14), Z,
+				4, 6, GRUEN if i < 3 else CYAN, 7)
 	elif art % 3 == 1:
 		var r := minf(w, h) * 0.28
-		_ring(k, Vector3(0, -h * 0.055, -15), Z, r, 2.5, CYAN, 24, 5)
-		_ring(k, Vector3(0, -h * 0.055, -15), Z, r * 0.55, 2, BLAU, 20, 5)
-		_b(k, Vector3(0, -h * 0.055, -15),
-			Vector3(w * 0.75, 2, 3), LICHT)
-		_b(k, Vector3(0, -h * 0.055, -15),
-			Vector3(2, h * 0.66, 3), LICHT)
+		_ring(k, Vector3(0, -h * 0.055, -14), Z, r, 3, CYAN, 24, 8)
+		_ring(k, Vector3(0, -h * 0.055, -14), Z, r * 0.55, 3, BLAU, 20, 8)
+		_b(k, Vector3(0, -h * 0.055, -14),
+			Vector3(w * 0.75, 4, 6), LICHT)
+
+		for s: float in [-1.0, 1.0]:
+			var l := h * 0.33 - 2.0
+			_b(k, Vector3(0, -h * 0.055 + s * (2.0 + l * 0.5), -14),
+				Vector3(4, l, 6), LICHT)
+
 		for i: int in 4:
-			var a := i * 1.7
+			var a := i * 1.7 + 0.37
 			_rad(k, Vector3(cos(a) * r * 0.72,
-				sin(a) * r * 0.72 - h * 0.055, -16),
-				Z, 4, 4, GRUEN, 6)
+				sin(a) * r * 0.72 - h * 0.055, -14),
+				Z, 4, 6, GRUEN, 6)
 	else:
 		var linie := PackedVector3Array()
 		for i: int in 25:
@@ -311,12 +336,12 @@ static func _bild(
 			linie.push_back(Vector3(
 				(f - 0.5) * w * 0.82,
 				(sin(f * 9.0) * 0.18 + sin(f * 17.0) * 0.07) * h,
-				-15
+				-14
 			))
-		_leitung(k, linie, 2.3, CYAN, 5)
+		_leitung(k, linie, 3.0, CYAN, 8)
 		for i: int in 6:
 			_b(k, Vector3(links + i * w * 0.14, -h * 0.34, -14),
-				Vector3(w * 0.092, 4, 3), BLAU)
+				Vector3(w * 0.092, 4, 6), BLAU)
 	k.pop()
 
 
@@ -327,6 +352,139 @@ static func _bild(
 static func _pultpunkt(x: float, y: float, versatz := 0.0) -> Vector3:
 	var f := x / 2100.0
 	return Vector3(x, y, 144.0 - f * f * 339.0 + versatz)
+
+
+static func _lx_pultprofil(
+	x: float,
+	profil: PackedVector2Array
+) -> PackedVector3Array:
+	var p := _pultpunkt(x, 738)
+	var steigung := -678.0 * x / (2100.0 * 2100.0)
+	var n := Vector3(-steigung, 0, 1).normalized()
+	var out := PackedVector3Array()
+
+	for q: Vector2 in profil:
+		var v := p + Y * q.y + n * q.x
+
+		# Montagehuelle des urspruenglichen Pults.
+		if absf(x) > 2094.0:
+			if q.x >= 254.0:
+				v.x = signf(x) * 2172.0
+			if q.x <= -385.0:
+				v.z = -563.0
+
+		out.push_back(v)
+
+	return out
+
+
+static func _lx_pulthaut(k: MeshKit) -> void:
+	# Querschnitt in Tiefe und Hoehe relativ zur Pultkurve.
+	var profil := PackedVector2Array([
+		Vector2(-380, -81),
+		Vector2(254.5, -81),
+		Vector2(254.5, -4),
+		Vector2(193, -4),
+		Vector2(193, 414),
+		Vector2(213.5, 414),
+		Vector2(213.5, 454),
+		Vector2(150.5, 454),
+		Vector2(150.5, 414),
+		Vector2(164, 414),
+		Vector2(164, 43),
+		Vector2(154, 43),
+		Vector2(154, 29),
+		Vector2(164, 29),
+		Vector2(164, -4),
+		Vector2(-380, -4),
+		Vector2(-380, -25),
+		Vector2(-386, -25),
+		Vector2(-386, -35),
+		Vector2(-380, -35)
+	])
+
+	var farben: Array[Color] = [
+		GRAU, TITAN, ELFEN, GRAU, GRAU,
+		PERL, PERL, PERL, PERL, BILD,
+		TITAN, BLAU, TITAN, GRAPHIT, ELFEN,
+		HOLZ, GOLD, GOLD, GOLD, HOLZ
+	]
+
+	var vorher := _lx_pultprofil(-2095.0, profil)
+	var idx := Geometry2D.triangulate_polygon(profil)
+	var anfang := vorher.duplicate()
+
+	for i: int in 24:
+		var x1 := -2095.0 + float(i + 1) * 4190.0 / 24.0
+		var nachher := _lx_pultprofil(x1, profil)
+
+		for j: int in profil.size():
+			var j1 := (j + 1) % profil.size()
+			var a := vorher[j]
+			var b := nachher[j]
+			var c := nachher[j1]
+			var d := vorher[j1]
+
+			var n := (c - a).cross(d - b).normalized()
+			var quer := (b - a).normalized()
+			var tief := quer.cross(Y).normalized()
+			var delta := profil[j1] - profil[j]
+			var aus := tief * delta.y - Y * delta.x
+
+			if n.dot(aus) < 0.0:
+				n = -n
+
+			_mat(k, farben[j])
+			k.quad(
+				k.vert(a, n),
+				k.vert(b, n),
+				k.vert(c, n),
+				k.vert(d, n)
+			)
+
+		# Anzeigen auf der gemeinsamen Ebene des jeweiligen Bildfelds.
+		var links := vorher[10]
+		var rechts := nachher[10]
+		var laenge := links.distance_to(rechts)
+		var u := (rechts - links).normalized()
+		var z := u.cross(Y).normalized()
+		var mitte := (links + rechts) * 0.5
+
+		k.push_x(Transform3D(Basis(u, Y, z), mitte))
+
+		for j: int in 3:
+			var y := 69.0 + j * 94.0 + 27.0 * sin(i * 0.56 + j)
+			var w := laenge * (0.53 + 0.20 * sin(i * 1.4 + j))
+			var x := -laenge * 0.39 + w * 0.5
+
+			_b(k, Vector3(x, y, -3),
+				Vector3(w, 5, 6),
+				CYAN if j == 1 else BLAU)
+
+		if i % 4 == 1:
+			_ring(k, Vector3(0, 207, -4), Z, 54, 4, LICHT, 20, 6)
+			_b(k, Vector3(0, 207, -3),
+				Vector3(92, 5, 6), CYAN)
+			_b(k, Vector3(0, 182, -3),
+				Vector3(5, 45, 6), CYAN)
+			_b(k, Vector3(0, 232, -3),
+				Vector3(5, 45, 6), CYAN)
+
+		k.pop()
+		vorher = nachher
+
+	# Nur die beiden aeusseren Stirnflaechen verschliessen.
+	for s: float in [-1.0, 1.0]:
+		var feld := anfang if s < 0.0 else vorher
+		var n := Vector3(s, 0, -0.322 * s * s).normalized()
+
+		_mat(k, ELFEN)
+		for j: int in range(0, idx.size(), 3):
+			k.tri(
+				k.vert(feld[idx[j]], n),
+				k.vert(feld[idx[j + 1]], n),
+				k.vert(feld[idx[j + 2]], n)
+			)
 
 
 static func _pult(k: MeshKit) -> void:
@@ -350,50 +508,9 @@ static func _pult(k: MeshKit) -> void:
 	_b(k, Vector3(0, 656, 267),
 		Vector3(3820, 108, 219), GRAPHIT, 16)
 
-	# Die Tischhaut und der Bildschirm folgen derselben Krümmung.
-	for i: int in 24:
-		var x0 := -2095.0 + float(i) * 4190.0 / 24.0
-		var x1 := -2095.0 + float(i + 1) * 4190.0 / 24.0
-		var a := _pultpunkt(x0, 738)
-		var b := _pultpunkt(x1, 738)
-		var d := b - a
-		var winkel := rad_to_deg(atan2(-d.z, d.x))
-		var p := (a + b) * 0.5
-
-		k.push(p, Vector3(0, winkel, 0))
-		_b(k, Vector3(0, -10, -63),
-			Vector3(d.length() + 4, 12, 635), ELFEN)
-		_b(k, Vector3(0, -75, -63),
-			Vector3(d.length() + 4, 12, 634), GRAU)
-		_b(k, Vector3(0, -43, -373),
-			Vector3(d.length() + 5, 72, 13), HOLZ)
-		_b(k, Vector3(0, -30, -382),
-			Vector3(d.length() + 5, 9, 8), GOLD)
-
-		if i % 3 == 0:
-			_b(k, Vector3(0, -43, -62),
-				Vector3(12, 71, 622), TITAN)
-
-		_b(k, Vector3(0, 208, 186),
-			Vector3(d.length() + 3, 463, 14), GRAU)
-		_b(k, Vector3(0, 222, 172),
-			Vector3(d.length() + 3, 377, 16), BILD)
-		_b(k, Vector3(0, 434, 182),
-			Vector3(d.length() + 3, 39, 63), PERL, 5)
-		_b(k, Vector3(0, 36, 166),
-			Vector3(d.length() + 3, 14, 12), BLAU)
-
-		for j: int in 3:
-			var y := 112.0 + j * 94.0 + 27.0 * sin(i * 0.56 + j)
-			var w := d.length() * (0.58 + 0.23 * sin(i * 1.4 + j))
-			_b(k, Vector3(-d.length() * 0.39 + w * 0.5, y, 162),
-				Vector3(w, 4, 4), CYAN if j == 1 else BLAU)
-
-		if i % 4 == 1:
-			_ring(k, Vector3(0, 250, 160), Z, 57, 3, LICHT, 20, 5)
-			_b(k, Vector3(0, 250, 157), Vector3(109, 3, 4), CYAN)
-			_b(k, Vector3(0, 250, 157), Vector3(3, 108, 4), CYAN)
-		k.pop()
+	# Gemeinsame Gehrungspunkte der gebogenen Tischhaut.
+	# Ein umlaufendes Profil ersetzt die ueberlappenden Segmentkaesten.
+	_lx_pulthaut(k)
 
 	# Drei leicht geneigte Touchflächen.
 	for i: int in 3:
@@ -629,22 +746,65 @@ static func _gitter(
 
 
 static func _gitterfront(k: MeshKit) -> void:
-	_rahmen(k, Vector3(0, 1200, 0), 3000, 2400, 150, 54, PERL)
-	_rahmen(k, Vector3(0, 1200, -9), 2907, 2307, 52, 22, GRAPHIT)
+	# Tragender Aussenrahmen. Die Tiefe beruecksichtigt
+	# die bisherigen Modellgrenzen von -80 bis +76 mm.
+	const RAND := 54.0
+	const SOCKEL := 150.0
+	const OBEN := 2346.0
+	const BREITE := 2892.0
+	const HOEHE := OBEN - SOCKEL
+	const MITTE := (SOCKEL + OBEN) * 0.5
 
-	for i: int in 5:
-		var x := -1152.0 + i * 576.0
-		_b(k, Vector3(x, 1200, 13), Vector3(575, 2280, 4), GLAS)
-		_b(k, Vector3(x - 286, 1200, 0),
-			Vector3(15, 2298, 42), GRAU)
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(s * 1473, 1200, 1),
+			Vector3(RAND, 2400, 150), PERL, 3)
 
-	_b(k, Vector3(1440, 1200, 0), Vector3(15, 2298, 42), GRAU)
-	_gitter(k, Vector3(0, 1200, -11), 2880, 2280, 30, 3.5)
+	_b(k, Vector3(0, 2373, 1),
+		Vector3(BREITE, RAND, 150), PERL, 3)
+	_b(k, Vector3(0, 75, 5),
+		Vector3(BREITE, SOCKEL, 142), ELFEN, 5)
 
-	_b(k, Vector3(0, 85, -30), Vector3(2920, 120, 77), ELFEN, 9)
-	_lichtleiste(k, Vector3(0, 105, -69), 2770)
+	# Die beiden Gitterrichtungen liegen auf getrennten Ebenen.
+	# Senkrecht -32 .. -24, waagerecht -24 .. -16.
+	for i: int in 95:
+		var x := -1410.0 + float(i) * 30.0
+		_b(k, Vector3(x, MITTE, -28),
+			Vector3(3.5, HOEHE, 8), TITAN)
+
+	for i: int in 73:
+		var y := MITTE + (float(i) - 36.0) * 30.0
+		_b(k, Vector3(0, y, -20),
+			Vector3(BREITE, 3.5, 8), CHROM)
+
+	# Umlaufender Abstandhalter zur Glasscheibe.
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(s * 1436, MITTE, -5),
+			Vector3(20, HOEHE, 22), GRAPHIT)
+
+	_b(k, Vector3(0, SOCKEL + 10, -5),
+		Vector3(BREITE - 40, 20, 22), GRAPHIT)
+	_b(k, Vector3(0, OBEN - 10, -5),
+		Vector3(BREITE - 40, 20, 22), GRAPHIT)
+
+	# Eine durchgehende 8-mm-Scheibe, Z 6 .. 14.
+	_b(k, Vector3(0, MITTE, 10),
+		Vector3(BREITE, HOEHE, 8), GLAS)
+
+	# Schlanke Pfosten auf der Rueckseite des Glases.
+	for i: int in range(1, 5):
+		var x := -BREITE * 0.5 + float(i) * BREITE / 5.0
+		_b(k, Vector3(x, MITTE, 25),
+			Vector3(15, HOEHE, 22), GRAU, 2)
+
+	# Der Diffusor steht als eigener Koerper auf dem Sockel.
+	_b(k, Vector3(0, 105, -70),
+		Vector3(2770, 21, 8), FUGE, 2)
+	_b(k, Vector3(0, 105, -77),
+		Vector3(2756, 9, 6), BLAU, 1)
+
 	for x: float in [-1380.0, -690.0, 0.0, 690.0, 1380.0]:
-		_verschluss(k, Vector3(x, 37, -71), -Z, 9)
+		_rad(k, Vector3(x, 37, -70), -Z, 9, 8, TITAN, 12)
+		_rad(k, Vector3(x, 37, -77), -Z, 5.4, 6, CHROM, 6)
 
 
 static func _flurwand(k: MeshKit) -> void:
@@ -745,13 +905,16 @@ static func _bett(k: MeshKit) -> void:
 		Vector3(1690, 26, 1660), BLAU, 10)
 
 	# Umlaufender Bettrahmen mit dünner Holzauflage.
+	# Holzrahmen um einen entsprechend schmaleren Bettkasten.
+	# Aussenkanten X -1090 bis 890, Z -946 bis 946.
 	_kasten(k, Vector3(-100, 229, 0),
-		Vector3(1980, 87, 1890), ELFEN)
+		Vector3(1916, 87, 1828), ELFEN)
+
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(-100 + s * 975, 242, 0),
-			Vector3(31, 92, 1880), HOLZ, 9)
+		_b(k, Vector3(-100 + s * 974, 242, 0),
+			Vector3(32, 92, 1828), HOLZ, 8)
 		_b(k, Vector3(-100, 242, s * 930),
-			Vector3(1920, 92, 32), HOLZHELL, 8)
+			Vector3(1980, 92, 32), HOLZHELL, 8)
 
 	_b(k, Vector3(-100, 327, -18),
 		Vector3(1907, 153, 1756), LEDERHELL, 61)
@@ -782,17 +945,17 @@ static func _bett(k: MeshKit) -> void:
 
 	for i: int in 12:
 		var x := -933.0 + float(i) * 151.0
-		_b(k, Vector3(x, 476, -353),
-			Vector3(7, 8, 757), TEXTILHELL, 2)
+		_b(k, Vector3(x, 479, -388),
+			Vector3(7, 8, 620), TEXTILHELL, 2)
 
 	# Eingebauter schmaler Nachttisch.
-	_kasten(k, Vector3(994, 296, 609),
-		Vector3(212, 394, 646), PERL, false)
-	_b(k, Vector3(994, 496, 609),
-		Vector3(212, 34, 658), HOLZ, 9)
-	_b(k, Vector3(994, 311, 284),
-		Vector3(191, 274, 12), GRAU)
-	_b(k, Vector3(994, 393, 275),
+	_kasten(k, Vector3(995, 289, 609),
+		Vector3(210, 380, 646), PERL, false)
+	_b(k, Vector3(995, 496, 609),
+		Vector3(210, 34, 658), HOLZ, 9)
+	_b(k, Vector3(995, 311, 280),
+		Vector3(190, 274, 12), GRAU)
+	_b(k, Vector3(995, 393, 268),
 		Vector3(125, 14, 12), GOLD)
 	_rad(k, Vector3(994, 517, 641), Y, 73, 17, GRAPHIT, 16)
 	_ring(k, Vector3(994, 527, 641), Y, 57, 5, BLAU, 18, 5)
@@ -975,20 +1138,23 @@ static func _sofa(k: MeshKit) -> void:
 	_b(k, Vector3(0, 203, 28),
 		Vector3(2480, 37, 890), BLAU, 13)
 
-	_kasten(k, Vector3(0, 253, 0),
-		Vector3(2580, 91, 972), ELFEN)
-	_b(k, Vector3(0, 261, -484),
-		Vector3(2570, 76, 30), HOLZ, 9)
-	_b(k, Vector3(0, 292, -497),
-		Vector3(2490, 9, 6), GOLD, 2)
+	# Der Kasten endet an der Innenseite der Armlehnen.
+	_kasten(k, Vector3(0, 253, 8),
+		Vector3(2364, 91, 954), ELFEN)
+
+	# Frontleiste mit eigener, sechs Millimeter starker Einlage.
+	_b(k, Vector3(0, 261, -481.5),
+		Vector3(2364, 76, 25), HOLZ, 5)
+	_b(k, Vector3(0, 286, -497),
+		Vector3(2320, 12, 6), GOLD, 2)
 
 	for s: float in [-1.0, 1.0]:
-		_b(k, Vector3(s * 1241, 387, 0),
-			Vector3(118, 360, 990), PERL, 39)
-		_b(k, Vector3(s * 1238, 562, -8),
+		_b(k, Vector3(s * 1232, 369.25, 0),
+			Vector3(100, 324.5, 990), PERL, 29)
+		_b(k, Vector3(s * 1240, 562, -8),
 			Vector3(120, 61, 930), LEDER, 26)
-		_b(k, Vector3(s * 1292, 402, 35),
-			Vector3(15, 176, 708), HOLZ, 5)
+		_b(k, Vector3(s * 1291, 402, 35),
+			Vector3(18, 176, 708), HOLZ, 5)
 
 	# Rückwand und einzelne Polster.
 	_b(k, Vector3(0, 516, 401),
@@ -1011,10 +1177,12 @@ static func _sofa(k: MeshKit) -> void:
 			_stab(k, Vector3(x + s * 365, 398, -389),
 				Vector3(x + s * 365, 398, 211), 5, NAHT, 6)
 
+		# Naehte in den lokalen Achsen des geneigten Polsters.
+		k.push(Vector3(x, 588, 273), Vector3(9, 0, 0))
 		for j: int in 5:
-			_b(k, Vector3(x - 246 + j * 123, 591, 184),
-				Vector3(5, 264, 7), TEXTILDUNKEL, 2,
-				Vector3(9, 0, 0))
+			_b(k, Vector3(-246 + j * 123, 0, -94),
+				Vector3(6, 250, 8), TEXTILDUNKEL, 2)
+		k.pop()
 
 	# Kleine Kissen und integrierte Lesestreifen.
 	for s: float in [-1.0, 1.0]:
