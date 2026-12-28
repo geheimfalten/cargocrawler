@@ -7,3 +7,4 @@ auftraege/*.out
 auftraege/*.check
 *.dng
 .claude/
+build/
