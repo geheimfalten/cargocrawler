@@ -1,0 +1,9 @@
+AUFTRAG 28 models/ut_triebwerke_d.gd: Noch eine Fassung des Triebwerks tw_plasmaschlitz, diesmal EINFACHER. Wortlaut des Spielleiters zur letzten Fassung (models/ut_triebwerke_c.gd, angehängt): "Ne, das sieht eher aus wie so 'n, wie heißt das Ding? Aus der viktorianischen Ära sieht das aus und das ist nicht mein Stil. Mach doch einfach mal 'ne einfachere Version mit, dem neu anderes." (Die Aufnahme ist unsicher; der letzte Teil war vermutlich: "mit etwas ganz anderem".) Frühere Wünsche zum Plasmaschlitz: "Ich gucke jetzt auf die Lüftergitter von dem Laptop. Das sieht geiler aus." und "mehr Massivität, mehr Stahl drumherum, die Spitzen rausnehmen, festes massives Stahl, das nach außen geht und dort angeschweißt ist, wo das Triebwerk durchgeht."
+Du entscheidest künstlerisch, wie es aussieht, aber einfacher und moderner, nicht verziert (keine Zierleisten, Schnörkel oder Ornamente). Anschlüsse und Maße des Triebwerks aus models/ut_triebwerke.gd gelten weiter. Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt, Dreiecksbudget 9000.
+Liefere eine neue, eigenständige Datei models/ut_triebwerke_d.gd mit ids() = ["tw_plasmaschlitz_d"] und build(id) (kopiere benötigte Konstanten und Hilfsfunktionen hinein, nichts aus anderen Modellen laden; alle Konstanten und Funktionen müssen definiert sein, statische Typen, keine Tippfehler). Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_triebwerke_d.gd", danach zwei Sätze.
+@@DATEI models/ut_triebwerke.gd
+@@DATEI models/ut_triebwerke_c.gd
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI kit/mesh_kit.gd
