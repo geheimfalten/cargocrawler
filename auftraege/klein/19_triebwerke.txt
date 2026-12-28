@@ -1,0 +1,14 @@
+AUFTRAG 19 models/ut_triebwerke.gd: SECHS TRIEBWERKE als Bauteile (ids siehe unten) für die Schiffe. Der Spielleiter will, dass DU die Ideen ausarbeitest und frei entscheidest; es greift niemand ein. Als Vorlage dienen sein Konzeptblatt (Skizzen: tools/konzept_triebwerke.py, Kommentare dort erklären jede Variante) und seine Anmerkungen wörtlich aus docs/ALTEISEN_STEALTH_WUENSCHE.md (Abschnitt "Rückmeldung zum Triebwerks-Konzeptblatt" und die Triebwerkspunkte darüber). Lies beides und setze es um, so schön und detailreich wie du kannst. Es ist ein Sci-Fi-Spiel: keine klassische Raketenglocke, KEINE blau leuchtenden Kreise; Rost, Stahl, Glut, warmes oder gedämpftes Licht.
+Wünsche des Spielleiters in seinen Worten, soweit nicht in der Datei:
+- Düsenbündel mit Vectoring: wenn es eckig und breit ist, dann auch eckige (rechteckige) Glühzonen mit ein paar Klappen davor.
+- Klappenschub im Stil der Triebwerke der Battlestar Galactica: richtig schöne Düsen. Die nach innen gehenden Spitzen weglassen und durch die Variante ersetzen, die du dir selbst ausdenkst (er meinte die früheren Klappen der ersten Skizze).
+- Plasmaschlitz: die Spitzen herausnehmen; stattdessen fest massiver Stahl, der nach außen geht und dort angeschweißt ist, wo das Triebwerk durchgeht; im Inneren komplexer.
+- Tandemtriebwerk eckig; er findet es gut, wie es ist; oben noch etwas Elektronik draufsetzen, vorn dran noch etwas anbringen (du entscheidest).
+- Schubtunnel mit Ventilator: komplett neu von dir gestalten, sichtbarer Ventilator in voller Glut mit Tiefe, keine runde Lichtquelle.
+- Seitenauspuffe: er hat keine Meinung, entscheide du, ob und wie (zum Beispiel schräg, mit Hitzeschutzblech, wie bei Schwerlastern).
+Ids: tw_duesenbuendel, tw_klappenschub, tw_plasmaschlitz, tw_tandem, tw_schubtunnel, tw_seitenauspuff. Jedes Triebwerk ist ein eigenes Bauteil, etwa 2 bis 4 m breit, Schubrichtung nach +Z (das Heck ist +Z), Ursprung Mitte der Anschlussfläche am Rumpf, +Y oben. Beachte die normalen Modellvorgaben für Bauteile (MODELL_VORGABEN.md: geschlossene Körper, nichts schwebt, 10 mm Luft zwischen getrennten Teilen, Dreiecksbudget je Bauteil), nur das Aussehen darfst du viel freier und detailreicher gestalten: Streben, Verstärkungen, Überstände, Hitzeschutz, Schweißnähte, Schrauben, Rost. Muster für Struktur und MeshKit: models/ut_fracht.gd und kit/mesh_kit.gd. Statische Typen, keine Tippfehler, push/pop paarweise, jede Datei steht für sich. Das Glühen als helle Flächen/Material im Modell (Emission des Materials ist Sache der Engine; baue die Glutflächen als eigene, deutlich abgesetzte Flächen).
+Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_triebwerke.gd", danach in zwei Sätzen je Triebwerk, was du dir ausgedacht hast.
+@@DATEI docs/ALTEISEN_STEALTH_WUENSCHE.md
+@@DATEI tools/konzept_triebwerke.py
+@@DATEI models/ut_fracht.gd 1 130
+@@DATEI kit/mesh_kit.gd
