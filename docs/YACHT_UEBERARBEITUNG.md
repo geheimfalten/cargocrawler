@@ -20,3 +20,7 @@ Wunsch des Users, per Sprachanruf am 28.12.2026. Erst Konzeptbilder, dann bauen.
 ## Offen
 - Konzeptbilder vorlegen, danach Codex modellieren lassen.
 - Betrifft `tools/plan_luxus.py`, `models/lx_innen.gd` und die Hülle; die Hauptsitzung bearbeitet gerade Pläne und Hüllen, vorher abstimmen.
+
+## Schlafzimmer (nachgereicht, Sprachanruf)
+- Nicht wie ein Zimmer auf der Erde. Vorbild: kleine, einfache Offizierskammer, wie ein Offizier in der Ausbildung bei der Bundeswehr oder auf einem Marineschiff sie hat, aber luxuriöser ausgeführt.
+- Kein Schiebeschrank. Kleidung wird anders verstaut (Spinde, Staufächer, Netze, Schubladen im Bettkasten o. ä.). Es ist ein Raumschiff, kein fliegendes Haus.
