@@ -1,0 +1,21 @@
+AUFTRAG 29 models/ut_spielzeug.gd: SPIELZEUG-SCHIFFE. Wortlaut des Spielleiters: "Wir reduzieren die auf eine Größe von 30 Zentimetern mit 'nem entsprechenden Polygon Count und, das sind dann einfach Spielzeuge. Und da ist dann dementsprechend abgemagerte Version." Gemeint sind die Außenansichts-Gesamtmodelle der Schiffe (unten). Diese Gesamtmodelle bestehen aus vielen ineinander steckenden Teilen und lassen sich nicht sauber zerschneiden; die Spielzeuge sollen deshalb NEU und einfach gebaut werden, nach dem Vorbild der Schiffe.
+Du entscheidest künstlerisch, wie jedes Spielzeug aussieht: eine charakteristische, wiedererkennbare Silhouette mit den wichtigsten Merkmalen des jeweiligen Schiffs, abgespeckt, aber mit Liebe gemacht. Jedes Spielzeug ist ein einziger geschlossener, zerschneidbarer Körper oder aus wenigen sich nur berührenden Teilen, nichts überlappt sich, nichts schwebt. Größe: längste Seite 30 cm. Dreiecke: höchstens 2500 je Spielzeug. Ursprung Mitte Unterkante, Bug nach -Z, +Y oben.
+Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt).
+Ids, mit ungefähren Ausmaßen der großen Vorbilder (Halbmaße von der Mitte, also Länge/Breite/Höhe etwa so groß wie angegeben):
+- ut_zeug_packesel: Länge/Breite/Höhe etwa 23.1 x 6.6 x 4.9 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_karren: Länge/Breite/Höhe etwa 15.1 x 6.0 x 4.3 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_flickkahn: Länge/Breite/Höhe etwa 16.1 x 6.3 x 4.5 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_greifer: Länge/Breite/Höhe etwa 20.0 x 7.0 x 9.5 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_geruest: Länge/Breite/Höhe etwa 13.5 x 6.4 x 4.6 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_schlepper: Länge/Breite/Höhe etwa 15.0 x 5.4 x 4.6 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_alteisenmann: Länge/Breite/Höhe etwa 34.6 x 8.0 x 5.7 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_kolonial: Länge/Breite/Höhe etwa 25.1 x 7.6 x 5.3 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_yacht: Länge/Breite/Höhe etwa 27.2 x 14.0 x 7.8 m (Halbmaße, Ausdehnung von der Mitte)
+- ut_zeug_stealth: Länge/Breite/Höhe etwa 24.0 x 17.0 x 3.2 m (Halbmaße, Ausdehnung von der Mitte)
+Die Spielzeug-ids sind ut_zeug_NAME (Name wie hinter ut_boot_ bzw. lx_boot_). Beispiele für Merkmale: Packesel lang mit Container-Rahmen, Karren kurz und gedrungen, Flickkahn mit Winde, Greifer mit Arm auf dem Dach, Gerüstboot mit Gerüst, Schlepper mit Haken, Alteisenmann mit Fangnetz-Rahmen, Kolonialwaren mit Auslagen, Yacht weiß mit Glasfront und Flügeln, Nachtschwalbe als flacher Deltaflügel.
+Nur MeshKit aus kit/mesh_kit.gd, Struktur wie models/ut_fracht.gd (ids() und build(id)), statische Typen, keine Tippfehler (alle Konstanten und Funktionen müssen in der Datei definiert sein), push/pop paarweise. Antworte mit genau einem gdscript-Block, erste Zeile "# DATEI: models/ut_spielzeug.gd", danach je Spielzeug ein Satz.
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI models/ut_fracht.gd 1 130
+@@DATEI kit/mesh_kit.gd
