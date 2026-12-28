@@ -58,7 +58,7 @@ func _ready() -> void:
 	if ort == "wrack":
 		level = Level.new()
 	else:
-		level = Pruefschiff.new() if _richtlinie(ort) else Werft.new()
+		level = Neubau.new() if ort.begins_with("neu_") else Pruefschiff.new() if _richtlinie(ort) else Werft.new()
 		(level as Werft).schiff = ort
 	level.open_doors = bot and not closed_door
 	add_child(level)
