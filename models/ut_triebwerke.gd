@@ -73,7 +73,6 @@ static func ids() -> PackedStringArray:
 		"tw_klappenschub",
 		"tw_plasmaschlitz",
 		"tw_tandem",
-		"tw_schubtunnel",
 		"tw_seitenauspuff",
 	])
 

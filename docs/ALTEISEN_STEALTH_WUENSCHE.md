@@ -42,3 +42,15 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 ## Dose Pete (Sprachanruf 28.12.2026)
 - HD-Modell mit richtig umgewickeltem Stoffband (Auftrag 20, models/ut_pete.gd).
 - Das Stoffende soll lose herausstehen/hängen, mit etwas Stoffphysik (Nachtrag, Auftrag 21).
+
+## Rückmeldung zu den Triebwerksbildern (Sprachanruf 29.12.2026)
+- Die Triebwerke selbst hat Codex modelliert, nicht ich (ich habe nur die fehlende Farbe GRAPHIT ergänzt und die Bilder gemacht).
+- Klappenschub: kann er sich nicht anfreunden, entscheidet im Spiel.
+- Dreipunkt-Licht: der Artstyle der Bilder gefällt nicht (wirkt wie flache Platten); noch nicht gelöst, siehe Frage 23 an Codex zu Licht und Graphit.
+- Ein Bild wurde doppelt geschickt (das erste).
+- Eines der Triebwerke (das nach dem Klappenschub in der Reihe) entspricht nicht der Vorstellung: die Lüftergitter eines Laptops sehen besser aus (Referenz: feine, dichte Lüftungsgitter).
+- Tandem (Ventilationsschacht mit Stellgittern): gefällt, genau so lassen.
+- Schubtunnel mit Ventilator im losen Gitter: Müll, Konzept ganz rauswerfen (id tw_schubtunnel aus ids() entfernt).
+- Seitenauspuffe: sehen gut aus. Das Verbindungsteil in der Mitte mit den Keramikplatten soll wie ein Kühlgerippe aussehen, inspiriert von einer Nuklearbatterie (RTG), aber einer irdischen, nicht einer für den Weltraum.
+- Pete: in Ordnung.
+- Splashscreen soll ein 3D-Render sein (Sauerstoffflasche vor rostigen Paneelen, lose Kabel nah an der Kamera).
