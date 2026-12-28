@@ -97,6 +97,9 @@ func _ready() -> void:
 	_stand_laden()
 	level.netz.gemeldet.connect(func(t: String) -> void: hud.say(t, 5.0))
 	ui.add_child(hud)
+	var debug_menue := preload("res://debugmenue.gd").new()   ## F5: alle Orte und Plaene zum Anspringen
+	debug_menue.haupt = self
+	add_child(debug_menue)
 	katalog = preload("res://katalog.gd").new()
 	katalog.haupt = self
 	add_child(katalog)
