@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Tippen filtert, F5 oder Esc schliesst. Bilder macht tools/ortbilder.gd. Gebraucht wird nur haupt.wechseln(ziel) und haupt.ORTE.
 
 const BILDER := "res://assets/orte/%s_%s.jpg"
+const System := preload("res://orbit/system.gd")
 const BREIT := 236.0          ## so breit ist eine Karte mindestens
 
 var haupt: Node
@@ -43,6 +44,8 @@ static func ziele(orte: Array) -> Array[String]:
 		var n := f.get_slice(".", 0)
 		if f.begins_with("neu_") and not n in out:
 			out.push_back(n)
+	for n: String in System.stuecke(): # Kaehne, Wracks, Stationen und Monde im Orbit
+		out.push_back(n)
 	return out
 
 
@@ -57,6 +60,8 @@ static func titel(n: String) -> String:
 		return "Anselm Frey"
 	if n == "orbit":
 		return "Orbit"
+	if n.begins_with("feld_"):
+		return System.stuecke()[n][1]
 	if n.begins_with("neu_"):
 		return n.trim_prefix("neu_").capitalize() + " (neu)"
 	var t := String(_plan(n).get("titel", ""))

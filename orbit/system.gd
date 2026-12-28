@@ -93,6 +93,30 @@ static func schiffe(nr: int, flug: bool) -> Array:
 		return [q[0], q[1] + 2, q[2]] if nr != 0 and String(q[0]).begins_with("bord:") else q) # in voller Groesse brauchen sie die weiten Bahnen
 
 
+## Was im Feld faehrt und keine eigenen Raeume hat, fuers F5-Menue: Ziel -> [Art, Name]
+static func stuecke() -> Dictionary:
+	var out := {}
+	for k: String in SCHIFFE:
+		out["feld_" + k] = [k, SCHIFFE[k][0] + " (Orbit)"]
+	out["feld_morgenpost"] = ["ding:fr_boot", "Morgenpost"]
+	var namen: Dictionary = load("res://orbit/wracks.gd").NAMEN
+	for k: String in namen:
+		out["feld_" + k] = ["wrack:" + k, namen[k]]
+	for o: Dictionary in ORTE:
+		var teil := String(o.mitte).get_slice(":", 1)
+		if o.mitte != "anselm":
+			out["feld_" + teil] = [o.mitte, {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais"}.get(teil, o.name)]
+	return out
+
+
+## Wo so ein Stueck seinen Platz hat, -1: nirgends
+static func wo_art(art: String) -> int:
+	for nr in ORTE.size():
+		if ORTE[nr].mitte == art or (ORTE[nr].schiffe as Array).any(func(q: Array) -> bool: return q[0] == art):
+			return nr
+	return -1
+
+
 static var _masse := {}
 
 

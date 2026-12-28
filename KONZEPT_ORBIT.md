@@ -137,7 +137,11 @@ Drei Monde von gut 50 m Durchmesser stehen jeweils in der Mitte ihres Ortes. Die
 
 Kommt man auf 9 m an ein anderes Schiff heran und hängt gerade an keinem, wird jenes echt und das vorige zur Hülle (`feld.umstellen`). Bahnen, Wracks, loses Gut, Tempo und Blick bleiben. Der Aufbau hält das Bild an, je nach Schiff und Rechner einige Sekunden, bei der Anselm am längsten. An der Hülle eines Schiffs, bei dem man gerade nicht ist, sieht man Schnitte noch nicht.
 
-Die Sternenkarte zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`. Schiffe ohne festen Platz (F5) stehen in der Region, in der man gerade ist.
+Die Sternenkarte zeigt zu jedem Ziel, was man dort betreten kann. Die Verteilung ist ein Vorschlag und steht in `orbit/system.gd`. Schiffe ohne festen Platz (F5) stehen in der Region, in der man gerade ist. Das F5-Menü führt auch zu Kähnen, Wracks, Stationen, Monden und der Morgenpost.
+
+**Mitbewegung:** Im Umkreis von 9 m um jeden Rumpf gilt dessen Bewegung samt Kurven und Drehung. Wer dort ankommt, dem gleicht sich das seitliche Tempo an, der Anflug bleibt. Danach zählt nur der eigene Schwung.
+
+**Loses:** Draußen geben freie Stücke ab 0,55 m Länge und einem Fünftel des Körpergewichts den Pfoten Halt und geben dabei nach. Kleineres nimmt man in die Pfoten. In Räumen wird Loses weiter beiseitegeschoben. Der feine Splitterstaub auf den Ringen ist nur ein Bild.
 
 | Ziel | Schiffe |
 |---|---|

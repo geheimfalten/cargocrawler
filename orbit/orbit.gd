@@ -51,6 +51,13 @@ func _ready() -> void:
 		if erst and q.begins_with("ort=") and q.trim_prefix("ort=").is_valid_int():
 			Feld.ort = clampi(int(q.trim_prefix("ort=")), 0, Feld.System.ORTE.size() - 1)
 			Feld.im = "wrack" if Feld.ort == 0 else ""
+	Feld.extra = ""
+	if _neben != "":
+		var da: int = Feld.System.wo_art(_neben)
+		if da >= 0:
+			Feld.ort = da
+		else:
+			Feld.extra = _neben
 	if Feld.im == "" and Feld.ort == 0 and not Feld.flug:
 		Feld.im = "wrack"
 	_frei = false
@@ -109,11 +116,15 @@ func _ausstatten() -> void:
 			var da: Array = feld.koerper.filter(func(x: Node3D) -> bool: return x.art == "wrack:" + q.trim_prefix("bei="))
 			bei = da[0] if da.size() else null
 	_bei = true
+	if _neben != "" and _alt.is_empty():
+		var da: Array = feld.koerper.filter(func(x: Node3D) -> bool: return x.art == _neben)
+		bei = da[0]
+		_neben = ""
 	var at: Vector3 = a.global_transform * Vector3(0.9, 0, a.innen.z * 0.5)
 	if _alt.size():
 		p.teleport(_alt.lage.origin, _alt.lage.basis, _alt.tempo)
 	elif bei:
-		at = bei.global_transform * Vector3(0, bei.halb.y + 1.5, 0)
+		at = bei.global_transform * (Vector3(0, bei.halb.y + (6.0 if bei.mond.size() else 1.5), 0) if bei.innen == Vector3.ZERO else Vector3(0.9, 0, bei.innen.z * 0.5))
 		p.teleport(at, bei.global_basis, bei.tempo(at))
 	elif a == feld.anselm and Feld.im != "wrack":
 		p.teleport((feld.kern as Werft).start, Basis.IDENTITY, Vector3(0, 0, -0.5))
@@ -351,16 +362,23 @@ func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and not (ort == "eigner" and _stand.flug): # hier ist man schon draussen
 		hud.say("Du bist schon im Orbit. Flieg einfach hinaus", 4.0)
 		return
+	var stueck: Array = Feld.System.stuecke().get(ziel, [])
+	if stueck.size():
+		_neben = stueck[0]
+		_neu_bauen("orbit", Feld.System.wo_art(_neben))
+		return
 	_neu_bauen(ziel)
 
 
+static var _neben := ""         ## F5: neben diesem Stueck des Felds beginnen
 static var _frei := false       ## kein echtes Schiff aufbauen, auch wenn man zuletzt bei einem war
 
 
 ## Merken, was hier ist, und das Feld mit einem anderen echten Schiff neu aufbauen. "orbit": ohne eines
-func _neu_bauen(ziel: String) -> void:
+func _neu_bauen(ziel: String, nr := -2) -> void:
 	_merken()
-	var nr: int = Feld.System.wo(ziel, _stand.flug)
+	if nr == -2:
+		nr = Feld.System.wo(ziel, _stand.flug)
 	if nr < 0 or nr == Feld.ort: # dasselbe Feld: Alle Schiffe bleiben, wo sie sind
 		Feld.weiter_mit = feld.uhr.merken()
 		if ort == "eigner" or ziel == "eigner": # aus dem kleinen Schiff wird das grosse oder umgekehrt
@@ -382,7 +400,7 @@ const HERAN := 9.0              ## m bis zur Huelle
 ## Wer auf ein anderes Schiff zufliegt, ist gleich bei ihm. Haengt er noch an einem, bleibt alles, wie es ist. Bei einem Mond
 ## steht kein Schiff mehr echt da, seine Anlage braucht festen Grund.
 func _heran() -> void:
-	if _unterwegs or feld.reise.size() or p.planted() > 0 or feld.sprung and feld.sprung.phase != "":
+	if _unterwegs or feld.reise.size() or p.planted() > 0 and p.brocken == null or feld.sprung and feld.sprung.phase != "":
 		return
 	if p.schiff and p.schiff.drin(p.com) or feld.anselm and level.sight.room_at(p.com) != "":
 		return

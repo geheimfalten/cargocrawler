@@ -26,6 +26,7 @@ static var samen := 1
 static var ort := 0
 static var im := ""             ## bei diesem Schiff ist man: Es steht echt im Feld, alles andere zieht daran vorbei. "" im freien Raum
 static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
+static var extra := ""           ## F5: dieses Stueck steht hier, obwohl es hier keinen festen Platz hat
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
 static var mit := ""             ## Art des Schiffs, mit dem man hergeflogen ist. Es bleibt da, bis man mit einem anderen weiterfliegt
 static var mein := ""            ## Name des Schiffs, in dem man zuletzt war: dort liegt die Ladung, solange das eigene nicht fliegt
@@ -67,6 +68,8 @@ static func bahnen(u: RefCounted, nr: int) -> Array:
 	if im != "" and im != "wrack" and not out.any(func(q: Array) -> bool: return q[0] == "bord:" + im): # eins ohne festen Platz, oder das eigene von innen
 		out = out.filter(func(q: Array) -> bool: return q[0] != "eigen" or im != "eigner")
 		out.push_back(["bord:" + im, bahn(u, "bord:" + im, 4, luecke_im_ring({"schiffe": System.schiffe(nr, flug)}, 4))])
+	if extra != "":
+		out.push_back([extra, bahn(u, extra, 4, luecke_im_ring({"schiffe": System.schiffe(nr, flug)}, 4))])
 	for q: Array in out:
 		_hoehe(nr, q[0], q[1])
 	return out
@@ -134,7 +137,7 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 		return x
 	var b: AABB = (load("res://assets/meshes/%s.res" % teil) as Mesh).get_aabb()
 	var gross := 0.75 if art.begins_with("fels:") else 1.0
-	var s: RefCounted = u.dazu(("Eisbrocken" if teil == "asteroid_eis" else "Fels") if gross < 1.0 else {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
+	var s: RefCounted = u.dazu(("Eisbrocken" if teil == "asteroid_eis" else "Fels") if gross < 1.0 else {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais", "fr_boot": "Morgenpost"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
 	return s
 
 
@@ -439,7 +442,8 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		r.halb = s.halb
 		r.einzeln = true
 		var fels := art.begins_with("fels:")
-		r.modell(teil, Transform3D.IDENTITY, [], false, "" if fels else "?", 0.75 if fels else 1.0)
+		var mitte := (load("res://assets/meshes/%s.res" % teil) as Mesh).get_aabb().get_center() if teil.begins_with("fr_") else Vector3.ZERO
+		r.modell(teil, Transform3D(Basis.IDENTITY, -mitte), [], false, "" if fels else "?", 0.75 if fels else 1.0)
 	if langsam:
 		s.lage = Transform3D(Basis.IDENTITY, Uhrwerk.mitte + uhr.versatz) if s.fest else uhr._lage(s)
 		s.szene = s.lage
@@ -1025,8 +1029,8 @@ func _treibt(l: Loot) -> Vector3:
 		if r.global_position.distance_squared_to(p) < 500.0:
 			if r.drin(p):
 				return r.mitnahme(p)
-			if r.luecke(p) < 2.0:
-				return Vector3.ZERO
+			if r.luecke(p) < 4.0:
+				return r.mitnahme(p)
 	if reise.size():
 		return Vector3.ZERO
 	return ((uhr.strom_szene(p) - l.linear_velocity) * 0.05).limit_length(0.1)

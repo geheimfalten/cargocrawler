@@ -13,6 +13,10 @@ var schiff: Node3D = null
 var bezug := Vector3.ZERO
 var gas := 1.0
 var schwere := Vector3.ZERO    ## Anziehung eines kleinen Mondes, zum Mittelpunkt hin
+var brocken: Loot = null       ## loses Stueck, an dem er haengt oder dicht dran ist. Dann gilt sein Tempo
+var _griffe: Array[Loot] = []  ## grosse lose Stuecke in der Naehe
+var _an: Node3D = null         ## Rumpf oder Brocken, fuer den bezug zuletzt galt
+var _angleichen := false       ## gerade erst dort angekommen: Er wird mitgenommen, bis er nicht mehr seitlich wegrutscht
 var _welt_v := Vector3.ZERO
 var _steht := false
 
@@ -28,12 +32,16 @@ func _physics_process(dt: float) -> void:
 	com = (chest.global_position * bau.kg_brust + pelvis.global_position * bau.kg_becken) / bau.kg
 	var v := (chest.linear_velocity * bau.kg_brust + pelvis.linear_velocity * bau.kg_becken) / bau.kg
 	_waehle()
-	bezug = schiff.tempo(com) if schiff else feld.uhr.strom_szene(com)
+	bezug = brocken.linear_velocity + brocken.angular_velocity.cross(com - brocken.global_position) if brocken else schiff.tempo(com) if schiff else feld.uhr.strom_szene(com)
 	vel = v - bezug
 	_vel_last = _welt_v - bezug
 	_feel_impact(dt)
-	if schiff and (planted() > 0 or schiff.luecke(com) < 2.0):
-		field = _haften(schiff.mitnahme(com)) if schiff == feld.anselm else schiff.mitnahme(com)
+	if brocken:
+		field = Vector3.ZERO
+	elif schiff and schiff != feld.anselm: # Im ganzen Umkreis bewegt er sich wie neben einem stehenden Schiff, auch wenn es kurvt und dreht
+		field = schiff.mitnahme(com) + (2.0 * (schiff.w as Vector3).cross(vel) if schiff.mond.is_empty() else Vector3.ZERO)
+	elif schiff and (planted() > 0 or schiff.luecke(com) < 2.0):
+		field = _haften(schiff.mitnahme(com))
 	else: # wer daneben springt, den nimmt die Stroemung mit
 		field = Vector3.ZERO if schiff else ((bezug - v) * 0.05).limit_length(0.12)
 	_push_all(field)
@@ -45,6 +53,7 @@ func _physics_process(dt: float) -> void:
 	_push_all(schwere)
 	field = schwere
 	wish = (view * move).limit_length()
+	_push_all(_ankunft())
 	# Schwerelos behaelt er seinen Schwung. Auf dem Boden eines Mondes bleibt er stehen, wenn man loslaesst
 	var alt_brake := brake
 	_steht = false
@@ -81,8 +90,123 @@ func _impulse(p: Vector3) -> void:
 	_welt_v += p / bau.kg
 
 
+const GRIFF := 1 << 4          ## Ebene fuer lose Stuecke, die gross genug zum Festhalten sind
+const GRIFF_AB := 0.55         ## m, laengste Kante
+const GRIFF_KG := 0.2          ## Anteil am eigenen Gewicht. Leichteres tritt er nur weg, das nimmt man in die Pfoten
+
+
+## Draussen finden die Pfoten auch an grossen losen Stuecken Halt. In Raeumen bleibt Loses etwas, das man beiseite schiebt.
+func _cast(from: Vector3, to: Vector3, mask := LAYER_WORLD) -> Dictionary:
+	return super(from, to, mask | GRIFF if mask == LAYER_WORLD and _griffe.size() else mask)
+
+
+func _sweep(from: Vector3, motion: Vector3, r := 0.2, mask := LAYER_WORLD) -> float:
+	return super(from, motion, r, mask | GRIFF if mask == LAYER_WORLD and _griffe.size() else mask)
+
+
+func _try_shove(l: Limb) -> bool:
+	return false if _griffe.any(func(b: Loot) -> bool: return is_instance_valid(b) and _abstand(b) < 1.5) else super(l)
+
+
+## Die Beine rechnen mit dem echten Tempo des Stuecks, vel gilt aber gegenueber bezug.
+func _limb_push(l: Limb, need: Vector3, n: int) -> void:
+	var b: RigidBody3D = l.on as RigidBody3D if is_instance_valid(l.on) else null
+	if b == null:
+		super(l, need, n)
+		return
+	var alt := vel
+	var kraft := tension
+	vel += bezug
+	tension *= b.mass / (b.mass + bau.kg) # beide geben nach: mit voller Kraft schaukelt er sich an Leichtem auf
+	super(l, need, n)
+	vel = alt
+	tension = kraft
+	b.angular_velocity = b.angular_velocity.lerp(chest.angular_velocity, 0.03 * bau.kg / (b.mass + bau.kg)) # was er festhaelt, dreht nicht unter ihm weg
+
+
+func _abstand(b: Loot) -> float:
+	var q := b.global_transform.affine_inverse() * com
+	var k := b.mesh_i.mesh.get_aabb()
+	return q.distance_to(q.clamp(k.position, k.end))
+
+
+func _greifbares() -> void:
+	brocken = null
+	if tick % 6 == 1:
+		for b: Variant in _griffe:
+			if is_instance_valid(b):
+				b.collision_layer &= ~GRIFF
+		_griffe.clear()
+		if not (schiff and not schiff.offen and schiff.drin(com)):
+			for b: Loot in Loot.all:
+				if b.freeze or b == held or b.collision_layer & Player.LAYER_ITEM == 0 or b.global_position.distance_squared_to(com) > 150.0:
+					continue
+				if b.mesh_i.mesh.get_aabb().get_longest_axis_size() >= GRIFF_AB and b.mass >= bau.kg * GRIFF_KG and b != traglast.teil:
+					b.collision_layer |= GRIFF
+					_griffe.push_back(b)
+	for k in range(_griffe.size() - 1, -1, -1):
+		var b: Variant = _griffe[k]
+		if not is_instance_valid(b) or b.freeze or b == held:
+			if is_instance_valid(b):
+				b.collision_layer &= ~GRIFF
+			_griffe.remove_at(k)
+	for l in limbs:
+		if l.state == PLANT and is_instance_valid(l.on):
+			brocken = l.on as Loot
+			if brocken == null: # eine Pfote am Schiff geht vor
+				return
+	if brocken or schiff and schiff.luecke(com) < 1.5:
+		return
+	var weit := 2.0
+	for b in _griffe:
+		var d := _abstand(b)
+		if d < weit:
+			weit = d
+			brocken = b
+
+
+## Wer bei einem Schiff oder Brocken ankommt, dem gleicht sich das Tempo an: Was seitlich wegrutscht, verschwindet, der Anflug bleibt.
+## Danach gilt wieder nur der eigene Schwung, sonst kaeme man nicht mehr weg.
+func _ankunft() -> Vector3:
+	var an: Node3D = brocken if brocken else schiff
+	if an != _an:
+		_an = an
+		_angleichen = an != null
+	if not _angleichen:
+		return Vector3.ZERO
+	if planted() > 0 or schiff and not brocken and (schiff.mond.size() > 0 or schiff.drin(com)):
+		_angleichen = false
+		return Vector3.ZERO
+	var hin := (_naechster(an) - com).normalized()
+	if has_wish():
+		hin = wish.normalized()
+	var weg := hin * maxf(0.0, vel.dot(hin)) - vel
+	if weg.length() < 0.03:
+		_angleichen = false
+	return (weg * 2.5).limit_length(2.5)
+
+
+## Naechster Punkt an der Huelle
+func _naechster(an: Node3D) -> Vector3:
+	if an is Loot:
+		return an.global_position
+	var q: Vector3 = an.global_transform.affine_inverse() * com
+	var best := q.clamp(-an.halb, an.halb)
+	if an.bahn.kloetze.size() > 1:
+		for x: Array in an.bahn.kloetze:
+			var c := q.clamp(x[0] - x[1], x[0] + x[1])
+			if x == an.bahn.kloetze[0] or c.distance_squared_to(q) < best.distance_squared_to(q):
+				best = c
+	return an.global_transform * best
+
+
 ## Bezug ist der Rumpf, an dem er haengt, sonst der naechste in Reichweite.
 func _waehle() -> void:
+	_rumpf_waehlen()
+	_greifbares()
+
+
+func _rumpf_waehlen() -> void:
 	for l in limbs:
 		if l.state == PLANT and is_instance_valid(l.on) and l.on.get_parent().get_parent() in ruempfe:
 			schiff = l.on.get_parent().get_parent()
