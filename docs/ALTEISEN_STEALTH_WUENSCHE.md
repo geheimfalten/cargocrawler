@@ -55,3 +55,10 @@ Gilt für alle Arbeitsboote (Flickkahn, Gerüstboot, Greifer, Karren, Packesel, 
 - Pete: in Ordnung.
 - Splashscreen soll ein 3D-Render sein (Sauerstoffflasche vor rostigen Paneelen, lose Kabel nah an der Kamera).
 - Klarstellung (29.12.2026): Das Triebwerk mit dem Wunsch "Lüftergitter wie beim Laptop" ist der Plasmaschlitz (tw_plasmaschlitz).
+
+## Rückmeldung zu den fertigen Schiffen aus dem F5-Menü (Sprachanruf 29.12.2026)
+Allgemein: zu viele flache Paneele, zu wenig Insets und Extrusionen, zu wenig los. Vermutung des Users: das Dreiecksbudget war zu restriktiv angesetzt (Modellvorgaben, SCHIFFBAU.md); noch zu klären.
+- Sonnenuhr ("diese Uhr"): Die Teile wirken nur aufgesetzt, nicht mit dem Chassis/Paneel verbunden, auf dem sie enden. Sie sollen tatsächlich mit den Paneelen verbunden sein und so aussehen.
+- Das aus Containern zusammengesetzte Schiff: zu viel flache Fläche, Grundform zu rechteckig. Mehr Überstände, an einer Stelle ein sehr einfaches Geländer (nichts Stilistisches). Hinten Fenster mit Vorhang (unklar erkennbar).
+- Das weiße Schiff mit Shark Fins: sieht ordentlich aus. Auf dem Dach, vor allem vorn, Kabelverkleidungen/Kabelführungen (kleine Rechtecke wie Kabelkanäle im Büro), damit auf dem Dach etwas passiert und es keine saubere flache Fläche ist.
+- Alteisenmann mit offenem Frachtkahn: Grundform nicht rechteckig, Sachen sollen nach außen gucken. Die Ladefläche hat eine Art Kanzel, ist aber flach. Hinten ein Räumschild wie bei einem Bulldozer (die Schaufel unten), auch hinten am Dach als Überstand. Über den Fenstern ein sehr einfacher Überstand wie ein Regenschutz. Die ausgeblockten Schornsteine sollen etwas anderes sein.
