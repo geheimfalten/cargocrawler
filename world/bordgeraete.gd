@@ -351,7 +351,7 @@ func anschluss(n: Object, at: Vector3) -> Array:
 				var o := buchse(x, p)
 				if o.distance_to(at) < bd:
 					bd = o.distance_to(at)
-					best = [x.name + "." + p, o, "%s, %s" % [x.g.titel, ANSCHLUSS[p]]]
+					best = [x.name + "." + p, o, "%s, %s" % [x.g.titel, ANSCHLUSS[p]], n]
 			return best
 	for g: Netz.Geraet in werk.geraete.values():
 		if g.node != n or not Netz.heil(g.node):
@@ -360,9 +360,9 @@ func anschluss(n: Object, at: Vector3) -> Array:
 			var k := 0
 			while (g.leitet.strom as Array).has("%s.s%d" % [g.name, k]) and strecken.any(func(q: Strecke) -> bool: return q.a == "%s.s%d" % [g.name, k] or q.b == "%s.s%d" % [g.name, k]):
 				k += 1
-			return ["%s.s%d" % [g.name, k], at, g.titel]
+			return ["%s.s%d" % [g.name, k], at, g.titel, n]
 		var p: String = g.gibt.get("strom", g.braucht.get("strom", ""))
-		return [p, at, g.titel] if p != "" else []
+		return [p, at, g.titel, n] if p != "" else []
 	return []
 
 

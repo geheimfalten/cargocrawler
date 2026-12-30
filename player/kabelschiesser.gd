@@ -272,9 +272,9 @@ func treffen(q: Dictionary) -> void:
 				var warum := geraete.anbringen(q.l)
 				tool.note = warum if warum != "" else "%s sitzt. %s" % [(q.l as Loot).title, "Jetzt anschließen" if (Bordgeraete.ARTEN[(q.l as Loot).id].an as Dictionary).size() else "Braucht keinen Strom"]
 		"anfang":
-			von = (q.an as Array).duplicate()
-			var x := geraete.dinge.filter(func(y: Bordgeraete.Ding) -> bool: return y.name == String(von[0]).get_slice(".", 0))
-			von.push_back(x[0].l if x.size() else (geraete.werk.geraete[String(von[0]).get_slice(".", 0)] as Netz.Geraet).node)
+			if not Netz.heil(q.an[3]):
+				return
+			von = (q.an as Array).duplicate() # [Anschluss, Ort, Titel, Koerper]
 			weg = PackedVector3Array([von[1]])
 			_schelle(von[1], q.n)
 			tool.note = "Strang beginnt: %s" % von[2]

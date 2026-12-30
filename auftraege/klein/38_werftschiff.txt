@@ -1,0 +1,8 @@
+AUFTRAG 38 tools/plan_werftschiff.py: Überarbeitung des "Werftschiffs" (die angehängte Datei, Plan aus dem Baukasten, mit Teilen aus models/ut_*.gd). Wortlaut des Spielleiters: "Das Werftschiff leidet auch unter diesen flachen Paneelen extrem. Hat keine Sachen, die nach außen rausgucken. Und hat so 'ne geometrische, einfache Form, die schlecht ist. Ich denke, dass die Innenausstattung auch wieder schlecht ist. Codex soll das mal gucken, dass man das in 'nem brutalistischen Stil überarbeitet und dass es mehr so mit Gusseisen und so Sachen ist. Gestanzte Teile und nicht so flimsige Aufbauten. Dieser kleine Kran, der da oben drauf ist, der gefällt mir nicht. Der passt nicht in den Artstyle rein."
+Du entscheidest künstlerisch, wie du es löst. Behalte, was gut ist (Funktion, Anschlüsse, Maße, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt. Der kleine Kran oben auf dem Schiff soll weg oder zum Artstyle passen.
+Liefere die vollständige, überarbeitete Datei als einen python-Block, erste Zeile "# DATEI: tools/plan_werftschiff.py"; sie muss laufen. Danach zwei Sätze, was du geändert hast.
+@@DATEI tools/plan_werftschiff.py
+@@DATEI tools/schiffbau.py
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

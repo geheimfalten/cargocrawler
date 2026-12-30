@@ -1,0 +1,21 @@
+Beide Haendler laufen: 0 Durchdringungen, 0 schwebende Teile. Kolonialwaren ist ein Volltreffer (Bild 1), der Alteisenmann ebenso (Bild 2). Von mir berichtigt: cyl() hat kein sechstes Argument; _lx_feld war doppelt vergeben (jetzt _lx_flossenfeld); Raumschotten in haendlerbau._abschluss stecken jetzt NB_BISS tief in Wand, Boden und Decke, vorher hatten sie keinen Kontakt. Neue gemeinsame Dateien duerfen world/bootsbau.gd und world/flottenbau.gd heissen.
+
+A) Kleine Aenderungsbloecke zuerst:
+- motorlager_mitte gegen heckhaube bei Kolonialwaren: Fuge nur 3,5 mm.
+- Innenwaende des Alteisenmanns: aeussere Rostfarben des Shaders (Look.lack) auf Innenflaechen von Front- und Seitenwand wirken riesig und fleckig, innen Blech ohne Lackabrieb.
+- In sich flimmernde Modelle: ut_warenregal (6365 cm2), ut_sortiermulde (3045), ut_schrottballenpresse (1405), ut_preistafel_klapp (1151). Auszuege unten.
+
+B) Naechste vier Schiffe von Grund auf, kleine Arbeitsboote mit einer Kabine (12 bis 20 m), rostiges Orange, geflickt, verwandt mit dem Packesel, aber jedes mit eigener Bauart:
+1. world/neu_karren.gd KARREN: kurz und gedrungen, ut_container_halb auf dem Ruecken in ut_zurrrahmen_halb, ut_greifarm_klein an der Seite, ut_kettenzug, ut_anbau_kabeltrommel.
+2. world/neu_flickkahn.gd FLICKKAHN: Reparaturboot, ut_schweissarm_schiene unter dem Rumpf, Werkzeugwaende aussen (ut_anbau_werkzeugbrett), ut_werkzeugausleger, ut_gasflaschenrack, ut_schweissgeraet, ut_anbau_schraubstock, nm_drohnenbucht, leerer halber Zurrrahmen wartet auf einen Container.
+3. world/neu_greifer.gd GREIFER: grosser Arm auf dem Dach (ut_arm_sockel, ut_arm_glied_lang, ut_arm_teleskop, ut_kopf_kralle, sauber Gelenk an Gelenk), unter dem Rumpf ein leerer ut_zurrrahmen, Werkzeuglager, ut_ersatzteilrack, ut_anbau_winde.
+4. world/neu_geruestkahn.gd GERUESTKAHN: Gitterturm (ut_geruest_feld, ut_geruest_dach, ut_geruest_leiter) mit Lampen, Winde und Kabeltrommel um ut_container_instrumente, die Kabine sitzt vorn wie eine Tuer im Gestaenge.
+
+Regeln wie bisher (nichts naeher als 4 mm parallel uebereinander, 0 Durchdringung ueber 3 cm, nichts schwebt, eigene Pruefung ohne Meldung, namen() mit Umlauten, plan.d.raeume eingetragen, Raeume aus dem Rumpfquerschnitt abgeleitet, laufendes Bordnetz mit Woerterbuechern Medium -> Leitung, Hauptsicherung zerschneidbar, Einstiege und Durchgaenge mindestens 1,1 x 1,4 m, Ausstattung innen dicht und glaubwuerdig, Lampen in _lampen). Jedes Schiff braucht eine eigene, sofort erkennbare Silhouette, keine Varianten desselben Kastens.
+Antwort: jede neue Datei vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen an vorhandenen Dateien nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Die Werft nur aendern, wenn wirklich ein Baustein fehlt, und dann so, dass alle bisherigen Schiffe unveraendert bleiben. Kurzer Bericht.
+
+@@DATEI world/haendlerbau.gd 200 350
+@@MODELL ut_warenregal
+@@MODELL ut_sortiermulde
+@@MODELL ut_schrottballenpresse
+@@MODELL ut_preistafel_klapp

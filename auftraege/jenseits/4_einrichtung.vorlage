@@ -1,0 +1,25 @@
+VIERTER SCHRITT: Richte die fünf Schiffe ein. Deine Modelle stehen, hier ihre wirklichen Maße (Mitte und Ausdehnung im Modell, x y z, wie vereinbart: Wand Rückseite z = 0 und Front -Z, Boden y = 0, Decke y = 0 nach unten, außen y = 0 auf der Haut):
+@@MASSE
+
+KOORDINATEN: x nach Steuerbord, y nach oben, s vom Heck nach vorn, alles in Metern.
+Jedes Stück: {"id": "jb_...", "r": "raum", "sitz": "boden|decke|backbord|steuerbord|heck|bug", "x": .., "y": .., "s": .., "w": Grad}
+- boden, decke: x und s angeben, y entfällt. w dreht um die Hochachse. w = 0: Front zeigt zum Bug.
+- backbord (Wand bei kleinstem x), steuerbord: y und s angeben. heck (Wand bei kleinstem s), bug: x und y. w kippt das Stück in der Wandebene, Vielfache von 90 oder kleine Winkel bis 12.
+- außen: {"id": "...", "sitz": "aussen", "s": .., "feld": 0..7, "quer": 0..1, "w": Grad}. feld zählt die acht Flächen des Rumpfs: 0 Fase oben steuerbord, 1 Dach, 2 Fase oben backbord, 3 Wand backbord, 4 Fase unten backbord, 5 Boden, 6 Fase unten steuerbord, 7 Wand steuerbord. Nie auf offenes Gerippe. Zwei bis vier Außenstücke je Schiff, darunter das eigene große Stück, gut sichtbar von schräg vorn oben (Feld 1, 2, 3).
+- "funkt": true an kaputter Elektrik (jr_sicherung, jr_leuchte, jb_kabelbaum, jb_kabelabriss).
+- "fest": true, wenn man dagegenstoßen soll (nur große, dicke Stücke).
+
+REGELN: Durchgänge, Luken und Fenster freihalten (0,5 m davor), vorhandene Einrichtung nicht durchdringen, alles im Raum. Flache Stücke (jb_haarriss, jb_belag, jb_pegelrand, jb_sternriss, jb_staubbett, jb_kabelabriss) dürfen hinter Geräten durchlaufen und mehrfach vorkommen. Verteiler und Pulte müssen erreichbar bleiben.
+Du darfst Einrichtung entfernen ("weg": [["id", "raum"], ...], höchstens vier, nur Möbel und Kleinkram, keine Modelle mit f_, s_steuerpult, reaktor) und schief stellen ("schief": [{"id": "...", "r": "...", "um": [dx, dy, ds], "kipp": [Grad x, Grad y, Grad z]}], drei bis sechs je Schiff, kleine Beträge, ebenfalls keine f_-Modelle).
+Je Schiff 22 bis 36 Stücke innen, im kleinen Vermessungsboot 14 bis 20. Der Startraum erzählt sofort, dass hier etwas nicht stimmt. Verdichte an zwei, drei Stellen und lass anderswo Ruhe. Die Rechner bekommen "sitz", "x", "y", "s", "w" wie oben, Bildschirm auf Augenhöhe und mit einem Meter freiem Platz davor.
+Du darfst jedes Modell in jedem Schiff verwenden, das Fremde aber nur im passenden (Ausnahme: ein einziges Fundstück darf als Gag im falschen Schiff liegen).
+
+Antworte mit genau fünf ```json-Blöcken, je einer pro Schiff, erste Zeile: # DATEI: data/schiffe/NAME_jenseits.json mit NAME = tanker, traeger, bergung, geologe, vermesser.
+Jede Datei enthält alle Felder deines Konzepts für das Schiff unverändert (titel, fremd, farbe, schmutz, belag, risse, adern, lampen, kabelschaden, funken, rechner mit allen Texten, spuren) und zusätzlich: sitz und Ort je Rechner, "stuecke", "weg", "schief".
+
+DIE SCHIFFE, vorhandene Einrichtung als Quader (x y s) bis (x y s):
+@@LAUF tools/jenseits_pruefen.py plan tanker
+@@LAUF tools/jenseits_pruefen.py plan traeger
+@@LAUF tools/jenseits_pruefen.py plan bergung
+@@LAUF tools/jenseits_pruefen.py plan geologe
+@@LAUF tools/jenseits_pruefen.py plan vermesser

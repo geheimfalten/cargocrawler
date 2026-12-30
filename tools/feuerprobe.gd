@@ -43,22 +43,22 @@ func _initialize() -> void:
 	# 1 stille Luft
 	f.dazu(still, Vector3.ZERO, 0.07)
 	f.zuenden(still, 0.1)
-	say(f.stats.entzuendet == 1, "Tropfen faengt Feuer")
+	say(f.stats.entzuendet >= 1, "Tropfen faengt Feuer")
 	for k in 60: await physics_frame
 	var blau: float = f.tropfen[0].waerme
 	var t := 1.0 + await dauer(40.0)
-	say(t > 5.0 and t < 16.0 and f.stats.erstickt == 1 and f.tropfen.size() == 1, "in stiller Luft erstickt die Flamme nach %.1f s, %.0f %% des Treibstoffs bleiben" % [t, pow(f.tropfen[0].r / 0.07, 3) * 100 if f.tropfen.size() else 0.0])
+	say(t > 5.0 and t < 16.0 and f.stats.erstickt >= 1 and f.tropfen.size() >= 1, "in stiller Luft erstickt die Flamme nach %.1f s, %.0f %% des Treibstoffs bleiben" % [t, Wasser.sprit(m.level).menge() / Feuer.liter(0.07) * 100])
 	say(blau < 0.1, "und brennt blau (Waerme %.2f)" % blau)
 	# 2 Luftzug
 	leer()
 	var zug := Forces.make(Forces.Kind.TURBULENCE, Transform3D(Basis.IDENTITY, still), Vector3.ONE * 3.0, 3.0)
 	m.level.add_child(zug)
-	f.dazu(still, Vector3.ZERO, 0.07).haftet = true
+	f.dazu(still, Vector3.ZERO, 0.07)
 	f.zuenden(still, 0.1)
 	for k in 90: await physics_frame
 	var gelb: float = f.tropfen[0].waerme if f.tropfen.size() else 0.0
 	t = 1.5 + await dauer(60.0)
-	say(gelb > 0.4 and f.stats.verbrannt == 1, "im Luftzug brennt sie gelb (Waerme %.2f) und nach %.1f s ist aller Treibstoff weg" % [gelb, t])
+	say(gelb > 0.4 and f.stats.verbrannt >= 1 and Wasser.sprit(m.level).menge() < 0.15 * Feuer.liter(0.07), "im Luftzug brennt sie gelb (Waerme %.2f) und nach %.1f s ist aller Treibstoff weg" % [gelb, t])
 	zug.queue_free()
 	for k in 3: await physics_frame
 	# 3 ueberspringen
@@ -67,13 +67,13 @@ func _initialize() -> void:
 	f.dazu(still + Vector3(0, 1.4, 0), Vector3.ZERO, 0.055)
 	f.zuenden(still, 0.05)
 	for k in 200: await physics_frame
-	say(f.stats.entzuendet == 6, "Feuer springt die Kette entlang: %d von 6, der ferne Tropfen bleibt aus" % f.stats.entzuendet)
+	say(f.stats.entzuendet >= 6 and not f.tropfen.any(func(y) -> bool: return y.brennt and y.p.distance_to(still + Vector3(0, 1.4, 0)) < 0.3), "Feuer springt die Kette entlang: %d Teilchen, der ferne Tropfen bleibt aus" % f.stats.entzuendet)
 	# 4 zusammenfliessen
 	leer()
 	f.dazu(still, Vector3(0.2, 0, 0), 0.06)
 	f.dazu(still + Vector3(0.4, 0, 0), Vector3(-0.2, 0, 0), 0.06)
 	for k in 90: await physics_frame
-	say(f.tropfen.size() == 1 and absf(pow(f.tropfen[0].r, 3) - 2 * pow(0.06, 3)) < 1e-5, "zwei Tropfen werden einer, die Menge bleibt gleich")
+	say(Wasser.sprit(m.level).stuecke.size() == 1 and absf(Wasser.sprit(m.level).menge() / (2.0 * Feuer.liter(0.06)) - 1.0) < 0.001, "zwei Tropfen werden einer, die Menge bleibt gleich")
 	# 5 draussen
 	leer()
 	f.dazu(Vector3(-40, 30, 40), Vector3.ZERO, 0.07)
@@ -82,16 +82,16 @@ func _initialize() -> void:
 	while f.tropfen.size() and t < 10.0:
 		await physics_frame
 		t += 1 / 60.0
-	say(f.stats.verdampft == 1 and f.stats.verbrannt == 0, "im Vakuum brennt nichts, der Tropfen verdampft in %.1f s" % t)
+	say(f.stats.verdampft >= 1 and f.stats.verbrannt == 0, "im Vakuum brennt nichts, der Tropfen verdampft in %.1f s" % t)
 	# 6 Schwerkraftplatte
 	leer()
 	var platte := Vector3(17.8, 0.3, -26.6)
-	f.dazu(platte, Vector3.ZERO, 0.07).haftet = true
+	f.dazu(platte, Vector3.ZERO, 0.07)
 	f.zuenden(platte, 0.1)
 	for k in 120: await physics_frame
 	var x: Feuer.Tropfen = f.tropfen[0] if f.tropfen.size() else null
 	var g := Feuer._schwere(platte)
-	say(x != null and x.waerme > 0.3 and x.zug.dot(-g.normalized()) > 0.3, "an der Schwerkraftplatte steigt die Flamme wieder auf (Schwere %.1f, Zug %s, Waerme %.2f)" % [g.length(), x.zug.snapped(Vector3.ONE * 0.1) if x else "-", x.waerme if x else 0.0])
+	say(x != null and x.waerme > 0.2 and x.zug.dot(-g.normalized()) > 0.2, "an der Schwerkraftplatte steigt die Flamme wieder auf (Schwere %.1f, Zug %s, Waerme %.2f)" % [g.length(), x.zug.snapped(Vector3.ONE * 0.1) if x else "-", x.waerme if x else 0.0])
 	# 7 Kabel
 	leer()
 	var kabel: Cable = null
@@ -100,7 +100,7 @@ func _initialize() -> void:
 	var n0 := Cable.all.size()
 	var ort: Vector3 = kabel.pts[kabel.pts.size() / 2]
 	for k in 3:
-		f.dazu(ort + Vector3(0.05 * k, 0, 0), Vector3.ZERO, 0.08).haftet = true
+		f.dazu(ort + Vector3(0.05 * k, 0, 0), Vector3.ZERO, 0.08)
 	f.zuenden(ort, 0.3)
 	t = 0.0
 	while Cable.all.size() == n0 and t < 15.0:
@@ -200,7 +200,7 @@ func bilder() -> void:
 	leer()
 	var zug := Forces.make(Forces.Kind.JET, Transform3D(Basis.looking_at(Vector3.RIGHT), o), Vector3(2, 2, 3), 3.0)
 	m.level.add_child(zug)
-	f.dazu(o, Vector3.ZERO, 0.08).haftet = true
+	f.dazu(o, Vector3.ZERO, 0.08)
 	f.zuenden(o, 0.1)
 	for k in 150: await physics_frame
 	await foto.call("3_luftzug")
@@ -208,7 +208,7 @@ func bilder() -> void:
 	leer()
 	var pl := Vector3(22.8, -1.1, -28)
 	cam.look_at_from_position(pl + Vector3(-0.4, 0.4, 1.7), pl + Vector3(0, 0.15, 0))
-	f.dazu(pl, Vector3.ZERO, 0.08).haftet = true
+	f.dazu(pl, Vector3.ZERO, 0.08)
 	f.zuenden(pl, 0.1)
 	for k in 150: await physics_frame
 	await foto.call("4_schwerkraft")

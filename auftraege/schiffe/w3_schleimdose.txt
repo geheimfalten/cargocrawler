@@ -1,0 +1,14 @@
+Wortlaut des Auftraggebers:
+"Mach mir diese Waffe aus Unreal Tournament, mit der man so einen Schleimball schießen kann. Für dieses Spiel. Das ist dann aber so eine kleine Spraydose. [...] dass man halt Schleimbolzen irgendwo hinbatscht. Dass man genau weiß, wo die Dinge festkleben werden."
+
+Du entscheidest künstlerisch. Eigener Entwurf, keine Kopie des Vorbilds, keine fremden Namen oder Zeichen. Eine neue Datei models/ut_schleim.gd mit ids() und build(id), ein Modell:
+
+"ut_schleimdose": kleine Spraydose für eine Marderpfote, die Klebeschleim verschießt. Man sieht den Schleim darin und erkennt sofort, dass es klebt.
+- Ursprung in der Mitte des Griffs (dort liegt die Pfote), +Y oben, Düse zeigt nach -Z. Höhe höchstens 0.24, Breite 0.10, Länge 0.20. Griffdurchmesser 0.05 bis 0.07.
+- static func duese() -> Vector3: Öffnung der Düse in Modellkoordinaten.
+- Der Schleim ist kräftig grün (Color "7ddc2f"), leicht leuchtend.
+Höchstens 5000 Dreiecke. Geschlossene Körper, nichts näher als 4 mm parallel übereinander, nichts schwebt. Nur Funktionen aus kit/mesh_kit.gd, alle Konstanten und Funktionen in der Datei, statische Typen, push/pop paarweise, keine unsichtbaren Sonderzeichen. Kommentare nur als Stichworte.
+Antwort: die vollständige Datei als Codeblock, erste Zeile "# DATEI: models/ut_schleim.gd". Kurzer Bericht.
+
+@@DATEI MODELL_VORGABEN.md
+@@DATEI kit/mesh_kit.gd

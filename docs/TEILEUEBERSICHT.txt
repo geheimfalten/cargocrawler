@@ -1,0 +1,1064 @@
+TEILEUEBERSICHT - alles, was es an Teilen, Modulen und Items gibt
+Stand 30.12.2026, automatisch aus data/*.json und assets/meshes gezogen. Nicht von Hand gespielt, nicht auf Vollstaendigkeit gegen den Spielstand geprueft.
+
+INHALT
+  1. Module (data/module.json, 52 Stueck) nach Katalog-Gruppe
+  2. Neue Bordgeraete der Modulmesse (nm_*, 18 Geraete)
+  3. Datenmodule (Modulleser im Unterschlupf)
+  4. Items: graue (Schrott) und gewoehnliche, nach Typ
+  5. Einzelteile (Meshes in assets/meshes) nach Vorsilbe
+
+======================================================================
+1. MODULE
+======================================================================
+bau: modul = ausbaubar/tauschbar, fest = am Schiff befestigt, kran = Kran. kg / Wert in Cr.
+
+-- Strom (3)
+  reaktor            Reaktor                  modul     60.0 kg    650 Cr
+  verteiler          Verteiler                modul     24.0 kg     70 Cr
+  akkubank           Akkubank                 fest     140.0 kg    260 Cr
+
+-- Treibstoff (3)
+  tank               Treibstofftank           modul    420.0 kg    260 Cr
+  ventil             Treibstoffventil         fest      18.0 kg     40 Cr
+  pumpe              Treibstoffpumpe          modul     75.0 kg    210 Cr
+
+-- Antrieb (1)
+  triebwerk          Haupttriebwerk           modul    420.0 kg    900 Cr
+
+-- Wasser und Luft (5)
+  wasseraufbereiter  Wasseraufbereiter        modul    120.0 kg    310 Cr
+  waermetauscher     Wärmetauscher            modul     90.0 kg    220 Cr
+  kuehlflaeche       Kühlfläche               modul    210.0 kg    260 Cr
+  luftaufbereiter    Luftaufbereiter          modul    130.0 kg    280 Cr
+  pflanzregal        Pflanzregal              modul     60.0 kg    110 Cr
+
+-- Pulte (4)
+  netzpult           Netzpult                 fest      90.0 kg     90 Cr
+  reaktorpult        Reaktorpult              fest      80.0 kg     80 Cr
+  ladepult           Ladepult                 fest      50.0 kg     60 Cr
+  luftpult           Luftpult                 fest      55.0 kg     60 Cr
+
+-- Ladung und Rumpf (2)
+  schwerkraftplatte  Schwerkraftplatte        modul     26.0 kg    340 Cr
+  cockpit            Cockpitkanzel            modul     55.0 kg    620 Cr
+
+-- ohne Katalogblatt unter dieser id (34)
+  schaltschrank      Schaltschrank            modul     85.0 kg    160 Cr
+  dose               Abzweigdose              modul      4.0 kg     25 Cr
+  steuercomputer     Zentralcomputer          modul     70.0 kg    420 Cr
+  verwaltung         Verwaltungscomputer      fest      95.0 kg    380 Cr
+  speicher           Datenspeicher            modul     60.0 kg    300 Cr
+  kranpult           Kransteuerung            fest      30.0 kg     60 Cr
+  brueckenpult       Brückenpult              fest     110.0 kg    120 Cr
+  kursrechner        Navigationscomputer      fest      12.0 kg     60 Cr
+  reservetank        Treibstofftank           modul     38.0 kg    260 Cr
+  druckregler        Druckregler              modul     22.0 kg    120 Cr
+  verzweiger_sprit   Treibstoffverzweiger     modul     30.0 kg     60 Cr
+  verzweiger_wasser  Wasserverzweiger         modul     30.0 kg     60 Cr
+  steuerduese        Steuerdüse               modul     30.0 kg    480 Cr
+  wassertank         Wassertank               modul    180.0 kg    240 Cr
+  tormotor           Tormotor                 modul     45.0 kg    130 Cr
+  funkgeraet         Funkgerät                modul     40.0 kg    260 Cr
+  antenne            Antennenreihe            modul     35.0 kg    180 Cr
+  rettungskapsel     Rettungskapsel           modul   1500.0 kg    420 Cr
+  flutlicht          Flutlicht                modul     30.0 kg     90 Cr
+  kran               Ladekran                 kran     300.0 kg    400 Cr
+  kasse              Kasse                    fest      45.0 kg    140 Cr
+  waage              Schwingwaage             fest      95.0 kg    230 Cr
+  kassentor          Kassentor                fest      60.0 kg     90 Cr
+  leuchtschild       Leuchtschild             modul     14.0 kg     60 Cr
+  presse             Schrottpresse            fest     380.0 kg    420 Cr
+  grossanzeige       Großanzeige              modul     48.0 kg    240 Cr
+  laufschrift        Laufschrift              modul      9.0 kg     80 Cr
+  automatik          Automatikrechner         fest      55.0 kg    310 Cr
+  fuehler_bewegung   Bewegungsfühler          modul      0.8 kg     45 Cr
+  fuehler_waerme     Wärmefühler              modul      0.9 kg     45 Cr
+  fuehler_leck       Leckfühler               modul      1.1 kg     55 Cr
+  warnleuchte        Warnleuchte              modul      1.6 kg     40 Cr
+  fernseher          Fernseher                modul     21.0 kg     95 Cr
+  fueller            Flaschenfüller           modul     74.0 kg    240 Cr
+
+Katalogblaetter insgesamt: 93 (Tab-Katalog, inkl. Varianten 'f_...').
+
+======================================================================
+2. NEUE BORDGERAETE (Modulmesse, Auszug aus BAUTEILE.md)
+======================================================================
+  Kondensatorbank                `nm_kondensator`                         fängt kurze Lastspitzen ab, angeschnitten entlädt sie sich schlagartig
+  Sicherungsblock mit Patronen   `nm_sicherung`, `nm_sicherungspatrone`   brennt bei Überlast durch, neue Patrone einstecken
+  Umschalter                     `nm_umschalter`                          wählt zwischen zwei Zuleitungen
+  Zerfallsbatterie               `nm_zerfallsbatterie`                    wenig Strom ohne Treibstoff, strahlt (Strahlungsmesser)
+  Wärmepumpe                     `nm_waermepumpe`                         mehr Kühlung gegen Strom
+  Klappradiator                  `nm_klappradiator`, `nm_radiatorlamelle` kühlt nur ausgeklappt
+  Kreiselblock                   `nm_kreisel`, `nm_kreiselrad`            Loses in der Nähe kommt zur Ruhe, der Rotor hat Schwung
+  Suchradar                      `nm_radar`, `nm_radarbalken`             zeigt treibende Teile in der Nähe
+  Prallschild                    `nm_prallschild`                         fängt Trümmer ab, zwei Lagen mit Abstand
+  Magnetgreifer                  `nm_magnetgreifer`                       greift Stahlteile ohne Finger
+  Teiledrucker                   `nm_teiledrucker`, `nm_druckkopf`        macht aus Schrott Flickzeug
+  Erzsortierer                   `nm_sortierer`, `nm_sortierklappe`       trennt taubes Gestein vom Erz
+  CO2-Filter mit Patronen        `nm_co2filter`, `nm_co2patrone`          Patrone verbraucht sich
+  Sauerstofferzeuger             `nm_sauerstofferzeuger`                  macht aus Wasser und Strom Sauerstoff für den Flaschenfüller
+  Löschanlage                    `nm_loeschanlage`                        löscht Flammen im Raum, danach leer
+  Zuggerät                       `nm_zuggeraet`                           misst, wie stark du ziehst
+  Drohnenbucht und Flickdrohne   `nm_drohnenbucht`, `nm_flickdrohne`      flickt eine Leitung, wenn sie eine Drahtspule hat
+  Zeitschaltuhr                  `nm_zeitschaltuhr`                       schaltet im Takt durch, was dahinter hängt
+
+======================================================================
+3. DATENMODULE
+======================================================================
+  dm_ausleihe  Ausleihliste der Werkstatt
+  dm_grundriss  Grundriss Unterschlupf
+  dm_licht  Lampenplan Stollen
+  dm_funkbuch  Funkbuch, Marktfrequenz
+  dm_schneider  Schneidkopf, Pflegeheft
+  dm_duesen  Düsenpack, Einstellwerte
+  dm_pack  Richtig packen, Lehrgang 2
+  dm_scanner  Echolot, Tabellen
+
+======================================================================
+4. ITEMS (data/items.json, 150)
+======================================================================
+Grau = Seltenheit 'schrott' (49, alles Typ junk). Rest ist 'gewoehnlich' (101).
+
+-- GRAUE ITEMS (Schrott, Typ junk)
+  j_datenstick           Leerer Daten-Stick                   persoenlich   0.02 kg     7 Cr
+  j_holorahmen           Zerbrochener Holo-Bilderrahmen       persoenlich    0.6 kg    17 Cr
+  j_abzeichen            Abgenutztes Raumfahrer-Abzeichen     persoenlich   0.05 kg     7 Cr
+  j_kaffeebecher         Leerer Synth-Kaffeebecher            persoenlich   0.03 kg     2 Cr
+  j_ration_verkohlt      Verkohlte Essensration               persoenlich    0.2 kg     2 Cr
+  j_zugangskarte         Abgelaufene Zugangskarte             persoenlich   0.01 kg     7 Cr
+  j_kartenspiel          Fleckiges Kartenspiel                persoenlich    0.1 kg     4 Cr
+  j_kopfhoerer           Kaputte Kopfhörer                    persoenlich   0.25 kg     7 Cr
+  j_datapad              Datapad mit Sprung                   persoenlich    0.4 kg    14 Cr
+  j_plueschtier          Verstaubtes Stationsmaskottchen      persoenlich    0.3 kg    13 Cr
+  j_lesebrille           Gesprungene Lesebrille               persoenlich   0.03 kg     2 Cr
+  j_tabakdose            Leere Kautabakdose                   persoenlich   0.05 kg     3 Cr
+  j_feldflasche          Verbeulte Feldflasche                persoenlich    0.3 kg     6 Cr
+  j_fotoausdruck         Vergilbter Foto-Ausdruck             persoenlich   0.01 kg     7 Cr
+  j_sicherung_durch      Durchgebrannte Sicherung             elektronik    0.02 kg     5 Cr
+  j_platine_defekt       Defekte Platine                      elektronik    0.15 kg    16 Cr
+  j_antenne              Verbogene Antenne                    elektronik     0.3 kg     8 Cr
+  j_visier               Gesprungenes Helm-Visier             elektronik     0.5 kg     6 Cr
+  j_kuehlkoerper         Überhitzter Kühlkörper               elektronik     0.4 kg    11 Cr
+  j_steuerchip           Verschmorter Steuerchip              elektronik    0.01 kg    10 Cr
+  j_display              Totes Display-Panel                  elektronik     0.8 kg     8 Cr
+  j_sensor               Blinder Bewegungssensor              elektronik     0.2 kg    10 Cr
+  j_lautsprecher         Knisternder Lautsprecher             elektronik     0.5 kg    10 Cr
+  j_funkmodul            Stummes Funkmodul                    elektronik     0.3 kg    10 Cr
+  j_netzteil             Aufgeblähtes Netzteil                elektronik     0.6 kg    12 Cr
+  j_kameralinse          Zerschossene Kameralinse             elektronik     0.1 kg     5 Cr
+  j_datenkabel           Angeschmortes Datenkabel             elektronik     0.1 kg     7 Cr
+  j_bolzen_rostig        Rostige Bolzen                       mechanik       0.2 kg     2 Cr
+  j_hydraulikdichtung    Abgenutzte Hydraulik-Dichtung        mechanik      0.05 kg     2 Cr
+  j_huellenplatte        Verbeulte Hüllenplatte               mechanik       4.0 kg     9 Cr
+  j_servomotor           Verbogener Servomotor                mechanik       0.7 kg    19 Cr
+  j_kabelbaum            Gerissener Kabelbaum                 mechanik       0.6 kg    12 Cr
+  j_zahnrad_kaputt       Ausgebrochenes Zahnrad               mechanik       0.3 kg     4 Cr
+  j_feder_ermuedet       Ermüdete Druckfeder                  mechanik      0.05 kg     2 Cr
+  j_kuehlrohr            Geplatztes Kühlrohr                  mechanik       0.8 kg     8 Cr
+  j_ventil               Festgefressenes Ventil               mechanik       0.9 kg     5 Cr
+  j_kugellager           Zerbröseltes Kugellager              mechanik       0.2 kg     4 Cr
+  j_scharnier            Abgerissenes Türscharnier            mechanik       0.4 kg     5 Cr
+  j_lastkette            Rostige Lastkette                    mechanik       1.6 kg     9 Cr
+  j_bohrkopf             Stumpfer Bohrkopf                    mechanik       1.1 kg     8 Cr
+  j_energiezelle_leer    Leere Energiezelle                   container     0.25 kg     8 Cr
+  j_munitionskiste       Geöffnete Munitionskiste             container      1.2 kg     3 Cr
+  j_medkithuelle         Beschädigte Medkit-Hülle             container      0.4 kg     3 Cr
+  j_gaskanister_leer     Leerer Gaskanister                   container      1.0 kg     6 Cr
+  j_frachtkiste          Aufgebrochene Frachtkiste            container      3.0 kg     9 Cr
+  j_konservendose_leer   Leere Konservendose                  container     0.05 kg     3 Cr
+  j_injektor_leer        Leerer Stim-Injektor                 container     0.05 kg     2 Cr
+  j_o2patrone_leer       Leere Sauerstoffpatrone              container     0.15 kg     3 Cr
+  j_pfandflasche         Pfandflasche (Kessler-Ring)          container      0.1 kg     2 Cr
+
+-- ROHSTOFF (43)
+  r_schrottmetall        Schrottmetall                        erz            0.5 kg     2 Cr
+  r_eisenerz             Eisenerz                             erz            1.0 kg     2 Cr
+  r_bauxit               Bauxit                               erz            1.0 kg     1 Cr
+  r_kupfererz            Kupfererz                            erz            1.0 kg     3 Cr
+  r_quarzsand            Quarzsand                            erz            1.0 kg     1 Cr
+  r_regolith             Regolith                             erz            1.2 kg     1 Cr
+  r_wassereis            Wassereis                            erz            1.0 kg     1 Cr
+  r_schwefel             Schwefel                             erz            0.5 kg     2 Cr
+  r_kohlenstoff          Kohlenstoff (Graphitstaub)           erz            0.4 kg     2 Cr
+  r_eisen                Eisen                                erz            1.0 kg     5 Cr
+  r_aluminium            Aluminium                            erz            0.4 kg     4 Cr
+  r_kupfer               Kupfer                               erz            0.9 kg     7 Cr
+  r_silizium             Silizium                             erz            0.3 kg     6 Cr
+  r_blei                 Blei                                 erz            1.5 kg     4 Cr
+  r_nickel               Nickel                               erz            1.0 kg     6 Cr
+  r_glas                 Glas                                 erz            0.3 kg     3 Cr
+  r_wasserstoff          Wasserstoff (Druckflasche)           chemie         0.8 kg     4 Cr
+  r_stickstoff           Stickstoff (Druckflasche)            chemie         0.8 kg     3 Cr
+  r_sauerstoff           Sauerstoff (Druckflasche)            chemie         0.8 kg     5 Cr
+  r_schmieroel           Einfaches Schmieröl                  chemie         0.5 kg     5 Cr
+  r_kuehlfluessigkeit    Kühlflüssigkeit                      chemie         1.0 kg     6 Cr
+  r_wasser               Wasser (aufbereitet)                 chemie         0.5 kg     2 Cr
+  r_batteriesaeure       Batteriesäure                        chemie         1.0 kg     5 Cr
+  r_ethanol              Ethanol (technisch)                  chemie         0.8 kg     4 Cr
+  r_kunststoff           Kunststoffgranulat                   chemie         0.4 kg     2 Cr
+  r_gummi                Gummi                                chemie         0.3 kg     2 Cr
+  r_textil               Textilfasern                         chemie         0.2 kg     2 Cr
+  r_schrauben            Schrauben (M4, Standard)             komponente    0.01 kg     1 Cr
+  r_drahtspule           Drahtspule (Kupfer)                  komponente     0.4 kg    15 Cr
+  r_dichtungsring        Standard-Dichtungsring               komponente    0.02 kg     2 Cr
+  r_glasfaser            Einfache Glasfaser                   komponente     0.2 kg    10 Cr
+  r_klebeband            Panzerband                           komponente     0.2 kg     6 Cr
+  r_feder                Druckfeder                           komponente    0.02 kg     3 Cr
+  r_zahnrad              Zahnrad                              komponente     0.2 kg     6 Cr
+  r_metallblech          Metallblech                          komponente     0.8 kg     5 Cr
+  r_rohr                 Metallrohr                           komponente     0.6 kg     5 Cr
+  r_kondensator          Kondensator                          komponente    0.02 kg     5 Cr
+  r_sicherung            Sicherung (neu)                      komponente    0.02 kg     3 Cr
+  r_leerplatine          Leerplatine                          komponente     0.1 kg     9 Cr
+  r_treibladung          Treibladungspulver                   komponente     0.1 kg     4 Cr
+  r_kleinmotor           Elektrischer Kleinmotor              komponente     0.6 kg    28 Cr
+  r_linse                Einfache Linse                       komponente    0.05 kg     7 Cr
+  r_epoxid               Epoxidkleber                         komponente     0.1 kg     6 Cr
+
+-- AUSRUESTUNG (30)
+  a_p9                   Grauwerk P-9 Dienstpistole           waffe          0.9 kg   160 Cr
+  a_r6                   Ostrava R6 Trommelrevolver           waffe          1.1 kg   140 Cr
+  a_lp1                  Asterion LP-1 Lichtwerfer            waffe          1.0 kg   210 Cr
+  a_k12                  Grauwerk K-12 Karabiner              waffe          3.2 kg   320 Cr
+  a_bs2                  HBS Bolzensetzer BS-2                waffe          2.4 kg   120 Cr
+  a_signalpistole        Ostrava Signalpistole SP-1           waffe          0.6 kg    45 Cr
+  a_brecheisen           HBS Brecheisen                       nahkampf       2.0 kg    35 Cr
+  a_km3                  Grauwerk Kampfmesser KM-3            nahkampf       0.3 kg    50 Cr
+  a_schockstab           Grauwerk Schockstab SS-1             nahkampf       1.2 kg    95 Cr
+  a_schrottklinge        Schrottklinge (Eigenbau)             nahkampf       0.8 kg    28 Cr
+  a_rohrzange            HBS Rohrzange RZ-40                  nahkampf       1.4 kg    30 Cr
+  a_overall              Ostrava Arbeitsoverall               ruestung       1.6 kg    40 Cr
+  a_druckanzug           Ostrava Druckanzug Mk.0              ruestung       6.0 kg   260 Cr
+  a_sw1                  Grauwerk Schutzweste SW-1            ruestung       4.0 kg   150 Cr
+  a_bauhelm              HBS Bauhelm mit Stirnlampe           ruestung       0.7 kg    35 Cr
+  a_evahelm              Ostrava EVA-Helm Standard            ruestung       1.8 kg   120 Cr
+  a_atemmaske            Kalvari Atemmaske AM-2               ruestung       0.4 kg    55 Cr
+  a_b1                   Asterion Batteriekern B-1            modul          1.5 kg    90 Cr
+  a_s0                   Vektra Schildemitter S-0             modul          1.2 kg   180 Cr
+  a_u1                   Lumen & Selby Umgebungsscanner U-1   modul          0.6 kg   110 Cr
+  a_rs0                  Ostrava Rückenschub RS-0             modul          4.5 kg   230 Cr
+  a_rm1                  Kalvari Atemrecycler RM-1            modul          1.4 kg   130 Cr
+  a_mt1                  Vektra Multitool MT-1                werkzeug       0.5 kg    75 Cr
+  a_ps2                  HBS Plasmaschneider PS-2             werkzeug       2.8 kg   200 Cr
+  a_hb1                  TKM Handbohrer HB-1                  werkzeug       3.5 kg   170 Cr
+  a_tl3                  Ostrava Taschenlampe TL-3            werkzeug       0.4 kg    25 Cr
+  a_sd10                 HBS Standard-Schubdüse SD-10         schiff        12.0 kg   480 Cr
+  a_hs1                  HBS Hüllensegment HS-1               schiff        15.0 kg   420 Cr
+  a_nc1                  Vektra Navigationscomputer NC-1      schiff         3.0 kg   380 Cr
+  a_kr0                  Asterion Kompaktreaktor KR-0         schiff        18.0 kg   650 Cr
+
+-- VERBRAUCH (28)
+  v_proteinbohnen        Konserve: Proteinbohnen              nahrung        0.4 kg     6 Cr
+  v_algeneintopf         Konserve: Algen-Eintopf              nahrung        0.4 kg     7 Cr
+  v_nr7                  Notrationsriegel NR-7                nahrung        0.1 kg     4 Cr
+  v_fertigmahlzeit       NUTRIPAK Fertigmahlzeit „Huhn-Analog“ nahrung        0.6 kg    12 Cr
+  v_synthkaffee          Synth-Kaffee (Dose)                  nahrung        0.3 kg     3 Cr
+  v_krillchips           Krill-Chips                          nahrung        0.1 kg     3 Cr
+  v_trinkwasser          Trinkwasser (0,5 l)                  nahrung        0.5 kg     3 Cr
+  v_veskpilz             Vesk-Höhlenpilz                      nahrung        0.1 kg     2 Cr
+  v_insektensekret       Schimmerndes Insektensekret          nahrung        0.3 kg     9 Cr
+  v_algenbrot            Gepresstes Algenbrot                 nahrung        0.3 kg     4 Cr
+  v_bruehwuerfel         Brühwürfel                           nahrung       0.02 kg     1 Cr
+  v_pilzpfanne           Gebratene Vesk-Pilze                 nahrung        0.3 kg     8 Cr
+  v_kesselbrand          Destillenschnaps „Kesselbrand“       nahrung        0.6 kg    10 Cr
+  v_verband              Steriler Verband                     medizin        0.1 kg     6 Cr
+  v_medpflaster          Med-Pflaster                         medizin       0.02 kg     8 Cr
+  v_schmerzmittel        Schmerzmittel (Blister)              medizin       0.02 kg     5 Cr
+  v_antirad              Anti-Rad-Tabletten                   medizin       0.02 kg     9 Cr
+  v_stim_s1              Kalvari Stim-Injektor S1             medizin       0.05 kg    18 Cr
+  v_antiseptikum         Antiseptikum-Spray                   medizin        0.2 kg     5 Cr
+  v_erstehilfe           Erste-Hilfe-Set (Basis)              medizin        0.6 kg    30 Cr
+  v_o2patrone            Sauerstoffpatrone (klein)            versorgung     0.3 kg     7 Cr
+  v_energiezelle         Standard-Energiezelle                versorgung     0.3 kg     8 Cr
+  v_mun_9mm              9-mm-Patronen                        versorgung    0.01 kg     1 Cr
+  v_mun_6mm              6-mm-Gewehrpatronen                  versorgung   0.012 kg     1 Cr
+  v_setzbolzen           Setzbolzen                           versorgung    0.02 kg     1 Cr
+  v_leuchtfackel         Leuchtfackel                         versorgung     0.2 kg     3 Cr
+  v_reparaturpatch       Reparatur-Patch                      versorgung     0.2 kg    12 Cr
+  v_kuehlpack            Kühlpack                             versorgung     0.3 kg     6 Cr
+
+======================================================================
+5. EINZELTEILE (assets/meshes/*.res)
+======================================================================
+Insgesamt 2532 gebackene Teile. Gruppiert nach Vorsilbe (Bedeutung der Vorsilbe nur, wo sicher bekannt).
+
+-- ut_  (324)  Werft-/Boots-/Kleinschiffteile (Codex)
+  ut_abspannseile_satz  ut_abspannseile_satz_form  ut_anbau_kabeltrommel  ut_anbau_kabeltrommel_form
+  ut_anbau_schlauchhalter  ut_anbau_schlauchhalter_form  ut_anbau_schraubstock  ut_anbau_schraubstock_form
+  ut_anbau_werkzeugbrett  ut_anbau_werkzeugbrett_form  ut_anbau_winde  ut_anbau_winde_form
+  ut_anschlagpunkt_reihe  ut_anschlagpunkt_reihe_form  ut_arm_glied_kurz  ut_arm_glied_kurz_form
+  ut_arm_glied_lang  ut_arm_glied_lang_form  ut_arm_sockel  ut_arm_sockel_form  ut_arm_teleskop
+  ut_arm_teleskop_form  ut_auffangbecken  ut_auffangbecken_form  ut_auslage_stase  ut_auslage_stase_form
+  ut_bohrlochkappe  ut_bohrlochkappe_form  ut_boot_alteisenmann  ut_boot_alteisenmann_form
+  ut_boot_flickkahn  ut_boot_flickkahn_form  ut_boot_geruest  ut_boot_geruest_form  ut_boot_greifer
+  ut_boot_greifer_form  ut_boot_karren  ut_boot_karren_form  ut_boot_kolonial  ut_boot_kolonial_form
+  ut_boot_packesel  ut_boot_packesel_form  ut_boot_schlepper  ut_boot_schlepper_form  ut_container_halb
+  ut_container_halb_form  ut_container_instrumente  ut_container_instrumente_form  ut_container_offen
+  ut_container_offen_form  ut_container_werkstatt  ut_container_werkstatt_form  ut_containerwiege
+  ut_containerwiege_form  ut_containerwiege_halb  ut_containerwiege_halb_form  ut_dose_pete
+  ut_eichplakette_tafel  ut_eichplakette_tafel_form  ut_einmannkabine_a  ut_einmannkabine_a_form
+  ut_einmannkabine_b  ut_einmannkabine_b_form  ut_einmannkabine_offen  ut_einmannkabine_offen_form
+  ut_erdbrocken  ut_erdbrocken_form  ut_erdbrocken_gross  ut_erdbrocken_gross_form  ut_erdsack
+  ut_erdsack_form  ut_ersatzteilrack  ut_ersatzteilrack_form  ut_fangnetz_klein  ut_fangnetz_klein_form
+  ut_fangnetz_voll  ut_fangnetz_voll_form  ut_fassbuendel  ut_fassbuendel_form  ut_feldkabel_dose
+  ut_feldkabel_dose_form  ut_feldregler  ut_feldregler_form  ut_flickplatte  ut_flickplatte_form
+  ut_frachtgabel  ut_frachtgabel_form  ut_funktisch  ut_funktisch_form  ut_funkwerbung_lautsprecher
+  ut_funkwerbung_lautsprecher_form  ut_gasflaschenrack  ut_gasflaschenrack_form  ut_geruest_dach
+  ut_geruest_dach_form  ut_geruest_ecke  ut_geruest_ecke_form  ut_geruest_feld  ut_geruest_feld_form
+  ut_geruest_haken  ut_geruest_haken_form  ut_geruest_konsole  ut_geruest_konsole_form  ut_geruest_leiter
+  ut_geruest_leiter_form  ut_greifarm_klein  ut_greifarm_klein_form  ut_haftladung  ut_haftladung_form
+  ut_kabelkanal_aussen  ut_kabelkanal_aussen_form  ut_kabinendach_luke  ut_kabinendach_luke_form
+  ut_kanzel_mini  ut_kanzel_mini_form  ut_kanzel_mini_tuer  ut_kanzel_mini_tuer_form  ut_kassenapparat
+  ut_kassenapparat_form  ut_kettenzug  ut_kettenzug_form  ut_kistenstapel  ut_kistenstapel_form
+  ut_klapptheke  ut_klapptheke_form  ut_knotenplatte  ut_knotenplatte_form  ut_kopf_kralle
+  ut_kopf_kralle_form  ut_kopf_saugnapf  ut_kopf_saugnapf_form  ut_kopf_werkzeug  ut_kopf_werkzeug_form
+  ut_kopf_zange  ut_kopf_zange_form  ut_kralle_backe_beweglich  ut_kralle_backe_fest  ut_kralle_gelenk
+  ut_kralle_schiene  ut_kralle_traverse  ut_ladeboden_riffelblech  ut_ladeboden_riffelblech_form
+  ut_ladegeraet  ut_ladegeraet_form  ut_laden_schild  ut_laden_schild_form  ut_ladungsregal
+  ut_ladungsregal_form  ut_ladungsrohr  ut_ladungsrohr_form  ut_lampe_gitter  ut_lampe_gitter_form
+  ut_lampe_kaefig  ut_lampe_kaefig_form  ut_lampe_kaputt  ut_lampe_kaputt_form  ut_lampe_kette
+  ut_lampe_kette_form  ut_lampe_klemm  ut_lampe_klemm_form  ut_lampe_magnet  ut_lampe_magnet_form
+  ut_lampe_rundum  ut_lampe_rundum_form  ut_lampe_strahler  ut_lampe_strahler_form  ut_lukendeckel_fracht
+  ut_lukendeckel_fracht_form  ut_magnetbuegel  ut_magnetbuegel_form  ut_markise  ut_markise_form
+  ut_materialscanner  ut_materialscanner_form  ut_monitor_arm  ut_monitor_arm_form  ut_monitor_klappe
+  ut_monitor_klappe_form  ut_monitorwand  ut_monitorwand_form  ut_o2_flasche_b  ut_obststeige
+  ut_obststeige_form  ut_palette_folie  ut_palette_folie_form  ut_pegelturm  ut_pegelturm_form
+  ut_pfandautomat  ut_pfandautomat_form  ut_preistafel_klapp  ut_preistafel_klapp_form  ut_pult_utility
+  ut_pult_utility_form  ut_ramsch_deko_set  ut_ramsch_deko_set_form  ut_ramsch_spielzeug_set
+  ut_ramsch_spielzeug_set_form  ut_ramschmagazin  ut_ramschmagazin_form  ut_rohrbogen_knoten
+  ut_rohrbogen_knoten_form  ut_rohrkaefig_dach  ut_rohrkaefig_dach_form  ut_rohrkonsole_werkzeug
+  ut_rohrkonsole_werkzeug_form  ut_rohrleiter_aussen  ut_rohrleiter_aussen_form  ut_rohrmast_ausleger
+  ut_rohrmast_ausleger_form  ut_rohrpoller_gruppe  ut_rohrpoller_gruppe_form  ut_rohrring_rumpf
+  ut_rohrring_rumpf_form  ut_rohrsattel_container  ut_rohrsattel_container_form  ut_rohrsattel_halb
+  ut_rohrsattel_halb_form  ut_rohrstrebe_kreuz  ut_rohrstrebe_kreuz_form  ut_rohrstrebe_lang
+  ut_rohrstrebe_lang_form  ut_ruheplatz  ut_ruheplatz_form  ut_saugduese  ut_saugduese_form  ut_schlepphaken
+  ut_schlepphaken_form  ut_schrottballenpresse  ut_schrottballenpresse_form  ut_schweissarm_schiene
+  ut_schweissarm_schiene_form  ut_schweissgeraet  ut_schweissgeraet_form  ut_schweisskopf_a
+  ut_schweisskopf_a_form  ut_schweisskopf_b  ut_schweisskopf_b_form  ut_schweissnaht_platte
+  ut_schweissnaht_platte_form  ut_schweisszange  ut_schweisszange_form  ut_servicepaneel
+  ut_servicepaneel_form  ut_sichtrohr_bogen  ut_sichtrohr_bogen_form  ut_sichtrohr_gerade
+  ut_sichtrohr_gerade_form  ut_skalenwand  ut_skalenwand_form  ut_sofortbildkamera  ut_sofortbildkamera_form
+  ut_sortiermulde  ut_sortiermulde_form  ut_spinne_huefte  ut_spinne_koerper  ut_spinne_kralle
+  ut_spinne_schenkel  ut_spinne_schiene  ut_sprengkiste  ut_sprengkiste_form  ut_stase_generator
+  ut_stase_generator_form  ut_stase_gitter  ut_stase_gitter_form  ut_stase_kapsel  ut_stase_kapsel_form
+  ut_stasebox  ut_stasebox_form  ut_stasecontainer  ut_stasecontainer_form  ut_strebe_gitter
+  ut_strebe_gitter_form  ut_strebe_kreuz  ut_strebe_kreuz_form  ut_strebe_stuetze  ut_strebe_stuetze_form
+  ut_traegheitswaage  ut_traegheitswaage_form  ut_traktor_haengend  ut_traktor_haengend_form
+  ut_traktor_ring  ut_traktor_ring_form  ut_traktor_schale  ut_traktor_schale_form  ut_traktor_stab
+  ut_traktor_stab_form  ut_verpackungsstation  ut_verpackungsstation_form  ut_warenregal  ut_warenregal_form
+  ut_wasserblase_gross  ut_wasserblase_gross_form  ut_wasserblase_klein  ut_wasserblase_klein_form
+  ut_wasserspender_laden  ut_wasserspender_laden_form  ut_wassertank_sichtglas  ut_wassertank_sichtglas_form
+  ut_wasserventil_hand  ut_wasserventil_hand_form  ut_werkzeugausleger  ut_werkzeugausleger_form
+  ut_werkzeugkiste_gross  ut_werkzeugkiste_gross_form  ut_werkzeugwagen  ut_werkzeugwagen_form
+  ut_zeug_gaboot  ut_zeug_gaboot_form  ut_zeug_modellschiff  ut_zeug_modellschiff_form  ut_zuender
+  ut_zuender_form  ut_zuendkabelrolle  ut_zuendkabelrolle_form  ut_zurrgurt_lose  ut_zurrgurt_lose_form
+  ut_zurrgurt_quer  ut_zurrgurt_quer_form  ut_zurrkette_spanner  ut_zurrkette_spanner_form  ut_zurrrahmen
+  ut_zurrrahmen_form  ut_zurrrahmen_halb  ut_zurrrahmen_halb_form
+
+-- wr_  (133)  Wrackteile
+  wr_blechfetzen_a  wr_blechfetzen_a_form  wr_blechfetzen_a_form_0  wr_blechfetzen_a_form_1
+  wr_blechfetzen_a_form_2  wr_blechfetzen_a_form_3  wr_blechfetzen_a_form_4  wr_blechfetzen_b
+  wr_blechfetzen_b_form  wr_blechfetzen_b_form_0  wr_blechfetzen_b_form_1  wr_blechfetzen_b_form_2
+  wr_blechfetzen_b_form_3  wr_blechfetzen_b_form_4  wr_blechfetzen_c  wr_blechfetzen_c_form
+  wr_blechfetzen_c_form_0  wr_blechfetzen_c_form_1  wr_blechfetzen_c_form_2  wr_blechfetzen_c_form_3
+  wr_blechfetzen_c_form_4  wr_blechfetzen_c_form_5  wr_druckflaschen  wr_druckflaschen_form
+  wr_durchfuehrung  wr_durchfuehrung_form  wr_durchfuehrung_form_0  wr_durchfuehrung_form_1
+  wr_durchfuehrung_form_10  wr_durchfuehrung_form_11  wr_durchfuehrung_form_12  wr_durchfuehrung_form_13
+  wr_durchfuehrung_form_14  wr_durchfuehrung_form_15  wr_durchfuehrung_form_2  wr_durchfuehrung_form_3
+  wr_durchfuehrung_form_4  wr_durchfuehrung_form_5  wr_durchfuehrung_form_6  wr_durchfuehrung_form_7
+  wr_durchfuehrung_form_8  wr_durchfuehrung_form_9  wr_filterkasten  wr_filterkasten_form  wr_kabeltrommel
+  wr_kabeltrommel_form  wr_kupplung  wr_kupplung_form  wr_kupplung_form_0  wr_kupplung_form_1
+  wr_kupplung_form_2  wr_kupplung_form_3  wr_kupplung_form_4  wr_kupplung_form_5  wr_kupplung_form_6
+  wr_luftkanal  wr_luftkanal_bogen  wr_luftkanal_bogen_form  wr_luftkanal_bogen_form_0
+  wr_luftkanal_bogen_form_1  wr_luftkanal_bogen_form_10  wr_luftkanal_bogen_form_11
+  wr_luftkanal_bogen_form_12  wr_luftkanal_bogen_form_13  wr_luftkanal_bogen_form_14
+  wr_luftkanal_bogen_form_15  wr_luftkanal_bogen_form_16  wr_luftkanal_bogen_form_17
+  wr_luftkanal_bogen_form_18  wr_luftkanal_bogen_form_19  wr_luftkanal_bogen_form_2
+  wr_luftkanal_bogen_form_20  wr_luftkanal_bogen_form_21  wr_luftkanal_bogen_form_3
+  wr_luftkanal_bogen_form_4  wr_luftkanal_bogen_form_5  wr_luftkanal_bogen_form_6  wr_luftkanal_bogen_form_7
+  wr_luftkanal_bogen_form_8  wr_luftkanal_bogen_form_9  wr_luftkanal_form  wr_lukendeckel
+  wr_lukendeckel_form  wr_rohrverteiler  wr_rohrverteiler_form  wr_schaltschrank  wr_schaltschrank_form
+  wr_spantbruch  wr_spantbruch_form  wr_spantbruch_form_0  wr_spantbruch_form_1  wr_spantbruch_form_2
+  wr_spantbruch_form_3  wr_spantbruch_form_4  wr_spantbruch_form_5  wr_spantbruch_form_6
+  wr_spantbruch_form_7  wr_spantbruch_form_8  wr_stecker  wr_stecker_form  wr_tankbock  wr_tankbock_form
+  wr_tankbock_form_0  wr_tankbock_form_1  wr_traegerende_a  wr_traegerende_a_form  wr_traegerende_a_form_0
+  wr_traegerende_a_form_1  wr_traegerende_a_form_10  wr_traegerende_a_form_2  wr_traegerende_a_form_3
+  wr_traegerende_a_form_4  wr_traegerende_a_form_5  wr_traegerende_a_form_6  wr_traegerende_a_form_7
+  wr_traegerende_a_form_8  wr_traegerende_a_form_9  wr_traegerende_b  wr_traegerende_b_form
+  wr_traegerende_b_form_0  wr_traegerende_b_form_1  wr_traegerende_b_form_10  wr_traegerende_b_form_11
+  wr_traegerende_b_form_2  wr_traegerende_b_form_3  wr_traegerende_b_form_4  wr_traegerende_b_form_5
+  wr_traegerende_b_form_6  wr_traegerende_b_form_7  wr_traegerende_b_form_8  wr_traegerende_b_form_9
+  wr_wassertank  wr_wassertank_form
+
+-- rr_  (122)  Rohrrig-Boote
+  rr_akkuwarnung  rr_akkuwarnung_form  rr_ausleger_feld  rr_ausleger_feld_form  rr_ausleger_fuss
+  rr_ausleger_fuss_form  rr_ausleger_kopf  rr_ausleger_kopf_form  rr_brandfleck  rr_brandfleck_form
+  rr_bruchkranz  rr_bruchkranz_form  rr_brueckenbogen  rr_brueckenbogen_form  rr_brueckenpult_rand
+  rr_brueckenpult_rand_form  rr_containerkufe  rr_containerkufe_form  rr_eiszapfen  rr_eiszapfen_form
+  rr_felssplitter_a  rr_felssplitter_a_form  rr_felssplitter_b  rr_felssplitter_b_form  rr_feuerschild
+  rr_feuerschild_form  rr_haltebuegel  rr_haltebuegel_form  rr_halter_ganz  rr_halter_ganz_form
+  rr_halter_riss  rr_halter_riss_form  rr_handlauf  rr_handlauf_form  rr_huellplatte  rr_huellplatte_form
+  rr_infusion  rr_infusion_form  rr_kabelrinne  rr_kabelrinne_form  rr_kernfach  rr_kernfach_form
+  rr_kistendeckel  rr_kistendeckel_form  rr_klemmspant  rr_klemmspant_form  rr_klemmtuer  rr_klemmtuer_form
+  rr_klemmzarge  rr_klemmzarge_form  rr_krangreifer  rr_krangreifer_form  rr_krankentrage
+  rr_krankentrage_form  rr_kranpult  rr_kranpult_form  rr_kranschiene  rr_kranschiene_form  rr_kriechrost
+  rr_kriechrost_form  rr_kuehlaggregat  rr_kuehlaggregat_form  rr_kuehlkiste  rr_kuehlkiste_form
+  rr_kuehlkiste_nein  rr_kuehlkiste_nein_form  rr_kuehlkiste_offen  rr_kuehlkiste_offen_form  rr_ladungsnetz
+  rr_ladungsnetz_form  rr_laufkatze  rr_laufkatze_form  rr_leine  rr_leine_form  rr_leitungsschelle
+  rr_leitungsschelle_form  rr_medischrank  rr_medischrank_form  rr_notizzettel  rr_notizzettel_form
+  rr_opleuchte  rr_opleuchte_form  rr_raum_1  rr_raum_1_form  rr_raum_2  rr_raum_2_form  rr_raum_3
+  rr_raum_3_form  rr_raum_4  rr_raum_4_form  rr_raum_5  rr_raum_5_form  rr_raum_6  rr_raum_6_form  rr_raum_7
+  rr_raum_7_form  rr_raum_8  rr_raum_8_form  rr_regelkarte  rr_regelkarte_form  rr_rohrleck
+  rr_rohrleck_form  rr_schacht  rr_schacht_form  rr_schacht_mund  rr_schacht_mund_form  rr_schachtgitter
+  rr_schachtgitter_form  rr_schraubenglas  rr_schraubenglas_form  rr_schwereschild  rr_schwereschild_form
+  rr_sichtzone  rr_sichtzone_form  rr_spantrahmen  rr_spantrahmen_form  rr_sparschild  rr_sparschild_form
+  rr_wandflicken  rr_wandflicken_form  rr_wegpfeil  rr_wegpfeil_form
+
+-- lx_  (118)  Luxus-/Gesamtmodell-Linie
+  lx_antenne_gross  lx_antenne_gross_form  lx_bad_modul  lx_bad_modul_form  lx_bett_doppel
+  lx_bett_doppel_form  lx_boot_stealth  lx_boot_stealth_form  lx_boot_yacht  lx_boot_yacht_form
+  lx_cockpitfront_glas  lx_cockpitfront_glas_form  lx_cockpitpult_breit  lx_cockpitpult_breit_form
+  lx_einstiegsrampe  lx_einstiegsrampe_form  lx_fluegel_breit  lx_fluegel_breit_form  lx_ftl_ring
+  lx_ftl_ring_form  lx_gitterglaswand  lx_gitterglaswand_form  lx_heckflosse  lx_heckflosse_form
+  lx_kabelbaum_boden  lx_kabelbaum_boden_form  lx_kabelbaum_decke  lx_kabelbaum_decke_form
+  lx_kabelbaum_ecke  lx_kabelbaum_ecke_form  lx_kabelbaum_wand  lx_kabelbaum_wand_form  lx_kabelkanal_sleek
+  lx_kabelkanal_sleek_form  lx_kabelkanal_sleek_offen  lx_kabelkanal_sleek_offen_form  lx_knotenbox
+  lx_knotenbox_form  lx_kuechenzeile_lux  lx_kuechenzeile_lux_form  lx_landebein  lx_landebein_form
+  lx_luke_rund  lx_luke_rund_form  lx_paneel_boden  lx_paneel_boden_form  lx_paneel_decke
+  lx_paneel_decke_form  lx_paneel_sockel  lx_paneel_sockel_form  lx_paneel_wand  lx_paneel_wand_form
+  lx_paneel_wand_klein  lx_paneel_wand_klein_form  lx_pflanzkasten  lx_pflanzkasten_form
+  lx_pilotensitz_luxus  lx_pilotensitz_luxus_form  lx_scheinwerferarray  lx_scheinwerferarray_form
+  lx_schiebetuer  lx_schiebetuer_form  lx_schrank_einbau  lx_schrank_einbau_form  lx_sensorleiste
+  lx_sensorleiste_form  lx_sofa_salon  lx_sofa_salon_form  lx_st_bett  lx_st_bett_form  lx_st_cockpitfront
+  lx_st_cockpitfront_form  lx_st_cockpitpult  lx_st_cockpitpult_form  lx_st_fluegel  lx_st_fluegel_form
+  lx_st_flurwand  lx_st_flurwand_form  lx_st_ftl  lx_st_ftl_form  lx_st_gitterfront  lx_st_gitterfront_form
+  lx_st_hud_scheibe  lx_st_hud_scheibe_form  lx_st_kleiderwand  lx_st_kleiderwand_form  lx_st_klima_aussen
+  lx_st_klima_aussen_form  lx_st_klima_innen  lx_st_klima_innen_form  lx_st_landebein  lx_st_landebein_form
+  lx_st_lebenserhaltung  lx_st_lebenserhaltung_form  lx_st_lebenserhaltung_schrank
+  lx_st_lebenserhaltung_schrank_form  lx_st_leitwerk  lx_st_leitwerk_form  lx_st_luke  lx_st_luke_form
+  lx_st_pilotensitz  lx_st_pilotensitz_form  lx_st_schiebetuer  lx_st_schiebetuer_form  lx_st_sensorfenster
+  lx_st_sensorfenster_form  lx_st_sofa_lounge  lx_st_sofa_lounge_form  lx_st_triebwerk  lx_st_triebwerk_form
+  lx_st_zusatztank  lx_st_zusatztank_form  lx_tisch_rund  lx_tisch_rund_form  lx_turbine_flach
+  lx_turbine_flach_form  lx_zusatztank_extern  lx_zusatztank_extern_form
+
+-- h_  (102)  Haendlerschiffe/Huellen (unsicher)
+  h_aschenbecher  h_aschenbecher_form  h_becher_brandt  h_becher_brandt_form  h_brieftasche
+  h_brieftasche_form  h_buch_technik  h_buch_technik_form  h_comic  h_comic_form  h_fernglas
+  h_fernglas_form  h_feuerzeug  h_feuerzeug_form  h_foto_gruppe  h_foto_gruppe_form  h_gehoerschutz
+  h_gehoerschutz_form  h_gewuerzdose  h_gewuerzdose_form  h_handschuh  h_handschuh_form  h_helm_team
+  h_helm_team_form  h_kalender  h_kalender_form  h_kelle  h_kelle_form  h_kochbuch  h_kochbuch_form
+  h_kochmuetze  h_kochmuetze_form  h_kranschluessel  h_kranschluessel_form  h_lampion  h_lampion_form
+  h_lehrvertrag  h_lehrvertrag_form  h_loetkolben  h_loetkolben_form  h_marke  h_marke_form  h_messgeraet
+  h_messgeraet_form  h_modellkran  h_modellkran_form  h_notizzettel  h_notizzettel_form  h_pflanze
+  h_pflanze_form  h_puppe  h_puppe_form  h_radio  h_radio_form  h_sanitasche  h_sanitasche_form
+  h_schachbrett  h_schachbrett_form  h_schluessel_ohne  h_schluessel_ohne_form  h_schweissbrille
+  h_schweissbrille_form  h_seesack_bergung  h_seesack_bergung_form  h_seesack_flicken
+  h_seesack_flicken_form  h_seesack_segeltuch  h_seesack_segeltuch_form  h_seil  h_seil_form
+  h_sicherungsdose  h_sicherungsdose_form  h_spieluhr  h_spieluhr_form  h_spind_namen  h_spind_namen_form
+  h_stechkarten  h_stechkarten_form  h_steinprobe  h_steinprobe_form  h_stempeluhr  h_stempeluhr_form
+  h_stiefel  h_stiefel_form  h_taschenlampe  h_taschenlampe_form  h_thermometer  h_thermometer_form
+  h_thermoskanne  h_thermoskanne_form  h_tischventilator  h_tischventilator_form  h_tuerkeil
+  h_tuerkeil_form  h_turnbeutel  h_turnbeutel_form  h_walkman  h_walkman_form  h_zahnputz  h_zahnputz_form
+  h_zuendkasten  h_zuendkasten_form
+
+-- j_  (98)  Junk-Items (graue Items)
+  j_abzeichen  j_abzeichen_form  j_antenne  j_antenne_form  j_bohrkopf  j_bohrkopf_form  j_bolzen_rostig
+  j_bolzen_rostig_form  j_datapad  j_datapad_form  j_datenkabel  j_datenkabel_form  j_datenstick
+  j_datenstick_form  j_display  j_display_form  j_energiezelle_leer  j_energiezelle_leer_form
+  j_feder_ermuedet  j_feder_ermuedet_form  j_feldflasche  j_feldflasche_form  j_fotoausdruck
+  j_fotoausdruck_form  j_frachtkiste  j_frachtkiste_form  j_funkmodul  j_funkmodul_form  j_gaskanister_leer
+  j_gaskanister_leer_form  j_holorahmen  j_holorahmen_form  j_huellenplatte  j_huellenplatte_form
+  j_hydraulikdichtung  j_hydraulikdichtung_form  j_injektor_leer  j_injektor_leer_form  j_kabelbaum
+  j_kabelbaum_form  j_kaffeebecher  j_kaffeebecher_form  j_kameralinse  j_kameralinse_form  j_kartenspiel
+  j_kartenspiel_form  j_konservendose_leer  j_konservendose_leer_form  j_kopfhoerer  j_kopfhoerer_form
+  j_kuehlkoerper  j_kuehlkoerper_form  j_kuehlrohr  j_kuehlrohr_form  j_kugellager  j_kugellager_form
+  j_lastkette  j_lastkette_form  j_lautsprecher  j_lautsprecher_form  j_lesebrille  j_lesebrille_form
+  j_medkithuelle  j_medkithuelle_form  j_munitionskiste  j_munitionskiste_form  j_netzteil  j_netzteil_form
+  j_o2patrone_leer  j_o2patrone_leer_form  j_pfandflasche  j_pfandflasche_form  j_platine_defekt
+  j_platine_defekt_form  j_plueschtier  j_plueschtier_form  j_ration_verkohlt  j_ration_verkohlt_form
+  j_scharnier  j_scharnier_form  j_sensor  j_sensor_form  j_servomotor  j_servomotor_form  j_sicherung_durch
+  j_sicherung_durch_form  j_steuerchip  j_steuerchip_form  j_tabakdose  j_tabakdose_form  j_ventil
+  j_ventil_form  j_visier  j_visier_form  j_zahnrad_kaputt  j_zahnrad_kaputt_form  j_zugangskarte
+  j_zugangskarte_form
+
+-- dock_  (86)  Docks
+  dock_balg  dock_balg_form  dock_balg_form_0  dock_balg_form_1  dock_balg_form_10  dock_balg_form_11
+  dock_balg_form_12  dock_balg_form_13  dock_balg_form_14  dock_balg_form_15  dock_balg_form_16
+  dock_balg_form_17  dock_balg_form_18  dock_balg_form_19  dock_balg_form_2  dock_balg_form_20
+  dock_balg_form_21  dock_balg_form_3  dock_balg_form_4  dock_balg_form_5  dock_balg_form_6
+  dock_balg_form_7  dock_balg_form_8  dock_balg_form_9  dock_giesspfanne  dock_giesspfanne_form
+  dock_giesspfanne_form_0  dock_giesspfanne_form_1  dock_giesspfanne_form_2  dock_giesspfanne_form_3
+  dock_giesspfanne_form_4  dock_giesspfanne_form_5  dock_giesspfanne_form_6  dock_giesspfanne_form_7
+  dock_giesspfanne_form_8  dock_giesspfanne_form_9  dock_greifer  dock_greifer_form  dock_haltearm
+  dock_haltearm_form  dock_kapsel  dock_kapsel_form  dock_kapsel_form_0  dock_kapsel_form_1
+  dock_kapsel_form_10  dock_kapsel_form_11  dock_kapsel_form_12  dock_kapsel_form_13  dock_kapsel_form_2
+  dock_kapsel_form_3  dock_kapsel_form_4  dock_kapsel_form_5  dock_kapsel_form_6  dock_kapsel_form_7
+  dock_kapsel_form_8  dock_kapsel_form_9  dock_kranhaken  dock_kranhaken_form  dock_ring  dock_ring_form
+  dock_ring_form_0  dock_ring_form_1  dock_ring_form_2  dock_ring_form_3  dock_ring_form_4  dock_schaltpult
+  dock_schaltpult_form  dock_schlauchbuendel  dock_schlauchbuendel_form  dock_tankrahmen
+  dock_tankrahmen_form  dock_tankrahmen_form_0  dock_tankrahmen_form_1  dock_tankrahmen_form_10
+  dock_tankrahmen_form_11  dock_tankrahmen_form_12  dock_tankrahmen_form_13  dock_tankrahmen_form_14
+  dock_tankrahmen_form_2  dock_tankrahmen_form_3  dock_tankrahmen_form_4  dock_tankrahmen_form_5
+  dock_tankrahmen_form_6  dock_tankrahmen_form_7  dock_tankrahmen_form_8  dock_tankrahmen_form_9
+
+-- f_  (82)  Katalog-Module 'f_'
+  f_akkubank  f_akkubank_form  f_andockkragen  f_andockkragen_form  f_anzeige  f_anzeige_form  f_aufbau
+  f_aufbau_form  f_bruecke_pult  f_bruecke_pult_form  f_bugpanzer  f_bugpanzer_form  f_deckenlampe
+  f_deckenlampe_form  f_halter_129  f_halter_129_form  f_halter_160  f_halter_160_form  f_halter_63
+  f_halter_63_form  f_halter_96  f_halter_96_form  f_handlauf  f_handlauf_form  f_kartentisch
+  f_kartentisch_form  f_kommandosessel  f_kommandosessel_form  f_kuehlflaeche  f_kuehlflaeche_form
+  f_ladepult  f_ladepult_form  f_luftaufbereiter  f_luftaufbereiter_form  f_luftpult  f_luftpult_form
+  f_mast  f_mast_form  f_netzpult  f_netzpult_form  f_notlampe  f_notlampe_form  f_pflanzregal
+  f_pflanzregal_form  f_poslampe_gruen  f_poslampe_gruen_form  f_poslampe_rot  f_poslampe_rot_form  f_pumpe
+  f_pumpe_form  f_reaktor  f_reaktor_form  f_reaktorpult  f_reaktorpult_form  f_rechner  f_rechner_form
+  f_schott  f_schott_form  f_schubgeruest  f_schubgeruest_form  f_steckplatz  f_steckplatz_form  f_tank
+  f_tank_form  f_tank_gross  f_tank_gross_form  f_torfluegel  f_torfluegel_form  f_torrahmen
+  f_torrahmen_form  f_triebwerk  f_triebwerk_form  f_ventil  f_ventil_form  f_verteiler  f_verteiler_form
+  f_waermetauscher  f_waermetauscher_form  f_wartungsluke  f_wartungsluke_form  f_wasseraufbereiter
+  f_wasseraufbereiter_form
+
+-- truemmer_  (69)  Truemmer
+  truemmer_1  truemmer_1_form  truemmer_1_form_0  truemmer_1_form_1  truemmer_1_form_2  truemmer_1_form_3
+  truemmer_1_form_4  truemmer_1_form_5  truemmer_1_form_6  truemmer_1_form_7  truemmer_1_form_8
+  truemmer_1_form_9  truemmer_2  truemmer_2_form  truemmer_2_form_0  truemmer_2_form_1  truemmer_2_form_10
+  truemmer_2_form_11  truemmer_2_form_12  truemmer_2_form_2  truemmer_2_form_3  truemmer_2_form_4
+  truemmer_2_form_5  truemmer_2_form_6  truemmer_2_form_7  truemmer_2_form_8  truemmer_2_form_9  truemmer_3
+  truemmer_3_form  truemmer_3_form_0  truemmer_3_form_1  truemmer_3_form_10  truemmer_3_form_11
+  truemmer_3_form_12  truemmer_3_form_13  truemmer_3_form_14  truemmer_3_form_15  truemmer_3_form_16
+  truemmer_3_form_17  truemmer_3_form_18  truemmer_3_form_19  truemmer_3_form_2  truemmer_3_form_20
+  truemmer_3_form_3  truemmer_3_form_4  truemmer_3_form_5  truemmer_3_form_6  truemmer_3_form_7
+  truemmer_3_form_8  truemmer_3_form_9  truemmer_4  truemmer_4_form  truemmer_4_form_0  truemmer_4_form_1
+  truemmer_4_form_2  truemmer_4_form_3  truemmer_4_form_4  truemmer_4_form_5  truemmer_4_form_6  truemmer_5
+  truemmer_5_form  truemmer_5_form_0  truemmer_5_form_1  truemmer_5_form_2  truemmer_5_form_3
+  truemmer_5_form_4  truemmer_5_form_5  truemmer_5_form_6  truemmer_5_form_7
+
+-- hl_  (52)  
+  hl_containergestell  hl_containergestell_form  hl_gittersteg  hl_gittersteg_form  hl_grosses_schild
+  hl_grosses_schild_form  hl_haengeschiene  hl_haengeschiene_form  hl_hakenwand  hl_hakenwand_form  hl_kasse
+  hl_kasse_form  hl_kassentor  hl_kassentor_form  hl_klappladen  hl_klappladen_form  hl_korb  hl_korb_form
+  hl_leuchtschild  hl_leuchtschild_form  hl_lichterkette  hl_lichterkette_form  hl_markise  hl_markise_form
+  hl_netzwand  hl_netzwand_form  hl_palettenboden  hl_palettenboden_form  hl_preisschild
+  hl_preisschild_form  hl_regal  hl_regal_form  hl_reklamefigur  hl_reklamefigur_form  hl_sackkarre
+  hl_sackkarre_form  hl_schrottpresse  hl_schrottpresse_form  hl_schrottwuerfel  hl_schrottwuerfel_form
+  hl_schuldenbuch  hl_schuldenbuch_form  hl_schwingwaage  hl_schwingwaage_form  hl_sockel  hl_sockel_form
+  hl_tauschtisch  hl_tauschtisch_form  hl_theke  hl_theke_form  hl_vitrine  hl_vitrine_form
+
+-- nm_  (52)  neue Bordgeraete der Modulmesse
+  nm_co2filter  nm_co2filter_form  nm_co2patrone  nm_co2patrone_form  nm_drohnenbucht  nm_drohnenbucht_form
+  nm_druckkopf  nm_druckkopf_form  nm_flickdrohne  nm_flickdrohne_form  nm_klappradiator
+  nm_klappradiator_form  nm_kondensator  nm_kondensator_form  nm_kreisel  nm_kreisel_form  nm_kreiselrad
+  nm_kreiselrad_form  nm_loeschanlage  nm_loeschanlage_form  nm_magnetgreifer  nm_magnetgreifer_form
+  nm_prallschild  nm_prallschild_form  nm_radar  nm_radar_form  nm_radarbalken  nm_radarbalken_form
+  nm_radiatorlamelle  nm_radiatorlamelle_form  nm_sauerstofferzeuger  nm_sauerstofferzeuger_form
+  nm_sicherung  nm_sicherung_form  nm_sicherungspatrone  nm_sicherungspatrone_form  nm_sortierer
+  nm_sortierer_form  nm_sortierklappe  nm_sortierklappe_form  nm_teiledrucker  nm_teiledrucker_form
+  nm_umschalter  nm_umschalter_form  nm_waermepumpe  nm_waermepumpe_form  nm_zeitschaltuhr
+  nm_zeitschaltuhr_form  nm_zerfallsbatterie  nm_zerfallsbatterie_form  nm_zuggeraet  nm_zuggeraet_form
+
+-- k_  (50)  
+  k_bett  k_bett_form  k_eimer  k_eimer_form  k_gelenklampe  k_gelenklampe_form  k_hochbett  k_hochbett_form
+  k_hochbett_form_0  k_hochbett_form_1  k_hochbett_form_10  k_hochbett_form_11  k_hochbett_form_12
+  k_hochbett_form_13  k_hochbett_form_14  k_hochbett_form_2  k_hochbett_form_3  k_hochbett_form_4
+  k_hochbett_form_5  k_hochbett_form_6  k_hochbett_form_7  k_hochbett_form_8  k_hochbett_form_9
+  k_kabinentuer  k_kabinentuer_form  k_kugelsessel  k_kugelsessel_form  k_nachttisch  k_nachttisch_form
+  k_plakat  k_plakat_form  k_schrank  k_schrank_form  k_schrank_form_0  k_schreibtisch  k_schreibtisch_form
+  k_schreibtisch_form_0  k_schreibtisch_form_1  k_schreibtisch_form_2  k_schreibtisch_form_3
+  k_schreibtisch_form_4  k_schreibtisch_form_5  k_schreibtisch_form_6  k_schreibtisch_form_7
+  k_schreibtisch_form_8  k_schreibtisch_form_9  k_vorhangfenster  k_vorhangfenster_form  k_wandlamellen
+  k_wandlamellen_form
+
+-- ab_  (44)  
+  ab_ader  ab_ader_form  ab_arm_hand  ab_arm_hand_form  ab_arm_ober  ab_arm_ober_form  ab_arm_sockel
+  ab_arm_sockel_form  ab_arm_unter  ab_arm_unter_form  ab_armpult  ab_armpult_form  ab_bohrgestaenge
+  ab_bohrgestaenge_form  ab_bohrloch  ab_bohrloch_form  ab_brechhammer  ab_brechhammer_form  ab_erz_eis
+  ab_erz_eis_form  ab_erz_eisen  ab_erz_eisen_form  ab_erz_kristall  ab_erz_kristall_form  ab_erz_nickel
+  ab_erz_nickel_form  ab_erz_strahl  ab_erz_strahl_form  ab_felsanker  ab_felsanker_form  ab_handbohrer
+  ab_handbohrer_form  ab_lafette  ab_lafette_form  ab_probenregal  ab_probenregal_form  ab_schild_ablauf
+  ab_schild_ablauf_form  ab_schuttschild  ab_schuttschild_form  ab_spreizkeil  ab_spreizkeil_form  ab_walze
+  ab_walze_form
+
+-- rt_  (44)  
+  rt_dose  rt_dose_form  rt_druckregler  rt_druckregler_form  rt_fuehler_bewegung  rt_fuehler_bewegung_form
+  rt_fuehler_leck  rt_fuehler_leck_form  rt_fuehler_waerme  rt_fuehler_waerme_form  rt_gitterrost
+  rt_gitterrost_form  rt_grossanzeige  rt_grossanzeige_form  rt_laufschrift  rt_laufschrift_form
+  rt_nebenrechner  rt_nebenrechner_form  rt_paneel_kabel  rt_paneel_kabel_form  rt_paneel_kabel_r
+  rt_paneel_kabel_r_form  rt_paneel_sprit  rt_paneel_sprit_form  rt_paneel_sprit_r  rt_paneel_sprit_r_form
+  rt_paneel_wasser  rt_paneel_wasser_form  rt_paneel_wasser_r  rt_paneel_wasser_r_form  rt_steuercomputer
+  rt_steuercomputer_form  rt_tormotor  rt_tormotor_form  rt_verschluss  rt_verschluss_form  rt_verwaltung
+  rt_verwaltung_form  rt_verzweiger_sprit  rt_verzweiger_sprit_form  rt_verzweiger_wasser
+  rt_verzweiger_wasser_form  rt_warnleuchte  rt_warnleuchte_form
+
+-- g_  (41)  
+  g_deckenleuchte  g_deckenleuchte_form  g_drehhocker  g_drehhocker_form  g_feuerloescher
+  g_feuerloescher_form  g_funkgestell  g_funkgestell_form  g_kartenwand  g_kartenwand_form  g_kuechenzeile
+  g_kuechenzeile_form  g_kuechenzeile_form_0  g_kuechenzeile_form_1  g_kuechenzeile_form_2  g_kuehlschrank
+  g_kuehlschrank_form  g_leitplatz  g_leitplatz_form  g_leitplatz_form_0  g_leitplatz_form_1
+  g_leitplatz_form_2  g_leitplatz_form_3  g_leitplatz_form_4  g_leitplatz_form_5  g_leitplatz_form_6
+  g_leitstuhl  g_leitstuhl_form  g_leitstuhl_form_0  g_leitstuhl_form_1  g_leitstuhl_form_2
+  g_leitstuhl_form_3  g_leitstuhl_form_4  g_leitstuhl_form_5  g_leitstuhl_form_6  g_rundtisch
+  g_rundtisch_form  g_theke  g_theke_form  g_wassertank  g_wassertank_form
+
+-- c_  (38)  
+  c_antennenreihe  c_antennenreihe_form  c_dachkasten_a  c_dachkasten_a_form  c_dachkasten_b
+  c_dachkasten_b_form  c_eckbeschlag  c_eckbeschlag_form  c_erker  c_erker_form  c_erker_form_0
+  c_erker_form_1  c_erker_form_10  c_erker_form_11  c_erker_form_12  c_erker_form_13  c_erker_form_2
+  c_erker_form_3  c_erker_form_4  c_erker_form_5  c_erker_form_6  c_erker_form_7  c_erker_form_8
+  c_erker_form_9  c_felsanker  c_felsanker_form  c_fenster  c_fenster_form  c_kabelkasten
+  c_kabelkasten_form  c_lamellen  c_lamellen_form  c_schild  c_schild_form  c_strahler  c_strahler_form
+  c_strebe  c_strebe_form
+
+-- in_  (32)  
+  in_druckregler  in_druckregler_form  in_flutlicht  in_flutlicht_form  in_pumpe  in_pumpe_form  in_reaktor
+  in_reaktor_form  in_steuerduese  in_steuerduese_form  in_steuerduese_form_0  in_steuerduese_form_1
+  in_steuerduese_form_10  in_steuerduese_form_11  in_steuerduese_form_12  in_steuerduese_form_13
+  in_steuerduese_form_14  in_steuerduese_form_15  in_steuerduese_form_2  in_steuerduese_form_3
+  in_steuerduese_form_4  in_steuerduese_form_5  in_steuerduese_form_6  in_steuerduese_form_7
+  in_steuerduese_form_8  in_steuerduese_form_9  in_tank  in_tank_form  in_triebwerk  in_triebwerk_form
+  in_ventil  in_ventil_form
+
+-- mt_  (32)  
+  mt_bohrturm  mt_bohrturm_form  mt_brecher  mt_brecher_form  mt_bruecke  mt_bruecke_form  mt_eisbohrer
+  mt_eisbohrer_form  mt_foerderband  mt_foerderband_form  mt_funkmast  mt_funkmast_form  mt_haengehaus
+  mt_haengehaus_form  mt_kriecher  mt_kriecher_form  mt_kunstsonne  mt_kunstsonne_form  mt_landeplatz
+  mt_landeplatz_form  mt_leuchte  mt_leuchte_form  mt_reaktor  mt_reaktor_form  mt_silo  mt_silo_form
+  mt_solarfeld  mt_solarfeld_form  mt_strebe  mt_strebe_form  mt_tank  mt_tank_form
+
+-- eb_  (26)  
+  eb_akkubank  eb_akkubank_form  eb_flutlicht  eb_flutlicht_form  eb_funkgeraet  eb_funkgeraet_form
+  eb_pflanzregal  eb_pflanzregal_form  eb_pumpe  eb_pumpe_form  eb_steuerduese  eb_steuerduese_form
+  eb_steuerduese_form_0  eb_steuerduese_form_1  eb_steuerduese_form_2  eb_steuerduese_form_3
+  eb_steuerduese_form_4  eb_steuerduese_form_5  eb_steuerduese_form_6  eb_steuerduese_form_7  eb_tank
+  eb_tank_form  eb_verteiler  eb_verteiler_form  eb_wasseraufbereiter  eb_wasseraufbereiter_form
+
+-- s_  (26)  
+  s_armsteuerung  s_armsteuerung_form  s_bordlampe  s_bordlampe_form  s_notkoje  s_notkoje_form
+  s_pilotensitz  s_pilotensitz_form  s_schalttafel  s_schalttafel_form  s_scheibe_190_230
+  s_scheibe_190_230_form  s_scheibe_200_120  s_scheibe_200_120_form  s_scheibe_360_230
+  s_scheibe_360_230_form  s_schottrahmen  s_schottrahmen_form  s_seitenpult  s_seitenpult_form  s_staunetz
+  s_staunetz_form  s_steuerpult  s_steuerpult_form  s_ueberkopf  s_ueberkopf_form
+
+-- x_  (25)  
+  x_frachter_dach  x_frachter_fahrwerk  x_frachter_kanzel  x_frachter_maschine  x_frachter_scheinwerfer
+  x_frachter_trommel  x_kreuz_arm_0  x_kreuz_arm_1  x_kreuz_arm_2  x_kreuz_arm_3  x_kreuz_bug  x_kreuz_deck
+  x_kreuz_heck  x_kreuz_klappe  x_kreuz_rumpf  x_kreuz_seilzug  x_kreuz_unterseite  x_schlepper_dach
+  x_schlepper_flanke_l  x_schlepper_flanke_r  x_schlepper_heck  x_schlepper_kabine  x_schlepper_rumpf
+  x_schlepper_scheinwerfer  x_schlepper_unterseite
+
+-- regal_  (24)  Regale
+  regal  regal_form  regal_form_0  regal_form_1  regal_form_10  regal_form_11  regal_form_12  regal_form_13
+  regal_form_14  regal_form_15  regal_form_16  regal_form_17  regal_form_18  regal_form_19  regal_form_2
+  regal_form_20  regal_form_21  regal_form_3  regal_form_4  regal_form_5  regal_form_6  regal_form_7
+  regal_form_8  regal_form_9
+
+-- sg_  (22)  
+  sg_boje  sg_boje_form  sg_fassung  sg_fassung_form  sg_hebel  sg_hebel_form  sg_karte  sg_karte_form
+  sg_kern  sg_kern_form  sg_kristall  sg_kristall_form  sg_kurs  sg_kurs_form  sg_leiter  sg_leiter_form
+  sg_pult  sg_pult_form  sg_spule  sg_spule_form  sg_zelle  sg_zelle_form
+
+-- cockpit_  (21)  Cockpit
+  cockpit  cockpit_form  cockpit_form_0  cockpit_form_1  cockpit_form_10  cockpit_form_11  cockpit_form_12
+  cockpit_form_13  cockpit_form_14  cockpit_form_15  cockpit_form_16  cockpit_form_17  cockpit_form_18
+  cockpit_form_2  cockpit_form_3  cockpit_form_4  cockpit_form_5  cockpit_form_6  cockpit_form_7
+  cockpit_form_8  cockpit_form_9
+
+-- seesack_  (21)  Seesaecke
+  seesack_bergung_0  seesack_bergung_1  seesack_bergung_2  seesack_bergung_3  seesack_bergung_4
+  seesack_bergung_gurt  seesack_bergung_hals  seesack_flicken_0  seesack_flicken_1  seesack_flicken_2
+  seesack_flicken_3  seesack_flicken_4  seesack_flicken_gurt  seesack_flicken_hals  seesack_segeltuch_0
+  seesack_segeltuch_1  seesack_segeltuch_2  seesack_segeltuch_3  seesack_segeltuch_4  seesack_segeltuch_gurt
+  seesack_segeltuch_hals
+
+-- ct_  (20)  
+  ct_container_blau  ct_container_blau_form  ct_container_gelb  ct_container_gelb_form  ct_container_kuehl
+  ct_container_kuehl_form  ct_container_rot  ct_container_rot_form  ct_klammer  ct_klammer_form  ct_ladeplan
+  ct_ladeplan_form  ct_rangierkran  ct_rangierkran_form  ct_scheinwerfer  ct_scheinwerfer_form
+  ct_steuerduese  ct_steuerduese_form  ct_triebwerk  ct_triebwerk_form
+
+-- hk_  (20)  
+  hk_eismond  hk_eismond_form  hk_eisriese  hk_eisriese_form  hk_felsmond  hk_felsmond_form  hk_glutplanet
+  hk_glutplanet_form  hk_ozeanplanet  hk_ozeanplanet_form  hk_ring  hk_ring_form  hk_ringplanet
+  hk_ringplanet_form  hk_vulkanmond  hk_vulkanmond_form  hk_wuestenplanet  hk_wuestenplanet_form  hk_zwerg
+  hk_zwerg_form
+
+-- jb_  (20)  
+  jb_belag  jb_bodenbruch  jb_falte  jb_gabelkranz  jb_glasblitz  jb_glaswolke  jb_haarriss  jb_kabelabriss
+  jb_kabelbaum  jb_klangbogen  jb_paneel  jb_pegelrand  jb_rollblech  jb_salzriff  jb_schachtel
+  jb_schichtbuch  jb_schichtkeil  jb_staubbett  jb_sternriss  jb_wetterring
+
+-- mi_  (20)  
+  mi_anzugstaender  mi_anzugstaender_form  mi_bank  mi_bank_form  mi_koje  mi_koje_form  mi_kueche
+  mi_kueche_form  mi_laterne  mi_laterne_form  mi_ofen  mi_ofen_form  mi_pult  mi_pult_form  mi_regal
+  mi_regal_form  mi_spind  mi_spind_form  mi_tisch  mi_tisch_form
+
+-- mk_  (20)  
+  mk_akku  mk_akku_form  mk_bohrkern  mk_bohrkern_form  mk_eiskern  mk_eiskern_form  mk_erz  mk_erz_form
+  mk_gesteinsbohrer  mk_gesteinsbohrer_form  mk_helm  mk_helm_form  mk_modellschiff  mk_modellschiff_form
+  mk_radio  mk_radio_form  mk_topfpflanze  mk_topfpflanze_form  mk_werkzeugkiste  mk_werkzeugkiste_form
+
+-- o_  (20)  
+  o_dusche  o_dusche_form  o_fernrohr  o_fernrohr_form  o_kicker  o_kicker_form  o_kistentisch
+  o_kistentisch_form  o_leiter  o_leiter_form  o_sofa  o_sofa_form  o_toilette  o_toilette_form
+  o_vorratsregal  o_vorratsregal_form  o_waschmaschine  o_waschmaschine_form  o_waschplatz
+  o_waschplatz_form
+
+-- dm_  (18)  
+  dm_ausleihe  dm_ausleihe_form  dm_duesen  dm_duesen_form  dm_funkbuch  dm_funkbuch_form  dm_grundriss
+  dm_grundriss_form  dm_leser  dm_leser_form  dm_licht  dm_licht_form  dm_pack  dm_pack_form  dm_scanner
+  dm_scanner_form  dm_schneider  dm_schneider_form
+
+-- rohr_  (18)  
+  rohr_bogen_l  rohr_bogen_l_form  rohr_bogen_r  rohr_bogen_r_form  rohr_halb  rohr_halb_form  rohr_innen
+  rohr_innen_form  rohr_meter  rohr_meter_form  rohr_schott_l  rohr_schott_l_form  rohr_schott_r
+  rohr_schott_r_form  rohr_steig_l  rohr_steig_l_form  rohr_steig_r  rohr_steig_r_form
+
+-- bs_  (16)  
+  bs_flutlicht  bs_flutlicht_form  bs_greifklaue  bs_greifklaue_form  bs_kranarm  bs_kranarm_form
+  bs_schmelzofen  bs_schmelzofen_form  bs_schneidportal  bs_schneidportal_form  bs_seilwinde
+  bs_seilwinde_form  bs_triebwerk  bs_triebwerk_form  bs_wrackstueck  bs_wrackstueck_form
+
+-- g1_  (16)  
+  g1_akkubank  g1_akkubank_form  g1_druckregler  g1_druckregler_form  g1_funkgeraet  g1_funkgeraet_form
+  g1_reaktor  g1_reaktor_form  g1_schwerkraftplatte  g1_schwerkraftplatte_form  g1_steuercomputer
+  g1_steuercomputer_form  g1_triebwerk  g1_triebwerk_form  g1_verteiler  g1_verteiler_form
+
+-- g9_  (16)  
+  g9_akkubank  g9_akkubank_form  g9_luftaufbereiter  g9_luftaufbereiter_form  g9_pumpe  g9_pumpe_form
+  g9_reaktor  g9_reaktor_form  g9_schwerkraftplatte  g9_schwerkraftplatte_form  g9_steuercomputer
+  g9_steuercomputer_form  g9_triebwerk  g9_triebwerk_form  g9_verteiler  g9_verteiler_form
+
+-- ge_  (16)  
+  ge_bohrturm  ge_bohrturm_form  ge_kernlager  ge_kernlager_form  ge_landekralle  ge_landekralle_form
+  ge_mikroskoptisch  ge_mikroskoptisch_form  ge_probenkarussell  ge_probenkarussell_form  ge_rover
+  ge_rover_form  ge_triebwerk  ge_triebwerk_form  ge_zentrifuge  ge_zentrifuge_form
+
+-- koje_  (16)  Kojen
+  koje  koje_form  koje_form_0  koje_form_1  koje_form_10  koje_form_11  koje_form_12  koje_form_13
+  koje_form_2  koje_form_3  koje_form_4  koje_form_5  koje_form_6  koje_form_7  koje_form_8  koje_form_9
+
+-- lb_  (16)  
+  lb_abzug  lb_abzug_form  lb_antennenring  lb_antennenring_form  lb_gewaechskuppel  lb_gewaechskuppel_form
+  lb_handschuhkasten  lb_handschuhkasten_form  lb_kryolager  lb_kryolager_form  lb_labortisch
+  lb_labortisch_form  lb_teleskop  lb_teleskop_form  lb_triebwerk  lb_triebwerk_form
+
+-- mb_  (16)  
+  mb_gang  mb_gang_form  mb_gewaechshaus  mb_gewaechshaus_form  mb_kappe  mb_kappe_form  mb_knoten
+  mb_knoten_form  mb_labor  mb_labor_form  mb_schleuse  mb_schleuse_form  mb_werkhalle  mb_werkhalle_form
+  mb_wohnkuppel  mb_wohnkuppel_form
+
+-- os_  (16)  
+  os_akkubank  os_akkubank_form  os_flutlicht  os_flutlicht_form  os_funkgeraet  os_funkgeraet_form
+  os_luftaufbereiter  os_luftaufbereiter_form  os_pflanzregal  os_pflanzregal_form  os_pumpe  os_pumpe_form
+  os_verteiler  os_verteiler_form  os_wasseraufbereiter  os_wasseraufbereiter_form
+
+-- tk_  (16)  
+  tk_kugeltank  tk_kugeltank_form  tk_kuppler  tk_kuppler_form  tk_ladearm  tk_ladearm_form  tk_pumpstand
+  tk_pumpstand_form  tk_schlauchtrommel  tk_schlauchtrommel_form  tk_steg  tk_steg_form  tk_steuerstand
+  tk_steuerstand_form  tk_triebwerk  tk_triebwerk_form
+
+-- vm_  (16)  
+  vm_ausleger  vm_ausleger_form  vm_kartenschrank  vm_kartenschrank_form  vm_lidar  vm_lidar_form
+  vm_messtisch  vm_messtisch_form  vm_parabol  vm_parabol_form  vm_schlafnische  vm_schlafnische_form
+  vm_solarfluegel  vm_solarfluegel_form  vm_triebwerk  vm_triebwerk_form
+
+-- l_  (15)  
+  l_klemme  l_klemme_form  l_ladung  l_ladung_form  l_ladung_form_0  l_lukenklappe  l_lukenklappe_form
+  l_lukenrahmen  l_lukenrahmen_form  l_spant  l_spant_form  l_winde  l_winde_form  l_zurrschiene
+  l_zurrschiene_form
+
+-- asteroid_  (14)  
+  asteroid_1  asteroid_1_form  asteroid_2  asteroid_2_form  asteroid_3  asteroid_3_form  asteroid_4
+  asteroid_4_form  asteroid_5  asteroid_5_form  asteroid_6  asteroid_6_form  asteroid_eis  asteroid_eis_form
+
+-- gb_  (14)  
+  gb_bug  gb_bug_form  gb_deck  gb_deck_form  gb_hals  gb_hals_form  gb_mast  gb_mast_form  gb_pult
+  gb_pult_form  gb_rumpf  gb_rumpf_form  gb_schott  gb_schott_form
+
+-- gh_  (14)  
+  gh_duese  gh_duese_form  gh_huelle_a  gh_huelle_a_form  gh_huelle_b  gh_huelle_b_form  gh_kammer
+  gh_kammer_form  gh_laengs  gh_laengs_form  gh_rahmen_h  gh_rahmen_h_form  gh_rahmen_v  gh_rahmen_v_form
+
+-- gk_  (14)  
+  gk_boden  gk_boden_form  gk_duese  gk_duese_form  gk_kegel  gk_kegel_form  gk_kragen  gk_kragen_form
+  gk_ring  gk_ring_form  gk_schild  gk_schild_form  gk_sitze  gk_sitze_form
+
+-- gr_  (14)  
+  gr_deck  gr_deck_form  gr_kiel  gr_kiel_form  gr_schale_oben  gr_schale_oben_form  gr_schale_seite
+  gr_schale_seite_form  gr_spant  gr_spant_bruch  gr_spant_bruch_form  gr_spant_form  gr_zelle
+  gr_zelle_form
+
+-- gx_  (14)  
+  gx_fluegel  gx_fluegel_bruch  gx_fluegel_bruch_form  gx_fluegel_form  gx_kaefig  gx_kaefig_form  gx_kern
+  gx_kern_form  gx_mast  gx_mast_form  gx_schild  gx_schild_form  gx_verteiler  gx_verteiler_form
+
+-- kabine_  (14)  
+  kabine  kabine_form  kabine_form_0  kabine_form_1  kabine_form_10  kabine_form_11  kabine_form_2
+  kabine_form_3  kabine_form_4  kabine_form_5  kabine_form_6  kabine_form_7  kabine_form_8  kabine_form_9
+
+-- reaktor_  (14)  
+  reaktor  reaktor_form  reaktor_form_0  reaktor_form_1  reaktor_form_10  reaktor_form_11  reaktor_form_2
+  reaktor_form_3  reaktor_form_4  reaktor_form_5  reaktor_form_6  reaktor_form_7  reaktor_form_8
+  reaktor_form_9
+
+-- schubduese_  (14)  
+  schubduese  schubduese_form  schubduese_form_0  schubduese_form_1  schubduese_form_10  schubduese_form_11
+  schubduese_form_2  schubduese_form_3  schubduese_form_4  schubduese_form_5  schubduese_form_6
+  schubduese_form_7  schubduese_form_8  schubduese_form_9
+
+-- arm_  (12)  
+  arm_ablage  arm_ablage_form  arm_finger  arm_finger_form  arm_hand  arm_hand_form  arm_ober  arm_ober_form
+  arm_sockel  arm_sockel_form  arm_unter  arm_unter_form
+
+-- ga_  (12)  
+  ga_boden  ga_boden_form  ga_boot  ga_boot_form  ga_dach  ga_dach_form  ga_kran  ga_kran_form  ga_tor
+  ga_tor_form  ga_wand  ga_wand_form
+
+-- gp_  (12)  
+  gp_beet  gp_beet_form  gp_kappe  gp_kappe_form  gp_lampen  gp_lampen_form  gp_segment  gp_segment_bruch
+  gp_segment_bruch_form  gp_segment_form  gp_tank  gp_tank_form
+
+-- gw_  (12)  
+  gw_gelenk  gw_gelenk_form  gw_nabe  gw_nabe_form  gw_segment  gw_segment_bruch  gw_segment_bruch_form
+  gw_segment_form  gw_solar  gw_solar_form  gw_speiche  gw_speiche_form
+
+-- jr_  (12)  
+  jr_applaus  jr_bohrkern  jr_dirigent  jr_fach  jr_leuchte  jr_lot  jr_pegel  jr_schicht  jr_sicherung
+  jr_sonne  jr_sortierer  jr_wetter
+
+-- kl_  (12)  
+  kl_fuehler  kl_fuehler_form  kl_greifer  kl_greifer_form  kl_kopf  kl_kopf_form  kl_rumpf  kl_rumpf_form
+  kl_schleim  kl_schleim_form  kl_sohle  kl_sohle_form
+
+-- od_  (12)  
+  od_boje  od_boje_form  od_eisfaenger  od_eisfaenger_form  od_relais  od_relais_form  od_ringschuerfer
+  od_ringschuerfer_form  od_schwefelturm  od_schwefelturm_form  od_spiegel  od_spiegel_form
+
+-- rg_  (12)  
+  rg_geschoss  rg_geschoss_form  rg_lauf  rg_lauf_form  rg_magazin  rg_magazin_form  rg_pult  rg_pult_form
+  rg_sockel  rg_sockel_form  rg_turm  rg_turm_form
+
+-- sp_  (12)  
+  sp_gestell  sp_gestell_form  sp_kiste  sp_kiste_form  sp_panzer  sp_panzer_form  sp_platte  sp_platte_form
+  sp_scheibe  sp_scheibe_form  sp_stange  sp_stange_form
+
+-- werkbank_  (12)  
+  werkbank  werkbank_form  werkbank_form_0  werkbank_form_1  werkbank_form_2  werkbank_form_3
+  werkbank_form_4  werkbank_form_5  werkbank_form_6  werkbank_form_7  werkbank_form_8  werkbank_form_9
+
+-- brocken_  (10)  
+  brocken_1  brocken_1_form  brocken_2  brocken_2_form  brocken_3  brocken_3_form  brocken_4  brocken_4_form
+  brocken_5  brocken_5_form
+
+-- gc_  (10)  
+  gc_container_halb  gc_container_halb_form  gc_container_offen  gc_container_offen_form  gc_kopf
+  gc_kopf_form  gc_traeger  gc_traeger_bruch  gc_traeger_bruch_form  gc_traeger_form
+
+-- gt_  (10)  
+  gt_gitter  gt_gitter_form  gt_kopf  gt_kopf_form  gt_kugel  gt_kugel_form  gt_kugel_halb
+  gt_kugel_halb_form  gt_kugel_offen  gt_kugel_offen_form
+
+-- sc_  (10)  
+  sc_karte_blau  sc_karte_blau_form  sc_karte_gelb  sc_karte_gelb_form  sc_karte_rot  sc_karte_rot_form
+  sc_leser  sc_leser_form  sc_tresortuer  sc_tresortuer_form
+
+-- stuhl_  (10)  
+  stuhl  stuhl_form  stuhl_form_0  stuhl_form_1  stuhl_form_2  stuhl_form_3  stuhl_form_4  stuhl_form_5
+  stuhl_form_6  stuhl_form_7
+
+-- tt_  (10)  
+  tt_gestell  tt_gestell_form  tt_korb  tt_korb_form  tt_ring  tt_ring_form  tt_schalter  tt_schalter_form
+  tt_trichter  tt_trichter_form
+
+-- gemeinschaftstisch_  (9)  
+  gemeinschaftstisch  gemeinschaftstisch_form  gemeinschaftstisch_form_0  gemeinschaftstisch_form_1
+  gemeinschaftstisch_form_2  gemeinschaftstisch_form_3  gemeinschaftstisch_form_4  gemeinschaftstisch_form_5
+  gemeinschaftstisch_form_6
+
+-- mo_  (9)  
+  mo_frost  mo_frost_form  mo_frost_schatten  mo_grube  mo_grube_form  mo_grube_schatten  mo_hohl
+  mo_hohl_form  mo_hohl_schatten
+
+-- a_  (8)  
+  a_brecheisen  a_brecheisen_form  a_ps2  a_ps2_form  a_rohrzange  a_rohrzange_form  a_tl3  a_tl3_form
+
+-- lu_  (8)  
+  lu_rahmen  lu_rahmen_form  lu_rotor  lu_rotor_form  lu_schott  lu_schott_form  lu_schottrahmen
+  lu_schottrahmen_form
+
+-- ma_  (8)  
+  ma_abspannung  ma_abspannung_form  ma_fuss  ma_fuss_form  ma_glied  ma_glied_form  ma_spitze
+  ma_spitze_form
+
+-- splitter_  (8)  
+  splitter_1  splitter_1_form  splitter_2  splitter_2_form  splitter_3  splitter_3_form  splitter_4
+  splitter_4_form
+
+-- tisch_  (8)  
+  tisch  tisch_form  tisch_form_0  tisch_form_1  tisch_form_2  tisch_form_3  tisch_form_4  tisch_form_5
+
+-- au_  (6)  
+  au_duesenpatrone  au_duesenpatrone_form  au_schneidkopf  au_schneidkopf_form  au_tragegestell
+  au_tragegestell_form
+
+-- fk_  (6)  
+  fk_funkgeraet  fk_funkgeraet_form  fk_hoerer  fk_hoerer_form  fk_knopf  fk_knopf_form
+
+-- m_  (6)  
+  m_pumpe  m_pumpe_form  m_rohrwand  m_rohrwand_form  m_werkzeugwand  m_werkzeugwand_form
+
+-- nd_  (6)  
+  nd_ablage  nd_ablage_form  nd_einzel  nd_einzel_form  nd_vierer  nd_vierer_form
+
+-- o2_  (6)  
+  o2_flasche  o2_flasche_form  o2_fueller  o2_fueller_form  o2_wagen  o2_wagen_form
+
+-- r_  (6)  
+  r_drahtspule  r_drahtspule_form  r_klebeband  r_klebeband_form  r_kleinmotor  r_kleinmotor_form
+
+-- tw_  (6)  
+  tw_duesenbuendel  tw_klappenschub  tw_schubtunnel  tw_seitenauspuff  tw_seitenauspuff_b  tw_tandem
+
+-- v_  (6)  
+  v_energiezelle  v_energiezelle_form  v_leuchtfackel  v_leuchtfackel_form  v_proteinbohnen
+  v_proteinbohnen_form
+
+-- kreuz_  (4)  
+  kreuz  kreuz_ausleger  kreuz_ausleger_form  kreuz_form
+
+-- li_  (4)  
+  li_kopf  li_kopf_form  li_sockel  li_sockel_form
+
+-- pa_  (4)  
+  pa_anhaenger  pa_anhaenger_form  pa_frachtbrief  pa_frachtbrief_form
+
+-- rosttuer_  (4)  
+  rosttuer  rosttuer_form  rosttuer_scharnier  rosttuer_scharnier_form
+
+-- tv_  (4)  
+  tv_flach  tv_flach_form  tv_roehre  tv_roehre_form
+
+-- kistenregal_  (3)  
+  kistenregal  kistenregal_form  kistenregal_form_0
+
+-- basisfels_  (2)  
+  basisfels  basisfels_form
+
+-- batteriekern_  (2)  
+  batteriekern  batteriekern_form
+
+-- bordcomputer_  (2)  
+  bordcomputer  bordcomputer_form
+
+-- bruecke_  (2)  
+  bruecke  bruecke_form
+
+-- bugplatte_  (2)  
+  bugplatte  bugplatte_form
+
+-- dockingkragen_  (2)  
+  dockingkragen  dockingkragen_form
+
+-- felsstuetze_  (2)  
+  felsstuetze  felsstuetze_form
+
+-- fr_  (2)  Morgenpost
+  fr_boot  fr_salon
+
+-- frachtcontainer_  (2)  
+  frachtcontainer  frachtcontainer_form
+
+-- griffstange_  (2)  
+  griffstange  griffstange_form
+
+-- grubenlampe_  (2)  
+  grubenlampe  grubenlampe_form
+
+-- hakenleiste_  (2)  
+  hakenleiste  hakenleiste_form
+
+-- halterung_  (2)  
+  halterung  halterung_form
+
+-- hangartor_  (2)  
+  hangartor_segment  hangartor_segment_form
+
+-- hocker_  (2)  
+  hocker  hocker_form
+
+-- kabelschelle_  (2)  
+  kabelschelle  kabelschelle_form
+
+-- kantenpanzer_  (2)  
+  kantenpanzer  kantenpanzer_form
+
+-- kombuese_  (2)  
+  kombuese  kombuese_form
+
+-- konsole_  (2)  
+  konsole  konsole_form
+
+-- lampe_  (2)  
+  lampe_lang  lampe_lang_form
+
+-- lueftung_  (2)  
+  lueftung  lueftung_form
+
+-- luke_  (2)  
+  luke_rahmen  luke_rahmen_form
+
+-- lukenfeld_  (2)  
+  lukenfeld  lukenfeld_form
+
+-- namensschild_  (2)  
+  namensschild  namensschild_form
+
+-- navcomputer_  (2)  
+  navcomputer  navcomputer_form
+
+-- ofen_  (2)  
+  ofen  ofen_form
+
+-- radiator_  (2)  
+  radiator  radiator_form
+
+-- rohrbuendel_  (2)  
+  rohrbuendel  rohrbuendel_form
+
+-- rohrfeld_  (2)  
+  rohrfeld  rohrfeld_form
+
+-- rundfenster_  (2)  
+  rundfenster  rundfenster_form
+
+-- schaltkasten_  (2)  
+  schaltkasten  schaltkasten_form
+
+-- schlauchkupplung_  (2)  
+  schlauchkupplung  schlauchkupplung_form
+
+-- schott_  (2)  
+  schott_rahmen  schott_rahmen_form
+
+-- schwerkraftplatte_  (2)  
+  schwerkraftplatte  schwerkraftplatte_form
+
+-- sensorturm_  (2)  
+  sensorturm  sensorturm_form
+
+-- sm_  (2)  
+  sm_messgeraet  sm_messgeraet_form
+
+-- spind_  (2)  
+  spind  spind_form
+
+-- tank_  (2)  
+  tank  tank_form
+
+-- teppich_  (2)  
+  teppich  teppich_form
+
+-- triebwerksring_  (2)  
+  triebwerksring  triebwerksring_form
+
+-- warnlampe_  (2)  
+  warnlampe  warnlampe_form

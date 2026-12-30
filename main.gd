@@ -18,6 +18,7 @@ var reach := Vector3.ZERO       ## Steuerung der Klaue
 var scanner: Scanner
 var fix: Cutter.Solid = null    ## fest verbautes Teil im Blick, das sich abreissen laesst
 var rig: ShipArm = null         ## Greifarm, der gerade gesteuert wird
+var reitet: Node = null         ## Spinne unter der Figur, world/spinne.gd
 var desk := {}                  ## Pult im Blick: {node, art, ship}
 var _over := 0.0
 var cut_down := false       ## Schneidtaste (oder Testbot)
@@ -146,7 +147,7 @@ func _ready() -> void:
 func _keys() -> void:
 	var m := {"vor": KEY_W, "zurueck": KEY_S, "links": KEY_A, "rechts": KEY_D, "hoch": KEY_SPACE, "runter": KEY_CTRL, "roll_l": KEY_Q, "roll_r": KEY_E,
 		"sprint": KEY_SHIFT, "bremse": KEY_X, "werfen": KEY_F, "schlaff": KEY_R, "lampe": KEY_L, "hilfe": KEY_F1,
-		"form1": KEY_1, "form2": KEY_2, "form3": KEY_3, "form4": KEY_4, "fackel": KEY_G, "scanner": KEY_V, "bedienen": KEY_B}
+		"form1": KEY_1, "form2": KEY_2, "form3": KEY_3, "form4": KEY_4, "fackel": KEY_G, "scanner": KEY_V, "bedienen": KEY_B, "kleben": KEY_K}
 	for a: String in m:
 		if InputMap.has_action(a):
 			continue
@@ -223,6 +224,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			flare(-cam.global_basis.z)
 		elif e.is_action("scanner"):
 			scanner.next()
+		elif e.is_action("kleben") and not (e is InputEventKey and (e as InputEventKey).shift_pressed):
+			hud.say(Kleber.bei(level).taste(p, hud.target), 4.0)
 		elif e.is_action("lampe"):
 			view.lamp.visible = not view.lamp.visible
 		elif e.is_action("hilfe"):
@@ -427,6 +430,18 @@ func operate() -> void:
 			level.netz.flicken(q)
 			Fx.sparks(q[2])
 			return
+	if p.held is Loot: # Steckmodul vor einem leeren Fach
+		var l: Loot = p.held
+		var best: Steckfach = null
+		for g: Netz.Geraet in level.netz.geraete.values():
+			for f: Steckfach in g.faecher:
+				if f.passt(l, Steckfach.GRIFFNAH) and (best == null or f.global_position.distance_to(l.global_position) < best.global_position.distance_to(l.global_position)):
+					best = f
+		if best:
+			best.einstecken(l)
+			return
+	if p.held is Loot and (p.held as Loot).id == "ut_saugduese": # B gehalten: saugen, world/wasserwerk.gd
+		return
 	if desk.is_empty():
 		hud.say("Kein Pult in Reichweite", 2.0)
 		return
@@ -643,11 +658,11 @@ func _physics_process(dt: float) -> void:
 		p.move = Vector3(Input.get_axis("links", "rechts"), Input.get_axis("runter", "hoch"), Input.get_axis("vor", "zurueck"))
 		p.sprint = Input.is_action_pressed("sprint")
 		p.brake = Input.is_action_pressed("bremse")
-		p.relax = Input.is_action_pressed("schlaff")
+		p.relax = Input.is_action_pressed("schlaff") and reitet == null # im Sattel gilt R der Spinne
 		cut_down = Maus.rechts() and Maus.modus == Input.MOUSE_MODE_CAPTURED
 		p.cutting = cut_down and tool.mode == CutTool.FREE
 		turn_axis = Input.get_axis("roll_r", "roll_l")
-		if rig or katalog.am: # die Tasten bewegen jetzt die Klaue oder blaettern im Katalog, der Marder haelt sich am Pult fest
+		if rig or katalog.am or reitet: # die Tasten bewegen jetzt die Klaue oder blaettern im Katalog, der Marder haelt sich am Pult fest
 			reach = p.move
 			p.move = Vector3.ZERO
 			p.sprint = false

@@ -29,11 +29,11 @@ func has_mesh(id: String) -> bool:
 
 ## Handgeraete, die an einem Ort liegen: [Modell, Titel, kg, Wert, Text, Meta]. Fluege und Raetsel geben ihnen Arbeit.
 const HANDGERAETE := {
-	"wrack": [["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."]],
+	"wrack": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."]],
 	"geologe": [["ab_handbohrer", "Handbohrer", 18.0, 140, "Spitze an den Fels halten."], ["ab_felsanker", "Felsanker", 2.0, 12, "Am Fels loslassen, dann hält er."]],
-	"labor": [["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."]],
+	"labor": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."]],
 	"bergung": [["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["ab_brechhammer", "Brechhammer", 14.0, 110, "Spitze an den Fels halten."]],
-	"tanker": [["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."]]}
+	"tanker": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["ut_auffangbecken", "Auffangbecken", 20.0, 60, "Fängt schwebendes Wasser auf."], ["ut_sichtrohr_gerade", "Sichtrohr", 3.0, 25, "Saugdüse an ein Ende halten, das Wasser wandert hindurch."], ["ut_sichtrohr_gerade", "Sichtrohr", 3.0, 25, "Saugdüse an ein Ende halten, das Wasser wandert hindurch."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."]]}
 
 
 ## Strahlungsmesser, Duesen, Bohrer und Flaschen wirken in jedem Schiff (world/abbau_hand.gd). ort: legt dort auch welche hin.

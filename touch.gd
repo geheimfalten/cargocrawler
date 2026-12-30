@@ -181,7 +181,7 @@ func _tafel_knoepfe() -> void:
 				liste.push_back([q[0], q[1], Callable()])
 	else:
 		for m in CutTool.NAMES.size():
-			liste.push_back([CutTool.NAMES[m], KEY_1 + m, Callable()])
+			liste.push_back([CutTool.NAMES[m], KEY_0 + (m + 1) % 10, Callable()])
 	var spalten := 5 if liste.size() > 8 else 4
 	for i in liste.size():
 		var zeile := i / spalten

@@ -1,0 +1,8 @@
+AUFTRAG 43 models/ut_spinne.gd: Nachbesserung an der Spinne (Datei angehängt, dein letzter Stand). Das Teil ut_spinne_koerper hat beim Bauen 13322 Dreiecke und löst deine eigene Prüfung aus ("Assertion failed: ut_spinne_koerper hat 13322 Dreiecke", Zeile 118): das Dreiecksbudget je Teil ist 9000. Dadurch baut das Modell nicht. Bitte reduziere ut_spinne_koerper (zum Beispiel durch gröbere Details, mehr Teile verteilen, oder den Körper in mehrere Bauteile zerlegen), prüfe alle anderen Teile auf dasselbe Limit, und lass alles andere, wie du es entworfen hast. Der ursprüngliche Wunsch des Spielleiters bleibt: "Die Spinne." (die Bilder sind wieder angehängt).
+Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt, Dreiecksbudget je Teil 9000.
+Liefere die vollständige Datei als einen gdscript-Block, erste Zeile "# DATEI: models/ut_spinne.gd", der ohne Fehler baut. Danach ein Satz, was du geändert hast.
+@@DATEI models/ut_spinne.gd
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
+@@DATEI kit/mesh_kit.gd

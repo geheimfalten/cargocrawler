@@ -1,0 +1,12 @@
+Zweite Fassung des Packesels: laeuft ohne Laufzeitfehler, 488 Teile, unabhaengig gemessen 0 Durchdringungen, 0 schwebende Teile. Die fuenf berichtigten Modelle flimmern nicht mehr. Uebrig sind nur 0,40 m2 duenne Aufsaetze mit 1,4 mm Hoehe in k_plakat, ut_werkzeugkiste_gross, f_handlauf, s_steuerpult. Bild 1 zeigt sie. Sehr gut. Deine Werft meldet 25 Fugen von 6,0 mm (Bleche gegen Dachkanten, Spanten gegen Seitenglas): bitte in neubau.gd richtigstellen.
+
+Naechstes Schiff, gleiche Bauweise, von Grund auf: die WEISSE LUXUSYACHT (ort=neu_yacht, Datei world/neu_yacht.gd). Bild 2 ist der alte, misslungene Zusammenbau, er dient nur zur Abschreckung: Raeume ragten durch die Aussenhaut, Dachglas lag buendig in der Haut, Cockpitfront war undurchsichtig, Antenne steckte halb im Dach, die Rampe hing an der Seite im Leeren.
+Gewuenscht hat der Auftraggeber: weisses ziviles Schiff mit breiten Fluegeln, Heckflossen, flachen Turbinen und Sprungantrieb, grosses Cockpit mit Glasfront wie ein Fenster, breites Pult mit zwei Sitzen, Salon mit Kueche, zwei Schlafzimmer mit Gitterglaswaenden und elektrischen Schiebetueren, Bad, Sensorleiste, Scheinwerferarray, externer Tank, grosse Antenne. Elegant, stromlinienfoermig, hell, kein Rost, keine Warnstreifen, Fugen buendig und fein. Etwa 26 bis 34 m lang. Hier darf der Rumpf keine Kiste sein: gewoelbter oder mehrfach facettierter Querschnitt, der sich zum Bug verjuengt, innen folgen die Waende der Form. Wenn neubau.gd dafuer Grundbausteine fehlen (Querschnittsringe, gewoelbte Platten zwischen Spanten, Oeffnungen darin), bau sie dort allgemein ein, der Packesel muss weiter laufen.
+Die Teile lx_* hast du frueher selbst modelliert (Bilder 3 und 4, Masse unten). lx_schiebetuer wird von world/tueren.gd automatisch bei Naehe geoeffnet, dafuer genuegt stueck("lx_schiebetuer", ...). Raumstil heisst "luxus". Der Spieler startet draussen an der Einstiegsluke oder im Salon.
+
+Die Kennungen in "was" duerfen bleiben. Liefere aber am Ende beider Entwurfsdateien (Packesel und Yacht) eine Funktion static func namen() -> Dictionary: Anfang der Kennung -> deutscher Name mit Umlauten (zum Beispiel "deck_" -> "Deckblech"), damit abgeschnittene Stuecke im Spiel nicht nur "Wrackteil" heissen. Beim Packesel nur diese Funktion als Aenderungsblock (DATEI / ALT / NEU).
+
+Antwort: world/neu_yacht.gd vollstaendig, world/neubau.gd vollstaendig (oder Aenderungsbloecke, wenn es wenig ist). Kurzer Bericht auf Deutsch.
+
+@@DATEI auftraege/schiffe/teile_lx.txt
+@@DATEI world/tueren.gd

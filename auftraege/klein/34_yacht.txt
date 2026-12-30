@@ -1,0 +1,9 @@
+AUFTRAG 34 world/neu_yacht.gd: Überarbeitung des Schiffs "Yacht" (die angehängte Datei). Wortlaut des Spielleiters: "Die Yacht ist zu kastenförmig. Es wäre gut, wenn sich dort, wo die Fins sind, die Struktur dementsprechend anpasst, so ein bisschen wie eine Taille, enger wird, und dann zum Triebwerk hin wieder breit und abflachend. Das ganze Design hat zu wenig Insets und zu wenig Extrusions und keine Aufbauten und solche Dinge, und das lässt es sehr langweilig aussehen."
+Seine früheren Wünsche zur Yacht stehen als Notizen in docs/YACHT_UEBERARBEITUNG.md (angehängt; es sind seine Worte, von mir mitgeschrieben).
+Du entscheidest künstlerisch, wie du es löst. Behalte, was gut ist (Funktion, Anschlüsse, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen gdscript-Block, erste Zeile "# DATEI: world/neu_yacht.gd"; sie muss eigenständig laden (alle Konstanten und Funktionen definiert, keine Tippfehler, statische Typen). Danach zwei Sätze, was du geändert hast.
+@@DATEI world/neu_yacht.gd
+@@DATEI docs/YACHT_UEBERARBEITUNG.md
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

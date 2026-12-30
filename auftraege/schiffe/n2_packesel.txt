@@ -1,0 +1,1293 @@
+Dein Packesel laeuft auf Anhieb: 218 Teile, 0 Beanstandungen, keine Laufzeitfehler. Unabhaengig gemessen (Dreiecke, nicht Kaesten), alter Zusammenbau gegen deinen: Durchdringungen 483 -> 0, schwebende Teile 15 -> 0, Flimmerstellen 79 -> 19. Bild 1 ist dein Schiff (sechsmal aussen, dann Kabine und Maschinenraum je von zwei Seiten), Bild 2 das alte. Geaendert habe ich nur: Klasse Einbau heisst NbTeil (Name war vergeben), und plan.d hat "titel".
+
+Behalte dein Aufbauprinzip. Jetzt die zweite Fassung. Du entscheidest das Wie:
+1. Silhouette: aussen sind es noch drei Kisten auf einem Brett. Gib dem Boot eine glaubwuerdige Form: angeschraegte Kabine mit guter Sicht, gebrochene Kanten, sichtbares Tragwerk, Unterseite, Landebeine, Steuerduesen, Arbeitslicht. Alles weiter ueber Anschlussflaechen.
+2. Geflickte Bleche: einzelne, verschieden gefaerbte Platten (Orange, Braun, Rost, Grundierung) mit echten Fugen statt weniger grosser Flaechen. Auf den grossen Platten wirkt der Lackabrieb des Shaders riesig und fleckig, dort Look.lack abschwaechen oder kleinere Platten und andere Materialwahl.
+3. Innen: Waende und Boden sind kahl. Paneele mit Fugen, Bodenroste, Leitungskanaele mit sichtbaren Kabeln zwischen den Geraeten, Handlaeufe (Schwerelosigkeit!), Stauraum, Ruheplatz, persoenliche Spuren, mehr und waermeres Licht. Der Maschinenraum darf enger und technischer sein.
+4. Die verbliebenen Flimmerstellen liegen in vorhandenen Modellen, in einem Koerper selbst: f_akkubank (4352 cm2, max 1,4 mm), ut_container_instrumente (2890 cm2, 1,0 mm), s_seitenpult (856 cm2, 0 mm), ut_ersatzteilrack (711 cm2, 1,0 mm), ut_anbau_kabeltrommel (315 cm2, 0,5 mm). Berichtige sie in den Modelldateien (anbei) durch Aenderungsbloecke, Masse und Anschluesse bleiben gleich.
+
+Form: world/neubau.gd und world/neu_packesel.gd wieder vollstaendig als Codeblock mit "# DATEI: pfad". Fuer die Modelle genau diese Form, der ALT-Text muss Zeichen fuer Zeichen einmal in der Datei stehen:
+DATEI models/name.gd
+<<<<<<< ALT
+...
+=======
+...
+>>>>>>> NEU
+Neubau muss danach die gemeinsame Grundlage fuer 18 weitere Schiffe sein, von der Luxusyacht bis zum Bergbauschiff: also Form, Farben, Plattenmuster und Innenstil als Parameter.
+
+MODELLE (Auszuege mit allen noetigen Funktionen):
+----- models/werft_technik.gd: f_akkubank (Aufruf in build: "f_akkubank": _akkubank(k)) -----
+const CREME := Color("d9d4bb")
+const HELL := Color("afc0b5")
+const STAHL := Color("5d7480")
+const EISEN := Color("394852")
+const SILBER := Color("a6ada8")
+const GUMMI := Color("202729")
+const GRUEN := Color("437365")
+const OCKER := Color("b48b39")
+const ORANGE := Color("ea7a26")
+const STROM := Color("d9a92e")
+const TREIB := Color("c03a30")
+const WASSER := Color("2f7fb5")
+const DATEN := Color("3f4a50")
+const KUPFER := Color("b87343")
+const LICHT := Color("a2ed92")
+const GLAS := Color("21463f")
+const U := Vector3.UP
+const X := Vector3.RIGHT
+const Z := Vector3.BACK
+const F := Vector3.FORWARD
+static func _akkubank(k: MeshKit) -> void:
+	# Freiraum je Fach: x = Mitte +/- 0.35, y = -0.15 bis 0.45,
+	# z = -0.30 bis 0.20. Kontakte liegen vollständig dahinter.
+	_b(k, STAHL, Vector3(0, 0, 0.304), Vector3(2.6, 1.9, 0.092), 0.025)
+	for s: float in [-1.0, 1.0]:
+		_b(k, STAHL, Vector3(s * 1.255, 0, -0.008), Vector3(0.09, 1.88, 0.684), 0.017)
+		_b(k, HELL, Vector3(0, s * 0.896, -0.007), Vector3(2.51, 0.108, 0.674), 0.017)
+		_b(k, EISEN, Vector3(s * 1.251, 0, -0.324), Vector3(0.068, 1.76, 0.052), 0.008)
+	for x: float in [-1.2, -0.4, 0.4, 1.2]:
+		_b(k, STAHL, Vector3(x, 0.15, -0.015), Vector3(0.081, 0.76, 0.65), 0.012)
+		_b(k, ORANGE, Vector3(x, 0.15, -0.326), Vector3(0.058, 0.635, 0.046), 0.007)
+		for y: float in [-0.136, 0.436]:
+			_bolt(k, Vector3(x, y, -0.349), F, 0.014)
+	for y: float in [-0.198, 0.498]:
+		_b(k, HELL, Vector3(0, y, -0.01), Vector3(2.46, 0.084, 0.672), 0.014)
+		_b(k, EISEN, Vector3(0, y, -0.32), Vector3(2.39, 0.052, 0.054), 0.008)
+	for x: float in [-0.8, 0.0, 0.8]:
+		_b(k, EISEN, Vector3(x, 0.15, 0.254), Vector3(0.688, 0.568, 0.055), 0.022)
+		_b(k, GUMMI, Vector3(x, 0.15, 0.244), Vector3(0.49, 0.23, 0.052), 0.018)
+		for j: int in 5:
+			_b(k, KUPFER, Vector3(x + (j - 2) * 0.082, 0.15, 0.225), Vector3(0.045, 0.143, 0.04), 0.007)
+		for s: float in [-1.0, 1.0]:
+			_b(k, SILBER, Vector3(x + s * 0.285, 0.15, 0.241), Vector3(0.032, 0.39, 0.048), 0.006)
+		_b(k, CREME, Vector3(x, 0.694, -0.011), Vector3(0.776, 0.304, 0.644), 0.022)
+		_b(k, EISEN, Vector3(x, 0.69, -0.328), Vector3(0.54, 0.162, 0.039), 0.012)
+		for j: int in 4:
+			_b(k, STAHL, Vector3(x, 0.636 + j * 0.036, -0.339), Vector3(0.465, 0.017, 0.03), 0.003)
+		_b(k, GRUEN, Vector3(x, -0.637, 0.002), Vector3(0.755, 0.399, 0.64), 0.019)
+		_b(k, GUMMI, Vector3(x, -0.633, -0.317), Vector3(0.49, 0.198, 0.057), 0.017)
+		_b(k, GLAS, Vector3(x, -0.633, -0.332), Vector3(0.434, 0.142, 0.034), 0.011)
+		for j: int in 8:
+			var lit := j < 5
+			k.mat(LICHT if lit else Color("56715d"), 0.1, 0.31, 0.76 if lit else 0.0)
+			k.box(Vector3(0.033, 0.077, 0.03), 0.004, Vector3(x - 0.168 + j * 0.048, -0.633, -0.338))
+	_b(k, EISEN, Vector3(0, -0.338, 0.002), Vector3(2.435, 0.187, 0.62), 0.019)
+	_b(k, STROM, Vector3(0, -0.335, -0.307), Vector3(2.374, 0.093, 0.076), 0.012)
+	for x: float in [-1.1, -0.4, 0.4, 1.1]:
+		_b(k, GUMMI, Vector3(x, -0.335, -0.302), Vector3(0.074, 0.156, 0.094), 0.009)
+
+
+static func _b(k: MeshKit, c: Color, p: Vector3, size: Vector3, bevel := 0.008) -> void:
+	k.mat(c, 0.38, 0.56).box(size, bevel, p)
+
+
+static func _bolt(k: MeshKit, p: Vector3, axis: Vector3, r: float) -> void:
+	k.mat(SILBER, 0.82, 0.36).bolt(p - axis * r * 0.25, axis, r)
+
+
+----- models/ut_fracht.gd: ut_container_instrumente (Aufruf in build: "ut_container_instrumente": / _instrumente(k)) -----
+const LACK := Color("c4672a")
+const BRAUN := Color("7b4a2d")
+const ROST := Color("8a4a30")
+const GRUND := Color("7a3a2c")
+const OCKER := Color("b88136")
+const ROT := Color("a53e30")
+const GELB := Color("e0b324")
+const SCHWARZ := Color("1a1d1f")
+const STAHL := Color("9aa3a6")
+const ALU := Color("bec8ca")
+const EISEN := Color("515c60")
+const DUNKEL := Color("343f44")
+const NAHT := Color("777b78")
+const GUMMI := Color("252a2c")
+const SCHLAUCH := Color("30383b")
+const MESSING := Color("b58e50")
+const KUPFER := Color("ae7049")
+const CREME := Color("ded6b9")
+const PAPIER := Color("e3dbc1")
+const BAND := Color("b6ac8b")
+const HOLZ := Color("986b43")
+const HOLZHELL := Color("b58a57")
+const HOLZDUNKEL := Color("705034")
+const FOLIE := Color("c4ccca")
+const FOLIENRAND := Color("e0e5df")
+const PLANE := Color("827253")
+const PLANEFALTE := Color("6b5b43")
+const GLAS := Color("48656a")
+const BILD := Color("122124")
+const GRUEN := Color("80d995")
+const FELD := Color("74d9cc")
+const WEISS := Color("fff0c8")
+const BLAU := Color("42677d")
+static func _instrumente(k: MeshKit) -> void:
+	_skelett(k, 6.0, 2.6, BRAUN)
+	_dach(k, 6.0, 2.6, GRUND)
+	_seitenwand(k, 6.0, 2.6, 1.0, BRAUN, 12)
+	_seitenwand(k, 6.0, 2.6, -1.0, GRUND, 12)
+	_stirnwand(k, 3.0, 2.6, ROST)
+
+	# Die Stirnseite bei -X bleibt offen.
+	_warnband(k, Vector3(-2.951, 2.49, 0),
+		2.14, 0.078, 18, Vector3(0, 90, 0))
+
+	for d: float in [-1.0, 1.0]:
+		k.push(Vector3(0, 0, d * 1.18),
+			Vector3(0, 0 if d > 0 else 180, 0))
+
+		for x: float in [-2.37, -0.79, 0.79, 2.37]:
+			_b(k, Vector3(x, 1.278, -0.054),
+				Vector3(0.068, 2.28, 0.144), EISEN, 0.004)
+
+		for y: float in [0.56, 1.026, 1.602, 2.166]:
+			_b(k, Vector3(0, y, -0.248),
+				Vector3(4.935, 0.046, 0.514), STAHL)
+			_b(k, Vector3(0, y + 0.025, -0.49),
+				Vector3(4.95, 0.077, 0.032), OCKER)
+
+		for i: int in 3:
+			var x := -1.58 + 1.58 * i
+			_monitor(k, Vector3(x, 1.32, -0.392),
+				1.332, 0.52, i + (1 if d > 0 else 0))
+
+			_b(k, Vector3(x, 1.906, -0.267),
+				Vector3(1.314, 0.533, 0.393), BRAUN, 0.008)
+			_b(k, Vector3(x, 1.907, -0.466),
+				Vector3(1.275, 0.482, 0.019), DUNKEL)
+
+			for j: int in 3:
+				var px := x - 0.416 + 0.416 * j
+				_rad(k, Vector3(px, 1.968, -0.478),
+					Vector3.FORWARD, 0.126, 0.026, SCHWARZ, 12)
+				_rad(k, Vector3(px, 1.968, -0.491),
+					Vector3.FORWARD, 0.108, 0.012, BILD, 12)
+
+				k.mat(GRUEN, 0.05, 0.4, 0.4)
+				k.push(Vector3(px, 1.965, -0.499),
+					Vector3(0, 0, -48 + 23 * ((i + j) % 5)))
+				k.box(Vector3(0.009, 0.083, 0.008), 0.0,
+					Vector3(0, 0.035, 0))
+				k.pop()
+
+				_rad(k, Vector3(px, 1.77, -0.49),
+					Vector3.FORWARD, 0.04, 0.048, STAHL, 8)
+
+			_b(k, Vector3(x, 0.79, -0.259),
+				Vector3(1.32, 0.438, 0.408), GRUND, 0.009)
+
+			for j: int in 4:
+				_b(k, Vector3(x, 0.702 + j * 0.057, -0.466),
+					Vector3(1.091, 0.019, 0.016), SCHWARZ)
+
+		k.pop()
+
+	# Klappsitz am geschlossenen Ende.
+	_b(k, Vector3(2.831, 0.905, 0),
+		Vector3(0.153, 0.96, 0.644), EISEN, 0.008)
+	_b(k, Vector3(2.741, 1.046, 0),
+		Vector3(0.076, 0.59, 0.574), GUMMI, 0.022)
+	_b(k, Vector3(2.503, 0.65, 0),
+		Vector3(0.583, 0.119, 0.603), GUMMI, 0.027)
+	_rad(k, Vector3(2.748, 0.61, 0),
+		Vector3.BACK, 0.061, 0.701, STAHL, 10)
+	for z: float in [-0.264, 0.264]:
+		_stab(k, Vector3(2.815, 0.334, z),
+			Vector3(2.326, 0.62, z), 0.022, STAHL)
+
+	# Außen eingelassene Lüftungskassetten.
+	for x: float in [-1.74, 1.61]:
+		_b(k, Vector3(x, 1.66, -1.248),
+			Vector3(0.917, 0.628, 0.068), EISEN, 0.008)
+		for j: int in 8:
+			_b(k, Vector3(x, 1.433 + j * 0.066, -1.281),
+				Vector3(0.826, 0.027, 0.028), STAHL, 0.0,
+				Vector3(-18, 0, 0))
+
+	# Geschraubte Kabeldurchführungen mit außenliegender Schlaufe.
+	_b(k, Vector3(0, 0.818, -1.235),
+		Vector3(0.73, 0.36, 0.052), DUNKEL)
+	for x: float in [-0.226, 0.0, 0.226]:
+		_rohr(k, Vector3(x, 0.82, -1.247),
+			Vector3(x, 0.82, -1.296),
+			0.078, 0.022, MESSING, 12)
+		_rad(k, Vector3(x, 0.82, -1.268),
+			Vector3.FORWARD, 0.06, 0.032, GUMMI, 10)
+
+	_zettel(k, Vector3(0.076, 1.669, -1.226),
+		"42", Vector3(0, 0, -7))
+	_deckenlampe(k, Vector3(1.16, 2.44, 0))
+	_schild(k, Vector3(0, 2.493, -1.287), "TKM-42", 0.065)
+
+
+# ---------------------------------------------------------------------------
+# Offene Mulde
+# Teilweise abgerissene Plane aus gelochten, geschlossenen Stoffbahnen.
+# ---------------------------------------------------------------------------
+
+static func _skelett(
+	k: MeshKit, laenge: float, hoehe: float,
+	c: Color, ecken_oben := true
+) -> void:
+	var x := laenge * 0.5
+	var z := 1.30
+
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var px := sx * (x - 0.09)
+			var pz := sz * (z - 0.08)
+
+			_eckguss(k, Vector3(px, 0.075, pz))
+
+			if ecken_oben:
+				_eckguss(k, Vector3(px, hoehe - 0.075, pz))
+
+			var oben := hoehe - 0.133 if ecken_oben else hoehe
+			_b(k, Vector3(px, (oben + 0.13) * 0.5, pz),
+				Vector3(0.121, oben - 0.13, 0.122), c, 0.009)
+
+			_b(k, Vector3(px - sx * 0.064, (oben + 0.14) * 0.5,
+				pz - sz * 0.022),
+				Vector3(0.029, oben - 0.14, 0.105), GRUND)
+
+	for sz: float in [-1.0, 1.0]:
+		for y: float in [0.105, hoehe - 0.105]:
+			_b(k, Vector3(0, y, sz * 1.226),
+				Vector3(laenge - 0.294, 0.133, 0.118), c, 0.008)
+
+	for sx: float in [-1.0, 1.0]:
+		for y: float in [0.107, hoehe - 0.105]:
+			_b(k, Vector3(sx * (x - 0.092), y, 0),
+				Vector3(0.134, 0.134, 2.335), c, 0.008)
+
+	# Einzelne tragende Bodenquerträger.
+	var anzahl := maxi(3, ceili(laenge / 0.72))
+	for i: int in anzahl:
+		var px := -x + 0.24 + (laenge - 0.48) * float(i) / float(anzahl - 1)
+		_b(k, Vector3(px, 0.089, 0),
+			Vector3(0.088, 0.106, 2.38), EISEN)
+
+	# Drei miteinander verzahnte Bodenplatten.
+	for i: int in 3:
+		_b(k, Vector3(0, 0.142 + i * 0.0007, (i - 1) * 0.783),
+			Vector3(laenge - 0.282, 0.014, 0.795),
+			STAHL if i == 1 else EISEN)
+
+
+static func _dach(k: MeshKit, laenge: float, hoehe: float, c: Color) -> void:
+	var x := laenge * 0.5
+	var zahl := maxi(3, ceili(laenge / 0.85))
+
+	for i: int in zahl:
+		var px := -x + 0.20 + (laenge - 0.40) * float(i) / float(zahl - 1)
+		_b(k, Vector3(px, hoehe - 0.093, 0),
+			Vector3(0.073, 0.09, 2.39), EISEN)
+
+	for i: int in 3:
+		_b(k, Vector3(0, hoehe - 0.052 + 0.001 * i,
+			(i - 1) * 0.79),
+			Vector3(laenge - 0.275, 0.014, 0.802), c)
+
+
+## Gewellte Wände aus Blechtafeln mit einzelnen aufgesetzten Sicken.
+static func _seitenwand(
+	k: MeshKit, laenge: float, hoehe: float,
+	seite: float, c: Color, rippen := 14
+) -> void:
+	var breite := laenge - 0.27
+	var h := hoehe - 0.27
+	var z := seite * 1.212
+
+	for i: int in 3:
+		_b(k, Vector3(
+			-breite / 3.0 + i * breite / 3.0,
+			hoehe * 0.5, z + seite * i * 0.001),
+			Vector3(breite / 3.0 + 0.012, h, 0.014), c)
+
+	for i: int in rippen:
+		var x := -breite * 0.5 + (i + 0.5) * breite / float(rippen)
+		var farbe := ROST if i == 2 or i == rippen - 2 else c
+
+		if i == 3:
+			_holm(k, Vector3(x, 0.15, z + seite * 0.018),
+				Vector3(x + 0.022, hoehe * 0.46, z + seite * 0.033),
+				0.069, 0.045, farbe)
+			_holm(k, Vector3(x + 0.022, hoehe * 0.45, z + seite * 0.033),
+				Vector3(x, hoehe - 0.15, z + seite * 0.018),
+				0.069, 0.045, farbe)
+		else:
+			_b(k, Vector3(x, hoehe * 0.5, z + seite * 0.018),
+				Vector3(0.071, h, 0.045), farbe, 0.004)
+
+
+static func _stirnwand(
+	k: MeshKit, x: float, hoehe: float,
+	c: Color, tuer := false
+) -> void:
+	var d := signf(x)
+	k.push(Vector3(x - d * 0.09, 0, 0),
+		Vector3(0, -90.0 * d, 0))
+
+	if tuer:
+		for s: float in [-1.0, 1.0]:
+			_b(k, Vector3(s * 0.58, hoehe * 0.5, 0),
+				Vector3(1.151, hoehe - 0.256, 0.014), c)
+
+			for y: float in [0.25, hoehe * 0.5, hoehe - 0.25]:
+				_b(k, Vector3(s * 0.58, y, -0.015),
+					Vector3(1.15, 0.068, 0.04), GRUND)
+
+			for x0: float in [0.21, 0.91]:
+				_stab(k, Vector3(s * x0, 0.189, -0.045),
+					Vector3(s * x0, hoehe - 0.189, -0.045),
+					0.023, STAHL)
+
+				for y: float in [0.26, hoehe * 0.5, hoehe - 0.26]:
+					_b(k, Vector3(s * x0, y, -0.03),
+						Vector3(0.085, 0.063, 0.055), EISEN)
+
+			_b(k, Vector3(s * 0.365, 0.76, -0.057),
+				Vector3(0.35, 0.045, 0.035), STAHL,
+				0.005, Vector3(0, 0, 5.0 * s))
+
+		_b(k, Vector3(0, hoehe * 0.5, 0.017),
+			Vector3(0.066, hoehe - 0.28, 0.038), GUMMI)
+	else:
+		_b(k, Vector3(0, hoehe * 0.5, 0),
+			Vector3(2.36, hoehe - 0.27, 0.014), c)
+
+		for i: int in 7:
+			_b(k, Vector3(-0.945 + i * 0.315, hoehe * 0.5, -0.017),
+				Vector3(0.086, hoehe - 0.27, 0.043), c)
+
+	k.pop()
+
+
+static func _warnband(
+	k: MeshKit, p: Vector3, w: float, h: float,
+	zahl: int, rot := Vector3.ZERO
+) -> void:
+	k.push(p, rot)
+	_b(k, Vector3.ZERO, Vector3(w, h, 0.012), GELB)
+	var teil := w / float(zahl)
+	var schraeg := minf(h * 0.55, teil * 0.31)
+
+	for i: int in zahl:
+		_profil(k, Vector3(-w * 0.5 + teil * i, 0, -0.006),
+			PackedVector2Array([
+				Vector2(0, -h * 0.46),
+				Vector2(teil * 0.44, -h * 0.46),
+				Vector2(teil * 0.44 + schraeg, h * 0.46),
+				Vector2(schraeg, h * 0.46),
+			]), 0.009, SCHWARZ)
+	k.pop()
+
+
+## Eine leicht unruhige, vollständig geschlossene Schweißraupe.
+static func _b(
+	k: MeshKit, p: Vector3, mass: Vector3, c: Color,
+	fase := 0.0, rot := Vector3.ZERO
+) -> void:
+	_stoff(k, c)
+	k.push(p, rot)
+	k.box(mass, fase)
+	k.pop()
+
+
+static func _monitor(
+	k: MeshKit, p: Vector3,
+	w: float, h: float, phase: int
+) -> void:
+	k.push(p)
+	_b(k, Vector3.ZERO, Vector3(w, h, 0.14), DUNKEL, 0.012)
+	_b(k, Vector3(0, 0, -0.073),
+		Vector3(w - 0.058, h - 0.055, 0.013), BILD)
+
+	k.mat(GRUEN, 0.08, 0.4, 0.4)
+	for i: int in 5:
+		var l := (w - 0.112) * (0.36 + 0.11 * ((i + phase) % 6))
+		k.box(Vector3(l, 0.009, 0.008), 0.0,
+			Vector3(-w * 0.5 + 0.056 + l * 0.5,
+				h * 0.29 - i * h * 0.137, -0.08))
+
+	for i: int in 3:
+		_rad(k, Vector3(w * 0.5 - 0.115 + i * 0.034,
+			-h * 0.5 + 0.015, -0.076),
+			Vector3.FORWARD, 0.01, 0.019,
+			MESSING if i == phase % 3 else STAHL, 6)
+	k.pop()
+
+
+static func _rad(
+	k: MeshKit, p: Vector3, achse: Vector3,
+	r: float, h: float, c: Color,
+	n := 12, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir(p, achse)
+	k.cyl(r, h, n, fase)
+	k.pop()
+
+
+static func _stab(
+	k: MeshKit, a: Vector3, b: Vector3,
+	r: float, c: Color, n := 8
+) -> void:
+	_rad(k, (a + b) * 0.5, b - a, r, a.distance_to(b), c, n)
+
+
+static func _rohr(
+	k: MeshKit, a: Vector3, b: Vector3,
+	r: float, wand: float, c: Color, n := 10
+) -> void:
+	var l := a.distance_to(b)
+	var innen := r - wand
+	_stoff(k, c)
+	k.push_dir(a, b - a)
+	k.lathe(PackedVector2Array([
+		Vector2(r, 0),
+		Vector2(r, l),
+		Vector2(innen, l),
+		Vector2(innen, 0),
+		Vector2(r, 0),
+	]), n, 28.0)
+	k.pop()
+
+
+static func _zettel(
+	k: MeshKit, p: Vector3, nummer: String,
+	rot := Vector3.ZERO
+) -> void:
+	k.push(p, rot)
+	_b(k, Vector3.ZERO, Vector3(0.167, 0.203, 0.009), PAPIER)
+
+	_b(k, Vector3(-0.027, 0.096, -0.004),
+		Vector3(0.099, 0.029, 0.009), BAND, 0.0, Vector3(0, 0, -7))
+	_b(k, Vector3(0.056, -0.094, -0.004),
+		Vector3(0.063, 0.024, 0.009), BAND, 0.0, Vector3(0, 0, 8))
+
+	_druck(k, Vector3(0, 0.049, -0.005), nummer, 0.033, SCHWARZ,
+		Vector3(0, 0, -3))
+
+	for i: int in 4:
+		_b(k, Vector3(-0.008, 0.002 - i * 0.018, -0.005),
+			Vector3(0.121 - 0.013 * (i % 3), 0.004, 0.007),
+			EISEN, 0.0, Vector3(0, 0, i % 2))
+	k.pop()
+
+
+static func _deckenlampe(k: MeshKit, p: Vector3) -> void:
+	k.push(p)
+	_b(k, Vector3(0, 0.025, 0),
+		Vector3(1.07, 0.071, 0.238), EISEN, 0.008)
+
+	k.mat(WEISS, 0.08, 0.34, 0.72)
+	k.box(Vector3(0.961, 0.055, 0.18), 0.012,
+		Vector3(0, -0.023, 0))
+
+	for z: float in [-0.102, 0.102]:
+		_stab(k, Vector3(-0.53, -0.067, z),
+			Vector3(0.53, -0.067, z), 0.009, DUNKEL, 6)
+
+	for i: int in 8:
+		var x := -0.49 + i * 0.14
+		k.mat(EISEN, 0.8, 0.4)
+		k.tube(PackedVector3Array([
+			Vector3(x, 0.014, -0.102),
+			Vector3(x, -0.067, -0.102),
+			Vector3(x, -0.067, 0.102),
+			Vector3(x, 0.014, 0.102),
+		]), 0.009, 6, true)
+	k.pop()
+
+
+# ---------------------------------------------------------------------------
+# Werkstattcontainer
+# Die offene Längsklappe ist unter dem Dach und am Boden eingefaltet.
+# Auch die Stirnseite bei -X bleibt als Zugang offen.
+# ---------------------------------------------------------------------------
+
+static func _schild(
+	k: MeshKit, p: Vector3, text: String,
+	h: float, rot := Vector3.ZERO,
+	grund := SCHWARZ, tinte := CREME
+) -> void:
+	var w := float(text.length() * 6 - 1) * h / 7.0
+	k.push(p, rot)
+	_b(k, Vector3.ZERO, Vector3(w + h * 0.7, h * 1.55, 0.012), grund)
+	_druck(k, Vector3(0, 0, -0.006), text, h, tinte)
+	k.pop()
+
+
+static func _eckguss(k: MeshKit, p: Vector3) -> void:
+	k.push(p, Vector3(90, 0, 0))
+	k.mat(EISEN, 0.8, 0.4)
+	k.frame(
+		MeshKit.round_rect(0.18, 0.16, 0.022, 2),
+		MeshKit.round_rect(0.102, 0.055, 0.024, 2),
+		0.15
+	)
+	k.pop()
+
+
+static func _holm(
+	k: MeshKit, a: Vector3, b: Vector3,
+	w: float, t: float, c: Color, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir((a + b) * 0.5, b - a)
+	k.box(Vector3(w, a.distance_to(b), t), fase)
+	k.pop()
+
+
+static func _profil(
+	k: MeshKit, p: Vector3, umriss: PackedVector2Array,
+	t: float, c: Color, rot := Vector3.ZERO, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push(p, rot)
+	k.extrude(umriss, t, fase)
+	k.pop()
+
+
+static func _stoff(k: MeshKit, c: Color) -> void:
+	if c in [LACK, BRAUN, ROST, GRUND, OCKER, ROT, GELB]:
+		k.mat(c, 0.1, 0.72)
+	elif c in [STAHL, ALU, EISEN, DUNKEL, NAHT, MESSING, KUPFER]:
+		k.mat(c, 0.8, 0.4)
+	elif c in [GUMMI, SCHLAUCH, SCHWARZ]:
+		k.mat(c, 0.05, 0.78)
+	elif c in [FOLIE, FOLIENRAND]:
+		k.mat(c, 0.05, 0.26)
+	elif c == GLAS:
+		k.mat(c, 0.22, 0.17)
+	else:
+		k.mat(c, 0.08, 0.72)
+
+
+static func _druck(
+	k: MeshKit, p: Vector3, text: String,
+	h: float, c: Color, rot := Vector3.ZERO
+) -> void:
+	var schrift := MeshKit.new()
+	schrift.label(text, h)
+	var v: PackedVector3Array = schrift.felder()[Mesh.ARRAY_VERTEX]
+
+	k.push(p, rot)
+	k.push(Vector3.ZERO, Vector3(0, 180, 0))
+	_stoff(k, c)
+	for i: int in range(0, v.size(), 4):
+		var a := v[i]
+		var b := v[i + 2]
+		var d := (b - a).abs()
+		k.box(Vector3(d.x * 0.96, d.y, 0.008), 0.0,
+			(a + b) * 0.5)
+	k.pop()
+	k.pop()
+
+
+----- models/schiff_innen.gd: s_seitenpult (Aufruf in build: "s_seitenpult": / _seitenpult(k) / mass = Vector3(0.45, 0.9, 1.2)) -----
+const CREME := Color("c9c4a8")
+const HELL := Color("ded8bc")
+const GRUEN := Color("536b5d")
+const DUNKELGRUEN := Color("354d43")
+const STAHL := Color("777e79")
+const EISEN := Color("414a49")
+const ALU := Color("a4a69a")
+const GUMMI := Color("202625")
+const SCHWARZ := Color("121a19")
+const OCKER := Color("c18b35")
+const GELB := Color("e2ad42")
+const ROT := Color("ad3e2d")
+const LEDER := Color("634b39")
+const LEDER_DUNKEL := Color("45362d")
+const BAND := Color("929789")
+const STOFF := Color("798273")
+const GLAS := Color("194937")
+const PHOSPHOR := Color("79dc91")
+static func _seitenpult(k: MeshKit) -> void:
+	_kasten(k, DUNKELGRUEN, Vector3(190, 423, 0), Vector3(70, 846, 1200), 15)
+	_kasten(k, EISEN, Vector3(10, 44, 0), Vector3(371, 88, 1100), 15)
+	_kasten(k, GRUEN, Vector3(24, 360, 0), Vector3(365, 622, 1110), 24)
+	_kasten(k, CREME, Vector3(-158, 359, 0), Vector3(34, 562, 1066), 11)
+	for j: int in range(3):
+		var z := -348.0 + j * 348.0
+		_kasten(k, EISEN, Vector3(-177, 360, z), Vector3(14, 495, 322), 5)
+		_kasten(k, GRUEN if j == 1 else CREME, Vector3(-187, 360, z), Vector3(19, 474, 304), 8)
+		_griff(k, STAHL, Vector3(-195, 505, z - 58), Vector3(-195, 505, z + 58), Vector3(-36, 0, 0), 8)
+		for y: float in [158, 558]:
+			_schraube(k, Vector3(-197, y, z - 124), Vector3.LEFT, 6)
+			_schraube(k, Vector3(-197, y, z + 124), Vector3.LEFT, 6)
+		if j == 0:
+			for i: int in range(5):
+				_kasten(k, EISEN, Vector3(-199, 215 + i * 28, z), Vector3(12, 11, 221), 3)
+	for z: float in [-520, 520]:
+		_kasten(k, STAHL, Vector3(217, 418, z), Vector3(16, 735, 73), 5)
+		for y: float in [112, 717]:
+			_schraube(k, Vector3(225, y, z), Vector3.RIGHT, 12)
+	k.push(Vector3(-6, 682, 0), Vector3(0, 0, 12))
+	_kasten(k, CREME, Vector3.ZERO, Vector3(411, 100, 1170), 18)
+	_kasten(k, GUMMI, Vector3(-191, 47, 0), Vector3(35, 29, 1106), 9, 0.05)
+	_kasten(k, DUNKELGRUEN, Vector3(0, 50, -365), Vector3(339, 17, 385), 7)
+	for j: int in range(3):
+		for i: int in range(2):
+			var x := -70.0 + i * 141.0
+			var z := -482.0 + j * 112.0
+			_regler(k, Vector3(x, 60, z), 25.0 if j < 2 else 32.0, j * 53.0 - i * 71.0)
+			for t: int in range(3):
+				k.push(Vector3(x, 61, z), Vector3(0, -60 + t * 60, 0))
+				_kasten(k, OCKER if t == 2 else CREME, Vector3(0, 0, -42), Vector3(5, 5, 11), 0.0)
+				k.pop()
+	# Klemmbrett mit zwei versetzten Blaettern und Federklammer.
+	k.push(Vector3(-6, 58, 60), Vector3(0, -5, 0))
+	_kasten(k, Color("8e6942"), Vector3.ZERO, Vector3(290, 19, 373), 8, 0.03)
+	_kasten(k, Color("bdb89a"), Vector3(4, 10, 5), Vector3(254, 7, 333), 2, 0.0)
+	k.push(Vector3(-2, 15, 3), Vector3(0, 3, 0))
+	_kasten(k, HELL, Vector3.ZERO, Vector3(245, 6, 325), 2, 0.0)
+	k.pop()
+	_kasten(k, STAHL, Vector3(0, 24, -148), Vector3(122, 18, 48), 5)
+	_zylinder(k, ALU, Vector3(0, 35, -164), Vector3.RIGHT, 9, 136, 10, 1)
+	_griff(k, EISEN, Vector3(-43, 28, -146), Vector3(43, 28, -146), Vector3(0, 25, 19), 4)
+	_kasten(k, OCKER, Vector3(119, 22, 42), Vector3(11, 13, 142), 4, 0.1)
+	k.pop()
+	k.pop()
+	# Die Flasche sitzt senkrecht in einer angeschraubten Bodenschale.
+	_kasten(k, GRUEN, Vector3(14, 738, 421), Vector3(286, 44, 278), 13)
+	_zylinder(k, EISEN, Vector3(6, 761, 419), Vector3.UP, 100, 27, 16, 4)
+	k.push(Vector3(6, 762, 419))
+	k.mat(Color("9a5537"), 0.35, 0.58).lathe(PackedVector2Array([
+		Vector2(0, 0), Vector2(67, 0), Vector2(74, 8),
+		Vector2(74, 124), Vector2(70, 140), Vector2(53, 153),
+		Vector2(48, 166), Vector2(0, 166)
+	]), 16)
+	_zylinder(k, ALU, Vector3(0, 18, 0), Vector3.UP, 76, 19, 16, 2)
+	_zylinder(k, ALU, Vector3(0, 140, 0), Vector3.UP, 71, 16, 16, 2)
+	_zylinder(k, GUMMI, Vector3(0, 174, 0), Vector3.UP, 55, 43, 16, 5, 0.05)
+	_zylinder(k, CREME, Vector3(0, 192, 0), Vector3.UP, 48, 13, 16, 2)
+	_griff(k, GUMMI, Vector3(-62, 42, 0), Vector3(-62, 129, 0), Vector3(-51, 0, 0), 10)
+	k.mat(STAHL, 0.7, 0.54).push(Vector3(0, 74, 0)).torus(79, 8, 16, 6).pop()
+	_kasten(k, STAHL, Vector3(84, 40, 0), Vector3(18, 86, 42), 4)
+	k.pop()
+
+
+# Greifarm-Bedienstand
+
+static func _kasten(k: MeshKit, farbe: Color, p: Vector3, groesse: Vector3, fase: float = 4.0, metall: float = 0.32) -> void:
+	k.mat(farbe, metall, 0.64).box(groesse, fase, p)
+
+
+static func _griff(k: MeshKit, farbe: Color, a: Vector3, b: Vector3, versatz: Vector3, r: float) -> void:
+	var d := (b - a).normalized()
+	var p := PackedVector3Array([
+		a, a + versatz * 0.73, a + versatz + d * r * 1.8,
+		b + versatz - d * r * 1.8, b + versatz * 0.73, b
+	])
+	_rohr(k, farbe, p, r, 8, 0.55)
+
+
+## Lokale Bedienrichtung +Y.
+static func _schraube(k: MeshKit, p: Vector3, richtung: Vector3, r: float = 6.0) -> void:
+	k.mat(ALU, 0.75, 0.45).push_dir(p + richtung.normalized() * 1.5, richtung).cyl(r, 6, 6, 0.0).pop()
+
+
+static func _regler(k: MeshKit, p: Vector3, r: float, winkel: float) -> void:
+	k.push(p, Vector3(0, winkel, 0))
+	_zylinder(k, ALU, Vector3(0, 2, 0), Vector3.UP, r + 5.0, 7, 12, 0.0)
+	k.mat(GUMMI, 0.05, 0.76).lathe(PackedVector2Array([
+		Vector2(0, 4), Vector2(r, 4), Vector2(r, 10),
+		Vector2(r * 0.86, 13), Vector2(r * 0.86, 30),
+		Vector2(r * 0.73, 34), Vector2(0, 34)
+	]), 12)
+	_kasten(k, CREME, Vector3(0, 34, -r * 0.43), Vector3(4, 4, r * 0.65), 0.7, 0.05)
+	for i: int in range(6):
+		k.push(Vector3.ZERO, Vector3(0, i * 60, 0))
+		_kasten(k, EISEN, Vector3(0, 21, r * 0.84), Vector3(4, 17, 4), 0.0)
+		k.pop()
+	k.pop()
+
+
+static func _zylinder(k: MeshKit, farbe: Color, p: Vector3, achse: Vector3, r: float, h: float, n: int = 12, fase: float = 1.5, metall: float = 0.5) -> void:
+	k.mat(farbe, metall, 0.52).push_dir(p, achse).cyl(r, h, n, fase).pop()
+
+
+static func _rohr(k: MeshKit, farbe: Color, punkte: PackedVector3Array, r: float, n: int = 6, metall: float = 0.4) -> void:
+	k.mat(farbe, metall, 0.64).tube(punkte, r, n)
+
+
+----- models/ut_kabinen.gd: ut_ersatzteilrack (Aufruf in build: "ut_ersatzteilrack": / _ersatzteilrack(k)) -----
+const LACK := Color("c4672a")
+const BRAUN := Color("7b4a2d")
+const ROST := Color("8a4a30")
+const GRUND := Color("7a3a2c")
+const OCKER := Color("b88136")
+const ROT := Color("a53e30")
+const GELB := Color("e0b324")
+const SCHWARZ := Color("1a1d1f")
+const STAHL := Color("9aa3a6")
+const ALU := Color("bec8ca")
+const EISEN := Color("515c60")
+const DUNKEL := Color("343f44")
+const NAHT := Color("777b78")
+const GUMMI := Color("252a2c")
+const SCHLAUCH := Color("30383b")
+const MESSING := Color("b58e50")
+const KUPFER := Color("ae7049")
+const CREME := Color("ded6b9")
+const PAPIER := Color("e3dbc1")
+const KLEBER := Color("b6ac8b")
+const HOLZ := Color("986b43")
+const HOLZHELL := Color("b58a57")
+const POLSTER := Color("5b5144")
+const GURT := Color("61574a")
+const GLAS := Color("48656a")
+const GLASALT := Color("506765")
+const BILD := Color("122124")
+const GRUEN := Color("3ad98a")
+const WEISS := Color("fff0c8")
+const BLAU := Color("42677d")
+const SCHLAUCHROT := Color("8f3930")
+static func _ersatzteilrack(k: MeshKit) -> void:
+	_b(k, Vector3(0, 24, 0),
+		Vector3(2000, 48, 600), GRUND, 6)
+
+	for x: float in [-965.0, -225.0, 965.0]:
+		_b(k, Vector3(x, 513, 255),
+			Vector3(57, 974, 68), BRAUN, 4)
+
+		_b(k, Vector3(x, 149, 0),
+			Vector3(58, 229, 549), LACK, 4)
+
+	_b(k, Vector3(0, 970, 258),
+		Vector3(1975, 60, 84), ROST, 4)
+
+	for y: float in [293.0, 616.0]:
+		_b(k, Vector3(0, y, 259),
+			Vector3(1940, 53, 63), BRAUN, 4)
+
+	# Drei getrennte Flachbleche, leicht gegeneinander versetzt.
+	for i: int in 3:
+		var z := 170.0 - float(i) * 25.0
+
+		_b(k, Vector3(-598 + i * 5, 392, z),
+			Vector3(658 - i * 11, 704 - i * 29, 14),
+			STAHL if i == 0 else (GRUND if i == 1 else ROST),
+			2, Vector3(0, 0, -0.5 + i * 0.6))
+
+	# Das vorderste Blech ist eingedrückt und nachgebessert.
+	_flicken(k, Vector3(-596, 481, 111),
+		246, 145, BRAUN, -7)
+
+	# Zwei Hohlrohre quer über das obere Fach.
+	for i: int in 2:
+		var y := 804.0 + float(i) * 107.0
+
+		_rohr(k, Vector3(-551, y, -34), Vector3.RIGHT,
+			53, 42, 824, STAHL if i == 0 else ROST, 16)
+
+		for x: float in [-889.0, -315.0]:
+			_rohr(k, Vector3(x, y, -34), Vector3.RIGHT,
+				64, 47, 47, EISEN, 14)
+
+			_b(k, Vector3(x, y, 102),
+				Vector3(39, 50, 288), BRAUN, 3)
+
+	# Ersatzfass mit hohler Wand und zwei getrennten Deckeln.
+	_rohr(k, Vector3(67, 356, 4), Vector3.UP,
+		218, 204, 630, ROT, 20)
+
+	for y: float in [52.0, 665.0]:
+		_rad(k, Vector3(67, y, 4), Vector3.UP,
+			211, 22, GRUND, 20, 3)
+
+	for y: float in [99.0, 333.0, 608.0]:
+		_rohr(k, Vector3(67, y, 4), Vector3.UP,
+			230, 211, 29, EISEN, 18)
+
+	_rad(k, Vector3(150, 686, 48), Vector3.UP,
+		30, 28, MESSING, 8, 2)
+
+	# Kleine Holzkiste aus Boden, Seiten und Deckel.
+	_b(k, Vector3(648, 64, 9),
+		Vector3(548, 41, 467), HOLZ, 4)
+
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(648 + s * 254, 242, 9),
+			Vector3(33, 371, 458), HOLZHELL, 2)
+
+		_b(k, Vector3(648, 242, 9 + s * 211),
+			Vector3(529, 370, 29), HOLZ, 2)
+
+	_b(k, Vector3(648, 427, 9),
+		Vector3(549, 35, 468), HOLZHELL, 3)
+
+	for x: float in [452.0, 844.0]:
+		_b(k, Vector3(x, 241, -219),
+			Vector3(45, 407, 30), EISEN, 2)
+
+	_zettel(k, Vector3(630, 242, -220), "K-8", 5)
+
+	# Radlager auf der Kiste. Innen- und Außenring mit einzelnen Kugeln.
+	_rohr(k, Vector3(647, 638, 0), Vector3.BACK,
+		197, 164, 119, STAHL, 24)
+
+	_rohr(k, Vector3(647, 638, 0), Vector3.BACK,
+		111, 74, 126, EISEN, 20)
+
+	_stoff(k, ALU)
+
+	for i: int in 12:
+		var a := TAU * float(i) / 12.0
+		var p := Vector3(647 + cos(a) * 137, 638 + sin(a) * 137, 0)
+		k.push(p)
+		k.sphere(32, 8, 5)
+		k.pop()
+
+	# Spanngurte über Blechfach, Fass und Lager.
+	for x: float in [-796.0, -401.0, 67.0, 647.0]:
+		var h := 739.0
+		var vorn := 102.0
+
+		if x > 0.0:
+			h = 690.0 if x < 300.0 else 842.0
+			vorn = -232.0 if x < 300.0 else -245.0
+
+		_b(k, Vector3(x, (h + 38) * 0.5, vorn),
+			Vector3(47, h - 26, 13), GURT, 2)
+
+		_b(k, Vector3(x, h, (vorn + 260.0) * 0.5),
+			Vector3(47, 14, 272.0 - vorn), GURT, 2)
+
+		_b(k, Vector3(x, h * 0.5, 249),
+			Vector3(47, h, 15), GURT, 2)
+
+		_b(k, Vector3(x, 245, vorn - 9),
+			Vector3(76, 101, 28), MESSING, 4)
+
+		_b(k, Vector3(x, 246, vorn - 25),
+			Vector3(53, 58, 14), DUNKEL, 2)
+
+	_warnband(k, Vector3(-569, 26, -294), 649, 30, 8)
+
+
+# ---------------------------------------------------------------------------
+# Schweißgasflaschen
+# ---------------------------------------------------------------------------
+
+static func _b(
+	k: MeshKit, p: Vector3, mass: Vector3, c: Color,
+	fase := 0.0, rot := Vector3.ZERO
+) -> void:
+	_stoff(k, c)
+	k.push(p, rot)
+	k.box(mass, fase)
+	k.pop()
+
+
+static func _flicken(
+	k: MeshKit, p: Vector3, b: float, h: float,
+	c: Color = GRUND, winkel := -3.0
+) -> void:
+	k.push(p, Vector3(0, 0, winkel))
+
+	_blech(k, Vector3.ZERO, PackedVector2Array([
+		Vector2(-b * 0.50, -h * 0.43),
+		Vector2(b * 0.42, -h * 0.50),
+		Vector2(b * 0.50, -h * 0.22),
+		Vector2(b * 0.47, h * 0.43),
+		Vector2(b * 0.12, h * 0.50),
+		Vector2(-b * 0.50, h * 0.41),
+	]), 12, c, 1)
+
+	_raupe(k, Vector3(-b * 0.48, -h * 0.43, -5),
+		Vector3(b * 0.40, -h * 0.49, -5), 4)
+
+	_raupe(k, Vector3(-b * 0.48, h * 0.41, -5),
+		Vector3(b * 0.12, h * 0.49, -5), 4)
+
+	k.pop()
+
+
+static func _rohr(
+	k: MeshKit, p: Vector3, achse: Vector3,
+	aussen: float, innen: float, lang: float,
+	c: Color, n := 12
+) -> void:
+	var h := lang * 0.5
+
+	_stoff(k, c)
+	k.push_dir(p, achse)
+	k.lathe(PackedVector2Array([
+		Vector2(aussen, -h),
+		Vector2(aussen, h),
+		Vector2(innen, h),
+		Vector2(innen, -h),
+		Vector2(aussen, -h),
+	]), n, 24.0)
+	k.pop()
+
+
+static func _rad(
+	k: MeshKit, p: Vector3, achse: Vector3,
+	r: float, h: float, c: Color,
+	n := 12, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir(p, achse)
+	k.cyl(r, h, n, fase)
+	k.pop()
+
+
+static func _zettel(
+	k: MeshKit, p: Vector3, text: String,
+	winkel := -6.0
+) -> void:
+	k.push(p, Vector3(0, 0, winkel))
+
+	_b(k, Vector3.ZERO, Vector3(112, 82, 8), PAPIER, 1)
+	_druck(k, Vector3(0, 8, -4), text, 19, DUNKEL, -3)
+
+	for i: int in 2:
+		_b(k, Vector3(-8, -13 - i * 10, -4),
+			Vector3(63 - i * 12, 3, 3), BRAUN)
+
+	for s: float in [-1.0, 1.0]:
+		_b(k, Vector3(s * 37, 34, -4),
+			Vector3(43, 16, 5), KLEBER, 0,
+			Vector3(0, 0, s * 12))
+
+	k.pop()
+
+
+static func _stoff(k: MeshKit, c: Color) -> void:
+	if c in [LACK, BRAUN, ROST, GRUND, OCKER, ROT, GELB]:
+		k.mat(c, 0.1, 0.72)
+	elif c in [STAHL, ALU, EISEN, DUNKEL, NAHT, MESSING, KUPFER]:
+		k.mat(c, 0.8, 0.4)
+	elif c in [GUMMI, SCHLAUCH, SCHWARZ, SCHLAUCHROT]:
+		k.mat(c, 0.05, 0.78)
+	elif c in [GLAS, GLASALT]:
+		k.mat(c, 0.22, 0.17)
+	elif c == BILD:
+		k.mat(c, 0.14, 0.24)
+	elif c == GRUEN:
+		k.mat(c, 0.08, 0.38, 0.35)
+	elif c == WEISS:
+		k.mat(c, 0.05, 0.35, 0.85)
+	else:
+		k.mat(c, 0.08, 0.72)
+
+
+static func _warnband(
+	k: MeshKit, p: Vector3,
+	breite: float, hoehe: float, zahl: int
+) -> void:
+	_b(k, p, Vector3(breite, hoehe, 10), GELB, 1)
+
+	var teil := breite / float(zahl)
+	var schraeg := minf(teil * 0.28, hoehe * 0.58)
+
+	for i: int in zahl:
+		var x := -breite * 0.5 + float(i) * teil + 3.0
+
+		_blech(k, p + Vector3(x, 0, -5), PackedVector2Array([
+			Vector2(0, -hoehe * 0.46),
+			Vector2(teil * 0.44, -hoehe * 0.46),
+			Vector2(teil * 0.44 + schraeg, hoehe * 0.46),
+			Vector2(schraeg, hoehe * 0.46),
+		]), 4, SCHWARZ)
+
+
+static func _blech(
+	k: MeshKit, p: Vector3, umriss: PackedVector2Array,
+	tiefe: float, c: Color, fase := 0.0,
+	rot := Vector3.ZERO
+) -> void:
+	_stoff(k, c)
+	k.push(p, rot)
+	k.extrude(umriss, tiefe, fase)
+	k.pop()
+
+
+static func _raupe(
+	k: MeshKit, a: Vector3, b: Vector3, r := 5.0
+) -> void:
+	var p := PackedVector3Array()
+	var quer := MeshKit.basis_y(b - a).x
+
+	for i: int in 9:
+		var f := float(i) / 8.0
+		p.push_back(a.lerp(b, f) + quer * sin(float(i) * 2.73) * r * 0.32)
+
+	_draht(k, p, r, NAHT, 6)
+
+
+static func _druck(
+	k: MeshKit, p: Vector3, text: String,
+	hoehe: float, tinte: Color = CREME,
+	winkel := 0.0
+) -> void:
+	# Geschlossene Druckstriche aus dem Zeichensatz von MeshKit.
+	var vorlage := MeshKit.new()
+	vorlage.label(text, hoehe)
+
+	var v: PackedVector3Array = vorlage.felder()[Mesh.ARRAY_VERTEX]
+
+	_stoff(k, tinte)
+	k.push(p, Vector3(0, 180, winkel))
+
+	for i: int in range(0, v.size(), 4):
+		var a := v[i]
+		var b := v[i + 2]
+		var mass := (b - a).abs()
+
+		k.box(
+			Vector3(mass.x * 0.97, mass.y, 3.0),
+			0.0, (a + b) * 0.5
+		)
+
+	k.pop()
+
+
+static func _draht(
+	k: MeshKit, punkte: PackedVector3Array,
+	r: float, c: Color, seiten := 7
+) -> void:
+	_stoff(k, c)
+	k.tube(punkte, r, seiten, true)
+
+
+----- models/ut_geruest_lampen.gd: ut_anbau_kabeltrommel (Aufruf in build: "ut_anbau_kabeltrommel": / _kabeltrommel(k)) -----
+const LACK := Color("c4672a")
+const BRAUN := Color("7b4a2d")
+const ROST := Color("8a4a30")
+const GRUND := Color("7a3a2c")
+const OCKER := Color("b58034")
+const ROT := Color("a13b2e")
+const GELB := Color("e0b324")
+const SCHWARZ := Color("1a1d1f")
+const STAHL := Color("9aa3a6")
+const ALU := Color("c0c9ca")
+const EISEN := Color("505b60")
+const DUNKEL := Color("343f45")
+const NAHT := Color("818783")
+const MESSING := Color("b89050")
+const KUPFER := Color("b9784a")
+const GUMMI := Color("252a2d")
+const SCHLAUCH := Color("30383b")
+const KABEL := Color("454e50")
+const KABELROT := Color("92382d")
+const PORZELLAN := Color("ded9c5")
+const CREME := Color("e7dfc5")
+const PAPIER := Color("dfd3ad")
+const BAND := Color("ada386")
+const HOLZ := Color("946843")
+const GLAS := Color("9eaca5")
+const GLASHELL := Color("d3c9a9")
+const LINSE := Color("bb8537")
+const BILD := Color("142426")
+const LICHT := Color("ffd98a")
+const GRUEN := Color("83d59b")
+static func _kabeltrommel(k: MeshKit) -> void:
+	_b(k, Vector3(0, 400, 237),
+		Vector3(591, 779, 26), GRUND, 6)
+
+	for d: float in [-1.0, 1.0]:
+		_b(k, Vector3(d * 241, 400, 209),
+			Vector3(61, 785, 66), BRAUN, 5)
+
+		for y: float in [72, 703]:
+			_schraube(k, Vector3(d * 241, y, 177),
+				Vector3.FORWARD, 19)
+
+		_holm(k, Vector3(d * 249, 62, 207),
+			Vector3(0, 400, 131), 53, 55, EISEN, 4)
+
+	_rad(k, Vector3(0, 400, 42),
+		Vector3.BACK, 63, 384, STAHL, 16)
+
+	_rohr(k, Vector3(0, 400, -126),
+		Vector3(0, 400, 147), 168, 22, BRAUN, 22)
+
+	for d: float in [-1.0, 1.0]:
+		var z := 7.0 + d * 137.0
+		_rohr(k, Vector3(0, 400, z - 14),
+			Vector3(0, 400, z + 14),
+			400, 48, LACK if d < 0 else ROST, 28)
+
+		_rad(k, Vector3(0, 400, z),
+			Vector3.BACK, 103, 49, EISEN, 14)
+
+		for i: int in 8:
+			k.push(Vector3(0, 400, z), Vector3(0, 0, i * 45))
+			_b(k, Vector3(0, 213, 0),
+				Vector3(62, 333, 27), GRUND, 3)
+			_schraube(k, Vector3(0, 373, -14),
+				Vector3.FORWARD, 13)
+			k.pop()
+
+	# Drei Lagen mit einzeln schneidbaren Kabelschlaufen.
+	for j: int in 3:
+		for i: int in 6:
+			var c := SCHLAUCH if j < 2 else KABEL
+			_ring(k, Vector3(0, 400, -99 + i * 42),
+				Vector3.BACK, 184 + j * 50, 26, c, 18, 6)
+
+	_rad(k, Vector3(0, 400, -161),
+		Vector3.FORWARD, 61, 59, MESSING, 12)
+	_b(k, Vector3(92, 433, -187),
+		Vector3(225, 42, 27), LACK, 4,
+		Vector3(0, 0, 20))
+	_rad(k, Vector3(191, 468, -214),
+		Vector3.FORWARD, 29, 72, GUMMI, 10)
+
+	# Ausgefranstes Ende mit nachträglicher Bandage.
+	_schlauch(k, PackedVector3Array([
+		Vector3(-202, 197, -53),
+		Vector3(-266, 144, -74),
+		Vector3(-316, 122, -114),
+		Vector3(-291, 75, -157),
+		Vector3(-196, 53, -171),
+	]), 21)
+
+	_rad(k, Vector3(-207, 55, -170),
+		Vector3.RIGHT, 28, 89, BAND, 8)
+	_rad(k, Vector3(-157, 55, -170),
+		Vector3.RIGHT, 32, 62, EISEN, 10)
+	_rohr(k, Vector3(-139, 55, -170),
+		Vector3(-95, 55, -170), 28, 10, MESSING, 10)
+
+	_b(k, Vector3(0, 400, -160),
+		Vector3(189, 71, 20), BRAUN, 4)
+	_schild(k, Vector3(0, 397, -171), "TKM", 36)
+
+
+# ---------------------------------------------------------------------------
+# Schlauchhalter
+# ---------------------------------------------------------------------------
+
+static func _b(
+	k: MeshKit, p: Vector3, mass: Vector3,
+	c: Color, fase := 0.0, rot := Vector3.ZERO
+) -> void:
+	_stoff(k, c)
+	k.push(p, rot)
+	k.box(mass, fase)
+	k.pop()
+
+
+static func _schraube(
+	k: MeshKit, p: Vector3, n: Vector3, r := 12.0
+) -> void:
+	_rad(k, p + n * r * 0.12, n, r, r * 0.96, STAHL, 6)
+
+
+## Druckstriche als geschlossene Körper aus dem Zeichensatz von MeshKit.
+static func _holm(
+	k: MeshKit, a: Vector3, b: Vector3,
+	w: float, t: float, c: Color, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir((a + b) * 0.5, b - a)
+	k.box(Vector3(w, a.distance_to(b), t), fase)
+	k.pop()
+
+
+static func _rad(
+	k: MeshKit, p: Vector3, achse: Vector3,
+	r: float, h: float, c: Color,
+	n := 12, fase := 0.0
+) -> void:
+	_stoff(k, c)
+	k.push_dir(p, achse)
+	k.cyl(r, h, n, fase)
+	k.pop()
+
+
+static func _rohr(
+	k: MeshKit, a: Vector3, b: Vector3,
+	r := 24.0, wand := 6.0,
+	c := STAHL, n := 10
+) -> void:
+	var l := a.distance_to(b)
+	var innen := r - wand
+	_stoff(k, c)
+	k.push_dir(a, b - a)
+	k.lathe(PackedVector2Array([
+		Vector2(r, 0),
+		Vector2(r, l),
+		Vector2(innen, l),
+		Vector2(innen, 0),
+		Vector2(r, 0),
+	]), n, 25.0)
+	k.pop()
+
+
+static func _ring(
+	k: MeshKit, p: Vector3, achse: Vector3,
+	r: float, draht: float, c: Color,
+	n := 14, m := 6
+) -> void:
+	_stoff(k, c)
+	k.push_dir(p, achse)
+	k.torus(r, draht, n, m)
+	k.pop()
+
+
+static func _schlauch(
+	k: MeshKit, p: PackedVector3Array,
+	r: float, c := SCHLAUCH, sub := 2, n := 7
+) -> void:
+	_stoff(k, c)
+	k.tube(MeshKit.smooth_points(p, sub), r, n, true)
+
+
+static func _schild(
+	k: MeshKit, p: Vector3, text: String,
+	h: float, rot := Vector3.ZERO,
+	grund := SCHWARZ, tinte := CREME
+) -> void:
+	var w := float(text.length() * 6 - 1) * h / 7.0
+	k.push(p, rot)
+	_b(k, Vector3.ZERO, Vector3(w + h * 0.67, h * 1.53, 12), grund)
+	_druck(k, Vector3(0, 0, -6), text, h, tinte)
+	k.pop()
+
+
+static func _stoff(k: MeshKit, c: Color) -> void:
+	if c in [LACK, BRAUN, ROST, GRUND, OCKER, ROT, GELB]:
+		k.mat(c, 0.1, 0.72)
+	elif c in [STAHL, ALU, EISEN, DUNKEL, NAHT, MESSING, KUPFER]:
+		k.mat(c, 0.8, 0.4)
+	elif c in [GUMMI, SCHLAUCH, KABEL, KABELROT, SCHWARZ]:
+		k.mat(c, 0.04, 0.78)
+	elif c in [GLAS, GLASHELL, LINSE]:
+		k.mat(c, 0.18, 0.19)
+	elif c == LICHT:
+		k.mat(c, 0.04, 0.25, 1.2)
+	elif c == GRUEN:
+		k.mat(c, 0.05, 0.35, 0.4)
+	elif c == PORZELLAN:
+		k.mat(c, 0.04, 0.31)
+	else:
+		k.mat(c, 0.08, 0.69)
+
+
+static func _druck(
+	k: MeshKit, p: Vector3, text: String,
+	h: float, c: Color, rot := Vector3.ZERO
+) -> void:
+	var schrift := MeshKit.new()
+	schrift.label(text, h)
+	var punkte: PackedVector3Array = schrift.felder()[Mesh.ARRAY_VERTEX]
+
+	k.push(p, rot)
+	k.push(Vector3.ZERO, Vector3(0, 180, 0))
+	_stoff(k, c)
+
+	for i: int in range(0, punkte.size(), 4):
+		var a := punkte[i]
+		var b := punkte[i + 2]
+		var d := (b - a).abs()
+		k.box(Vector3(d.x * 0.96, d.y, 6), 0.0, (a + b) * 0.5)
+
+	k.pop()
+	k.pop()
+

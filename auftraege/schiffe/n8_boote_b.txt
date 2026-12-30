@@ -1,0 +1,13 @@
+Vier weitere kleine Arbeitsboote von Grund auf:
+1. world/neu_schlepper.gd SCHLEPPER: fast nur Gerippe, ut_einmannkabine_offen vorn, leere ut_containerwiege dahinter, hinten ut_schlepphaken, uebergrosse Triebwerke. Ein kleiner geschlossener Maschinenschacht.
+2. world/neu_rohrkaefer.gd ROHRKAEFER: schmaler Rumpf, von ut_rohrring_rumpf umspannt, ut_container_halb im ut_rohrsattel_halb obenauf, ut_rohrmast_ausleger auf ut_rohrkaefig_dach, ut_rohrstrebe_lang, ut_abspannseile_satz.
+3. world/neu_mastkahn.gd MASTKAHN: offenes Deck mit Mast, Seilen und Winde, Halbcontainer im Rohrsattel, Seitenwaende von Rohrstreben gehalten (ut_rohrstrebe_kreuz, ut_rohrbogen_knoten, ut_rohrkonsole_werkzeug, ut_rohrleiter_aussen).
+4. world/neu_rohrlader.gd ROHRLADER: ut_container_werkstatt im ut_rohrsattel_container zwischen Seitengeruesten, Rohrstreben und Kreuzverbaenden, hinten ut_rohrpoller_gruppe, vorn die Kabine unterm Dachkaefig.
+Rohre stecken nie ineinander: jeder Knoten bekommt Muffe, Schelle oder Flansch, Seile enden in Oesen.
+
+Regeln wie bisher (nichts naeher als 4 mm parallel uebereinander, 0 Durchdringung ueber 3 cm, nichts schwebt, eigene Pruefung ohne Meldung, namen() mit Umlauten, plan.d.raeume eingetragen, Raeume aus dem Rumpfquerschnitt abgeleitet, laufendes Bordnetz mit Woerterbuechern Medium -> Leitung, Hauptsicherung zerschneidbar, Einstiege und Durchgaenge mindestens 1,1 x 1,4 m, Ausstattung innen dicht und glaubwuerdig, Lampen in _lampen). Jedes Schiff braucht eine eigene, sofort erkennbare Silhouette, keine Varianten desselben Kastens.
+Antwort: jede neue Datei vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen an vorhandenen Dateien nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Die Werft nur aendern, wenn wirklich ein Baustein fehlt, und dann so, dass alle bisherigen Schiffe unveraendert bleiben. Kurzer Bericht.
+
+Neu seit heute und vorrangig: KONZEPT_MODULE.md und HERSTELLER.md (unten). Raumlisten, Farben und Stil oben sind Anregungen, kein Zwang; erfinde gern eigene Hersteller und Bauweisen. Pflicht bleibt die Technik. Strom, Daten, Treibstoff und Wasser nur ueber die neuen echten Leitungen aus neubau.gd (Kabel baumelt nach dem Schnitt, Rohr ist hohl und starr), jedes Geraet mit verlegtem Weg.
+@@DATEI KONZEPT_MODULE.md
+@@DATEI HERSTELLER.md

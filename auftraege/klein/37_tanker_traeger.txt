@@ -1,0 +1,7 @@
+AUFTRAG 37 tools/plan_risse.py: Überarbeitung der Schiffe "Tanker" und "Containerträger" in der angehängten Datei (Funktionen tanker() und traeger(), Pläne aus dem Baukasten). Wortlaut des Spielleiters zum Tanker: "Der Tanker, der hat schon 'n bisschen was, da geht 'n bisschen was ab. Ich sehe, der ist von Hardspace: Shipbreaker inspiriert. Nur hier das Triebwerkssegment, das ist voll langweilig. Da muss weniger Paneele, mehr Scaffolding." Zum Träger: "Der Träger, würde ich sagen, kann das neue Triebwerkssegment vom Tanker mitverwenden. Und das Cockpit muss auch aufgewertet werden, mit Antennen, die vorne überragen, und so kleinen Aufbauten einfach. Das kann nicht alles flache Paneele sein."
+Du entscheidest künstlerisch, wie du es löst. Behalte, was gut ist (Funktion, Anschlüsse, Maße, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt. Ändere nur tanker() und traeger(); die anderen Schiffe in der Datei bleiben unverändert.
+Liefere die vollständige, überarbeitete Datei als einen python-Block, erste Zeile "# DATEI: tools/plan_risse.py"; sie muss laufen. Danach zwei Sätze, was du geändert hast.
+@@DATEI tools/plan_risse.py
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

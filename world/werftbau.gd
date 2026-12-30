@@ -3,6 +3,7 @@ extends RefCounted
 ## Werftschiff mit Werkhalle, Instrumenten und Außenanlagen.
 ## Innenausbau vor dem Bündeln, Dachaufbauten nach cutter.setup().
 ## Die Bedienung liegt in eigenen, optional geladenen Nodes.
+## Das Dach bleibt zwischen Traktorschale und Zurrrahmen frei.
 
 const HALLE := "werkhalle"
 const BRUECKE := "bruecke"
@@ -21,7 +22,6 @@ var _bewegungen: Array[Dictionary] = []
 var _anschluesse: Dictionary = {}
 var _innen := Vector3.ZERO
 var _ausgang := Vector3.ZERO
-var _armort := Vector3.ZERO
 var _dach := -INF
 var _spaet := false
 
@@ -45,7 +45,6 @@ func nachher() -> void:
 
 	_bewegungen_anmelden()
 	_dachaufbauten()
-	_arm_bauen()
 	_aussenleitungen()
 
 	_z.anschliessen()
@@ -104,10 +103,6 @@ func _xf(
 ) -> Transform3D:
 	var winkel := Vector3(rx, ry, rz) * PI / 180.0
 	return Transform3D(Basis.from_euler(winkel), _p(x, y, s))
-
-
-func _ort(p: Vector3, ry := 0.0) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, deg_to_rad(ry)), p)
 
 
 func _fest(
@@ -236,10 +231,12 @@ func _werkhalle() -> void:
 
 	# Der Ursprung dieses Modells sitzt oben am Laufwagen.
 	var schweiss := _xf(-2.2, DECKE - 0.015, 18.4, -90)
+
 	_beweglich(
 		"schweissarm", "ut_schweissarm_schiene",
 		schweiss, HALLE
 	)
+
 	_anschluss(
 		"schweissarm",
 		schweiss * Vector3(0.42, -0.16, 0.36)
@@ -259,12 +256,14 @@ func _werkhalle() -> void:
 	_ladungsregal()
 
 	var pack := _xf(1.9, BODEN, 24.6, 90)
+
 	_fest(
 		"verpackung", "ut_verpackungsstation",
 		pack, HALLE
 	)
 
 	teile["verpackung_mitte"] = pack * Vector3(0, 0.3, 0)
+
 	_anschluss(
 		"verpackung",
 		pack * Vector3(0.88, 1.83, 0.67)
@@ -272,7 +271,9 @@ func _werkhalle() -> void:
 
 	# Steg vor der Heckwand. Die Leiter steht an seiner Stirnseite.
 	var steg := _xf(0.8, BODEN, 14.4)
+
 	_fest("geruest", "ut_geruest_feld", steg, HALLE)
+
 	_fest(
 		"leiter", "ut_geruest_leiter",
 		_xf(2.46, BODEN, 14.44, 90), HALLE
@@ -294,11 +295,13 @@ func _ladungsregal() -> void:
 		var y := 0.24 + float(reihe) * 0.32
 
 		var xf := regal.translated_local(Vector3(x, y, -0.105))
+
 		var n := _lose(
 			"", "ut_ladungsrohr", "Ladungsrohr",
 			1.4, 60, xf,
 			"Für den Bergbau."
 		)
+
 		rohre.push_back(n)
 
 	teile["ladungsrohre"] = rohre
@@ -312,6 +315,7 @@ func _ladungsregal() -> void:
 
 func _stase() -> void:
 	var st := _xf(0.0, BODEN, 22.2)
+
 	_fest("stase", "ut_stasebox", st, HALLE)
 	_anschluss("stase", st * Vector3(0.0, 1.6, 0.8))
 
@@ -425,6 +429,7 @@ func _verpackungsgut() -> void:
 			"", "ab_erz_eisen", "Eisenerz",
 			30.0, 45, _xf(q.x, q.y, q.z, float(eisen.size()) * 37.0)
 		)
+
 		eisen.push_back(n)
 		gut.push_back(n)
 
@@ -446,22 +451,29 @@ func _bruecke() -> void:
 	# Die angegebenen Höhen beziehen sich auf die Bildmitten.
 	# Beide Modelle haben ihren Ursprung an der Unterkante.
 	var monitor := _xf(-1.84, -0.40, 30.65, -90)
+
 	_fest("monitorwand", "ut_monitorwand", monitor, BRUECKE)
+
 	_anschluss(
 		"monitorwand",
 		monitor * Vector3(1.08, 1.73, 0.27)
 	)
 
 	var skalen := _xf(2.045, -0.10, 30.79, 90)
+
 	_fest("skalenwand", "ut_skalenwand", skalen, BRUECKE)
+
 	_anschluss(
 		"skalenwand",
 		skalen * Vector3(-0.92, 0.94, 0.11)
 	)
 
-	# Versetzt vor der Kanzel bleibt ein Weg zur Einstiegsluke.
+	# Das vorhandene Pult bleibt als stillgelegter Bedienplatz erhalten.
+	# Die bisherige Teile-ID und die Versorgung bleiben bestehen.
 	var pult := _xf(0.47, BR_BODEN, 29.54, 180)
+
 	_fest("pult_arm", "ut_pult_utility", pult, BRUECKE)
+
 	_anschluss(
 		"pult_arm",
 		pult * Vector3(0.78, 1.02, 0.39)
@@ -496,6 +508,7 @@ func _bordwand() -> void:
 	# Der Ring steht quer vor der offenen Backbordluke.
 	# Seine lokale -Z-Achse weist nach außen.
 	var ring := _xf(-5.605, 0.0, 24.0, 90)
+
 	_fest("traktor_ring", "ut_traktor_ring", ring)
 	_anschluss("ring", ring * Vector3(0, 0.94, 0.05))
 
@@ -543,6 +556,7 @@ func _oberkante(x: float, s: float, halb := 0.08) -> float:
 
 		if b.position.x > p.x + halb or b.end.x < p.x - halb:
 			continue
+
 		if b.position.z > p.z + halb or b.end.z < p.z - halb:
 			continue
 
@@ -563,6 +577,7 @@ func _dachflaeche(
 	for solid: Cutter.Solid in _l.cutter.fixed:
 		if solid == null or not is_instance_valid(solid.node):
 			continue
+
 		if solid.node.get_meta("was", "") != "huellenfeld":
 			continue
 
@@ -570,10 +585,13 @@ func _dachflaeche(
 
 		if b.end.x < mitte.x - halb_x:
 			continue
+
 		if b.position.x > mitte.x + halb_x:
 			continue
+
 		if b.end.z < mitte.z - halb_s:
 			continue
+
 		if b.position.z > mitte.z + halb_s:
 			continue
 
@@ -589,22 +607,8 @@ func _dachaufbauten() -> void:
 		push_warning("Werftschiff: Keine Hüllenfelder über der Werkhalle.")
 		return
 
-	var oben_arm := _dachflaeche(0.0, 20.4, 0.55, 0.55)
-
-	if oben_arm != -INF:
-		_armort = _p(0.0, oben_arm - 0.025, 20.4)
-
-		var marker := Marker3D.new()
-		marker.name = "arm_ort"
-		marker.position = _armort
-		marker.set_meta("draussen", true)
-		_l.add_child(marker)
-
-		teile["arm_ort"] = marker
-		teile["arm_position"] = _armort
-
-		_anschluss("arm", _armort + Vector3(0.46, 0.16, 0.0))
-
+	# Das mittlere Dachfeld bleibt vollständig frei.
+	# Die vorhandenen Hüllenfelder bilden den Dachabschluss.
 	_rahmen("rahmen_1", -1.65, 26.0, true)
 	_rahmen("rahmen_2", 1.65, 26.0, false)
 	_schale()
@@ -658,6 +662,7 @@ func _container_einsetzen(
 			var xf := platz.translated_local(
 				Vector3(sx * 1.43, -0.015, sz * 1.22)
 			)
+
 			_l._halterung(l, xf, "halterung")
 
 	_l.add_child(l)
@@ -712,60 +717,6 @@ func _schale() -> void:
 
 	n.set_meta("grundstellung", xf)
 	_anschluss("traktor", xf * Vector3(0.36, -0.25, 0.22))
-
-
-# --------------------------------------------------------------------
-# Greifarm
-# --------------------------------------------------------------------
-
-func _arm_bauen() -> void:
-	if not teile.has("arm_ort"):
-		return
-
-	var pfad := "res://world/werft_arm.gd"
-
-	if not ResourceLoader.exists(pfad):
-		return
-
-	var skript := load(pfad) as GDScript
-	var werft := _l as Werft
-
-	if skript == null or not is_instance_valid(werft):
-		push_warning("Werftschiff: Greifarm kann nicht eingesetzt werden.")
-		return
-
-	var arm := skript.new() as ShipArm
-
-	if not is_instance_valid(arm):
-		push_warning("Werftschiff: werft_arm.gd benötigt ShipArm.")
-		return
-
-	var kran := Ship.new()
-	kran.level = _l
-	kran.title = "Werftgreifarm"
-	kran.parked = true
-	kran.arm = arm
-
-	arm.ship = kran
-	arm.transform = _ort(_armort)
-	arm.park = Vector3(0.0, 2.8, 3.0)
-	arm.set_meta("draussen", true)
-
-	werft.kran = kran
-	arm.set("level", _l)
-	arm.set("teile", teile)
-	arm.set("werk", _werk)
-	_l.add_child(arm)
-
-	teile["greifarm"] = arm
-	teile["armteile"] = arm.parts
-
-	if not arm.parts.is_empty():
-		teile["arm"] = arm.parts[0]
-	else:
-		push_warning("Werftschiff: Greifarm hat keinen Sockel.")
-
-	# Pruefschiff ruft arm.enlist() nach nachher() genau einmal auf.
 
 
 # --------------------------------------------------------------------
@@ -865,13 +816,10 @@ func _aussenleitungen() -> void:
 	if _dach == -INF:
 		return
 
-	# Die Leitungen verlassen die Halle gebündelt an der
-	# oberen Heckkante der Steuerbordluke.
+	# Die beiden verbleibenden Außenleitungen behalten ihre
+	# ursprünglichen Wege und Abstände an der Steuerbordluke.
 	if _anschluesse.has("traktor"):
 		_dachleitung("traktor", 0, 10.4)
-
-	if _anschluesse.has("arm"):
-		_dachleitung("arm", 1, 20.4)
 
 	if _anschluesse.has("ring"):
 		_ringleitung()
@@ -904,7 +852,6 @@ func _dachleitung(key: String, i: int, s: float) -> void:
 	var luke_s := 19.83 + spur
 
 	# Die Steigleitung bleibt außerhalb der Bordwand.
-	# Über der maximalen Dachhöhe führt sie nach vorn oder hinten.
 	var hoch := maxf(
 		_dach,
 		_dachflaeche(0.0, s, 0.8, 0.8)
@@ -928,7 +875,7 @@ func _ringleitung() -> void:
 	var s := 19.96
 	var hoch := _dach + 0.26
 
-	# Hinter dem Greifarm über das Dach zur Backbordwand.
+	# Über das Dach zur Backbordwand.
 	# Erst außerhalb der Hülle auf die Höhe des Rings absinken.
 	weg.push_back(_p(5.71, hoch, s))
 	weg.push_back(_p(5.71, hoch, 18.85))
@@ -1038,11 +985,19 @@ func _geraete() -> void:
 		_geraet("traktor", "Traktorschale", 8.0, 63.0, {
 			"Zug": _stufen(
 				["aus", "ziehen", "stoßen"],
-				["Feld aus", "Zieht Teile zur Schale", "Drückt Teile von der Schale weg"]
+				[
+					"Feld aus",
+					"Zieht Teile zur Schale",
+					"Drückt Teile von der Schale weg"
+				]
 			),
 			"Reichweite": _stufen(
 				["nah", "mittel", "weit"],
-				["Kurzes Feld", "Mittlere Reichweite", "Große Reichweite"],
+				[
+					"Kurzes Feld",
+					"Mittlere Reichweite",
+					"Große Reichweite"
+				],
 				1
 			),
 		}, "traktor", true, "traktor_schale")
@@ -1065,7 +1020,16 @@ func _geraete() -> void:
 		),
 	}, "stasefeld")
 
-	_armgeraete()
+	# Der vorhandene Bedienplatz bleibt als abgeschaltetes Gerät
+	# mit seiner bisherigen Versorgung auf der Brücke erhalten.
+	# Kein Steuerziel, keine Werkzeugwahl und kein aktiver Bedienknoten.
+	var pult: Netz.Geraet = _geraet(
+		"pult_arm", "Armpult", 1.0, 20.0,
+		{}, "kranpult", false, "", true, false
+	)
+
+	if pult != null:
+		pult.sperre = "Greifarm demontiert"
 
 	_geraet("monitorwand", "Monitorwand", 2.0, 40.0, {
 		"Programm": _stufen(
@@ -1082,65 +1046,3 @@ func _geraete() -> void:
 		"skalenwand", "Skalenwand", 1.0, 41.0,
 		{}, "skalenwand"
 	)
-
-
-func _armgeraete() -> void:
-	# Bis zum Einbau des Arms bleibt sein Anschluss am Marker.
-	# Der Marker wird nicht als schneidbarer Körper behandelt.
-	if teile.has("arm"):
-		_geraet("arm", "Armantrieb", 10.0, 65.0, {
-			"Antrieb": _stufen(
-				["aus", "ein"],
-				["Arm steht", "Arm betriebsbereit"],
-				0, true
-			),
-		}, "arm", false)
-	elif teile.has("arm_ort"):
-		var antrieb := _werk.geraet("arm", "Armantrieb")
-		antrieb.node = teile["arm_ort"]
-		antrieb.koerper = false
-		antrieb.an = false
-		antrieb.braucht = {"strom": "arm.strom"}
-		antrieb.sperre = "Greifarm fehlt"
-
-		_werk.anlegen(antrieb, "arm", {
-			"titel": "Armantrieb",
-			"last": 10.0,
-			"rang": 65.0,
-			"einstellungen": {
-				"Antrieb": _stufen(
-					["aus", "ein"],
-					["Arm steht", "Arm betriebsbereit"],
-					0, true
-				),
-			},
-		})
-
-	var pult := _geraet(
-		"pult_arm", "Armpult", 1.0, 20.0,
-		{}, "kranpult"
-	)
-
-	if pult != null:
-		pult.pult = "arm"
-		pult.steuert = ["arm"]
-
-		if teile.has("greifarm"):
-			pult.set_meta("rig", teile["greifarm"])
-			pult.set_meta("hinweis", "B: Greifarm steuern")
-
-		if not teile.has("greifarm"):
-			pult.sperre = "Greifarm fehlt"
-
-	# Der Kopfwechsel hat keine eigene Last.
-	# Der Wahlschalter sitzt am selben Pult wie die Armsteuerung.
-	_geraet("kopf", "Werkzeugkopf", 0.0, 20.0, {
-		"Kopf": _stufen(
-			["Zange", "Kralle", "Saugnapf"],
-			[
-				"Greift mit zwei Backen",
-				"Umfasst loses Schrottgut",
-				"Hält an einer glatten Fläche",
-			]
-		),
-	}, "kopf", true, "pult_arm", false)

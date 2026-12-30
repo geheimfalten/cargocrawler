@@ -122,10 +122,10 @@ static func plan(n: String) -> Dictionary:
 			_teil(t, "ga_boden", Vector3(0, -2.7, 0), 0, _ecken(Vector3(4.2, 0.2, 4.2)))
 			for x: float in [-1.0, 1.0]:
 				_teil(t, "ga_wand", Vector3(4.2 * x, 0.3, 0), 0.0 if x > 0.0 else 180.0, _ecken(Vector3(0.1, 2.6, 4.2)))
+			_teil(t, "ut_zeug_gaboot", Vector3(0.6, -1.4, 0.2), 0, _seite(Vector3(0.3, 0.1, 0.1), 1), true)
 			_teil(t, "ga_dach", Vector3(0, 3.3, -1.5), 0, _seite(Vector3(4.2, -0.2, 2.7), 1), true)
 			_teil(t, "ga_tor", Vector3(0, 0.3, -4.25), 0, _ecken(Vector3(3.8, 2.6, 0)))
 			_teil(t, "ga_kran", Vector3(0, 2.45, 0.2), 0, [Vector3(3.8, 0.3, 0), Vector3(-3.8, 0.3, 0), Vector3(3.8, 0, 0), Vector3(-3.8, 0, 0)])
-			_teil(t, "ga_boot", Vector3(0.6, -1.4, 0.2), 0, _seite(Vector3(0.8, -0.95, 1.2), 1), true)
 			k = [[Vector3(0, 0.3, 0), Vector3(4.5, 3.3, 4.5)]]
 		"zug":
 			for z: float in [-3.6, 2.4]:

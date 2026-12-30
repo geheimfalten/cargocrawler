@@ -1,0 +1,22 @@
+Kurswechsel: Der Auftraggeber moechte bis auf Weiteres zuerst Konzeptvorschlaege mit Bildern sehen. Sie muessen nicht das Endergebnis sein. Bitte KEINE fertigen Schiffe, sondern grobe, ausdrucksstarke 3D-Skizzen, aus denen ausgewaehlt wird.
+
+Grundlage sind die neuen Fassungen von KONZEPT_MODULE.md und HERSTELLER.md (unten). Du hast volle gestalterische Freiheit: Hersteller, Epoche, Formensprache, Farben, Bauweise. Industrieruine ist nur eine Moeglichkeit unter vielen. Bild 1 bis 4 zeigen deine ersten Fassungen: alle sind derselbe Kasten mit demselben Innenraum. Davon bewusst weg.
+
+Vier Aufgaben, je zwei wirklich gegensaetzliche Entwuerfe (acht Skizzen, 10 bis 22 m):
+- karren: traegt einen halben Container
+- flickkahn: repariert andere Schiffe
+- greifer: greift und birgt Schrott mit grossem Arm
+- geruestkahn: mobiles Geruest / Messplattform
+Zwischen allen acht unterscheiden sich Silhouette, Hersteller, Farbklima und Bauidee deutlich. Denke aus der Arbeit heraus: Wer steigt wo ein, wo sitzt der Pilot, wo wird gearbeitet, wie wird gewartet, was hat die Besatzung veraendert?
+
+Technik: EINE Datei models/kz_boote.gd, extends RefCounted, typisiert, nur mit MeshKit (Schnittstelle unten):
+- static func ids() -> PackedStringArray: "kz_karren_a", "kz_karren_b", "kz_flickkahn_a" ... 
+- static func build(id: String, offen: bool = false) -> MeshKit. offen=true laesst Dach und Backbordwand weg, damit man Kabine, Geraete, Kabel (geschwungen, k.tube) und Treibstoffrohre sieht. Nicht recenter(), Ursprung in Schiffsmitte.
+- static func texte() -> Dictionary: id -> [Schiffsname, Hersteller, Idee in hoechstens 18 Woertern], mit Umlauten.
+Bug zeigt nach -Z, +Y oben, -X ist Backbord, Meter. Materialien mit k.mat(Farbe, Metall, Rauheit, Leuchten); Leuchten > 0 fuer Fenster, Lampen, Triebwerke. Formen ruhig gewagt: lathe, extrude, tube, ellipsoid, torus statt nur box. Eine Figur als Groessenvergleich (1,75 m, schlicht) am Einstieg. Richtwert 150 bis 250 Zeilen je Entwurf mit gemeinsamen Hilfsfunktionen; Kontakt- und Flimmerregeln gelten hier nicht streng, aber keine deckungsgleichen Flaechen.
+Antwort: die Datei vollstaendig als Codeblock mit erster Zeile "# DATEI: models/kz_boote.gd", danach hoechstens zehn Zeilen: welchen Entwurf du je Boot empfiehlst und warum.
+
+@@DATEI KONZEPT_MODULE.md
+@@DATEI HERSTELLER.md
+@@DATEI kit/mesh_kit.gd
+@@DATEI models/beispiel.gd

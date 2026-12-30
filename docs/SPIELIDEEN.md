@@ -138,3 +138,9 @@ Häufige Beute für Schubladen, Taschen, Lüftungsschächte, Werkzeugkästen und
 ## Spielzeug-Schiffe (Sprachanruf 29.12.2026)
 - Die Gesamtmodelle der Schiffe (die Außenansichten, die nur zum Anschauen sind) werden auf etwa 30 cm Größe verkleinert, mit passend reduzierter Dreieckszahl ("abgemagerte Version"). Sie sind dann Spielzeuge im Spiel.
 - Offen: welche Schiffe genau, wo sie im Spiel liegen (Regal, Händler, Kajüte), ob sie sich greifen und bewegen lassen.
+
+## Die Spinne (Sprachanruf 29.12.2026)
+- Ein rostiger Spinnenroboter (Bilder des Users, Modell von Codex, Auftrag 41, `models/ut_spinne.gd`). Er läuft in der Schwerelosigkeit über die Oberfläche einer Hülle.
+- Jede Beinspitze erzeugt auf den Stahlplatten einen kleinen Bruch (krallt sich ein), kein Loch. Wer mehrmals über dieselbe Stelle krabbelt, kann ein Loch erzeugen.
+- Später im Spiel soll die Spinne Physik haben. Das Laufen und die Brüche sind Spielcode und kommen nach dem Modell.
+- Bilder liegen nur lokal in `.tmp/spinne/` (nicht im Repository). Die Hundefigur auf den Bildern wird nicht nachgebaut.

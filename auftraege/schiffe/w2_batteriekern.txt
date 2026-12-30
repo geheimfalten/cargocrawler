@@ -1,0 +1,18 @@
+Wortlaut des Auftraggebers:
+"Der Batteriekern sieht ein bisschen aus wie ein Radio. Also fragt Codex, ob er dir einen neuen Batteriekern kreieren kann. Und macht daraus ein Radio."
+
+Du entscheidest künstlerisch. Eine neue Datei models/ut_batterie.gd mit ids() und build(id), zwei Modelle:
+
+1. "batteriekern": völlig neuer Entwurf des Asterion Batteriekerns B-1. Auf den ersten Blick ein Energiespeicher, nichts daran erinnert an ein Radio. Wird in der Pfote getragen und in ein Fach der Akkubank gesteckt.
+   - Ursprung und Lage wie bisher: Mitte, +Y oben, Front mit den Anschlüssen -Z. Kiste höchstens x -0.30..0.30, y -0.25..0.25, z -0.195..0.195, mindestens 0.45 breit.
+   - Zwei Klemmen greifen im Fach bei (0.27, -0.20, -0.17) und (-0.27, -0.20, -0.17) sowie im Wrack bei (0.30, -0.22, 0.12) und (-0.30, -0.22, 0.12): dort muss Gehäuse sein.
+   - Griff zum Tragen, Ladeanzeige sichtbar. Steckt zu dritt nebeneinander, Abstand 0.80.
+2. "ut_bordradio": aus dem alten Batteriekern (Auszug unten) wird ein Radio. Form und Größe dürfen erkennbar bleiben, aber jetzt ist es wirklich ein Radio.
+
+Je Modell höchstens 6000 Dreiecke. Im Spiel zerschneidbar: geschlossene Körper, nichts näher als 4 mm parallel übereinander, nichts schwebt. Nur Funktionen aus kit/mesh_kit.gd, alle Konstanten und Funktionen in der Datei, statische Typen, push/pop paarweise. Kommentare nur als Stichworte.
+Antwort: die vollständige Datei als Codeblock, erste Zeile "# DATEI: models/ut_batterie.gd". Kurzer Bericht.
+
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI kit/mesh_kit.gd
+@@MODELL batteriekern

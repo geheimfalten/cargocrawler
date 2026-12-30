@@ -1,0 +1,75 @@
+SCHIFFE IM PROJEKT CARGOCRAWLER
+Stand: 29.12.2026. Aus den Plänen (data/schiffe), den F5-Menü-Bildern (assets/orte) und der Ortsliste (main.gd) zusammengestellt. Nichts davon wurde von Hand gespielt.
+
+HAUPTSCHIFFE
+  wrack, eigner, bauart_a, tanker, traeger, bergung, vermesser, geologe, labor,
+  pruefschiff, raetsel, abbau, werftschiff, kontor, kraemer, tauschhof, utility
+
+JENSEITS-FASSUNGEN
+  tanker_jenseits, traeger_jenseits, bergung_jenseits, geologe_jenseits, vermesser_jenseits
+
+KLEINBOOTE (Pläne von mir, tools/plan_kleinboote.py)
+  kb_packesel, kb_karren, kb_flicker, kb_greifer, kb_geruest, kb_schlepper
+
+ROHRRIG-BOOTE (tools/plan_rohrboote.py)
+  kb_kaefer, kb_rohrlader, kb_mastkahn
+
+HAENDLER (tools/plan_haendler.py)
+  hd_alteisen, hd_kolonial
+
+LUXUS
+  lx_yacht, lx_stealth
+
+BERGBAU
+  bb_grube, bb_hauer, bb_schuett, bb_spaeher, bb_sprenger, bb_werfter
+
+NEU VON CODEX (world/neu_*.gd)
+  neu_alteisenmann, neu_kolonialwaren, neu_nachtschwalbe, neu_nahtfalter,
+  neu_packesel, neu_sonnenuhr, neu_yacht
+
+FELD-ORTE IM ORBIT
+  feld_bruecke, feld_frost, feld_grube, feld_hangar, feld_heck, feld_hohl, feld_kahn,
+  feld_kapsel, feld_morgenpost, feld_reaktor, feld_rumpf, feld_schlepper, feld_tanks,
+  feld_tender, feld_treibhaus, feld_wohnring, feld_zug
+  feld_od_eisfaenger, feld_od_relais, feld_od_ringschuerfer, feld_od_schwefelturm, feld_od_spiegel
+
+WEITERES
+  kutter, messe, orbit
+
+DOPPELT VORHANDEN (zwei Fassungen)
+  kb_packesel / neu_packesel
+  lx_yacht / neu_yacht
+  hd_alteisen / neu_alteisenmann
+  hd_kolonial / neu_kolonialwaren
+  lx_stealth / neu_nachtschwalbe
+
+SCHAUSTUECKE UND SPIELZEUG (keine spielbaren Orte)
+  fr_boot (Morgenpost), fr_salon, ut_zeug_gaboot, ut_zeug_modellschiff (Spielzeug, 30 cm)
+
+KATEGORIE LANGWEILIG (Entscheidung des Users, 29.12.2026)
+  bb_grube, bb_hauer, messe
+  Gemeint: gestalterisch uninteressant, vorerst nicht weiter beachtet.
+
+KATEGORIE SCHLECHTER ARTSTIL (Parkzone, aus dem Hauptspiel nicht mehr erreichbar)
+  vermesser (Vermessungsboot). Aus der Orbit-Karte (orbit/system.gd) entfernt; über F5 und die Ortsliste noch aufrufbar.
+  vermesser_jenseits ("Das kleine Wetter") ist noch erreichbar; User hat nur den Vermesser genannt.
+
+KATEGORIE FALSCHER ARTSTYLE (29.12.2026)
+  neu_sonnenuhr (Sonnenuhr, Messbühne). Gleiche Behandlung wie schlechter Artstil: aus dem Hauptspiel raus, nur noch Parkzone. (Noch nicht aus der Orbit-Karte entfernt; Zuordnung festgehalten.)
+
+AUSNAHME
+  neu_alteisenmann (Fassung von Codex nach der Überarbeitung) bleibt ausnahmsweise. Der Satz "ersetzen" des Users ist unklar.
+
+KATEGORIE VERHUNZT (User, 29.12.2026)
+  geologe, labor, pruefschiff, utility, bb_sprenger, kb_rohrlader, kb_mastkahn
+  Aus dem Spiel entfernt (User, 29.12.2026): geologe, labor, pruefschiff aus der Orbit-Karte (orbit/system.gd); utility, bb_sprenger, kb_rohrlader, kb_mastkahn: Pläne nach data/parkzone/ verschoben (nicht gelöscht, jederzeit zurückschiebbar).  feld_bruecke und feld_hangar sind wieder aus der Liste genommen (User, 29.12.2026), bleiben im Spiel.
+
+ZU VERBESSERN (Wortlaut des Users, 29.12.2026)
+  kutter: Verstärkungsstreben, Gussmetall-Schweiß auf manchen Paneelen, nicht alle Paneele flach, es soll etwas abgehen.
+  tanker: schon etwas Relief, von Hardspace: Shipbreaker inspiriert. Das Triebwerkssegment ist langweilig: weniger Paneele, mehr Scaffolding.
+  traeger: das neue Triebwerkssegment vom Tanker mitverwenden. Das Cockpit aufwerten mit Antennen, die vorn überragen, und kleinen Aufbauten. Nicht alles flache Paneele.
+  werftschiff: leidet extrem unter flachen Paneelen, nichts ragt nach außen, einfache geometrische Form. Innenausstattung vermutlich auch schlecht. Brutalistischer Stil mit Gusseisen, gestanzten Teilen, nicht flimsige Aufbauten. Der kleine Kran oben gefällt nicht, passt nicht zum Artstyle (vermutlich falsch angefordert).
+
+STAND DER ARBEIT
+  In Arbeit bei Codex: Yacht (neu_yacht), danach Innenraum Alteisenmann.
+  Gelöscht ist nichts. Karren und Greifer bleiben.

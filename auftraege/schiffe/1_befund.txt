@@ -1,0 +1,29 @@
+Du bist leitender Entwickler fuer die Schiffe von Cargocrawler (Godot 4.4.1, GDScript, Forward+, Schwerelosigkeit, alles ist zerschneidbar). Du kannst nur lesen und nichts ausfuehren. Alles Noetige haengt unten an. Ich fuehre deine Werkzeuge aus und schicke dir die Messwerte.
+
+Befund des Auftraggebers beim Spielen: "massive Menge an Z-Flicker und LOD-Fehlern, Teile, die in andere Teile gehen, in den neuen Modellen. Die Raumschiffe scheinen grundsaetzlich falsch aufgebaut." Neu sind die Orte kb_* (Kleinboote, Rohrboote), hd_alteisen, hd_kolonial, lx_yacht, lx_stealth, bb_* (Bergbauflotte).
+Auf dem Bild: je Schiff oben aussen, darunter innen. Reihe 1 lx_yacht, (lx_stealth noch ohne Bild), hd_alteisen, hd_kolonial; Reihe 2 kb_packesel, kb_karren, kb_kaefer, kb_mastkahn; Reihe 3 bb_grube, bb_hauer, werftschiff, kb_greifer. Die schwarzen Loecher im Rumpf sind ein gewollter Bruch.
+
+So entstehen die Schiffe: Python-Plaene (tools/plan_*.py) schreiben data/schiffe/NAME.json mit Lagen von Hand; world/werft.gd und world/pruefschiff.gd bauen daraus Raumkaesten (world/builder.gd), Spanten, Haut (world/rumpf.gd) und setzen gebackene Modelle (assets/meshes/ID.res, tools/bake.gd). Aus der Ferne steht im Orbit eine gebackene Huelle (tools/huellen.gd).
+
+Liefere jetzt:
+1. Die wahrscheinlichen Ursachen, nach Wirkung geordnet, jede mit Datei und Zeile: deckungsgleiche Flaechen, ineinandersteckende Teile, Fernstufen (generate_lods, lod_bias, mesh_lod_threshold, visibility_range), Tiefenpuffer.
+2. Ein Messwerkzeug aus zwei Dateien:
+   a) tools/schiffpruef.gd (extends SceneTree, laeuft mit --headless --path . -s tools/schiffpruef.gd -- NAME ...). Es baut jeden Ort wie tools/huellen.gd und schreibt .tmp/schiffpruef/NAME.bin und .json: je sichtbares MeshInstance3D Kennung (Name, resource_path oder Meta "was", Raum), alle Dreiecke in Schiffskoordinaten (float32), dazu die Fernstufen des Netzes, soweit Godot sie hergibt (RenderingServer.mesh_get_surface liefert "lods" mit edge_length und index_data). Gebuendelte Netze (Baukasten.buendeln) muessen einzeln je Teil zugeordnet sein. MultiMesh, Fels, Truemmerfeld, Partikel, Schattenflaechen auslassen.
+   b) tools/schiffpruef.py (numpy, scipy vorhanden, 8 GB frei, schwacher Prozessor: hoechstens etwa 1 Minute je Schiff). Es meldet je Schiff, nach sichtbarer Flaeche sortiert: (F) Flimmern: Flaechenpaare mit hoechstens 1,5 mm Abstand, fast paralleler Normale gleicher Richtung und echter Ueberlappung, zwischen Teilen und innerhalb eines Teils, mit Kennungen, Ort, Flaeche; (D) Durchdringung: Teilepaare, die tiefer als 3 cm ineinanderstecken, mit Tiefe, Volumen und Ort, wobei Befestigungen bis 3 cm normal sind; (S) Teile, die ohne Beruehrung schweben; (L) Netze, deren Fernstufe weiter abweicht als die Aufsaetze vorstehen. Ausgabe als kurze Tabelle auf die Konsole und vollstaendig nach .tmp/schiffpruef/NAME.txt, am Ende eine Summenzeile je Schiff. Innere, unsichtbare Flaechen zaehlen nicht als Flimmern.
+3. Deinen Plan fuer den richtigen Aufbau: Wie muessen Plaene und Zusammenbau arbeiten, damit Teile von selbst buendig sitzen (Anschlussflaeche statt handgesetzter Zahl) und sich nichts ueberschneidet? Noch keine Aenderung an vorhandenem Code, die kommt nach der Messung.
+
+Form: neue Dateien als Codeblock, erste Zeile genau "# DATEI: pfad". Statische Typen in GDScript, keine Umlaute im Code. Deutsch antworten. Vollstaendiger, lauffaehiger Code ohne Auslassungen.
+
+@@DATEI world/rumpf.gd
+@@DATEI world/werft.gd
+@@DATEI world/pruefschiff.gd 1 760
+@@DATEI world/baukasten.gd 1 320
+@@DATEI world/builder.gd
+@@DATEI world/bauplan.gd
+@@DATEI tools/huellen.gd
+@@DATEI tools/bake.gd
+@@DATEI kit/mesh_kit.gd
+@@DATEI tools/plan_risse.py
+@@DATEI tools/plan_bergbau.py
+@@DATEI tools/plan_kleinboote.py 1 130
+@@DATEI tools/plan_luxus.py

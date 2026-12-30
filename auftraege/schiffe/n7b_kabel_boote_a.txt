@@ -1,0 +1,30 @@
+Zwei Dinge: A) echte Leitungen in der gemeinsamen Werft, B) Nacharbeit an deinen vier Booten (Bilder: Karren, Flickkahn, Greifer, Geruestkahn). Es gelten ab jetzt die neuen Fassungen von KONZEPT_MODULE.md und HERSTELLER.md (unten vollstaendig). Sie geben dir gestalterisch deutlich mehr Freiheit: Hersteller, Formensprache, Material, Farbe und Leitungsfuehrung sind dein Entwurf, "rostig orange" ist keine Pflicht.
+
+A) world/neubau.gd verletzt die Regeln 1, 2 und 4:
+- stromschiene() baut starre Bloecke, kabelkanal() starre Zylinder ohne Anschluss ans Netz (reine Zierde, ein Schnitt hat keine Folge).
+- Geraete haengen mit braucht {"strom": "bord"} am Bordnetz, ohne dass ein Kabel zu ihnen fuehrt.
+Gebraucht werden neue Bausteine in neubau.gd:
+1. Kabel als world/cable.gd (Cable, Punktkette, baumelt nach dem Schnitt), an die Strangsuche des Netzes gebunden wie in pruefschiff.gd _kabelbaum/_kabel_durch (Auszug unten): Strom und wahlweise Daten, Weg ueber Punkte, Stecker an beiden Enden, sichtbare Schellen, Sichtbarkeit je Raum. Hoechstens 48 Stuetzpunkte je Kabel, lange Wege in mehrere Kabel teilen. Der Rechner ist schwach: Kabel ruhen lassen, wenn nichts passiert.
+2. Rohr fuer Treibstoff und Wasser: hohl, mit Innen- und Aussenhaut, an das Netz gebunden, bleibt nach dem Schnitt starr. Austretenden Treibstoff ueber das vorhandene Verhalten von Werft/Netz, falls vorhanden, sonst im Bericht nennen statt erfinden.
+3. Jedes Geraet haengt ueber ein wirklich verlegtes Kabel am Verteiler oder an einer Dose. Das Netz fragt: ist DIESER Weg heil? Ein Schnitt legt genau die Verbraucher dahinter still, eine zweite Einspeisung haelt sie am Laufen. Eigene Pruefung: Geraet ohne verlegten Weg = Warnung "Neubau: ...".
+4. Leitungen duerfen hinter abnehmbaren, einzeln schneidbaren Verkleidungen liegen; Schnitt nur durch die Verkleidung laesst sie heil. Wand, Boden und Spant sind nie selbst Leiter.
+Die alten Aufrufe stromschiene/kabelkanal bleiben bestehen, damit Packesel, Yacht, Nachtschwalbe, Alteisenmann und Kolonialwaren weiter laden. Diese fuenf stellst du im naechsten Auftrag um, hier noch nicht.
+
+B) Die vier Boote auf die neuen Leitungen umstellen (haendlerbau.gd/bootsbau.gd, Treibstoff vom Tank zum Triebwerk als echtes Rohr) und dabei:
+1. tuer_griff_-1 schwebt bei Karren, Flickkahn und Greifer frei neben der Tuer (0 Kontakte): an der Laibung befestigen.
+2. Flickkahn: werklicht_bb/sb steckt 90 mm in wandkappe_bb_2/sb_2.
+3. Alle vier Innenraeume sind derselbe fast leere Raum, Schrankrueckseiten stehen frei. Jedes Boot bekommt einen eigenen Grundriss passend zu seiner Arbeit, kleiner und dicht eingerichtet, Schraenke mit dem Ruecken zur Wand, Steuerplatz an der Scheibe. Freier Weg vom Einstieg zum Steuerplatz und zur Hauptsicherung mindestens 1,1 m breit.
+4. Karren und Greifer sind von aussen derselbe Kasten. Greifer: um den Arm und ein freies Lastbett gebaut. Karren: flacher Lastschlitten mit kleiner Kabine. Am Greiferarm sind die Gelenkkaesten viel groesser als die Holme, Verhaeltnis berichtigen.
+
+Technische Regeln unveraendert: nichts naeher als 4 mm parallel uebereinander, keine Durchdringung ueber 3 cm, nichts schwebt ungewollt, namen() mit Umlauten, plan.d.raeume eingetragen, Lampen in _lampen.
+Antwort: neue oder ganz neu geschriebene Dateien vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad" (die vier Boote gern komplett neu), Aenderungen an neubau.gd, haendlerbau.gd nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Kurzer Bericht.
+
+@@DATEI KONZEPT_MODULE.md
+@@DATEI HERSTELLER.md
+@@DATEI world/neubau.gd 150 275
+@@DATEI world/neubau.gd 2165 2300
+@@DATEI world/pruefschiff.gd 685 840
+@@DATEI world/cable.gd
+@@DATEI world/netz.gd
+@@DATEI world/haendlerbau.gd 455 767
+@@DATEI world/bootsbau.gd

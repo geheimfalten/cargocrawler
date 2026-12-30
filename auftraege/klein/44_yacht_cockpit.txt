@@ -1,0 +1,9 @@
+AUFTRAG 44 world/neu_yacht.gd: Neues Cockpit für die "Yacht" (die angehängte Datei, aktueller Stand). Wortlaut des Spielleiters: "Das Cockpit gefällt mir einfach gar nicht. Hier ist zum Beispiel so ein ganz einfaches Pult, das komplett flach ist. So sieht ein Cockpit in echt nicht aus. Guck dir mal das Cockpit vom Ka-29TB an (zuerst gesagt: Ka-28TB, die Navy-Version), oder einem ähnlichen Helikopter von den Sowjets." Und: "Das Cockpit sollte ja auch in die Nase hineinragen. Man will richtig rausgucken, richtig nach unten gucken. Da hat man ja schon fast das Glas unter den Füßen, wie in diesem Helikopter. Ist natürlich ein viel größeres Design." Und: "Jeder Raum, in dem wir laufen, ist so total eckig. Ein großer Raum, viel zu hoch eigentlich auch, und wenig Schrägen, keine Schrägen leider vorhanden." Ein Cockpit-Auftrag der Yacht ist ein Ka-29TB-inspiriertes Cockpit: der Spielleiter bestellt es ausdrücklich.
+Seine weiteren Wünsche zur Yacht stehen als Notizen in docs/YACHT_UEBERARBEITUNG.md (angehängt, seine Worte, von mir mitgeschrieben).
+Du entscheidest künstlerisch, wie du es löst. Behalte die Außenhülle, die übrigen Räume und die Funktion (Anschlüsse, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen gdscript-Block, erste Zeile "# DATEI: world/neu_yacht.gd"; sie muss eigenständig laden (alle Konstanten und Funktionen definiert, keine Tippfehler, statische Typen). Danach zwei Sätze, was du geändert hast.
+@@DATEI world/neu_yacht.gd
+@@DATEI docs/YACHT_UEBERARBEITUNG.md
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

@@ -1104,13 +1104,13 @@ static func _kistenrumpf(k: MeshKit, height: float, col: Color, open: bool) -> v
 	var top := height * 0.5
 
 	# Hohlkörper mit tatsächlichem Innenraum.
-	k.push(Vector3(0, 0.018, 0), Vector3(90, 0, 0))
+	k.push(Vector3(0, 0.014, 0), Vector3(90, 0, 0))
 	k.mat(col, 0.17, 0.65)
 	k.frame(MeshKit.round_rect(0.865, 0.597, 0.043, 3),
-		MeshKit.round_rect(0.799, 0.535, 0.027, 3), height - 0.036)
+		MeshKit.round_rect(0.799, 0.535, 0.027, 3), height - 0.044)
 	k.pop()
 
-	_b(k, col, Vector3(0, bottom + 0.032, 0), Vector3(0.859, 0.064, 0.591), 0.021)
+	_b(k, col, Vector3(0, bottom + 0.036, 0), Vector3(0.859, 0.056, 0.591), 0.021)
 	_b(k, EISEN, Vector3(0, bottom + 0.018, 0), Vector3(0.874, 0.036, 0.608), 0.012)
 
 	for sx: float in [-1.0, 1.0]:
@@ -1118,16 +1118,16 @@ static func _kistenrumpf(k: MeshKit, height: float, col: Color, open: bool) -> v
 			_b(k, STAHL, Vector3(sx * 0.415, -0.002, sz * 0.287),
 				Vector3(0.07, height - 0.026, 0.076), 0.011)
 			_b(k, EISEN, Vector3(sx * 0.408, bottom + 0.045, sz * 0.279),
-				Vector3(0.084, 0.09, 0.091), 0.01)
+				Vector3(0.092, 0.098, 0.1), 0.01)
 			_b(k, SILBER, Vector3(sx * 0.411, top - 0.043, sz * 0.283),
-				Vector3(0.076, 0.068, 0.082), 0.007)
+				Vector3(0.086, 0.068, 0.092), 0.007)
 
 	for sz: float in [-1.0, 1.0]:
 		for x: float in [-0.338, 0.338]:
 			_b(k, col, Vector3(x, -0.015, sz * 0.302),
 				Vector3(0.038, height - 0.123, 0.031), 0.007)
 		_b(k, STAHL, Vector3(0, bottom + 0.071, sz * 0.301),
-			Vector3(0.79, 0.038, 0.031), 0.006)
+			Vector3(0.75, 0.038, 0.041), 0.006)
 
 	for side: float in [-1.0, 1.0]:
 		_kistengriff(k, side, top - 0.193)
@@ -1153,11 +1153,11 @@ static func _deckel(k: MeshKit, col: Color) -> void:
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			_b(k, EISEN, Vector3(sx * 0.405, 0.006, sz * 0.278),
-				Vector3(0.09, 0.085, 0.094), 0.012)
-			_c(k, SILBER, Vector3(sx * 0.405, 0.043, sz * 0.278),
+				Vector3(0.098, 0.1, 0.102), 0.012)
+			_c(k, SILBER, Vector3(sx * 0.405, 0.055, sz * 0.278),
 				Y, 0.013, 0.014, 6, 0.002)
 		_b(k, BLANK, Vector3(sx * 0.239, -0.017, -0.311),
-			Vector3(0.098, 0.048, 0.027), 0.004)
+			Vector3(0.098, 0.048, 0.037), 0.004)
 
 
 static func _kuehlkiste(k: MeshKit) -> void:
@@ -1263,9 +1263,9 @@ static func _kuehlkiste_offen(k: MeshKit) -> void:
 		for j: int in range(4):
 			var z := -0.177 + j * 0.118
 			_b(k, Color("56666a"), Vector3(s * 0.354, 0.154, z),
-				Vector3(0.07, 0.006, 0.104), 0.002)
+				Vector3(0.07, 0.012, 0.104), 0.002)
 		_b(k, Color("59686a"), Vector3(0, 0.154, s * 0.239),
-			Vector3(0.601, 0.006, 0.041), 0.002)
+			Vector3(0.601, 0.012, 0.041), 0.002)
 		_b(k, ORANGE, Vector3(s * 0.348, 0.163, 0.015),
 			Vector3(0.049, 0.013, 0.096), 0.004)
 		_b(k, WEIN, Vector3(s * 0.348, 0.171, 0.015),
