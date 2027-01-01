@@ -1,0 +1,20 @@
+Der Nahtfalter laeuft (Bild 1). Probe im Spiel: Zange schwenkt, neigt, streckt, schliesst, greift ein Teil und laesst los; ein Fluegel durchtrennt, der andere faehrt weiter; Kabel am Fluegel durch, Ende treibt frei, Fluegel steht. Deine cable.gd-Aenderung ist uebernommen, _nb_zange_bauen haengt jetzt an zange_lager_bb/_sb. cable.gd und zange.gd darfst du ab jetzt selbst aendern.
+
+A) Kleine Korrekturen am Nahtfalter:
+- nf_deck_sporn / triebwerk_bb und _sb ueberschneiden sich 39 mm.
+- Freiraum nahtfalter_laufweg wird von nf_scheibe_bb und nf_pfosten_aussen_bb blockiert (1,17 m tief): entweder Freiraum richtig legen oder Weg wirklich freihalten.
+- Faellt nur EIN Fluegel wegen Strom aus oder ab, soll note das einmal melden (jetzt nur, wenn beide ausfallen).
+
+B) world/neu_sonnenuhr.gd SONNENUHR (Meridian Instrumentenmanufaktur), 15 bis 18 m, nach deiner Skizze (Bild 2 unten, Code unten): offener Messring um den Pruefling, begehbar aussen, optische Stationen, Bogen mit Laufkatze, Kanzel als dichter, instrumentenreicher Arbeitsraum einer Uhrmacher- und Optikwerkstatt, zwei Triebwerke. Farben und Handschrift wie in der Skizze, deutlich anders als Senda. Echte Kabel entlang des Rings, hohle Treibstoffrohre, jedes Geraet mit verlegtem Weg. Der Ring wird in mehrere einzeln schneidbare Segmente mit Flanschen geteilt; ein durchtrenntes Ringkabel legt nur die Stationen dahinter still, sofern der Ring nicht von der anderen Seite gespeist wird (genau das soll man hier beobachten koennen: Einspeisung von beiden Seiten).
+C) Wenn es sauber geht: world/fahrkorb.gd, die Arbeitskoerbe fahren auf dem Ring zwischen den Stationen, abschaltbar durch Stromausfall, zerschneidbar, am Pult schaltbar ueber den vorhandenen Weg (Stellwerk.bedienen, siehe Netz.Geraet.pult), ohne main.gd zu aendern. Wenn das an der vorhandenen Schnittstelle scheitert, Koerbe fest montieren und im Bericht sagen, was fehlt.
+
+Technische Regeln: nichts naeher als 4 mm parallel uebereinander, keine Durchdringung ueber 3 cm, nichts schwebt ungewollt, eigene Pruefung ohne Meldung, Einstieg und Wege mindestens 1,1 m breit, namen() mit Umlauten, plan.d.raeume eingetragen, Lampen in _lampen, keine LODs in Schiffsnaehe. Alle bisherigen Schiffe laden weiter.
+Antwort: neue Dateien vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen an vorhandenen Dateien nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Kurzer Bericht: was ist fertig, was nicht.
+
+@@DATEI world/neubau.gd 2229 2560
+@@DATEI world/neubau.gd 2950 3145
+@@DATEI world/zange.gd 730 1047
+@@DATEI world/neu_nahtfalter.gd 1 420
+@@DATEI world/neu_nahtfalter.gd 1480 1573
+@@DATEI world/stellwerk.gd 1 220
+@@DATEI models/kz_boote.gd 1924 2120

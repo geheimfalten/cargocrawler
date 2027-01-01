@@ -74,9 +74,18 @@ func _ready() -> void:
 # --- Reisen ----------------------------------------------------------------------------------------------
 
 ## Ein Gegenstand als Daten: genug, um ihn woanders gleich wieder zu bauen.
+## Wasserstand von Tank, Duese und Eis, world/wasserwerk.gd
+static func nass(l: Loot) -> Dictionary:
+	var d := {}
+	for k: String in ["pegel", "trueb", "wasser", "eis_liter", "wert_leer", "name_leer", "leer_kg"]:
+		if l.has_meta(k):
+			d[k] = l.get_meta(k)
+	return d
+
+
 static func als_daten(l: Loot) -> Dictionary:
 	return {"id": l.id, "titel": l.title, "kg": l.kg, "wert": l.value, "info": l.info, "note": l.note, "von": l.owner_name, "modul": l.is_module,
-		"anteil": l.share, "stueck": l.piece, "netz": l.data, "luft": l.luft, "aussehen": l.look, "papier": l.get_meta("papier", "")}
+		"anteil": l.share, "stueck": l.piece, "netz": l.data, "luft": l.luft, "aussehen": l.look, "papier": l.get_meta("papier", ""), "nass": nass(l)}
 
 
 static func aus_daten(d: Dictionary) -> Loot:
@@ -96,6 +105,8 @@ static func aus_daten(d: Dictionary) -> Loot:
 			l.ready.connect(l.reshape.bind(l.data), CONNECT_ONE_SHOT)
 	if d.papier != "":
 		l.set_meta("papier", d.papier)
+	for k: String in d.get("nass", {}):
+		l.set_meta(k, d.nass[k])
 	return l
 
 

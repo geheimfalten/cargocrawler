@@ -1,0 +1,7 @@
+AUFTRAG 40 world/neu_alteisenmann.gd: Aus dem Schiff "Alteisenmann" (die angehängte Datei, aktueller Stand) die Innenausstattung herausnehmen. Wortlaut des Spielleiters: "Innenausstattung aus dem Alteisenmann einfach rausmachen."
+Du entscheidest, was dazu zählt und was als Hülle, Wand, Boden, Decke, Tür, Licht und Technik bleibt. Behalte die Außenhülle und die Funktion (Anschlüsse, die Namen der verbleibenden Teile, Räume und Türen). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen gdscript-Block, erste Zeile "# DATEI: world/neu_alteisenmann.gd"; sie muss eigenständig laden (alle Konstanten und Funktionen definiert, keine Tippfehler, statische Typen). Danach zwei Sätze, was du entfernt hast.
+@@DATEI world/neu_alteisenmann.gd
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

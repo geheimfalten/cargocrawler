@@ -1,6 +1,18 @@
 # Schiffe bauen
 
-Für alle, die Schiffe oder Module modellieren, ob Mensch, Claude oder Codex. Die Regeln dahinter stehen in [KONZEPT_MODULE.md](KONZEPT_MODULE.md), die Vorgaben für einzelne Modelle in `MODELL_VORGABEN.md`.
+Entwirf das Schiff aus seiner Aufgabe heraus. Eine Bergungswerft braucht vielleicht von außen erreichbare Pumpen. Auf einer Fähre verschwinden dieselben Geräte unter den Sitzen. Beide Entwürfe folgen den [Modulregeln](KONZEPT_MODULE.md). [Hersteller und Bauweisen](HERSTELLER.md) sammelt Ideen, die [Modellvorgaben](MODELL_VORGABEN.md) erklären die Schnittgeometrie.
+
+## Vom Entwurf zum Einbau
+
+- **Funktion** — Was braucht das Gerät, was gibt es ab und was leitet es weiter?
+- **Konstruktion** — Wo liegen am konkreten Modell Einlass, Auslass, Stecker und Befestigungen?
+- **Einbau** — Wie erreicht die Leitung diesen Anschluss auf diesem Schiff? Was wird beim ersten Schnitt frei und was hält danach noch?
+
+Beispiel für einen Umbau im Bestand: Eine neue Pumpe hat beide Rohrstutzen unten. Führe die Rohre in passenden Bögen an die Stutzen und lass dem Stromkabel vor dem Stecker Bewegungsspielraum. Der alte Wanddurchlass kann bleiben. Für die geänderten Anschlüsse braucht der heutige Baukasten einen eigenen Steckbrief und gegebenenfalls angepasste Spiellogik.
+
+## Der vorhandene Baukasten
+
+Die folgenden Schritte beschreiben den Planer in `tools/schiffbau.py`. Maße in Beispielaufrufen sind Parameter. Prüfgrenzen, verfügbare Linien und automatische Leitungswege beziehen sich auf dieses Werkzeug. Sie legen keine allgemeine Bauweise für die Spielwelt fest.
 
 ## In fünf Schritten
 
@@ -22,7 +34,7 @@ Für alle, die Schiffe oder Module modellieren, ob Mensch, Claude oder Codex. Di
 |---|---|
 | `raum("bruecke", "Brücke", (x0, x1), (y0, y1), (s0, s1), "schiff")` | Raumkasten mit Innen- und Außenwand |
 | `durchgang("maschine", "bruecke")` | Tür mit Kragen zwischen zwei Räumen, die voreinander liegen |
-| `einstieg("luke", "bruecke", "steuerbord", s, halb=5.4)` | offener Weg nach draußen und in den Zwischenraum. Jedes Schiff braucht mindestens einen |
+| `einstieg("luke", "bruecke", "steuerbord", s, halb=5.4)` | offener Weg nach draußen und in den Zwischenraum. Der Planer prüft den Weg nach draußen |
 | `rumpfteil("rumpf", breite, hoehe, laenge)` | Rumpf mit Spanten und Hüllenfeldern. Spanten weichen Türen und Einstiegen aus, weitere Bereiche nennt `meide=[(s0, s1)]` |
 | `sektion(...)` | dasselbe mit jeder Zahl von Hand, für besondere Formen |
 | `fuge("pylon_sb", "hinten", "rumpf", kragen=True)` | verbindet zwei Rumpfteile |
@@ -86,7 +98,9 @@ Die Wegsuche hält sich an Wände, geht nur gerade durch sie hindurch, meidet T�
 
 **Einstellungen** schreibt man mit `stufen(("niedrig", "Folge"), ("normal", "Folge"), start=1)`. Der Text erscheint am Pult. Die Wirkung kommt in `world/stellwerk.gd`, das Aussehen in `_gestellt` in `world/pruefschiff.gd`. Eine Einstellung ohne Wirkung gibt es nicht.
 
-## Neue Ausführung
+## Austauschbare Ausführung
+
+Diesen Weg wählen, wenn das Gerät ohne Umbau in vorhandene Plätze passen soll. `ausf(...)` übernimmt Anschlüsse und Halterungen der Modulart. `world/einbau.gd` erkennt passende Plätze an dieser Art. Neue Hersteller sind frei erfindbar. Für zusätzliche Linien muss die Zuordnung in `tools/steckbriefe.py` erweitert werden. Abweichende Anschlüsse als eigene Modulart anlegen und das Verhalten im Spiel prüfen. Ein automatischer Adapter ist im Einbauablauf nicht vorgesehen.
 
 1. In `tools/varianten_auftrag.py` Gerät und Beschreibung bei der Linie eintragen, dann das Skript laufen lassen. Es schreibt den Codex-Auftrag mit allen Maßen, Anschlüssen und Haltepunkten.
 2. `bash tools/codex_job.sh var_LINIE` holt das Modell. Anschlüsse und Laschen kommen aus `models/norm.gd`, damit alles passt.
@@ -97,14 +111,17 @@ Die Wegsuche hält sich an Wände, geht nur gerade durch sie hindurch, meidet T�
 
 ## Neue Bauweise
 
-Alles, was man zum zweiten Mal von Hand baut, gehört als Funktion in `tools/schiffbau.py`:
+Wiederkehrende Baugruppen lassen sich in `tools/schiffbau.py` als Funktion zusammenfassen.
 
 - **Aus vorhandenen Teilen:** Sie ruft nur `raum`, `sektion`, `modul`, `balken`, `kabel` und `rohr` auf. Dann gelten Prüfung, Schnitt und Bordnetz von selbst. `antriebsgondel` ist das Muster.
 - **Maße statt Zahlen:** Größen kommen aus `koerper(art, drehung)` und `RAUM[...]`, damit sie bei geänderten Modellen stimmen.
 - **Beide Seiten:** Ein Vorzeichen `z` (1 oder -1) spiegelt die Baugruppe.
-- **Neue Regel:** Sie kommt in `pruefen()` und bekommt einen Fall in `tools/schiffbau_probe.py`, der sie absichtlich verletzt.
+- **Neue technische Prüfung:** Sie kommt in `pruefen()` und bekommt einen Fall in `tools/schiffbau_probe.py`, der sie absichtlich verletzt.
 
 ## Prüfen
+
+Am eingebauten Schiff zuerst nur die Abdeckung anschneiden. Bleiben die dahinterliegenden Leitungen intakt? Dann in getrennten Versuchen Kabel und Rohr treffen. Beobachte die freien Kabelenden, die Austrittsstelle am Rohr und die Geräte mit und ohne Ersatzversorgung. Prüfe auch einen tiefen Schnitt durch mehrere Teile. Eine bestandene Planprüfung allein zeigt diese Folgen nicht.
+
 
 | Befehl | Prüft |
 |---|---|
@@ -125,3 +142,10 @@ Ansehen, in PowerShell im Projektordner:
 - `gestell` geht nur in Räumen, `einstieg` nur in den Bordwänden.
 - Es gibt vier Medien: Strom, Daten, Treibstoff und Wasser. Ein weiteres braucht Einträge in `world/bauplan.gd` und `FARBE` in `world/pruefschiff.gd`.
 - Ein Schiff mit Ladetor braucht ein Modul namens `tor` und `P["tor"]` mit der Mitte des Tors, siehe `tools/plan_pruefschiff.py`.
+
+
+## Beispiele im Projekt
+
+- `tools/plan_pruefschiff.py` zeigt das Zusammenspiel von Leitungen, Geräten und Schnittproben. Bei langen beweglichen Kabeln prüft der Planer die Länge einzelner Abschnitte, damit Schnitte auch nahe den Enden greifen.
+- `world/zusatznetz.gd` bindet zusätzliche Geräte in das Bordnetz ein. `world/nachruestung.gd` betrifft ältere Schiffe.
+- Die Abbaustation (`ort=pruefschiff plan=abbau`) zeigt Sondergeräte wie den Traktortunnel und die Railgun. Deren Steuerung und Prüfung stehen in `world/abbau_railgun.gd` und `tools/railgunprobe.gd`. Weitere Beispiele sind in [Bauteile](BAUTEILE.md) aufgeführt.

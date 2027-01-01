@@ -1,13 +1,15 @@
 class_name Steckfach
 extends Node3D
-## Fach fuer ein steckbares Modul. Ein passendes, heiles Teil rastet ein, wenn man es davor loslaesst.
+## Fach fuer ein steckbares Modul. Ein passendes, heiles Teil rastet ein: davor loslassen, hinhalten oder B.
 ## Zwei Klemmen halten es. Durchtrennt oder abgerissen ist es wieder lose, und das Geraet dahinter faellt aus.
 
-const NAH := 0.5
+const NAH := 0.7
+const GRIFFNAH := 1.6            ## m, Reichweite fuer B
 var level: Level
 var id := ""                  ## dieses Modul passt
 var drin: Loot
 var _leer_seit := 0
+var _raus: Loot                ## eben entnommen: erst nach Abstand wieder von selbst
 
 
 func setzen(l: Loot, sofort := false) -> void:
@@ -53,13 +55,30 @@ func freigeben() -> bool:
 ## true, wenn sich etwas geaendert hat.
 func pruefen() -> bool:
 	if drin and (not is_instance_valid(drin) or not drin.freeze or drin.share <= 0.75):
+		_raus = drin if is_instance_valid(drin) else null
 		drin = null
 		_leer_seit = Engine.get_physics_frames()
 		return true
 	if drin or Engine.get_physics_frames() - _leer_seit < 150:
 		return false
+	if not is_instance_valid(_raus) or _raus.global_position.distance_to(global_position) > 1.3:
+		_raus = null
 	for l in Loot.all:
-		if l.id == id and not l.freeze and l.share > 0.75 and l.global_position.distance_to(global_position) < NAH and (level.player == null or level.player.held != l):
-			setzen(l)
+		if passt(l, NAH) and l != _raus:
+			einstecken(l)
 			return true
 	return false
+
+
+func passt(l: Loot, weit: float) -> bool:
+	return drin == null and l.id == id and not l.freeze and l.share > 0.75 and l.global_position.distance_to(global_position) < weit
+
+
+## Aus der Pfote oder frei schwebend
+func einstecken(l: Loot) -> void:
+	if level.player and level.player.held == l:
+		level.player.drop()
+	_raus = null
+	setzen(l)
+	if level.netz:
+		level.netz.gemeldet.emit("%s eingerastet" % l.title)

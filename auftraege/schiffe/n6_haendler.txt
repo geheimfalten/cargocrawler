@@ -1,0 +1,18 @@
+Yacht und Nachtschwalbe sind jetzt sauber: je 0 Durchdringungen, 0 schwebende Teile, 1089 und 786 Teile fehlerfrei zerschnitten, Bordnetz laeuft. Bild 1 zeigt die Yacht.
+
+A) Moire: das feine Metallgitter in lx_gitterglaswand und lx_st_gitterfront (Bild 1, Schlafzimmer von hinten gesehen) flirrt aus wenigen Metern, weil die Staebe duenner als ein Bildpunkt werden. Weniger, breitere Staebe (Raster ab etwa 80 mm, Stab ab 12 mm), Masse bleiben gleich. Das gilt auch fuer alle kuenftigen Gitter, Roste und Lamellen.
+B) In sich flimmernde Modelle: lx_cockpitpult_breit (2464 cm2), lx_turbine_flach (2281), lx_kuechenzeile_lux (1049), lx_heckflosse (792).
+C) Zwei Haendlerschiffe von Grund auf:
+1. world/neu_alteisenmann.gd: der ALTEISENMANN, fahrender Schrotthaendler, 30 bis 36 m. Langes offenes Deck mit zwei ut_sortiermulde, je ein ut_magnetbuegel darueber, ut_schrottballenpresse, ut_materialscanner, ut_traegheitswaage, ut_auslage_stase. An den Bordwaenden aussen lose Fangnetze voller Teile (ut_fangnetz_voll, ut_fangnetz_klein). Kontor zum Handeln, Kabine, Maschinenraum. ut_preistafel_klapp, ut_eichplakette_tafel, ut_funkwerbung_lautsprecher. Schwer, geflickt, sperrig, zusammengesucht.
+2. world/neu_kolonialwaren.gd: KOLONIALWAREN, fliegender Kramladen, 22 bis 28 m. Eine Seitenwand klappt als Ladentheke auf (ut_klapptheke), darueber ut_markise, ut_laden_schild, ut_obststeige. Im Laden ut_warenregal, ut_kassenapparat, ut_pfandautomat, ut_ramschmagazin, ut_sofortbildkamera, ut_ramsch_spielzeug_set, ut_ramsch_deko_set, ut_wasserspender_laden, unter der Theke ein Fangnetz. Kabine, Maschinenschacht. Bunt, freundlich, vollgestopft, wie ein Marktwagen.
+
+Regeln wie bisher (nichts naeher als 4 mm parallel uebereinander, 0 Durchdringung ueber 3 cm, nichts schwebt, eigene Pruefung ohne Meldung, namen() mit Umlauten, plan.d.raeume eingetragen, Raeume aus dem Rumpfquerschnitt abgeleitet, laufendes Bordnetz mit Woerterbuechern Medium -> Leitung, Hauptsicherung zerschneidbar, Einstiege und Durchgaenge mindestens 1,1 x 1,4 m, Ausstattung innen dicht und glaubwuerdig, Lampen in _lampen). Jedes Schiff braucht eine eigene, sofort erkennbare Silhouette, keine Varianten desselben Kastens.
+Antwort: jede neue Datei vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen an vorhandenen Dateien nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Die Werft nur aendern, wenn wirklich ein Baustein fehlt, und dann so, dass alle bisherigen Schiffe unveraendert bleiben. Kurzer Bericht.
+
+@@DATEI world/neubau.gd
+@@MODELL lx_gitterglaswand
+@@MODELL lx_st_gitterfront
+@@MODELL lx_cockpitpult_breit
+@@MODELL lx_turbine_flach
+@@MODELL lx_kuechenzeile_lux
+@@MODELL lx_heckflosse

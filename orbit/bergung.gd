@@ -5,7 +5,7 @@ extends RefCounted
 ## Verkauftes steht in feld.fort und fehlt beim naechsten Besuch am Wrack.
 
 const WERT := {"ct_container_blau": ["Frachtcontainer", 240], "ct_container_rot": ["Frachtcontainer", 240], "ct_container_kuehl": ["Kühlcontainer", 300],
-	"gc_container_offen": ["Leerer Container", 90], "ga_boot": ["Beiboot", 520], "gp_tank": ["Wassertank", 180], "gx_fluegel": ["Kühlflügel", 210],
+	"gc_container_offen": ["Leerer Container", 90], "ut_zeug_gaboot": ["Spielzeugboot", 35], "gp_tank": ["Wassertank", 180], "gx_fluegel": ["Kühlflügel", 210],
 	"gx_fluegel_bruch": ["Halber Kühlflügel", 110], "gk_duese": ["Bremsdüse", 45], "gb_mast": ["Antennenmast", 160], "gt_kopf": ["Tankkopf", 130],
 	"gh_duese": ["Triebwerksglocke", 220], "gr_schale_seite": ["Hüllenschale", 60], "gr_schale_oben": ["Hüllenschale", 60], "gw_solar": ["Solarflügel", 170]}
 const NAH := {"gh_duese": 0.3, "gp_tank": 0.55, "gx_fluegel": 0.3, "gx_fluegel_bruch": 0.3, "gb_mast": 0.6, "gw_solar": 0.35, "gt_kopf": 0.45, "gr_schale_seite": 0.45, "gr_schale_oben": 0.6} ## m, so weit darf das Teil, das es traegt, vom Anker weg sein. Sonst 0.15

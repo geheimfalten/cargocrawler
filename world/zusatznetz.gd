@@ -10,7 +10,8 @@ extends Node
 ##   z.anschliessen()                                 nach _netz(), vor Nachruestung.nachher()
 
 const SCHWER := 12.0                  ## ab so vielen kg klemmt ein Teil den Luefter fest
-const LAUF := 14.0                    ## rad/s bei voller Drehzahl
+const LAUF := 9.0                     ## rad/s bei voller Drehzahl. Schneller springen die sechs Fluegel bei 30 Bildern/s scheinbar rueckwaerts
+const SCHLIEREN := 5                  ## durchsichtige Nachbilder: Bewegungsunschaerfe
 const ARTEN := {
 	"luefter": {"titel": "Lüfter", "last": 18.0, "rang": 60, "einstellungen": {"Drehzahl": {"stufen": ["aus", "halb", "voll"], "folge": ["steht, der Schacht ist frei", "zieht spürbar, 18 kW", "reißt alles mit, 18 kW"], "start": 2}}},
 	"schleuse": {"titel": "Schleuse", "last": 3.0, "rang": 22, "einstellungen": {"Tür": {"stufen": ["zu", "auf"], "folge": ["bleibt geschlossen", "geht auf, sobald Strom da ist"], "start": 1}}},
@@ -28,6 +29,7 @@ class Teil:
 	var licht: Array = []
 	var geraet: Netz.Geraet
 	var rotor: AnimatableBody3D
+	var schlieren: Array[MeshInstance3D] = []
 	var feld: Forces
 	var tempo := 0.0                  ## 0 steht, 1 volle Drehzahl
 	var fluegel: Array[AnimatableBody3D] = []
@@ -110,6 +112,8 @@ func anschliessen() -> void:
 			g.folgt = level._licht_folgt.bind(g)
 		if t.art == "luefter":
 			t.rotor = _beweglich("lu_rotor", t, t.xf * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.11) * t.gross))
+			t.rotor.set_meta("achse", true)
+			_schlieren(t)
 			var lang := 4.5 * t.gross * 1.5
 			t.feld = Forces.make(Forces.Kind.JET, t.xf.translated_local(Vector3(0, 0, -lang * 0.35)), Vector3(1.15 * t.gross, 1.15 * t.gross, lang), 0.0)
 			level.add_child(t.feld)
@@ -144,6 +148,31 @@ func _beweglich(modell: String, t: Teil, xf: Transform3D) -> AnimatableBody3D:
 	level.sight.add(n, t.raum)
 	level.cutter._register(n, m)
 	return n
+
+
+var _bild := 1.0 / 60.0               ## s je Bild, geglaettet
+
+
+func _schlieren(t: Teil) -> void:
+	var m: MeshInstance3D = null
+	for c in t.rotor.get_children():
+		if c is MeshInstance3D:
+			m = c
+	for k in SCHLIEREN:
+		var stoff := StandardMaterial3D.new()
+		stoff.vertex_color_use_as_albedo = true
+		stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		stoff.albedo_color = Color(1, 1, 1, 0.42 * (1.0 - float(k) / SCHLIEREN))
+		stoff.roughness = 0.7
+		var s := MeshInstance3D.new()
+		s.mesh = m.mesh
+		s.material_override = stoff
+		s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		s.visibility_range_end = 25.0
+		s.visible = false
+		t.rotor.add_child(s)
+		t.schlieren.push_back(s)
+	t.rotor.move_child(m, -1) # der Schneider sucht das Netz hinten
 
 
 func _physics_process(dt: float) -> void:
@@ -191,6 +220,12 @@ func _drehen(t: Teil, dt: float) -> void:
 	var ziel: float = [0.0, 0.5, 1.0][_stufe(t, "Drehzahl", 2)] if g.laeuft else 0.0
 	t.tempo = move_toward(t.tempo, ziel, dt * (4.0 if klemmt else 0.35)) # laeuft lange aus, wenn der Strom fehlt
 	t.rotor.rotate_object_local(Vector3.BACK, LAUF * t.tempo * dt)
+	_bild = lerpf(_bild, clampf(1.0 / maxf(Engine.get_frames_per_second(), 1.0), 0.008, 0.06), 0.05)
+	var weit := LAUF * t.tempo * _bild # Winkel je Bild, die Nachbilder fuellen ihn
+	for k in t.schlieren.size():
+		var s := t.schlieren[k]
+		s.visible = t.tempo > 0.12
+		s.rotation.z = -weit * 1.15 * (k + 1) / t.schlieren.size()
 	t.feld.strength = 11.0 * t.tempo
 	t.stoss = maxf(0.0, t.stoss - dt)
 	var pl := level.player

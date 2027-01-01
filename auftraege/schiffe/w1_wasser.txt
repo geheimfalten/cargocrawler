@@ -1,0 +1,28 @@
+Wortlaut des Auftraggebers zum Wasser:
+"Kann sich das Wasser in diesem Plan aufspalten oder ist es immer eine wabbernde Kugel? Wenn es immer nur eine Kugel ist, dann ist dieser Plan nicht richtig. Kennst du das Wasser aus Portal 2 [...]? Die kann sich auch aufspalten."
+"das soll bestimmt auch, wenn ein loses Kabelende da ist, leiten können. Löschen können wäre auch sehr schön. Aber das Wichtigste ist, dass es Masse hat. Und dass die Rechenschritte nicht zu teuer werden."
+
+Das Wasser selbst (Teilchen, Oberflaeche, Schwappen, Saugen) programmiert Claude. Du entscheidest das Aussehen der Behaelter und baust den Raum, in dem man damit spielt.
+
+A) models/ut_wasser.gd (neue Datei, ids() und build(id), nicht recenter, Ursprung Mitte der Standflaeche, +Y oben, Front -Z, je Modell hoechstens 9000 Dreiecke):
+- "ut_wassertank_gross": Neufassung von ut_wassertank_sichtglas (Auszug unten) in denselben Aussenmassen und mit demselben Hohlraum (innen x -0.505..0.505, y 0.198..1.433, z -0.502..0.503), aber OHNE Scheibe und ohne festes Wasser: das Schauloch ist wirklich offen.
+- "ut_wassertank_gross_scheibe": nur die Scheibe dazu, gleicher Ursprung.
+- "ut_wassertank_trag": tragbarer Tank, Nutzinhalt genau 100 Liter, quaderfoermiger Hohlraum, grosse Schauoeffnung(en), Griffe. Wieder ohne Scheibe und ohne Wasser.
+- "ut_wassertank_trag_scheibe": die Scheibe(n) dazu, gleicher Ursprung.
+- static func hohlraum(id: String) -> AABB fuer beide Tanks (lichte Innenmasse).
+Waende sind echte geschlossene Bleche, damit der Tank beim Zerschneiden hohl ist.
+
+B) world/neu_wasserkammer.gd (extends RefCounted, bauen(w: Neubau), namen()): eine geschlossene, begehbare Halle zum Spielen mit Wasser, etwa 9 x 5 x 7 m Innenmass, Start der Figur darin. Gebraucht werden:
+- viel freier Raum in der Mitte, mindestens eine Kante oder Strebe mitten im Raum, an der Wasser zerreissen kann
+- ein laufendes Bordnetz mit echten Kabeln (Speicher, Verteiler, Lampen) und ein Stromkabel zu einer Warnleuchte oder einem Pumpenkasten, das frei zugaenglich haengt, damit man es durchschneiden und die Luecke mit Wasser ueberbruecken kann. Kennungen: Kabel "wk_kabel_probe", Geraet "wk_probe"
+- freie Stellflaechen am Boden bei x -3, z 1.5 und x 3, z 1.5 (Tanks setzt das Spiel), eine leere Wand fuer Sichtrohre
+- ein Einstieg nach draussen, damit Wasser auch ins All treiben kann
+Stil frei.
+
+Technische Regeln wie immer: nichts naeher als 4 mm parallel uebereinander, keine Durchdringung ueber 3 cm, nichts schwebt, eigene Pruefung ohne Meldung, namen() mit Umlauten, plan.d.raeume eingetragen, Lampen in _lampen mit Meta "e". Kommentare im Code nur als Stichworte, keine Saetze.
+Antwort: jede Datei vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad". Kurzer Bericht.
+
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI models/ut_stoffe.gd 113 260
+@@DATEI models/ut_stoffe.gd 585 720

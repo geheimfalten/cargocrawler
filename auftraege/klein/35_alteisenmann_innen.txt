@@ -1,0 +1,7 @@
+AUFTRAG 35 world/neu_alteisenmann.gd: Überarbeitung des Innenraums des Schiffs "Alteisenmann" (die angehängte Datei, aktueller Stand nach der letzten Überarbeitung). Wortlaut des Spielleiters: "Von innen, würde ich sagen, da hast du wieder das Problem, dieses 90er-Retro-Look. Der ist unpassend. Die Möbel kannst du gleich rausschmeißen. Und mach so 'n bisschen so 'n brutalistischen Stahl-Sci-Fi-Look, Armaturen an die Wände."
+Du entscheidest künstlerisch, wie du es löst. Behalte die Außenhülle und die Funktion (Anschlüsse, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen gdscript-Block, erste Zeile "# DATEI: world/neu_alteisenmann.gd"; sie muss eigenständig laden (alle Konstanten und Funktionen definiert, keine Tippfehler, statische Typen). Danach zwei Sätze, was du geändert hast.
+@@DATEI world/neu_alteisenmann.gd
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

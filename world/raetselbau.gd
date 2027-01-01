@@ -58,10 +58,24 @@ func nachher() -> void:
 		"vorrat": 40.0, "einstellungen": {},
 	})
 
+	_kernfach(werk)
 	werk._alt = ""
 	werk.rechnen()
 	_lager()
 	_etappe()
+
+
+## Einzelnes Fach neben der Akkubank des Krans
+func _kernfach(werk: Stellwerk) -> void:
+	for n in _l.get_children():
+		if n is Node3D and n.get_meta("was", "") == "rr_kernfach":
+			var f := Steckfach.new()
+			f.level = _l
+			f.id = "batteriekern"
+			f.transform = (n as Node3D).transform * Transform3D(Basis.IDENTITY, Vector3(0, -0.09, -0.15))
+			_l.add_child(f)
+			(werk.geraete["akku_3"] as Netz.Geraet).faecher.push_back(f)
+			return
 
 
 ## Der Schacht ist so eng, dass niemand zwischen stehenden Blättern hindurchpasst. Klemmt etwas Schweres den Rotor fest,
@@ -728,6 +742,12 @@ func _raum6() -> void:
 # --------------------------------------------------------------------
 
 func _raum7() -> void:
+	_lose(
+		"ut_bordradio", "Bordradio", 6.0, 65,
+		_xf(1.1, 7.3, 91.5, 35, 12),
+		"Es rauscht."
+	)
+
 	_z.schleuse(
 		"rr_schleuse7",
 		"rr_schleuse7.strom",

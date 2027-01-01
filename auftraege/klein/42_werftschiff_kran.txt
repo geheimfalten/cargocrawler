@@ -1,0 +1,9 @@
+AUFTRAG 42 tools/plan_werftschiff.py: Nachbesserung am "Werftschiff" (die angehängte Datei, Stand nach deiner letzten Überarbeitung). Wortlaut des Spielleiters aus dem vorigen Auftrag: "Dieser kleine Kran, der da oben drauf ist, der gefällt mir nicht. Der passt nicht in den Artstyle rein." Auf der Aufnahme des Ergebnisses steht oben auf dem Schiff weiterhin ein kleiner orangefarbener Kran. Er soll weg oder zum brutalistischen Artstyle (Gusseisen, gestanzte Teile) passen.
+Du entscheidest künstlerisch, wie du es löst. Alles andere bleibt. Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Der Kran kommt aus world/werftbau.gd (angehängt, über P["zusatz"] eingebunden). Liefere die geänderte(n) Datei(en) als Block mit erster Zeile "# DATEI: pfad" (world/werftbau.gd und, falls nötig, tools/plan_werftschiff.py), sie müssen laufen. Danach ein Satz, was du geändert hast.
+@@DATEI tools/plan_werftschiff.py
+@@DATEI world/werftbau.gd
+@@DATEI tools/schiffbau.py
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

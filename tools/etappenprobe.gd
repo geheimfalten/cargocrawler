@@ -91,7 +91,7 @@ func _los() -> void:
 			await warte(30)
 			ok("Batterie treibt den Magneten", y.g.laeuft)
 			var v: Array = b.werk.geraete.values().filter(func(g: Netz.Geraet) -> bool: return g.titel.begins_with("Verteiler") and Netz.heil(g.node))
-			ok("Verteiler im Wrack nehmen Kabel an: %s" % [b.anschluss(v[0].node, v[0].node.global_position)], b.anschluss(v[0].node, v[0].node.global_position).size() == 3)
+			ok("Verteiler im Wrack nehmen Kabel an: %s" % [b.anschluss(v[0].node, v[0].node.global_position)], b.anschluss(v[0].node, v[0].node.global_position).size() == 4)
 			for ort: String in ["kontor", "orbit"]:
 				var alt := m
 				m.wechseln(ort)

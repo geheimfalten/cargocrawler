@@ -1,0 +1,354 @@
+diff --git a/world/cutter.gd b/world/cutter.gd
+index b8c0ce1..9a0cf36 100644
+--- a/world/cutter.gd
++++ b/world/cutter.gd
+@@ -167,8 +167,18 @@ func bezug() -> Transform3D:
+ 
+ ## Ein Tick Strahl von a nach b. joined: der Strahl lief schon im letzten Tick (dann zaehlt die ueberstrichene Flaeche).
+ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void:
+-	if joined and (last_a.distance_to(a) > 1.2 or last_b.distance_to(b) > 3.5):
+-		joined = false
++	if not a.is_finite() or not b.is_finite() or a.distance_squared_to(b) < 1e-8:
++		return
++	# Ein schneller Hieb springt zwischen zwei Ticks weiter, als ein kleines Teil breit ist. Nicht abbrechen,
++	# sondern in Stuecke legen: sonst bleibt mitten im Schnitt eine ungeschnittene Bruecke.
++	if joined and last_a.is_finite() and (last_a.distance_to(a) > 1.2 or last_b.distance_to(b) > 3.5):
++		var von_a := last_a
++		var von_b := last_b
++		var n := clampi(ceili(maxf(von_a.distance_to(a), von_b.distance_to(b)) / 0.75), 2, 8)
++		for i in n:
++			var t := float(i + 1) / n
++			beam(von_a.lerp(a, t), von_b.lerp(b, t), true, skip, dt / n)
++		return
+ 	var ruht := bezug()
+ 	var sw := Slicer.wedge(ruht * last_a, ruht * last_b, ruht * b, ruht * a) if joined else {}
+ 	_cables(ruht * a, ruht * b, sw, dt)
+@@ -180,16 +190,16 @@ func beam(a: Vector3, b: Vector3, joined: bool, skip: Node3D, dt: float) -> void
+ 			_stanzwand[w][1].push_back([a, b])
+ 			continue
+ 		var h := w.hit(a, b)
+-		if joined and (h == Vector2.INF or w.last_tick != tick - 1) and w.quer(last_a, last_b, a, b):
++		if joined and (h == Vector2.INF or w.last_tick < tick - 1) and w.quer(last_a, last_b, a, b):
+ 			w.am_rand = true
+ 			w.nachsehen = tick + 2
+ 			if not hot_walls.has(w):
+ 				hot_walls.push_back(w)
+ 		if h == Vector2.INF:
+-			if joined and w.last_tick == tick - 1:
++			if joined and w.last_tick >= tick - 1:
+ 				w.raus(a, b)
+ 			continue
+-		if w.last_tick == tick - 1 and joined:
++		if w.last_tick >= tick - 1 and joined: # auch im selben Tick, wenn ein zu langer Hieb in Stuecke gelegt wurde
+ 			w.draw(h)
+ 		else:
+ 			if joined:
+@@ -359,11 +369,70 @@ func waende_vormerken(k: Dictionary, form: PackedVector2Array) -> void:
+ 						i += 1
+ 				umrisse.push_back(neu)
+ 		plan[w] = umrisse.filter(func(q: PackedVector2Array) -> bool: return absf(Wall.area2(q)) > 0.0025)
++	_hinterhaut(k, plan, auge)
+ 	for w: Wall in plan:
+ 		if not zu_kurz.has([w.cell, w.hull]) and (plan[w] as Array).size():
+ 			_stanzwand[w] = [plan[w], []]
+ 
+ 
++## Die zweite Haut einer Doppelwand liegt wenige Zentimeter hinter der ersten und wird schraeg oft knapp zu kurz gemessen.
++## Ist die vordere ganz durch, bekommt die hintere denselben Umriss, sofern der Strahl ihre Rueckseite noch erreicht.
++func _hinterhaut(k: Dictionary, plan: Dictionary, auge: Vector3) -> void:
++	var such: Array = plan.keys()
++	for w: Wall in such:
++		if (plan[w] as Array).is_empty():
++			continue
++		var n := w.xf.basis.z
++		for oth: Wall in level.walls:
++			if oth == w or oth.away or oth.los or plan.has(oth):
++				continue
++			if absf(oth.xf.basis.z.dot(n)) < 0.96:
++				continue
++			var abstand := (oth.xf.origin - w.xf.origin).dot(n)
++			if absf(abstand) < 0.03 or absf(abstand) > 0.24:
++				continue
++			var rueck := oth.xf * Vector3(0, 0, -0.17)
++			var zr := ((k.form as Transform3D).affine_inverse() * rueck).z
++			if zr > k.z0 - 0.01 or zr < k.z1:
++				continue
++			var umrisse: Array[PackedVector2Array] = []
++			for poly: PackedVector2Array in plan[w]:
++				var auf := PackedVector2Array()
++				var ok := true
++				for p in poly:
++					var von := w.xf * Vector3(p.x, p.y, 0.0)
++					var q := _ebene_treffen(auge, von - auge, oth.xf)
++					if q == Vector2.INF:
++						ok = false
++						break
++					auf.push_back(q)
++				if not ok or absf(Wall.area2(auf)) < 0.0025:
++					continue
++				if not oth.rects.any(func(r: Rect2) -> bool: return r.grow(0.08).intersects(Wall._box(auf))):
++					continue
++				umrisse.push_back(auf)
++			if umrisse.size():
++				plan[oth] = umrisse
++
++
++## Strahl auge + t * dir auf die Wandebene. INF, wenn er parallel liegt oder die hintere Haut weit hinter dem Treffer liegt.
++static func _ebene_treffen(auge: Vector3, dir: Vector3, xf: Transform3D) -> Vector2:
++	if not dir.is_finite() or dir.length_squared() < 1e-8:
++		return Vector2.INF
++	var inv := xf.affine_inverse()
++	var p := inv * auge
++	var v := inv.basis * dir
++	if absf(v.z) < 1e-5:
++		return Vector2.INF
++	var t := -p.z / v.z
++	if t < 0.05 or t > 1.35:
++		return Vector2.INF
++	var x := p + v * t
++	if not x.is_finite():
++		return Vector2.INF
++	return Vector2(x.x, x.y)
++
++
+ ## Waende, die eine geschlossene Form nicht glatt durchstoesst, bekommen Schlitze entlang der Linie. Bei Rechteck und Kreis zieht
+ ## sie der fahrende Strahl, eine Ladung hat keinen. Nach waende_vormerken und vor schneiden aufrufen.
+ func waende_schlitzen(k: Dictionary, form: PackedVector2Array) -> void:
+@@ -447,7 +516,11 @@ static func _schatten(k: Dictionary, lage: Transform3D, r: Rect2, z: float, hint
+ 		p = neu
+ 	var aus := PackedVector2Array()
+ 	for q in p:
++		if absf(e.z - q.z) < 1e-4:
++			return PackedVector2Array()
+ 		var v := e + (q - e) * (e.z / (e.z - q.z))
++		if not v.is_finite():
++			return PackedVector2Array()
+ 		aus.push_back(Vector2(v.x, v.y))
+ 	if aus.size() > 2 and Wall.area2(aus) < 0.0:
+ 		aus.reverse()
+@@ -461,7 +534,11 @@ static func _auf_wand(k: Dictionary, lage: Transform3D, q: PackedVector2Array) -
+ 	var aus := PackedVector2Array()
+ 	for v in q:
+ 		var x := zurueck * Vector3(v.x, v.y, 0)
++		if absf(a.z - x.z) < 1e-4:
++			return PackedVector2Array()
+ 		x = a + (x - a) * (a.z / (a.z - x.z))
++		if not x.is_finite():
++			return PackedVector2Array()
+ 		aus.push_back(Vector2(x.x, x.y))
+ 	if Wall.area2(aus) < 0.0:
+ 		aus.reverse()
+diff --git a/world/slicer.gd b/world/slicer.gd
+index 84be490..95f5238 100644
+--- a/world/slicer.gd
++++ b/world/slicer.gd
+@@ -67,6 +67,8 @@ static func to_mesh(s: Dictionary) -> ArrayMesh:
+ 
+ 
+ static func wedge(a0: Vector3, b0: Vector3, b1: Vector3, a1: Vector3) -> Dictionary:
++	if not a0.is_finite() or not b0.is_finite() or not b1.is_finite() or not a1.is_finite():
++		return {}
+ 	var n := (b0 - a0).cross(b1 - a0) + (b1 - a0).cross(a1 - a0)
+ 	if n.length_squared() < 1e-16:
+ 		return {}
+@@ -274,6 +276,8 @@ static func im_kegel(k: Dictionary, p: Vector3) -> Array:
+ ## Ist der Querschnitt des Schnittkoerpers in der Tiefe z ganz in der Luft?
+ static func _deckel_frei(v: PackedVector3Array, k: Dictionary, z: float, pace: Pace = null) -> bool:
+ 	var e: Vector3 = k.auge
++	if absf(e.z - z) < 0.002 or not is_finite(z): # Deckel liegt im Auge: dort ist nichts zu halten
++		return true
+ 	var mal := e.z / (e.z - z) # von dort auf die Zeichenebene, wo der Umriss liegt
+ 	var poly: PackedVector2Array = k.poly
+ 	var rahmen: Rect2 = k.rahmen
+@@ -303,7 +307,8 @@ static func _deckel_frei(v: PackedVector3Array, k: Dictionary, z: float, pace: P
+ 
+ ## Ausstanzen: Fuer jeden Knoten steht rechnerisch fest, ob er innen liegt. Jede Verbindung von innen nach aussen, die der Strahl
+ ## ueberstreicht, wird gekappt, eine Luecke kann dabei nicht bleiben. Hinter dem Strahlende haelt das Stueck noch am Grund, aber
+-## nur, wenn dort Material ist. Endet der Strahl im Hohlraum einer Doppelwand, verbindet das Gitter beide Waende bloss ueber Luft.
++## nur, wenn dort Material ist. Liegen beide Enden einer Kante im Schnitt und die Mitte in der Luft, haelt sie auch nicht:
++## sonst bleibt der Pfropfen an der hinteren Haut einer Doppelwand haengen, oder beide Haeute fallen als ein Stueck.
+ ## v: Netz des Teils. Liefert, wie viele neu gekappt sind.
+ static func stanzen(g: Dictionary, k: Dictionary, v: PackedVector3Array, pace: Pace = null) -> int:
+ 	var vorn_frei := await _deckel_frei(v, k, k.z0, pace)
+@@ -334,9 +339,93 @@ static func stanzen(g: Dictionary, k: Dictionary, v: PackedVector3Array, pace: P
+ 		off[j] = 1
+ 		neu += 1
+ 	g.off = off
++	if vorn_frei or hinten_frei:
++		neu += await _luftbruecken(g, drin, v, pace)
+ 	return neu
+ 
+ 
++## Kanten, deren beide Enden im Schnittkoerper liegen und deren Mitte in der Luft liegt. Das Gitter verbindet benachbarte
++## Zellen auch quer durch einen Hohlraum. Solche Kanten halten den Pfropfen fest, obwohl dort kein Material ist.
++## Nur die laengsten, und nur wenn die Mitte deutlich von jeder Haut weg ist: eine Kante auf der Oberflaeche bleibt.
++static func _luftbruecken(g: Dictionary, drin: PackedByteArray, v: PackedVector3Array, pace: Pace = null) -> int:
++	var ea: PackedInt32Array = g.ea
++	var eb: PackedInt32Array = g.eb
++	var p: PackedVector3Array = g.p
++	var off: PackedByteArray = g.off
++	var cell: float = g.cell
++	var innen: Array = []
++	for j in ea.size():
++		if off[j] or not drin[ea[j]] or not drin[eb[j]]:
++			continue
++		var d2 := (p[ea[j]] as Vector3).distance_squared_to(p[eb[j]])
++		if d2 < cell * cell * 0.25:
++			continue
++		innen.push_back([d2, j])
++	if innen.is_empty():
++		return 0
++	innen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
++	var weit := cell * 0.45
++	var neu := 0
++	var n := mini(innen.size(), 48)
++	for i in n:
++		if pace and i % 8 == 0 and pace.due():
++			await pace.rest()
++		var j: int = innen[i][1]
++		var m: Vector3 = (p[ea[j]] + p[eb[j]]) * 0.5
++		if _haut_nah(v, m, weit) or not _hohl(v, m):
++			continue
++		off[j] = 1
++		neu += 1
++	g.off = off
++	return neu
++
++
++## Liegt in der Naehe von p eine Dreiecksflaeche?
++static func _haut_nah(v: PackedVector3Array, p: Vector3, r: float) -> bool:
++	var r2 := r * r
++	var box := AABB(p, Vector3.ZERO).grow(r)
++	for t in range(0, v.size(), 3):
++		var a: Vector3 = v[t]
++		var b: Vector3 = v[t + 1]
++		var c: Vector3 = v[t + 2]
++		if not box.intersects(AABB(a, Vector3.ZERO).expand(b).expand(c)):
++			continue
++		if _tri_abstand2(a, b, c, p) <= r2:
++			return true
++	return false
++
++
++static func _tri_abstand2(a: Vector3, b: Vector3, c: Vector3, p: Vector3) -> float:
++	var ab := b - a
++	var ac := c - a
++	var ap := p - a
++	var d00 := ab.dot(ab)
++	var d01 := ab.dot(ac)
++	var d11 := ac.dot(ac)
++	var d20 := ap.dot(ab)
++	var d21 := ap.dot(ac)
++	var den := d00 * d11 - d01 * d01
++	if den > 1e-16:
++		var u := (d11 * d20 - d01 * d21) / den
++		var vv := (d00 * d21 - d01 * d20) / den
++		if u >= 0.0 and vv >= 0.0 and u + vv <= 1.0:
++			return p.distance_squared_to(a + ab * u + ac * vv)
++	return minf(_strecke2(a, b, p), minf(_strecke2(b, c, p), _strecke2(c, a, p)))
++
++
++static func _strecke2(a: Vector3, b: Vector3, p: Vector3) -> float:
++	var ab := b - a
++	var l := ab.length_squared()
++	if l < 1e-12:
++		return p.distance_squared_to(a)
++	return p.distance_squared_to(a + ab * clampf((p - a).dot(ab) / l, 0.0, 1.0))
++
++
++## Punkt liegt nicht im Material. Ein kleiner Versatz, damit ein Punkt genau auf einer Flaeche nicht mitzaehlt.
++static func _hohl(v: PackedVector3Array, p: Vector3) -> bool:
++	return not _massiv(v, p + Vector3(0.0004, 0.0002, 0.0003), Vector3(0.31, 0.83, 0.47), 0.0)
++
++
+ ## Liegt auf diesem Keil schon eine gekappte Verbindung? Dann hat eine fruehere Bahn sie erledigt, er gehoert trotzdem dazu.
+ static func beteiligt(g: Dictionary, w: Dictionary) -> bool:
+ 	var ea: PackedInt32Array = g.ea
+
+
+diff --git a/tools/luftprobe.gd b/tools/luftprobe.gd
+new file mode 100644
+index 0000000..b01f6f9
+--- /dev/null
++++ b/tools/luftprobe.gd
+@@ -0,0 +1,80 @@
++extends SceneTree
++## Eine Luftbruecke im Schnittkoerper darf den Pfropfen nicht halten.
++##   godot --headless --path . -s tools/luftprobe.gd
++
++func _initialize() -> void:
++	await process_frame
++	var v := _platten()
++	var g: Dictionary = await Slicer.lattice(v, null, 28.0)
++	var vorn := _nahe(g, Vector3(0, 0, 0.01))
++	var hinten := _nahe(g, Vector3(0, 0, 0.09))
++	if vorn < 0 or hinten < 0:
++		push_error("Luftprobe: Knoten in den Platten fehlen")
++		quit(1)
++		return
++	g.ea.push_back(vorn)
++	g.eb.push_back(hinten)
++	g.off.push_back(0)
++	var kante := int(g.ea.size()) - 1
++	var kreis := PackedVector2Array()
++	for i in 16:
++		kreis.push_back(Vector2.from_angle(TAU * i / 16.0) * 0.22)
++	var k := {
++		"lage": Transform3D.IDENTITY,
++		"auge": Vector3(0, 0, 2),
++		"z0": 0.2,
++		"z1": -0.05,
++		"poly": kreis,
++		"rahmen": Rect2(-0.22, -0.22, 0.44, 0.44),
++	}
++	var vorn_frei: bool = await Slicer._deckel_frei(v, k, k.z0)
++	var hinten_frei: bool = await Slicer._deckel_frei(v, k, k.z1)
++	var q0: Array = Slicer.im_kegel(k, g.p[vorn])
++	var q1: Array = Slicer.im_kegel(k, g.p[hinten])
++	var mitte: Vector3 = (g.p[vorn] + g.p[hinten]) * 0.5
++	print("Deckel vorn %s hinten %s, Knoten %s / %s, Abstand %.3f, Zelle %.3f, nah %s, hohl %s, mitte %s" % [vorn_frei, hinten_frei, q0, q1, g.p[vorn].distance_to(g.p[hinten]), g.cell, Slicer._haut_nah(v, mitte, g.cell * 0.45), Slicer._hohl(v, mitte), mitte])
++	var n: int = await Slicer.stanzen(g, k, v)
++	if g.off[kante] != 1:
++		push_error("Luftprobe: Bruecke durch die Luft haelt noch, %d Kanten gekappt" % n)
++		quit(1)
++		return
++	if Slicer.wedge(Vector3(NAN, 0, 0), Vector3.ZERO, Vector3.ONE, Vector3.UP).size():
++		push_error("Luftprobe: ungueltiger Keil wurde angenommen")
++		quit(1)
++		return
++	print("Luftprobe: Bruecke gekappt, %d Kanten, ungueltiger Keil verworfen" % n)
++	quit()
++
++
++func _nahe(g: Dictionary, ziel: Vector3) -> int:
++	var p: PackedVector3Array = g.p
++	var best := -1
++	var d := INF
++	for i in p.size():
++		var q := p[i].distance_squared_to(ziel)
++		if q < d:
++			d = q
++			best = i
++	return best if d < 0.04 else -1
++
++
++## Zwei duenne Platten mit einem Spalt dazwischen, eine Flaeche.
++func _platten() -> PackedVector3Array:
++	var v := PackedVector3Array()
++	for z in [0.0, 0.08]:
++		_kasten(v, Vector3(-0.5, -0.5, z), Vector3(0.5, 0.5, z + 0.02))
++	return v
++
++
++func _kasten(v: PackedVector3Array, a: Vector3, b: Vector3) -> void:
++	var e := [
++		Vector3(a.x, a.y, a.z), Vector3(b.x, a.y, a.z), Vector3(b.x, b.y, a.z), Vector3(a.x, b.y, a.z),
++		Vector3(a.x, a.y, b.z), Vector3(b.x, a.y, b.z), Vector3(b.x, b.y, b.z), Vector3(a.x, b.y, b.z),
++	]
++	for f in [[0, 1, 2, 3], [4, 6, 5, 7], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]:
++		v.push_back(e[f[0]])
++		v.push_back(e[f[1]])
++		v.push_back(e[f[2]])
++		v.push_back(e[f[0]])
++		v.push_back(e[f[2]])
++		v.push_back(e[f[3]])

@@ -22,7 +22,7 @@ static func neu(l: Level, at: Vector3, dir: Vector3, m: String) -> Leck:
 
 
 func _ready() -> void:
-	_strahl(Color(0.75, 0.88, 1.0) if medium == "wasser" else Color(0.95, 0.72, 0.6), 0.05, 0.8)
+	_strahl(Color(0.75, 0.88, 1.0) if medium == "wasser" else Color(0.95, 0.62, 0.35), 0.012, 0.6) # nur Nebel, der Strahl selbst ist Fluessigkeit
 	# JET schiebt nach -Z seiner Lage: Feld entlang des Strahls ausrichten
 	_f = Forces.make(Forces.Kind.JET, Transform3D(Basis.looking_at(global_basis.y, global_basis.x), global_position + global_basis.y * 1.3), Vector3(0.55, 0.55, 1.4), 3.0 if medium == "sprit" else 1.6)
 	level.add_child(_f)
@@ -72,9 +72,9 @@ func _physics_process(dt: float) -> void:
 		return
 	_tropft -= dt
 	if _tropft <= 0.0:
-		_tropft = randf_range(0.5, 1.1)
+		_tropft = randf_range(0.05, 0.09)
 		var quer := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5)
-		Feuer.bei(level).dazu(global_position + global_basis.y * 0.35 + quer * 0.12, global_basis.y * randf_range(0.5, 1.3) + quer * 0.7, randf_range(0.03, 0.065), brennt)
+		Feuer.bei(level).dazu(global_position + global_basis.y * 0.12 + quer * 0.03, global_basis.y * randf_range(1.6, 2.4) + quer * 0.5, randf_range(0.018, 0.022), brennt)
 	if brennt:
 		return
 	var nah := Flare.all.any(func(f: Flare) -> bool: return is_instance_valid(f.body) and f.body.global_position.distance_to(global_position) < 1.8)

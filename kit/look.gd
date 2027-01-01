@@ -41,8 +41,17 @@ static func lack(tex_scale: float, grime := 0.6, wear := 0.85) -> ShaderMaterial
 	return _cache[key]
 
 
+## Pro Blase eigenes Material. Nur das Shaderprogramm wird geteilt.
+static func wasser() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://kit/wasser.gdshader")
+	return m
+
+
 ## Der Stoff eines Modells nach seinem Namen: Werftteile bekommen den abgeblaetterten Lack.
 static func stoff(id: String, tex_scale: float, grime := 0.55, wear := 0.8) -> ShaderMaterial:
+	if id == "ut_wasserblase_klein" or id == "ut_wasserblase_gross":
+		return wasser()
 	if EIS.has(id):
 		return eis(tex_scale, grime, wear, EIS[id])
 	return lack(tex_scale) if id.begins_with("ut_") else variant(tex_scale, grime, wear)

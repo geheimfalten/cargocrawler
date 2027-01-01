@@ -1,0 +1,40 @@
+Du bist leitender Schiffbauer fuer Cargocrawler (Godot 4.4.1, GDScript, Forward+, Schwerelosigkeit, alles ist in jedem Winkel zerschneidbar). Du kannst nur lesen, nichts ausfuehren. Ich fuehre deinen Code aus und schicke dir Bilder und Messwerte zurueck.
+
+Du hast die Einzelteile dieser Schiffe frueher selbst modelliert (Bilder und genaue Masse anbei). Zusammengesetzt hat sie bisher jemand anders mit Zahlen von Hand, und das Ergebnis ist schlecht: Flaechen flimmern, Teile stecken ineinander, Fernstufen springen. Bau jetzt EIN Schiff von Grund auf selbst zusammen, ohne den alten Zusammenbau nachzuahmen oder zu reparieren. Entwirf Rumpf, Raeume und Anordnung so, wie du es fuer richtig haeltst.
+
+DAS SCHIFF: Packesel, ein kleines Arbeitsboot, eine Kabine mit Pilotensitz und Pult, ein enger Maschinenschacht, offenes Deck mit einem Container auf Zurrrahmen samt Spanngurten, zwei Triebwerke. Rostiges Orange, geflickt, glaubwuerdige Industrietechnik. Laenge etwa 18 bis 24 m. Der Spieler (rund 0,6 m Durchmesser) muss von draussen in die Kabine und in den Maschinenschacht kommen, Durchgaenge mindestens 1,1 x 1,4 m.
+
+REGELN FUER SAUBERE GEOMETRIE
+- Keine zwei sichtbaren Flaechen naeher als 4 mm parallel uebereinander. Entweder echte Fuge (ab 10 mm), echter Vorsprung oder nur ein gemeinsamer Koerper.
+- Teile sitzen ueber Anschlussflaechen aneinander: Lage aus den Massen des Teils und der Flaeche des Nachbarn berechnen, nie eine freie Zahl. Befestigungen stecken 5 bis 15 mm im Nachbarn, sonst nichts in nichts.
+- Der Rumpf wird aus Platten auf Spanten gebaut, die an gemeinsamen Kanten auf Gehrung oder Stoss mit Fuge zusammentreffen. Innenwand, Leitungsraum und Aussenhaut haben getrennte, berechnete Tiefen.
+- Nichts schwebt: jedes Teil haengt sichtbar an einem anderen.
+- Tueren, Fenster und Luken sind Oeffnungen in den Platten selbst, nicht uebergestuelpte Kragen.
+- Fernstufen: grosse ebene Teile brauchen keine. Fuer selbst gebaute Netze keine generate_lods.
+- Der Aufbau prueft sich selbst: eine Funktion meldet beim Bauen per push_warning, welche Teile sich nach ihren Kaesten tiefer als 3 cm ueberschneiden oder frei schweben (Ausnahmen, die gewollt sind, stehen als Liste mit Grund im Code).
+
+SO MUSS ES IN DAS SPIEL PASSEN
+- Neue Datei world/neubau.gd: "class_name Neubau extends Werft", eigenes _ready() (nicht super aufrufen), das alles aufbaut und dieselben Felder fuellt: rng, _items, plan (kann ein minimaler Bauplan sein), trag, netz (Stellwerk), start, cells/rooms/ship_box, _sun, sight, cutter. Die Reihenfolge ab sight.setup steht in werft.gd und muss so bleiben. Wo eine geerbte Funktion plan.d liest, entweder passende Daten liefern oder ueberschreiben. main.gd liest nur level.start, level.schiff und die Felder von Level.
+- Den Entwurf des Schiffs in eine eigene Datei world/neu_packesel.gd legen, den allgemeinen Zusammenbau (Rumpf, Anschlussflaechen, Pruefung) in world/neubau.gd. So sollen spaeter die anderen Schiffe folgen: Yacht, Haendler, Rohrboote, Bergbauflotte. Neubau laedt "res://world/neu_%s.gd" % schiff.trim_prefix("neu_").
+- Alles Sichtbare ueber teil(kit, ort, was, raum, form, material, lage) fuer selbst gebaute Koerper oder stueck(id, transform, scl, raum, was, solid, material) fuer fertige Teile, damit es zerschneidbar ist. Raum "#haut" = von aussen sichtbar, Raumname = innen. trag.tie(a, b, ort) verbindet Teile, b = null haelt am Raumkasten. Lose Technik (Tank, Batterien) ueber module(...).
+- Ein laufendes Bordnetz: Akkubank -> Verteiler -> Lampe, Rechner und Triebwerke, wie in Baukasten._netz beschrieben, sonst bleibt das Schiff tot.
+- Raumwaende darfst du mit Builder bauen oder ganz selbst. Wenn selbst, dann mit denselben Nebenwirkungen (Kollision, zerschneidbar, walls, falls andere Klassen es brauchen).
+- Statische Typen, keine Umlaute im Code, keine Lambdas mit Mehrzeilen-Tricks, Godot 4.4.1.
+- Ich starte es mit ort=neu_packesel. Den Eintrag in main.gd mache ich selbst.
+
+Antwort: beide Dateien vollstaendig als Codebloecke, erste Zeile genau "# DATEI: pfad". Danach kurz auf Deutsch: Aufbauprinzip, bewusst getroffene Entscheidungen, worauf ich beim Testen achten soll.
+
+MASSE ALLER TEILE (Meter, im Eigenraum des Modells, +Y oben, -Z vorne; Anbauteile haben den Ruecken bei +Z):
+@@DATEI auftraege/schiffe/teile.txt
+@@DATEI kit/mesh_kit.gd
+@@DATEI kit/look.gd
+@@DATEI world/werft.gd
+@@DATEI world/baukasten.gd
+@@DATEI world/builder.gd
+@@DATEI world/bauplan.gd
+@@DATEI world/tragwerk.gd
+@@DATEI world/sight.gd 1 130
+@@DATEI world/level.gd 1 60
+@@DATEI world/level.gd 380 484
+@@DATEI world/level.gd 764 842
+@@DATEI world/level.gd 979 1260

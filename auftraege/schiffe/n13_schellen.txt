@@ -1,0 +1,62 @@
+Messung des Nahtfalters im Spiel. Schneidetest ueber alle 213 Teile ohne Materialverlust, Flimmern fast null. Diese Fehler bleiben, bitte beheben, moeglichst allgemein in neubau.gd, damit Sonnenuhr und alle spaeteren Schiffe sie nicht mehr haben:
+1. 60 von 60 Kabelschellen haben keinen Kontakt (bis auf die Stecker haengen die Kabel frei im Raum). kabel() soll jeden inneren Wegpunkt selbst auf die naechste geeignete Flaeche eines wirklich gebauten Bauteils im selben Raum legen (Wand, Boden, Decke, Deck, Geraetegehaeuse) und dort eine Schelle mit Fuss aufsetzen, die das Teil beruehrt; das Kabel laeuft im Schellenring. Findet sich im Umkreis von 0,6 m keine Flaeche, gibt es dort keine Schelle, sondern der Punkt entfaellt; Abschnitte ueber 1,5 m ohne Halt melden. Zwischen den Schellen mit leichtem Durchhang. Leitungen queren keine Freiraeume auf dem Boden.
+2. zange_lagerbock steckt 134 mm im drehfuss_bb/_sb: Drehfuss als Lagerring mit Oeffnung bauen oder Bock daraufsetzen.
+3. Zange: zange_glied_1 bis _4 und zange_brenner haben laut Messung keinen Kontakt zum Nachbarn. Sichtbarer Bolzen durch beide Gabeln mit 1 bis 3 mm Lagerspiel ist in Ordnung, sichtbare Luft nicht. Bitte pruefen.
+4. Stecker stecken 46 bis 82 mm in den Gehaeusen (drehfuss, nf_verteiler). Hoechstens 25 mm, sonst gehoert eine Buchse aussen auf das Gehaeuse.
+5. SCRIPT ERROR "Trying to cast a freed object" in _nb_kabel_einhaengen: _nb_ansicht.get(f.raum) kann schon freigegeben sein, erst is_instance_valid pruefen.
+Danach gilt fuer beide Schiffe: jede Meldung unten, falls Messwerte zur Sonnenuhr angehaengt sind, ebenfalls beheben.
+Antwort wie immer: Aenderungen als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei), ganz neue Dateien vollstaendig. Kurzer Bericht.
+
+Nahtfalter jetzt: 0 eigene Beanstandungen. Sonnenuhr laedt, Bild anbei, sieht hervorragend aus. Ihre Meldungen:
+- SCRIPT ERROR float(null) in baukasten.gd _licht_folgt: jedes Licht in _lampen braucht set_meta("e", light_energy). In 8 Lampen der Sonnenuhr fehlt es. In der Sonnenuhr beheben, nicht im Baukasten.
+Neubau: Befestigung zu tief su_bogen_aussen_00 / su_bogen_aussen_01: 15.6 mm
+Neubau: Befestigung zu tief su_bogen_aussen_15 / su_bogen_aussen_16: 15.6 mm
+Neubau: Befestigung zu tief su_teilung_03 / su_messkopf_04: 22.0 mm
+Neubau: Befestigung zu tief su_teilung_33 / su_messkopf_32: 22.0 mm
+Neubau: Ueberschneidung su_fenster_07 / su_werktisch: 63.2 mm, XYZ (0.379281, 0.583, 0.727)
+Neubau: Ueberschneidung su_schiene_08 / su_winde_sb: 111.3 mm, XYZ (0.166891, 0.138, 0.618616)
+Neubau: Ueberschneidung su_schiene_28 / su_winde_bb: 111.3 mm, XYZ (0.16689, 0.138, 0.618616)
+Neubau: Ueberschneidung su_sitz / p_koerbe: 32.0 mm, XYZ (0.725, 1.178, 0.032)
+Neubau: frei schwebend: su_bogen_aussen_01 bei (5.240622, 1.499365, 0.0), Kontakte 0
+Neubau: frei schwebend: su_bogen_aussen_11 bei (-2.874889, 4.635174, 0.0), Kontakte 0
+Neubau: frei schwebend: su_bogen_aussen_13 bei (-4.35161, 3.289395, 0.0), Kontakte 0
+Neubau: frei schwebend: su_bogen_aussen_15 bei (-5.240622, 1.499365, 0.0), Kontakte 0
+Neubau: frei schwebend: triebwerk_bb bei (-2.06, -1.602, 8.084), Kontakte 0
+Neubau: frei schwebend: triebwerk_sb bei (2.06, -1.602, 8.084), Kontakte 0
+Neubau: zu enge Fuge su_schiene_00 / su_schiene_01: 2.6 mm
+Neubau: zu enge Fuge su_schiene_00 / su_schiene_35: 2.6 mm
+Neubau: zu enge Fuge su_schiene_08 / su_schiene_09: 2.6 mm
+Neubau: zu enge Fuge su_sprosse_03_r / p_koerbe: 8.8 mm
+(gleiche Meldung fuer alle su_bogen_aussen_* und su_schiene_*)
+Unabhaengige Messung (D = Durchdringung ueber 3 cm, S = ohne Kontakt, F = Flimmern):
+D geschaetzte Materialueberlappung  
+D L sind koennen D
+D 271:triebwerk_bb@#haut 464:stecker_su_motorkabel_bb_6@#haut s=-7.289 tiefe_mm=50.23
+D 276:triebwerk_sb@#haut 482:stecker_su_motorkabel_sb_6@#haut s=-7.289 tiefe_mm=50.23
+D 282:su_dose_16@#haut 476:stecker_su_motorkabel_sb_0@#haut s=-5.049 tiefe_mm=44.77
+D 283:su_dose_20@#haut 458:stecker_su_motorkabel_bb_0@#haut s=-5.047 tiefe_mm=46.01
+D 288:su_dose_34@#haut 320:stecker_su_einspeisung_bb_8@#haut s=5.270 tiefe_mm=31.69
+D 277:su_dose_02@#haut 330:stecker_su_einspeisung_sb_8@#haut s=5.271 tiefe_mm=31.69
+D 260:su_laufkatze@#haut 446:stecker_su_zenitkabel_15@#haut s=-0.183 tiefe_mm=44.85
+D 282:su_dose_16@#haut 468:stecker_su_pumpenkabel_sb_0@#haut s=-5.256 tiefe_mm=35.02
+D 280:su_dose_09@#haut 431:stecker_su_zenitkabel_0@#haut s=-0.033 tiefe_mm=30.61
+D 283:su_dose_20@#haut 450:stecker_su_pumpenkabel_bb_0@#haut s=-5.256 tiefe_mm=31.82
+D 215:su_verteiler@kanzel 295:stecker_su_pultleitung_0@kanzel s=6.516 tiefe_mm=87.96
+D 445:schelle_su_zenitkabel_14@#haut 446:stecker_su_zenitkabel_15@#haut s=-0.212 tiefe_mm=34.61
+D 222:su_bogen_aussen_02@#haut 224:su_bogen_steg_02@#haut s=-0.000 tiefe_mm=78.00
+D 253:su_bogen_innen_14@#haut 254:su_bogen_steg_14@#haut s=0.000 tiefe_mm=78.00
+D 233:su_bogen_innen_06@#haut 234:su_bogen_steg_06@#haut s=-0.000 tiefe_mm=78.00
+D 243:su_bogen_innen_10@#haut 244:su_bogen_steg_10@#haut s=0.000 tiefe_mm=78.00
+F 202:su_brust_07@kanzel 203:su_sprosse_07_l@kanzel deckungsgleich
+F 189:su_brust_03@kanzel 190:su_sprosse_03_l@kanzel deckungsgleich
+F 197:su_brust_05@kanzel 199:su_sprosse_05_r@kanzel deckungsgleich
+F 184:su_brust_01@kanzel 186:su_sprosse_01_r@kanzel deckungsgleich
+S kein
+S 483:su_korb_bb@#haut
+S 484:su_korb_sb@#haut
+
+@@DATEI world/neubau.gd 480 600
+@@DATEI world/neubau.gd 2200 2620
+@@DATEI world/zange.gd 150 460
+@@DATEI world/neu_sonnenuhr.gd
+@@DATEI world/neu_nahtfalter.gd 1180 1573

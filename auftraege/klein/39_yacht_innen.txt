@@ -1,0 +1,8 @@
+AUFTRAG 39 world/neu_yacht.gd: Überarbeitung des Innenraums der "Yacht" (die angehängte Datei, aktueller Stand nach der letzten Überarbeitung). Wortlaut des Spielleiters zum aktuellen Innenraum: "Die Innenausstattung ist genau falsch. Also, sieht sauber aus, aber das ist einfach falsch." Weiter sagte er: "Mach mal die Innenausstattung aus. Und die Lampen und so was an der Decke, das kann ruhig erst mal bleiben. Aber irgendwie ist sie jetzt auch komplett weiß, diese Innenpaneele. Da ist überhaupt keine Textur mehr, kein Grime, nichts mehr. Und es sieht auch so aus, als ob die Teppichtextur oder was das ist, das Blaue, so niedrige Auflösung hat." Seine früheren Wünsche zum Innenraum der Yacht stehen als Notizen in docs/YACHT_UEBERARBEITUNG.md (angehängt, seine Worte, von mir mitgeschrieben).
+Du entscheidest künstlerisch, wie du es löst. Behalte die Außenhülle und die Funktion (Anschlüsse, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen gdscript-Block, erste Zeile "# DATEI: world/neu_yacht.gd"; sie muss eigenständig laden (alle Konstanten und Funktionen definiert, keine Tippfehler, statische Typen). Danach zwei Sätze, was du geändert hast.
+@@DATEI world/neu_yacht.gd
+@@DATEI docs/YACHT_UEBERARBEITUNG.md
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md

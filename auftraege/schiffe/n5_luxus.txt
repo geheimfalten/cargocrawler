@@ -1,0 +1,20 @@
+Die Nachtschwalbe sieht grossartig aus (Bild 1): ein durchgehender Deltafluegel. 760 Teile, 782 sauber zerschnitten, alle mit Namen. Die berichtigten fuenf Modelle sind gebacken, Masse unveraendert. Jetzt hast du alle Texte, die du brauchst. Bitte liefere NUR Aenderungsbloecke (DATEI / ALT / NEU, ALT genau einmal in der Datei).
+
+NACHTSCHWALBE (world/neu_nachtschwalbe.gd, den Text hast du in deiner letzten Antwort geschrieben, unveraendert gespeichert):
+1. Laufzeitfehler: Baukasten._netz bricht ab, weil "gibt"/"braucht" Listen sind. Es muessen Woerterbuecher sein: Medium -> Name der Leitung, wie bei der Yacht ("gibt": {"strom": "akku_plus"}). Dadurch laeuft das ganze Bordnetz nicht.
+2. plan.d.raeume ist offenbar leer oder nicht im Format der Yacht, mein Bildwerkzeug findet keine Raeume (Format: [name, titel, x0,y0,s0, x1,y1,s1, stil], level.rooms[name] = AABB). Bitte eintragen.
+3. Eigene Pruefung: n_stegkante_1, n_stegkante_-1, n_einstiegssteg schweben (6.5, 0.6, -6.7). sofa_bb und salonbar 350 mm ineinander (auch im Dreiecksnetz bestaetigt). Zusatztank unten bei (0, -1.03, -1.85) ohne Beruehrung.
+4. In sich flimmernde Modelle: lx_st_bett (2716 cm2, 1,0 mm), lx_st_sofa_lounge (1978, 1,5), lx_st_gitterfront (1757, 1,0), lx_st_cockpitpult (1666, 1,0). Auszuege unten.
+
+YACHT (world/neu_yacht.gd) und WERFT (world/neubau.gd): setze jetzt alles um, was du in deinem letzten Bericht vorgeschlagen hast: exakte Pruefung der Bugpfosten und der geneigten Scheiben, Fugen je Laengskante in Metern, Tankauflage und Buchablage nach echten Dreiecken, innere Heckwand dem Maschinenraum zuordnen, und deine Gestaltung (Materialverteilung, Triebwerke mit Unterbett und Holm, versenkte Lichtbaender statt Kaefiglampen, Salon mit Bar, Teppich und Pflanzmoebel, glatte Paneele ohne Schmutz). Der Packesel muss unveraendert weiterlaufen. Lampen muessen weiterhin als Lampen in _lampen gemeldet sein, damit das Bordnetz sie schaltet.
+
+Kurzer Bericht am Ende.
+
+@@DATEI world/neu_yacht.gd
+@@DATEI world/neubau.gd
+@@DATEI world/sight.gd 106 285
+@@DATEI kit/look.gd
+@@MODELL lx_st_bett
+@@MODELL lx_st_sofa_lounge
+@@MODELL lx_st_gitterfront
+@@MODELL lx_st_cockpitpult

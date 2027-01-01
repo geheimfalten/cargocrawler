@@ -1,0 +1,39 @@
+Der Auftraggeber hat aus deinen Skizzen gewaehlt: Flickkahn A NAHTFALTER, ausdruecklich unter der Bedingung, dass sich die Fluegel / die Zange bewegen lassen, und Geruestkahn B SONNENUHR (folgt im naechsten Auftrag). Bild: die Tafel mit dem Nahtfalter. Form, Farben und Hersteller (Senda Orbitaltechnik) bleiben wie in deiner Skizze (Code unten), jetzt als echtes, begehbares, zerschneidbares Schiff.
+
+A) world/neubau.gd verletzt die Regeln 1, 2 und 4:
+- stromschiene() baut starre Bloecke, kabelkanal() starre Zylinder ohne Anschluss ans Netz (reine Zierde, ein Schnitt hat keine Folge).
+- Geraete haengen mit braucht {"strom": "bord"} am Bordnetz, ohne dass ein Kabel zu ihnen fuehrt.
+Gebraucht werden neue Bausteine in neubau.gd:
+1. Kabel als world/cable.gd (Cable, Punktkette, baumelt nach dem Schnitt), an die Strangsuche des Netzes gebunden wie in pruefschiff.gd _kabelbaum/_kabel_durch (Auszug unten): Strom und wahlweise Daten, Weg ueber Punkte, Stecker an beiden Enden, sichtbare Schellen, Sichtbarkeit je Raum. Hoechstens 48 Stuetzpunkte je Kabel, lange Wege in mehrere Kabel teilen. Der Rechner ist schwach: Kabel ruhen lassen, wenn nichts passiert.
+2. Rohr fuer Treibstoff und Wasser: hohl, mit Innen- und Aussenhaut, an das Netz gebunden, bleibt nach dem Schnitt starr. Austretenden Treibstoff ueber das vorhandene Verhalten von Werft/Netz, falls vorhanden, sonst im Bericht nennen statt erfinden.
+3. Jedes Geraet haengt ueber ein wirklich verlegtes Kabel am Verteiler oder an einer Dose. Das Netz fragt: ist DIESER Weg heil? Ein Schnitt legt genau die Verbraucher dahinter still, eine zweite Einspeisung haelt sie am Laufen. Eigene Pruefung: Geraet ohne verlegten Weg = Warnung "Neubau: ...".
+4. Leitungen duerfen hinter abnehmbaren, einzeln schneidbaren Verkleidungen liegen; Schnitt nur durch die Verkleidung laesst sie heil. Wand, Boden und Spant sind nie selbst Leiter.
+Die alten Aufrufe stromschiene/kabelkanal bleiben bestehen, damit Packesel, Yacht, Nachtschwalbe, Alteisenmann und Kolonialwaren weiter laden. Diese fuenf stellst du spaeter um, hier noch nicht.
+
+B) world/zange.gd, class_name Zange extends ShipArm (ship_arm.gd unten): die beiden Werkzeugfluegel.
+- Je Seite drei bis vier Glieder plus Spitze als eigene AnimatableBody3D mit echten Gelenken (Bolzen, Lager), geschlossene Koerper, jedes einzeln zerschneidbar, Kontakt am Gelenk ohne Durchdringung ueber 3 cm in jeder Stellung.
+- Der Spieler steuert vom Pult: main.gd ruft vorhandenes steer(richtung, dt), grip(), release(), whole(), nutzt active, claw, parts, note, held, ship. Diese Schnittstelle behalten, main.gd aendere ich nicht gern: steer bewegt den Mittelpunkt zwischen den Spitzen (seitlich schwenken beide gemeinsam, vor/zurueck strecken und beugen, hoch/runter neigen, soweit die Bauart es zulaesst), grip schliesst beide Fluegel, bis sie das Teil beruehren, und haelt es; noch einmal oeffnet. Spitzen fahren nicht durch Waende oder das eigene Schiff.
+- Schnitt durch ein Glied: alles dahinter faellt ab und treibt frei, die ANDERE Seite bewegt sich weiter. Ohne Strom (Kabel zur Zange durchtrennt) steht sie still, note meldet es. whole() bleibt wahr, solange mindestens eine Seite brauchbar ist.
+- An jedem Fluegel laeuft ein echtes Kabel ueber die Gelenke mit. Kann Cable keine bewegten Haltepunkte, ergaenze das ueber stellen()/pts in zange.gd, ohne cable.gd zu brechen.
+- Oeffentlich fuer meine Probe: func stellung() -> PackedFloat32Array (alle Gelenkwinkel) und func anschlag(o: float) -> void (0 zu, 1 offen, sofort setzen).
+Einbau in neubau.gd: Baustein zange(...), der wie _kran_bauen in werft.gd (Auszug) kran = Ship mit arm = Zange anlegt, das Geraet mit Pult anmeldet (main.gd sucht das Pult wie im Auszug) und nach cutter.setup() enlist() ruft. _exit_tree gibt kran frei.
+
+C) world/neu_nahtfalter.gd NAHTFALTER, 14 bis 17 m: Rumpf, Kabine mit grosser schraeger Scheibe zum Arbeitsraum zwischen den Fluegeln, Schweissplatz genau zwischen den Spitzen, Gasflaschen und Haspeln am Heck, zwei Triebwerke. Dicht und zur Arbeit passend eingerichtet. Strom ueber echte Kabel vom Speicher ueber den Verteiler zu jedem Geraet, Treibstoff ueber hohle Rohre vom Tank zu beiden Triebwerken. Einstieg und Wege mindestens 1,1 m breit. Die Fluegel sind im Anfangszustand halb offen.
+
+Technische Regeln: nichts naeher als 4 mm parallel uebereinander, keine Durchdringung ueber 3 cm, nichts schwebt ungewollt, eigene Pruefung ohne Meldung, namen() mit Umlauten, plan.d.raeume eingetragen, Lampen in _lampen, keine LODs in Schiffsnaehe.
+Antwort: neue Dateien vollstaendig als Codeblock mit erster Zeile "# DATEI: pfad", Aenderungen an vorhandenen Dateien nur als Bloecke DATEI / <<<<<<< ALT / ======= / >>>>>>> NEU (ALT genau einmal in der Datei). Alle bisherigen Schiffe laden weiter. Kurzer Bericht: was ist fertig, was nicht.
+
+@@DATEI KONZEPT_MODULE.md
+@@DATEI world/ship_arm.gd
+@@DATEI world/werft.gd 40 80
+@@DATEI world/werft.gd 285 320
+@@DATEI main.gd 185 212
+@@DATEI main.gd 425 480
+@@DATEI main.gd 640 668
+@@DATEI world/neubau.gd 1 280
+@@DATEI world/neubau.gd 2165 2300
+@@DATEI world/pruefschiff.gd 685 840
+@@DATEI world/cable.gd
+@@DATEI world/netz.gd
+@@DATEI models/kz_boote.gd 101 700
+@@DATEI models/kz_boote.gd 1036 1198

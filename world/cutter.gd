@@ -1243,6 +1243,8 @@ func _split_fixed(s: Solid) -> void:
 		# Schiffsrumpf: grosse Stuecke halten am Gerippe, ausgeschnittene fallen heraus
 		if held[s.comp[i]] < 3 and (count[s.comp[i]] * 16 > s.g.p.size() and s.ship.core(xf * (s.g.p[i] as Vector3)) if shell else _anchored(xf * (s.g.p[i] as Vector3))):
 			held[s.comp[i]] += 1
+	if s.node.has_meta("achse"): # Rotor: haengt nur an der Welle, nie an der Wand
+		held.fill(0)
 	if s.ship:
 		s.ship.hurt = true
 	var rock := String(s.node.get_meta("was", "")) == "" and s.node is StaticBody3D and s.size > 5.0 and not s.node.has_meta("mitte")
@@ -1262,6 +1264,7 @@ func _split_fixed(s: Solid) -> void:
 	for p: Dictionary in s.parts:
 		total += p.vol
 	var anteil := float(s.node.get_meta("anteil", 1.0)) / maxf(total, 1e-9)
+	var lose: Array[Loot] = []
 	for k in s.parts.size():
 		var p: Dictionary = s.parts[k]
 		if not _big(p, whole):
@@ -1295,7 +1298,11 @@ func _split_fixed(s: Solid) -> void:
 			_inherit(s, fixed[fixed.size() - 1], p, Vector3.ZERO, xf.basis.get_scale())
 			hot.push_back(fixed[fixed.size() - 1])
 		else:
-			_free_part(s, p, rot, mat, Vector3.ZERO, p.vol * anteil)
+			var o := _free_part(s, p, rot, mat, Vector3.ZERO, p.vol * anteil)
+			for a in lose: # Schnittflaechen liegen noch aneinander
+				o.add_collision_exception_with(a)
+				_pairs.push_back([tick + 42, o, a])
+			lose.push_back(o)
 	_dark(s.node)
 	_durchblick(s)
 	s.node.queue_free()
@@ -1559,6 +1566,7 @@ func _mitnehmen(s: Solid, o: Loot, p := {}) -> void:
 func loosen(s: Solid, v: Vector3) -> Loot:
 	var out: Loot = null
 	fixed.erase(s)
+	hot.erase(s) # waehrend des Losreissens kein zweiter Auftrag
 	if s.ship:
 		s.ship.hurt = true
 	var was := String(s.node.get_meta("was", ""))

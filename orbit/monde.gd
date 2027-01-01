@@ -62,7 +62,7 @@ const EINRICHTUNG := {
 	"mt_haengehaus": [["mi_koje", 0.7, 1.55, 0, 0.0], ["mi_pult", 1.6, -0.4, 90, 0.0]]}
 
 ## Loses in den Modulen: [Modell, Name, kg, Wert, Satz]
-const KRAM := [["mk_bohrkern", "Bohrkern", 6.0, 40, "Schichten wie Baumringe, nur älter."], ["mk_erz", "Erzbrocken", 11.0, 120, "Goldadern. Kaum genug für einen Zahn."], ["mk_topfpflanze", "Topfpflanze", 1.2, 15, "Lebt noch. Knapp."], ["mk_helm", "Alter Helm", 2.4, 55, "Das Visier ist zerkratzt, innen klebt ein Zettel."], ["mk_radio", "Kofferradio", 1.6, 35, "Rauschen auf allen Kanälen."], ["mk_werkzeugkiste", "Werkzeugkiste", 7.0, 60, ""], ["mk_modellschiff", "Modellschiff", 0.5, 25, "Aus Dosenblech gebogen."], ["mk_akku", "Tragbarer Akku", 5.0, 70, "Zeigt noch zwei Striche."], ["mk_gesteinsbohrer", "Gesteinsbohrer", 8.0, 90, ""], ["mk_eiskern", "Eiskern", 5.0, 65, "Etwas Dunkles ist darin eingefroren."]]
+const KRAM := [["mk_bohrkern", "Bohrkern", 6.0, 40, "Schichten wie Baumringe, nur älter."], ["mk_erz", "Erzbrocken", 11.0, 120, "Goldadern. Kaum genug für einen Zahn."], ["mk_topfpflanze", "Topfpflanze", 1.2, 15, "Lebt noch. Knapp."], ["ut_zeug_modellschiff", "Modellschiff", 0.5, 25, "Aus Dosenblech gebogen."], ["mk_helm", "Alter Helm", 2.4, 55, "Das Visier ist zerkratzt, innen klebt ein Zettel."], ["mk_radio", "Kofferradio", 1.6, 35, "Rauschen auf allen Kanälen."], ["mk_werkzeugkiste", "Werkzeugkiste", 7.0, 60, ""], ["mk_akku", "Tragbarer Akku", 5.0, 70, "Zeigt noch zwei Striche."], ["mk_gesteinsbohrer", "Gesteinsbohrer", 8.0, 90, ""], ["mk_eiskern", "Eiskern", 5.0, 65, "Etwas Dunkles ist darin eingefroren."]]
 
 
 ## -> {teile: [{id, lage, anker, was}], licht: [[Ort, Farbe, Staerke, Reichweite]], kram: [Ort], plan: MONDE[n]}

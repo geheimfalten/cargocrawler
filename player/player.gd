@@ -82,7 +82,9 @@ var ruecken_kg := 0.0            ## Rucksack samt Inhalt, 0: keiner auf dem Ruec
 var slow := false
 var brake := false
 var relax := false
+var reittier: RigidBody3D = null  ## traegt die Figur im Sattel: Pfoten halten nur, kein Gegenstoss
 var cutting := false
+var dose := false              ## rechte Pfote zielt mit der Schleimdose
 var aim_point := Vector3.ZERO
 
 # --- Zustand -----------------------------------------------------------------------
@@ -701,7 +703,8 @@ func _fade_out(l: Limb, dt: float) -> void:
 	var f := l.fade_f * l.fade * l.fade
 	var share := 0.62 if l.front else 0.38
 	if is_instance_valid(l.fade_rb):
-		l.fade_rb.apply_force(-f, l.fade_at - l.fade_rb.global_position)
+		if l.fade_rb != reittier:
+			l.fade_rb.apply_force(-f, l.fade_at - l.fade_rb.global_position)
 	chest.apply_central_force(f * share)
 	pelvis.apply_central_force(f * (1.0 - share))
 	if l.fade <= 0.0:
@@ -940,7 +943,8 @@ func _limb_push(l: Limb, need: Vector3, n: int) -> void:
 		f *= smoothstep(0.0, PLANT_RAMP, l.t) # sanft aufbauen, sonst schlaegt das Becken aus
 	if rb:
 		f = f.limit_length(rb.mass * 14.0)
-		rb.apply_force(-f, l.foot - rb.global_position)
+		if rb != reittier:
+			rb.apply_force(-f, l.foot - rb.global_position)
 	l.load = f
 	l.fade_f = f
 	l.fade_rb = rb
@@ -1226,7 +1230,7 @@ func _carry(dt: float) -> void:
 		held = null
 	if held == null:
 		for l in limbs:
-			if l.state == WORK and not cutting and grip == null:
+			if l.state == WORK and not cutting and not dose and grip == null:
 				l.state = FREE
 		return
 	var two := hands_needed() == 2
@@ -1245,7 +1249,7 @@ func _carry(dt: float) -> void:
 	for l in limbs:
 		if not l.front or (l.side > 0.0 and not two):
 			continue
-		if l.side > 0.0 and cutting:
+		if l.side > 0.0 and (cutting or dose):
 			continue
 		l.state = WORK
 		var s := l.shoulder()
@@ -1368,7 +1372,7 @@ func _tug() -> void:
 
 func _beam() -> void:
 	var l := limbs[1]
-	if not cutting or tension < 0.4:
+	if not (cutting or dose) or tension < 0.4:
 		if l.state == WORK and held == null and grip == null:
 			l.state = FREE
 		beam_hit = false
@@ -1384,6 +1388,10 @@ func _beam() -> void:
 	l.normal = chest.global_basis.y
 	l.foot_v = vel
 	beam_from = l.foot + d * spitze
+	if not cutting:
+		beam_hit = false
+		beam_on = false
+		return
 	# er zuendet erst, wenn die Pfote auf der Linie zum Ziel liegt: sonst brennt er beim Heben eine Spur neben das Fadenkreuz
 	var liegt := beam_on or l.foot.distance_to(s + d * (arm - spitze)) < 0.03
 	beam_on = liegt and l.foot.distance_to(s) > (arm - spitze) * 0.7 and l.foot.distance_to(s) < arm + 0.05

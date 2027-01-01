@@ -5,7 +5,7 @@ extends RefCounted
 ## Asterion: helle Keramikpanzerung, Petrol und tuerkises Licht.
 
 static func ids() -> PackedStringArray:
-	return ["schubduese", "tank", "batteriekern", "reaktor"]
+	return ["schubduese", "tank", "reaktor"]
 
 
 static func build(id: String) -> MeshKit:
@@ -13,7 +13,6 @@ static func build(id: String) -> MeshKit:
 	match id:
 		"schubduese": _schubduese(k)
 		"tank": _tank(k)
-		"batteriekern": _batteriekern(k)
 		"reaktor": _reaktor(k)
 	return k.recenter()
 

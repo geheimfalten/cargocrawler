@@ -9,8 +9,8 @@ extends RefCounted
 ## Das Schwert liegt im Bild, jeder Punkt ist ein Strahl entlang der Sicht, ebenso eine Form, die in der Luft beginnt. Zusammen ergeben sie den Schnittkoerper, und den
 ## bekommt der Cutter am Ende der Fahrt in einem Stueck.
 
-enum { FREE, SWORD, RECT, CIRCLE, LADUNG, MINE, BLASTER, KABEL, NETZ } ## ab LADUNG: player/sprengzeug.gd, ein Versuch
-const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis", "Ladung", "Mine", "Blaster", "Kabel", "Netz"]
+enum { FREE, SWORD, RECT, CIRCLE, LADUNG, MINE, BLASTER, KABEL, NETZ, SCHLEIM } ## ab LADUNG: player/sprengzeug.gd, ein Versuch
+const NAMES := ["Frei", "Schwert", "Rechteck", "Kreis", "Ladung", "Mine", "Blaster", "Kabel", "Netz", "Schleim"]
 const STEP := 0.025           ## m pro Tick: ruhige Hand
 const SLASH := 0.07           ## m pro Tick: Schwerthieb, langsam genug, dass man den Strahl fahren sieht
 const LANG := 1.6             ## laenger wird keine Form, im Stand wie im Laufen
@@ -35,6 +35,7 @@ var zuletzt := FREE           ## womit zuletzt geschnitten wurde, fuer world/pru
 var spreng: Node3D            ## Ladungen, Minen und Blaster
 var schiesser: Node3D         ## Kabelschiesser
 var fang: Fischernetz         ## Schleppnetz
+var schleim: Schleimdose
 var _kamera := Vector3.ZERO
 var _has := false             ## Zeichenebene steht
 var _on: Loot                 ## treibender Koerper, an dem die Form haengt (null: Welt, auch bei allem Festgeschraubten)
@@ -83,6 +84,8 @@ func cancel() -> void:
 func schild(k: int) -> String:
 	if k == NETZ:
 		return fang.schild() if fang else "Netz"
+	if k == SCHLEIM:
+		return NAMES[k]
 	if k == KABEL:
 		return "Kabel %d m" % roundi(load("res://player/kabelschiesser.gd").vorrat())
 	return NAMES[k] if k < LADUNG else "%s %d" % [NAMES[k], load("res://player/sprengzeug.gd").vorrat(k)]
@@ -107,8 +110,14 @@ func step(dt: float, down: bool, roll: float, o: Vector3, view: Basis) -> void:
 		fang = Fischernetz.new()
 		fang.tool = self
 		cutter.level.add_child(fang)
+		schleim = Schleimdose.new()
+		schleim.tool = self
+		cutter.level.add_child(schleim)
 	if running:
 		_run()
+		return
+	if mode == SCHLEIM:
+		schleim.step(dt, down, o, -view.z)
 		return
 	if mode == NETZ:
 		fang.step(dt, down, o, -view.z)

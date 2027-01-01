@@ -25,6 +25,15 @@ func _initialize() -> void:
 	if himmel != "" and m.env and m.env.sky:
 		var sm := m.env.sky.sky_material as PanoramaSkyMaterial
 		sm.panorama = ImageTexture.create_from_image(Image.load_from_file("res://assets/himmel/%s.png" % himmel))
+	if _arg("hintergrund", "") == "weiss":
+		# White Room: weisser Hintergrund und neutrales Umgebungslicht statt Himmel (nur fuer Aufnahmen)
+		m.env.background_mode = Environment.BG_COLOR
+		m.env.background_color = Color(1, 1, 1)
+		m.env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		m.env.ambient_light_color = Color(1, 1, 1)
+		m.env.ambient_light_energy = 0.7
+		m.env.tonemap_exposure = 1.0
+		m.env.glow_enabled = false
 	var box := AABB(L.start, Vector3.ZERO)
 	var modell := _arg("modell", "")
 	if modell != "":

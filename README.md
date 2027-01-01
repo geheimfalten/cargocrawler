@@ -59,6 +59,7 @@ Ein Bergungsspiel in Mikroschwerkraft. Du bist ein Schiffsmarder, gleitest durch
 
 - [REGELN.md](REGELN.md): wie Schiffe tragen, versorgt und bedient werden
 - [TECHNIK.md](TECHNIK.md): Aufbau, Schnitt, Tests
+- [docs/CODE.md](docs/CODE.md): Codedokumentation mit [Referenz](docs/CODE_REFERENZ.md) aller Klassen
 - [LEVELPLAN.md](LEVELPLAN.md): Orte, Ablauf und nächste Schritte
 - [MEILENSTEINE.md](MEILENSTEINE.md): was als Nächstes kommt
 - [MODELL_VORGABEN.md](MODELL_VORGABEN.md): wie die Modelle entstehen

@@ -76,7 +76,7 @@ func anfang(l: Level) -> void:
 
 ## da: Schluessel der Beute, die der Ort selbst wieder hinlegt. ohne: was mit auf die Reise geht.
 func merken(alt: Dictionary, da: Dictionary, ohne: Array) -> Dictionary:
-	var st := {"waende": {}, "feste": (alt.get("feste", {}) as Dictionary).duplicate(), "kabel": {}, "flicken": [], "halter": {}, "lose": [], "formen": {}}
+	var st := {"waende": {}, "feste": (alt.get("feste", {}) as Dictionary).duplicate(), "kabel": {}, "flicken": [], "halter": {}, "lose": [], "formen": {}, "schleim": Schleimdose.merken(level)}
 	_waende_merken(st)
 	_feste_merken(st)
 	_kabel_merken(st)
@@ -175,7 +175,7 @@ func _kabel_merken(st: Dictionary) -> void:
 
 
 func _beute(l: Loot) -> Dictionary:
-	var q := {"lage": l.global_transform, "netz": l.mesh_i.mesh, "stoff": l.mesh_i.material_override, "formen": l.forms.duplicate(), "tempo": l.linear_velocity, "drall": l.angular_velocity, "heil": _heil(l) and not l.piece, "halter": []}
+	var q := {"lage": l.global_transform, "netz": l.mesh_i.mesh, "stoff": l.mesh_i.material_override, "formen": l.forms.duplicate(), "tempo": l.linear_velocity, "drall": l.angular_velocity, "heil": _heil(l) and not l.piece, "halter": [], "kleb": Kleber.ort(l)}
 	for k: String in ["id", "title", "info", "note", "owner_name", "value", "kg", "is_module", "share", "piece", "luft", "versatz"]:
 		q[k] = l.get(k)
 	for m in l.mounts:
@@ -189,6 +189,7 @@ func _beute(l: Loot) -> Dictionary:
 func laden(st: Dictionary) -> void:
 	if st.is_empty():
 		return
+	Schleimdose.laden(level, st.get("schleim", []))
 	_waende_laden(st)
 	for k: String in st.feste:
 		if _feste.has(k):
@@ -352,6 +353,8 @@ func _lose_laden(q: Dictionary) -> void:
 	l.linear_velocity = q.tempo
 	l.angular_velocity = q.drall
 	l.set_meta("stueck", true)
+	if (q.get("kleb", Vector3.INF) as Vector3).is_finite():
+		Kleber.bei(level).haften(l, level, q.kleb, true, null, 0.25)
 
 
 ## Beute, die der Ort wieder hinlegt, der aber schon ein Stueck fehlt.

@@ -63,3 +63,11 @@ Allgemein: zu viele flache Paneele, zu wenig Insets und Extrusionen, zu wenig lo
 - Das weiße Schiff mit Shark Fins: sieht ordentlich aus. Auf dem Dach, vor allem vorn, Kabelverkleidungen/Kabelführungen (kleine Rechtecke wie Kabelkanäle im Büro), damit auf dem Dach etwas passiert und es keine saubere flache Fläche ist.
 - Alteisenmann mit offenem Frachtkahn: Grundform nicht rechteckig, Sachen sollen nach außen gucken. Die Ladefläche hat eine Art Kanzel, ist aber flach. Hinten ein Räumschild wie bei einem Bulldozer (die Schaufel unten), auch hinten am Dach als Überstand. Über den Fenstern ein sehr einfacher Überstand wie ein Regenschutz. Die ausgeblockten Schornsteine sollen etwas anderes sein.
 - Kolonialwaren-Schiff (das bunte, "wo man nur die Spitze sieht"): der User erkennt nicht, was es sein soll. Unklar, ob es überarbeitet oder neu gedacht werden soll.
+
+## Yacht (Sprachanruf 29.12.2026)
+- Zu kastenförmig. Dort, wo die Fins sind, soll sich die Struktur anpassen, wie eine Taille enger werden, und zum Triebwerk hin wieder breit und abflachend. Zu wenig Insets, zu wenig Extrusionen, keine Aufbauten, deshalb langweilig.
+- Morgenpost: auf dem Bild wegen zu niedriger Auflösung und Dunkelheit nicht erkennbar (Bild 512x288 aus dem F5-Menü). Nachbearbeitung später (Lightroom).
+
+## Teile, die durch die Wand ragen (Sprachanruf 29.12.2026)
+- Bei den aus Plan und Baukasten gebauten Schiffen (Karren, Packesel, Flickkahn u. a.) stecken Aufbauten und Innenteile in den Wänden und gucken durch die Hülle. Auch aufgesetzte Teile sind durch die Wand hindurchgebaut. Das sieht schlecht aus. Der User: "Das sieht scheiße aus." Die Hauptsitzung arbeitet an Teilen, die ineinanderstecken.
+- Entschieden: Karren bleibt. Greifer (Kleinboot kb_greifer) ist gelöscht. Alteisenmann bleibt.

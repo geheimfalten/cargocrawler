@@ -1,0 +1,8 @@
+AUFTRAG 36 tools/plan_kutter.py: Überarbeitung des Schiffs "Kutter" (die angehängte Datei, ein Plan aus dem Baukasten tools/schiffbau.py). Wortlaut des Spielleiters: "Den Kutter können wir noch verbessern, mit so Verstärkungsstreben und so 'nem Gussmetall-Schweiß auf manchen Paneelen, dass sie eben nicht alle flach sind, sondern eben was da abgeht."
+Du entscheidest künstlerisch, wie du es löst. Behalte, was gut ist (Funktion, Anschlüsse, Maße, die Namen der Teile). Regeln: KONZEPT_MODULE.md, MODELL_VORGABEN.md und SCHIFFBAU.md (alle drei richtig und gültig, angehängt): im Spiel zerschneidbar, nichts überlappt sich oder schwebt.
+Liefere die vollständige, überarbeitete Datei als einen python-Block, erste Zeile "# DATEI: tools/plan_kutter.py"; sie muss laufen (python tools/plan_kutter.py). Danach zwei Sätze, was du geändert hast.
+@@DATEI tools/plan_kutter.py
+@@DATEI tools/schiffbau.py
+@@DATEI KONZEPT_MODULE.md
+@@DATEI MODELL_VORGABEN.md
+@@DATEI SCHIFFBAU.md
