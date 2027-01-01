@@ -749,13 +749,9 @@ func _field(kind: Forces.Kind, at: Vector3, rot: Vector3, half: Vector3, g: floa
 	p.process_material = m
 	var q := QuadMesh.new()
 	q.size = Vector2(0.013, 0.013)
-	var qm := StandardMaterial3D.new()
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.albedo_color = Color(1.0, 0.8, 0.45, 0.6) if kind == Forces.Kind.GRAVITY else Color(0.6, 0.85, 1.0, 0.5)
-	q.material = qm
+	m.color = Color(1.0, 0.8, 0.45, 0.6) if kind == Forces.Kind.GRAVITY else Color(0.6, 0.85, 1.0, 0.5)
 	p.draw_pass_1 = q
+	Fx.belichtet(p, 0.6) # zeigt das Feld auch im Dunkeln
 	p.local_coords = kind == Forces.Kind.RADIAL
 	f.add_child(p)
 	return f

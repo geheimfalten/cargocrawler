@@ -12,6 +12,9 @@ var left := BURN
 var light: OmniLight3D
 var core: MeshInstance3D
 var smoke: GPUParticles3D
+var rauch: GPUParticles3D       ## heller Qualm, vom eigenen Licht beschienen
+var staub: GPUParticles3D       ## Schwebstaub der Raumluft, nur drinnen
+var _takt := 0
 
 
 static func throw_from(level: Level, at: Vector3, dir: Vector3, v0: Vector3) -> Flare:
@@ -44,7 +47,7 @@ func _ready() -> void:
 	s.radial_segments = 8
 	s.rings = 4
 	core.mesh = s
-	core.material_override = Look.glow(Color(1.0, 0.75, 0.6), 9.0)
+	core.material_override = Look.glow(Color(1.0, 0.75, 0.6), 16.0) # hell genug fuer Einbrand
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	core.position = Vector3(0, 0.1, 0)
 	add_child(core)
@@ -55,6 +58,22 @@ func _ready() -> void:
 	(smoke.process_material as ParticleProcessMaterial).spread = 180.0 # ohne Schwere steigt nichts auf, der Rauch bleibt als Kugel stehen
 	add_child(smoke)
 	smoke.emitting = true
+	rauch = Fx.me.schwebstaub(36, 0.06, 0.5, Color(0.8, 0.78, 0.76, 0.07), 2.4, 0.5)
+	var m := rauch.process_material as ParticleProcessMaterial
+	m.initial_velocity_min = 0.08
+	m.initial_velocity_max = 0.22
+	staub = Fx.me.schwebstaub(220, 2.4, 0.02, Color(0.8, 0.76, 0.72, 1.0), 4.0, 5.0)
+	for q: GPUParticles3D in [rauch, staub]:
+		q.get_parent().remove_child(q)
+		add_child(q)
+	rauch.emitting = true
+	_luft()
+
+
+## Staub schwebt nur, wo Luft ist
+func _luft() -> void:
+	var l := level_von(self)
+	staub.emitting = l != null and l.sight != null and l.sight.room_at(global_position) != ""
 
 
 func _exit_tree() -> void:
@@ -71,6 +90,9 @@ func _physics_process(dt: float) -> void:
 	if left <= 0.0:
 		die()
 		return
+	_takt += 1
+	if _takt % 15 == 0:
+		_luft()
 	light.light_energy = minf(1.0, left * 0.4) * randf_range(3.0, 4.2)
 	Feuer.bei(level_von(self)).zuenden(global_position, 0.35)
 	for l in Loot.all:

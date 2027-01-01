@@ -18,6 +18,7 @@ var skip: Array[Node3D] = []    ## daran stoesst die Kamera dabei nicht
 var nach := Basis.IDENTITY      ## so weit hat die Kamera den Blick selbst nachgedreht, main.gd holt es ab
 var _seite := 0.0               ## so weit steht sie beim Schneiden rechts neben dem Marder, m
 var _lift := 0.0
+var _einbrand: Einbrand = null   ## Lichtspuren auf dem Sensor
 var _setzt_an := 0.0            ## so lange haelt sie das Ziel nach dem Druecken noch fest, s
 
 
@@ -28,6 +29,11 @@ func _ready() -> void:
 	fov = _fov
 	_cast.radius = 0.13
 	_pivot = p.chest.global_position
+	if Einbrand.moeglich():
+		_einbrand = Einbrand.new()
+		var c := Compositor.new()
+		c.compositor_effects = [_einbrand]
+		compositor = c
 
 
 ## Blick auf die Klaue: weiter weg, im Laderaum rueckt die Kamera heran.
@@ -67,6 +73,8 @@ func _nachdrehen(seite: float, lift: float, schub: Vector3) -> void:
 
 
 func _process(dt: float) -> void:
+	if _einbrand:
+		_einbrand.merken()
 	if absf(roll) > 0.01:
 		rot = (rot * Basis(Vector3.BACK, roll * 1.7 * dt)).orthonormalized()
 		_roll_idle = 0.0

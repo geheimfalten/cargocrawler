@@ -32,6 +32,7 @@ func _strahl(c: Color, s: float, energie: float) -> void:
 	if _p:
 		_p.queue_free()
 	_p = Fx.me._make(70, 0.9, c, s, 4.2, energie)
+	Fx.belichtet(_p, 0.2)
 	_p.get_parent().remove_child(_p)
 	_p.one_shot = false
 	_p.explosiveness = 0.0

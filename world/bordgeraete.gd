@@ -1067,6 +1067,7 @@ func _loeschanlage(x: Ding, dt: float) -> void:
 	_sagen("Löschanlage löst aus, noch %d Stöße" % int(x.d.stoesse))
 	for k in 3:
 		var p := Fx.me._make(60, 1.6, Color(0.86, 0.92, 0.95), 0.16, 4.5, 0.9)
+		Fx.belichtet(p, 0.3)
 		p.get_parent().remove_child(p)
 		x.l.add_child(p)
 		p.explosiveness = 0.0

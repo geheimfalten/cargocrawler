@@ -14,7 +14,7 @@ func _ready() -> void:
 	for k in 8:
 		_sparks.push_back(_make(26, 0.75, Color(1.0, 0.62, 0.25), 0.016, 3.2, 7.0))
 	for k in 6:
-		_dust.push_back(_make(12, 0.9, Color(0.55, 0.55, 0.52), 0.02, 0.6, 0.4))
+		_dust.push_back(belichtet(_make(12, 0.9, Color(0.55, 0.55, 0.52), 0.02, 0.6, 1.0), 0.12))
 
 
 func _make(n: int, life: float, c: Color, s: float, v: float, energy: float) -> GPUParticles3D:
@@ -54,6 +54,40 @@ func _make(n: int, life: float, c: Color, s: float, v: float, energy: float) -> 
 	q.material = qm
 	p.draw_pass_1 = q
 	add_child(p)
+	return p
+
+
+## Statt selbst zu leuchten nehmen die Teilchen das Licht von Fackel, Helmlampe und Flammen an. eigen: Rest im Dunkeln
+static func belichtet(p: GPUParticles3D, eigen := 0.05, streu := 1.0) -> GPUParticles3D:
+	var s := ShaderMaterial.new()
+	s.shader = preload("res://kit/schwebstoff.gdshader")
+	s.set_shader_parameter("eigen", eigen)
+	s.set_shader_parameter("streu", streu)
+	(p.draw_pass_1 as QuadMesh).material = s
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var gt := (p.process_material as ParticleProcessMaterial).color_ramp as GradientTexture1D
+	if gt:
+		var c := gt.gradient.get_color(0)
+		gt.gradient.set_color(1, Color(c.r, c.g, c.b, 0.0))
+	return p
+
+
+## Schwebeteilchen rund um eine Lichtquelle: blenden ein und aus, bleiben in der Luft stehen
+func schwebstaub(n: int, weit: float, s: float, c: Color, leben: float, streu := 1.0) -> GPUParticles3D:
+	var p := belichtet(_make(n, leben, c, s, 0.06, 1.0), 0.0, streu)
+	p.one_shot = false
+	p.explosiveness = 0.0
+	p.visibility_aabb = AABB(Vector3.ONE * -weit * 2.0, Vector3.ONE * weit * 4.0)
+	var m := p.process_material as ParticleProcessMaterial
+	m.spread = 180.0
+	m.damping_min = 0.0
+	m.damping_max = 0.0
+	m.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	m.emission_sphere_radius = weit
+	var g := (m.color_ramp as GradientTexture1D).gradient
+	g.set_color(0, Color(c, 0.0))
+	g.add_point(0.25, c)
+	g.add_point(0.7, c)
 	return p
 
 
