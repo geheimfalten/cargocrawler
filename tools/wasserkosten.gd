@@ -37,7 +37,7 @@ func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var arg := OS.get_cmdline_user_args()
-	Main.ort = arg[0] if arg.size() else "kontor"
+	Main.ort = arg[0] if arg.size() else "tanker"
 	Main._befehl = false
 	m = load("res://main.tscn").instantiate()
 	m.bot = true

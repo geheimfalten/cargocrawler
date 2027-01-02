@@ -27,8 +27,8 @@ func _da(alt: Node) -> Node:
 
 func _los() -> void:
 	var liste := Array(OS.get_cmdline_user_args()).filter(func(a: String) -> bool: return System.BORD.has(a))
-	for o: String in liste if liste.size() else ["raetsel", "abbau"]:
-		var nr: int = System.wo(o, false)
+	for o: String in liste if liste.size() else ["tanker"]:
+		var nr: int = System.wo(o)
 		print("== %s bei %s" % [o, System.ORTE[nr].name if nr >= 0 else "keinem Ziel"])
 		Main.ort = "orbit"
 		Main._davor = o # so beginnt der Orbit gleich beim richtigen Ziel

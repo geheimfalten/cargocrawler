@@ -2,9 +2,5 @@
  "wrack": {"akku": "baureihe1", "schwere_2": "baureihe1", "v_crew": "haushalt", "v_lager": "eigenbau", "tank_so": "industrie", "tank_bu": "eigenbau"},
  "bauart_a": {"akku": "baureihe1", "pumpe": "eigenbau", "v_messe": "haushalt", "v_werkstatt": "eigenbau", "tank_a2": "industrie", "tank_b3": "eigenbau", "lueftung": "haushalt", "g_funkgestell|bruecke": "baureihe1", "f_pflanzregal|luft": "eigenbau"},
  "tanker": {"triebwerk_2": "industrie", "triebwerk_3": "baureihe1", "v_wohnen": "haushalt", "v_lager": "eigenbau", "g_funkgestell|bruecke": "haushalt", "f_wasseraufbereiter|maschine": "eigenbau"},
- "traeger": {"quelle": "industrie", "v_messe": "haushalt", "v_lager": "eigenbau", "g_funkgestell|bruecke": "eigenbau"},
- "bergung": {"quelle": "baureihe1", "v_werkstatt": "eigenbau", "v_kojen": "haushalt", "g_funkgestell|bruecke": "eigenbau", "f_wasseraufbereiter|maschine": "eigenbau"},
- "vermesser": {"quelle": "baureihe9", "v_technik": "baureihe9", "v_kabine": "baureihe9", "v_kanzel": "baureihe9"},
- "geologe": {"quelle": "haushalt", "v_bohrraum": "eigenbau", "g_funkgestell|kanzel": "haushalt"},
- "labor": {"quelle": "baureihe9", "v_labor": "baureihe9", "v_garten": "haushalt", "f_pflanzregal|garten": "haushalt", "f_wasseraufbereiter|garten": "haushalt"}
+ "traeger": {"quelle": "industrie", "v_messe": "haushalt", "v_lager": "eigenbau", "g_funkgestell|bruecke": "eigenbau"}
 }

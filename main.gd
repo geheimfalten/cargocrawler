@@ -2,9 +2,12 @@ extends Node3D
 ## Hauptszene: baut Welt, Spieler, Kamera und Anzeige auf und uebersetzt Eingaben in Absichten.
 
 static var ort := "wrack"       ## "wrack" oder der Name eines Bauplans aus data/schiffe, F2 wechselt
-const ORTE := ["wrack", "eigner", "bauart_a", "tanker", "traeger", "bergung", "vermesser", "geologe", "labor", "pruefschiff", "raetsel", "abbau", "werftschiff", "kontor", "kraemer", "tauschhof", "tanker_jenseits", "traeger_jenseits", "bergung_jenseits", "geologe_jenseits", "vermesser_jenseits", "orbit"]   ## ..._jenseits: world/jenseits.gd
-const NACH_RICHTLINIE := ["eigner", "pruefschiff", "raetsel", "abbau", "werftschiff", "kontor", "kraemer", "tauschhof"]   ## gebaut mit tools/schiffbau.py
-static var _stand := {"geld": 0, "teile": {}, "funde": {}, "eigen": {}, "flug": false, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, speicher.gd legt es auf die Festplatte
+const ORTE := ["wrack", "bauart_a", "tanker", "traeger", "tanker_jenseits", "traeger_jenseits", "bergung_jenseits", "geologe_jenseits", "vermesser_jenseits", "orbit"]   ## ..._jenseits: world/jenseits.gd
+const SYSTEME := ["Cockpit", "Schubdüse", "Tank", "Batteriekern", "Navcomputer"] ## zerschnitten meldet es die Anzeige
+const FORT := ["eigner"]      ## Orte, die es nicht mehr gibt, in alten Staenden
+const EIGENE_ORTE := []   ## kein Schiff im Orbit, kein Stand, eigener Ausgang
+const NACH_RICHTLINIE := []
+static var _stand := {"geld": 0, "funde": {}, "fort": {}, "schnitte": {}} ## reist beim Ortswechsel mit, speicher.gd legt es auf die Festplatte
 static var _befehl := true              ## ort=NAME auf der Befehlszeile gilt nur fuer den ersten Ort
 static var _davor := "wrack"            ## von diesem Ort kommt man in den Orbit und steht dann bei seinem Schiff
 
@@ -56,6 +59,7 @@ func _ready() -> void:
 		if _befehl and a.begins_with("ort=") and not a.trim_prefix("ort=").is_valid_int():
 			ort = a.trim_prefix("ort=")
 	_befehl = false
+	_ort_pruefen()
 	if ort == "wrack":
 		level = Level.new()
 	else:
@@ -126,7 +130,7 @@ func _ready() -> void:
 	overlay_cut.set_shader_parameter("base", 0.35)
 	level.cable_cut.connect(func(w: Vector3) -> void: Fx.sparks(w, Vector3.UP))
 	level.cutter.split.connect(func(t: String, broken: bool) -> void:
-		if broken and Hud.NEEDS.values().any(func(n: String) -> bool: return t.contains(n)):
+		if broken and SYSTEME.any(func(n: String) -> bool: return t.contains(n)):
 			hud.say(t + " ist zerschnitten und fällt aus"))
 	level.module_loose.connect(func(l: Loot) -> void: hud.say(l.title + " ist frei"))
 	p.stepped.connect(func(w: Vector3, n: Vector3, f: float) -> void:
@@ -135,13 +139,11 @@ func _ready() -> void:
 	p.impact.connect(func(s: float, _w: Vector3) -> void: cam.shake = minf(1.0, s * 0.18))
 	if not bot and DisplayServer.get_name() != "headless":
 		Maus.modus = Input.MOUSE_MODE_CAPTURED
-	hud.say("%s. F2: nächstes Schiff. Flieg weit hinaus, dann bist du im Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 7.0)
-	if level is Werft and not bot: # wer weit genug wegfliegt, ist im Orbit
+	hud.say("%s. F2: nächstes Schiff. Flieg weit hinaus, dann bist du im Orbit." % level.plan.d.titel if level is Werft else "Wrack der Anselm Frey. Bring brauchbare Teile ins orange Bergenetz.", 9.0)
+	if level is Werft and not bot and ort not in EIGENE_ORTE: # wer weit genug wegfliegt, ist im Orbit (die Eiswerft regelt das selbst)
 		var a := preload("res://orbit/ausgang.gd").new()
 		a.haupt = self
 		add_child(a)
-	if ort == "eigner":
-		_eigen_aufbauen()
 
 
 func _keys() -> void:
@@ -203,7 +205,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			else:
 				use()
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
-			p.beam_depth = minf(Ausruestung.schneidtiefe(), p.beam_depth + 0.1)
+			p.beam_depth = minf(tool.tiefe(), p.beam_depth + 0.1)
 		elif (e as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			p.beam_depth = maxf(0.3, p.beam_depth - 0.1)
 	elif e is InputEventKey and e.pressed and not e.echo:
@@ -219,9 +221,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif (e as InputEventKey).keycode == KEY_F2:
 			wechseln(ORTE[(ORTE.find(ort) + 1) % ORTE.size()])
 		elif e.is_action("werfen"):
-			p.throw_held(-cam.global_basis.z)
+			if p.held:
+				p.throw_held(richtung(p.held.global_position))
 		elif e.is_action("fackel"):
-			flare(-cam.global_basis.z)
+			flare(richtung(p.chest.global_position))
 		elif e.is_action("scanner"):
 			scanner.next()
 		elif e.is_action("kleben") and not (e is InputEventKey and (e as InputEventKey).shift_pressed):
@@ -246,6 +249,27 @@ static func _richtlinie(o: String) -> bool:
 	return d is Dictionary and d.has("paneele") and not d.has("luken")
 
 
+## Ein Stand kann an einem Ort enden, den es nicht mehr gibt: dann zurueck zur Anselm Frey
+static func _ort_pruefen() -> void:
+	if not _gibt(ort):
+		ort = "wrack"
+	if not _gibt(_davor):
+		_davor = "wrack"
+	var o: Dictionary = _stand.get("orbit", {})
+	if not _gibt(String(o.get("im", "wrack"))):
+		o.im = "wrack"
+	if o.get("mit", "") == "eigen":
+		o.mit = ""
+
+
+static func _gibt(o: String) -> bool:
+	if o in FORT:
+		return false
+	if o.begins_with("neu_"):
+		return ResourceLoader.exists("res://world/%s.gd" % o)
+	return o in ORTE or FileAccess.file_exists("res://data/schiffe/%s.json" % o)
+
+
 ## F5: alle Orte und Plaene zum Anspringen. Auch orbit.gd ruft es, dort laeuft _ready von main.gd nicht.
 func _debugmenue() -> void:
 	var d := preload("res://debugmenue.gd").new()
@@ -255,9 +279,7 @@ func _debugmenue() -> void:
 
 func wechseln(ziel: String) -> void:
 	if ziel == "orbit" and ort != "orbit":
-		_davor = ort
-	if ort == "eigner":
-		_eigen_merken()
+		_davor = "wrack" if ort in EIGENE_ORTE else ort # die Eiswerft hat kein Schiff im Orbit
 	_anbau_merken()
 	_beute_merken()
 	ort = ziel
@@ -284,9 +306,9 @@ func _bleiben() -> void:
 
 
 ## Beute hat je Ort einen festen Schluessel aus Modell und Startplatz. Was beim Gehen fehlt oder zerschnitten ist, kommt beim
-## naechsten Besuch nicht wieder. Haendler fuehren selbst Buch, und im eigenen Schiff liegen nur die eigenen Teile.
+## naechsten Besuch nicht wieder. Haendler fuehren selbst Buch.
 func _beute_zaehlt() -> bool:
-	return ort != "eigner" and not (level is Werft and level.plan.d.has("laden"))
+	return ort not in EIGENE_ORTE and not (level is Werft and level.plan.d.has("laden"))
 
 
 func _ort_laden() -> void:
@@ -339,6 +361,34 @@ func _beute_laden() -> void:
 		l.queue_free()
 	if fort.size():
 		level.netz.rechnen()
+	if ort == "wrack":
+		_hangar(schnitte)
+
+
+## Spinne und Wasser im Hangar der Anselm Frey: beim ersten Besuch am Stammplatz, danach wie verlassen
+const WASSERZEUG := [["ut_wassertank_sichtglas", "Wassertank", 60.0, 300, Vector3(-6.1, -3.48, 5.6), 400.0], ["ut_auffangbecken", "Auffangbecken", 20.0, 60, Vector3(-4.5, -3.48, 5.3), 0.0], ["ut_saugduese", "Saugdüse", 4.0, 90, Vector3(-5.3, -2.5, 4.6), -1.0]]
+const SPINNE_ORT := Vector3(-2.5, -2.7, 0.5)
+
+func _hangar(st: Dictionary) -> void:
+	level.set_meta("wasserzeug", true)
+	if st.has("spinne"):
+		var q: Dictionary = st.spinne
+		if q.size():
+			if level.ship_box.grow(8.0).has_point((q.lage as Transform3D).origin):
+				Spinne.laden(level, q)
+			else: # davongetrieben: wieder am Stammplatz
+				Spinne.laden(level, {"lage": Transform3D(Basis.IDENTITY, SPINNE_ORT), "oben": Vector3.UP, "glieder": q.glieder})
+		return
+	Spinne.setzen(level, SPINNE_ORT)
+	for q: Array in WASSERZEUG:
+		var l := Loot.make(q[0], q[1], q[2], q[3])
+		l.is_module = true
+		if q[5] >= 0.0:
+			l.set_meta("pegel", q[5])
+		l.position = q[4]
+		level.add_child(l)
+		if q[5] >= 0.0: # steht fest, K loest es
+			Kleber.bei(level).haften(l, level, (q[4] as Vector3) - Vector3(0, 0.02, 0), true, null, 0.25)
 
 
 func _beute_merken() -> void:
@@ -356,60 +406,10 @@ func _beute_merken() -> void:
 	_stand.schnitte[ort] = _schnitte.merken(_stand.schnitte.get(ort, {}), da, [p.held, p.traglast.teil, rucksack.beutel])
 
 
-## Das eigene Schiff: Schiffsteil -> [Titel, kg, Wert, Platz (leer: Steckfach), Fach des Geraets, wo es lose wartet (Bauplan)]
-const EIGEN := {
-	"cockpit": ["Cockpitkanzel", 55.0, 620, "cockpit", "", [0.3, 0.7, 17.6]],
-	"schubduese": ["HBS Schubdüse SD-10", 30.0, 480, "duese", "", [-1.7, 0.7, 6.4]],
-	"tank": ["Treibstofftank", 38.0, 260, "reserve", "", [0.9, 1.2, 6.2]],
-	"batteriekern": ["Asterion Batteriekern B-1", 14.0, 90, "", "akku", [-0.7, 0.5, 11.4]],
-	"navcomputer": ["Vektra Navigationscomputer NC-1", 9.0, 380, "", "kurs", [-1.5, 0.4, 14.8]]}
-
-
-## Eingebautes sitzt wieder wie beim letzten Besuch. Was sonst noch im Bergenetz lag, wartet hier lose.
-func _eigen_aufbauen() -> void:
-	var s: Dictionary = _stand.eigen
-	if s.size():
-		(level as Pruefschiff).einbau.setzen(s)
-	for id: String in EIGEN:
-		var e: Array = EIGEN[id]
-		if not hud.done.has(id) or s.size() and (s.plaetze.get(e[3]) != null or (s.faecher.get(e[4], []) as Array).any(func(x: Variant) -> bool: return x != null)):
-			continue
-		var l := Loot.make(id, e[0], e[1], e[2], "Gehört zu deinem Schiff.")
-		l.is_module = true
-		l.position = level.plan.v(e[5])
-		level.add_child(l)
-	var da: int = hud.done.size()
-	var offen: PackedStringArray = (level as Pruefschiff).einbau.fehlend()
-	hud.say("Dein Schiff. %s" % ("Alle Teile sind eingebaut." if offen.is_empty() else "Setz die geborgenen Teile ein." if da == EIGEN.size() else "Geborgen sind %d von %d Teilen, der Rest wartet im Wrack." % [da, EIGEN.size()]), 8.0)
-
-
-## Ein Teil, das weder eingebaut ist noch hier herumliegt, hat man mitgenommen oder zerschnitten: Es fehlt dann wieder.
-func _eigen_merken() -> void:
-	var s: Dictionary = (level as Pruefschiff).einbau.stand()
-	_stand.eigen = s
-	for id: String in EIGEN:
-		var e: Array = EIGEN[id]
-		if s.plaetze.get(e[3]) != null or (s.faecher.get(e[4], []) as Array).any(func(x: Variant) -> bool: return x != null):
-			hud.done[id] = true
-		elif not Loot.all.any(func(l: Loot) -> bool: return l.id == id and l != p.held and l != p.traglast.teil and not l.piece and l.share > 0.75):
-			hud.done.erase(id)
-
-
-func _eigen_bereit() -> bool:
-	return ort == "eigner" and (level as Pruefschiff).einbau.vollstaendig() and level.netz.geraete.triebwerk_sb.laeuft and level.netz.geraete.triebwerk_bb.laeuft
-
-
-func _eigen_fliegt() -> void:
-	if not _stand.flug and _eigen_bereit():
-		_stand.flug = true
-		hud.say("Beide Triebwerke laufen. B am Brückenpult: ablegen und in den Orbit fliegen.", 9.0)
-
-
-## Geld, geborgene Schiffsteile und Funde vom vorigen Ort. Die beiden Verzeichnisse sind dieselben, nur das Geld ist eine Kopie.
+## Geld und Funde vom vorigen Ort. Das Verzeichnis der Funde ist dasselbe, das Geld eine Kopie.
 func _stand_laden() -> void:
 	hud.credits = _stand.geld
 	hud.shown = _stand.geld
-	hud.done = _stand.teile
 	hud.found = _stand.funde
 
 
@@ -453,9 +453,6 @@ func operate() -> void:
 			laden.bedienen(g)
 		elif g.pult == "automatik":
 			automat.auf(g)
-		elif g.name == "p_bruecke" and _eigen_bereit(): # beide Triebwerke laufen: ablegen
-			_stand.flug = true
-			wechseln("orbit")
 		elif g.pult != "arm":
 			hud.say(level.netz.bedienen(g), 4.0)
 		elif not g.laeuft or not (level.netz.geraete[g.steuert[0]] as Netz.Geraet).laeuft:
@@ -559,7 +556,7 @@ func flare(dir: Vector3) -> void:
 
 ## Festigkeit der Befestigungen in N. Frei schwebend schafft der Marder rund 190, mit beiden Hinterpfoten rund 780.
 const GRIP := {"batteriekern": 700.0, "navcomputer": 350.0, "tank": 2000.0, "schubduese": 1600.0, "cockpit": 3000.0, "reaktor": 4000.0, "schwerkraftplatte": 900.0, "rosttuer": 1500.0, "dock_kapsel": 6000.0,
-	"lampe_lang": 150.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "f_verteiler": 420.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
+	"lampe_lang": 150.0, "zughebel": 2600.0, "grubenlampe": 90.0, "warnlampe": 90.0, "schaltkasten": 400.0, "f_verteiler": 420.0, "lueftung": 350.0, "hakenleiste": 160.0, "k_plakat": 60.0, "k_vorhangfenster": 70.0, "k_gelenklampe": 100.0, "k_nachttisch": 200.0, "k_kabinentuer": 520.0, "k_wandlamellen": 240.0, "k_schreibtisch": 420.0,
 	"g_feuerloescher": 120.0, "g_kartenwand": 130.0, "g_deckenleuchte": 150.0, "g_drehhocker": 450.0, "g_leitstuhl": 600.0, "g_wassertank": 650.0, "c_schild": 220.0, "c_lamellen": 380.0, "c_strahler": 260.0, "c_kabelkasten": 700.0, "c_antennenreihe": 560.0, "dock_schaltpult": 680.0, "rohrbuendel": 500.0,
 	"s_ueberkopf": 420.0, "s_schalttafel": 380.0, "s_bordlampe": 110.0, "s_staunetz": 260.0, "s_pilotensitz": 700.0, "s_seitenpult": 650.0, "l_zurrschiene": 300.0, "m_werkzeugwand": 280.0, "frachtcontainer": 1800.0, "wr_lukendeckel": 240.0, "wr_blechfetzen_a": 500.0, "wr_blechfetzen_b": 500.0, "wr_blechfetzen_c": 500.0, "wr_kabeltrommel": 420.0}
 
@@ -705,6 +702,8 @@ func _physics_process(dt: float) -> void:
 	for c: Cable in Cable.all.duplicate():
 		c.step(dt, sp, p.com)
 	_rip(dt)
+	if _t == 40 and OS.get_cmdline_user_args().has("seesaecke"):
+		Sackkette.vorfuehren(level)
 	if _t % 15 == 0:
 		_net()
 		Maus.sparen(level)
@@ -721,6 +720,7 @@ func _physics_process(dt: float) -> void:
 var _nah_lose: Array[Loot] = []
 var _nah_fest: Array[Cutter.Solid] = []
 var _nah_stand := [Vector3.INF, 0, 0, -99]   ## Ort, Zahl der losen und festen Teile, Tick
+var _fest_stand := [Vector3.INF, 0, -99]     ## Festes: seltener, liegt still und sind Tausende
 const NAH_LUFT := 3.0                        ## so weit kommt etwas in einer Sechstelsekunde bei 18 m/s
 
 
@@ -731,7 +731,13 @@ func _naehe(alles := false) -> void:
 		return
 	_nah_stand = [hier, Loot.all.size(), fest.size(), _t if not alles else -99]
 	_nah_lose = Loot.all.filter(func(l: Loot) -> bool: return alles or l.global_position.distance_to(hier) < 1.7 + l.size + NAH_LUFT)
-	_nah_fest = fest.filter(func(s: Cutter.Solid) -> bool: return alles or s.box.position.distance_squared_to(hier) < 75.0) # 5,5 m aus _find_fix und die Luft
+	if not alles and _t - int(_fest_stand[2]) < 40 and _fest_stand[1] == fest.size() and hier.distance_squared_to(_fest_stand[0]) < 1.0:
+		return
+	_fest_stand = [hier, fest.size(), _t if not alles else -99]
+	_nah_fest.clear()
+	for s in fest:
+		if alles or s.box.position.distance_squared_to(hier) < 75.0: # 5,5 m aus _find_fix und die Luft
+			_nah_fest.push_back(s)
 
 
 func _loses_im_blick(o: Vector3, d: Vector3, wahl: Array[Loot]) -> Loot:
@@ -752,6 +758,19 @@ func _loses_im_blick(o: Vector3, d: Vector3, wahl: Array[Loot]) -> Loot:
 			bs = off
 			best = l
 	return best
+
+
+## Richtung von einem Ort zum Fadenkreuz. Kamera steht versetzt: paralleler Wurf ginge daneben
+func richtung(von: Vector3) -> Vector3:
+	var o := cam.global_position
+	var d := -cam.global_basis.z
+	var ohne: Array[RID] = [p.chest.get_rid(), p.pelvis.get_rid()]
+	if p.held:
+		ohne.push_back(p.held.get_rid())
+	var vor := maxf(0.4, (von - o).dot(d)) # erst ab Hoehe der Figur
+	var h := Strahlform.strahl(get_world_3d().direct_space_state, o + d * vor, o + d * 60.0, ohne)
+	var ziel: Vector3 = h.position if not h.is_empty() else o + d * 60.0
+	return (ziel - von).normalized() if (ziel - von).dot(d) > 0.6 else d
 
 
 func _aim() -> void:
@@ -780,6 +799,8 @@ func _aim() -> void:
 	var best := _loses_im_blick(o, d, _nah_lose)
 	if not h.is_empty() and h.collider is Loot and (h.position as Vector3).distance_to(p.chest.global_position) < 2.3:
 		best = h.collider
+	if best and best.has_meta("kein_griff"):
+		best = null
 	hud.target = best
 	if _t % 6 == 0:
 		_find_desk(o, d)
@@ -787,8 +808,7 @@ func _aim() -> void:
 		_find_fix(o, d)
 		hud.fix = "" if fix == null else Cutter._name(fix.node.get_meta("was")).trim_suffix(" (Teil)")
 		hud.fix_need = strength(fix.node) if fix else 0.0
-	if ort == "eigner" and _t % 60 == 0:
-		_eigen_fliegt()
+		hud.fix_text = String(fix.node.get_meta("hebel")) + ", Linksklick greift" if fix and fix.node.has_meta("hebel") else ""
 	_story(best)
 	view.look_at_point = best.global_position if best and p.held == null else o + d * 9.0
 	if _marked != best:
@@ -863,14 +883,7 @@ func _net() -> void:
 				l.set_meta("abgelehnt", true)
 				hud.say("Erinnerungsstücke kauft das Netz nicht", 3.0)
 			continue
-		if l.is_module and Hud.NEEDS.has(l.id) and l.share >= 0.75 and (not hud.done.has(l.id) or l.has_meta("behalten")):
-			if not hud.done.has(l.id): # das erste behaelt man, jedes weitere wird verkauft
-				hud.done[l.id] = true
-				l.set_meta("behalten", true)
-				hud.say(l.title + " bleibt für dein Schiff")
-				if hud.done.size() == Hud.NEEDS.size():
-					hud.say("Alle Teile da. Dein Schiff schwebt nahe der Anselm Frey: hineinfliegen, B drücken und sie einsetzen.", 8.0)
-		elif not l.has_meta("sold"):
+		if not l.has_meta("sold"):
 			l.set_meta("sold", true)
 			hud.credits += netzpreis(l)
 			hud.say("%s: +%d Cr" % [l.title, netzpreis(l)], 2.0)

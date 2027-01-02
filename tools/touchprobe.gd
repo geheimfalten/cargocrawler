@@ -160,7 +160,7 @@ func _los() -> void:
 	ok("Mehr öffnet die Tafel", t._tafel == "mehr" and t._knoepfe.size() > 3)
 	await tipp("zu")
 	# --- Werftschiff: Werkzeuge
-	(load("res://main.gd") as GDScript).set("ort", "werftschiff")
+	(load("res://main.gd") as GDScript).set("ort", "tanker")
 	change_scene_to_file("res://main.tscn")
 	await f(60)
 	m = current_scene

@@ -58,7 +58,7 @@ static func stoff(id: String, tex_scale: float, grime := 0.55, wear := 0.8) -> S
 
 
 ## Modelle mit mattem Eis. 1: nur kaltes Blau im Netz ist Eis, 2: auch Weiss, mit groesseren Schollen (Monde, Asteroid)
-const EIS := {"mo_frost": 2.0, "asteroid_eis": 2.0, "od_eisfaenger": 1.0, "mt_eisbohrer": 1.0, "mk_eiskern": 1.0, "ab_erz_eis": 1.0, "rr_eiszapfen": 1.0, "rr_kuehlaggregat": 1.0}
+const EIS := {"mo_frost": 2.0, "asteroid_eis": 2.0, "eisfels_a": 2.0, "eisfels_b": 2.0, "eisfels_c": 2.0, "mt_eisbohrer": 1.0, "mk_eiskern": 1.0, "ab_erz_eis": 1.0, "rr_eiszapfen": 1.0, "rr_kuehlaggregat": 1.0}
 
 
 static func eis(tex_scale: float, grime := 0.3, wear := 0.0, art := 1.0) -> ShaderMaterial:

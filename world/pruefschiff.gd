@@ -1,7 +1,7 @@
 class_name Pruefschiff
 extends Werft
-## Baut jedes Schiff aus tools/schiffbau.py, nicht nur das Pruefschiff. Schiff nach KONZEPT_MODULE.md: mehrere, auch schraege Rumpfteile, alle Modularten, jede Leitung von Anschluss zu Anschluss.
-## Der Plan kommt aus tools/plan_pruefschiff.py, die Modularten aus data/module.json.
+## Baut vorhandene Schiffe anhand der Schiffsdaten.
+## Die Schiffsdaten stehen in data/schiffe, die Modularten in data/module.json.
 ## - Kabelbaeume fuehren Strom und Daten zugleich: ein Schnitt trennt beides.
 ## - Rohre bestehen aus gebogenen Stuecken mit Muffen und haengen an Schellen.
 ## - Module haengen an Halterungen. Fehlt, woran eine Halterung sitzt, haelt sie nicht mehr.
@@ -33,9 +33,6 @@ func _ready() -> void:
 	seed(73)
 	_items = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
 	arten = JSON.parse_string(FileAccess.get_file_as_string("res://data/module.json"))
-	for a in OS.get_cmdline_user_args(): # anderes Schiff nach derselben Bauweise ansehen: ort=pruefschiff plan=NAME
-		if schiff == "pruefschiff" and a.begins_with("plan="):
-			schiff = a.trim_prefix("plan=")
 	plan = Bauplan.lade(schiff)
 	trag = Tragwerk.new()
 	trag.level = self
@@ -61,7 +58,7 @@ func _ready() -> void:
 	_dauer("Plan")
 	_cells()
 	_kaesten()
-	_dauer("Raumkästen")
+	_dauer("Räume")
 	for r in rumpfe:
 		r.bauen()
 	_dauer("Rumpf")
@@ -307,8 +304,9 @@ func _verbinden() -> void:
 			for z in 12:
 				var w := TAU * (z + 0.5) / 12.0
 				var e := Vector2(cos(w) * (f[0] + 0.13), sin(w) * (f[1] + 0.13)).clamp(Vector2(-f[0] - 0.13, -f[1] - 0.13), Vector2(f[0] + 0.13, f[1] + 0.13))
-				k.bolt(Vector3(e.x, e.y, 0.11 if q[1] == 0 else -0.11), Vector3.BACK if q[1] == 0 else Vector3.FORWARD, 0.045)
-			var n := teil(k, r.plan.p(0, 0, ende), "kragen", "", null, null, r.lage)
+				k.bolt(Vector3(e.x, e.y, -0.11 if q[1] == 0 else 0.11), Vector3.FORWARD if q[1] == 0 else Vector3.BACK, 0.045)
+			# vor der Huelle des Nachbarn, nicht zur Haelfte darin
+			var n := teil(k, r.plan.p(0, 0, ende + (0.15 if q[1] == 0 else -0.15)), "kragen", "", null, null, r.lage)
 			trag.tie(n, r.viertel_bei(s, r.plan.p(1, 1, s)), n.position)
 	for q: Array in plan.d.verbinder: # orange Halterungen zwischen Bauch und Tankgestell
 		var a := plan.v(q)
@@ -820,7 +818,7 @@ func _lampenkette(q: Dictionary, g: Netz.Geraet) -> void:
 
 func _einrichten() -> void:
 	for q: Dictionary in plan.d.dinge:
-		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(q.w)), plan.v(q.p))
+		var xf := Transform3D(drehung(q), plan.v(q.p))
 		if q.id == "f_deckenlampe" or q.has("lampe"):
 			var m := Look.variant(0.9).duplicate() as ShaderMaterial
 			_lampe(q.r, stueck(q.id, xf, Vector3.ONE, q.r, "", false, m), m)

@@ -41,7 +41,7 @@ func _stand(m: Node) -> Dictionary:
 
 func _los() -> void:
 	var arg := OS.get_cmdline_user_args()
-	var von: String = arg[0] if arg.size() else "kontor"
+	var von: String = arg[0] if arg.size() else "tanker"
 	Main.ort = von
 	Main._davor = "orbit"
 	change_scene_to_file("res://orbit/orbit.tscn")

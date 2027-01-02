@@ -10,7 +10,7 @@ var n := 0
 func _initialize() -> void:
 	stoff.shader = load("res://orbit/eis.gdshader")
 	stoff.set_shader_parameter("eis_bild", load("res://assets/eis.png"))
-	for q: Array in [["asteroid_eis", 0.3, 0.6], ["asteroid_eis", 0.3, 3.6], ["mo_frost", 0.35, 0.5], ["od_eisfaenger", 0.4, 0.5], ["mk_eiskern", 1.0, 0.5], ["ab_erz_eis", 1.0, 0.5]]:
+	for q: Array in [["asteroid_eis", 0.3, 0.6], ["asteroid_eis", 0.3, 3.6], ["mo_frost", 0.35, 0.5], ["mk_eiskern", 1.0, 0.5], ["ab_erz_eis", 1.0, 0.5]]:
 		var m := MeshInstance3D.new()
 		m.mesh = load("res://assets/meshes/%s.res" % q[0])
 		m.material_override = Look.stoff(q[0], q[1], 0.3, 0.0)

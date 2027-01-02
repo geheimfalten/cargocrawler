@@ -30,9 +30,6 @@ func has_mesh(id: String) -> bool:
 ## Handgeraete, die an einem Ort liegen: [Modell, Titel, kg, Wert, Text, Meta]. Fluege und Raetsel geben ihnen Arbeit.
 const HANDGERAETE := {
 	"wrack": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."]],
-	"geologe": [["ab_handbohrer", "Handbohrer", 18.0, 140, "Spitze an den Fels halten."], ["ab_felsanker", "Felsanker", 2.0, 12, "Am Fels loslassen, dann hält er."]],
-	"labor": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["sm_messgeraet", "Strahlungsmesser", 1.1, 180, "In der Pfote zeigt er, wo es strahlt."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."]],
-	"bergung": [["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."], ["ab_brechhammer", "Brechhammer", 14.0, 110, "Spitze an den Fels halten."]],
 	"tanker": [["ut_saugduese", "Saugdüse", 4.0, 90, "B halten: Wasser saugen, an einem Tank umfüllen. Umschalt und B: spritzen."], ["ut_wassertank_trag", "Tragbarer Wassertank", 9.0, 120, "Halb voll schwappt er. Zerschneiden lässt das Wasser heraus."], ["ut_auffangbecken", "Auffangbecken", 20.0, 60, "Fängt schwebendes Wasser auf."], ["ut_sichtrohr_gerade", "Sichtrohr", 3.0, 25, "Saugdüse an ein Ende halten, das Wasser wandert hindurch."], ["ut_sichtrohr_gerade", "Sichtrohr", 3.0, 25, "Saugdüse an ein Ende halten, das Wasser wandert hindurch."], ["o2_flasche", "Sauerstoffflasche", 9.0, 40, "Leer."], ["nd_einzel", "Navigationsdüse", 2.4, 60, "Mit der Klebefläche an etwas Loses halten und loslassen."]]}
 
 
@@ -187,6 +184,11 @@ func stueck(id: String, xf: Transform3D, scl := Vector3.ONE, raum := "", was := 
 		n.set_meta("raum", raum)
 	add_child(n)
 	return n
+
+
+## Drehung eines Eintrags aus *_dinge.json oder plan.dinge. Grad: w um die Hochachse, dann rx Kippen, rz Rollen
+static func drehung(q: Dictionary) -> Basis:
+	return Basis.from_euler(Vector3(deg_to_rad(q.get("rx", 0.0)), deg_to_rad(q.get("w", 0.0)), deg_to_rad(q.get("rz", 0.0))))
 
 
 # --- Buendel -------------------------------------------------------------------------------------------

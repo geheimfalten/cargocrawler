@@ -11,16 +11,16 @@ const INNEN := {"reaktor": ["b7d3d1", "8fb0b0"], "gang": ["d5d8d2", "a9afaa"], "
 ## Ansicht: [Schiff, Blickziel (x, y, s), Pixel je Meter, Breite, Hoehe, Art]
 const BLATT := {
 	"blatt1": {"schiff": ["bauart_a", Vector3(0, 1.8, 33.0), 60.0, 4720, 2260, "riss"], "quer": ["bauart_a", Vector3(0, 0, 43), 66.0, 1180, 900, "quer"], "detail": ["", Vector3(0, 2.3, 0), 128.0, 760, 1180, "detail"]},
-	"blatt2": {"traeger": ["traeger", Vector3(0, 0.6, 30), 36.0, 2340, 1060, "riss"], "tanker": ["tanker", Vector3(0, 0.9, 26), 36.0, 2080, 960, "riss"], "bergung": ["bergung", Vector3(0, 1.2, 18.8), 36.0, 1600, 900, "riss"],
-		"vermesser": ["vermesser", Vector3(0, 0.9, 9.6), 60.0, 1600, 940, "riss"], "geologe": ["geologe", Vector3(0, 1.0, 11.0), 60.0, 1640, 1120, "riss"], "labor": ["labor", Vector3(0, 0.6, 13.8), 60.0, 2060, 1060, "riss"]},
-	"blatt3": {"grube": ["bb_grube", Vector3(0, 1.0, 30.0), 72.0, 4820, 2300, "riss"], "module": ["", Vector3.ZERO, 128.0, 4776, 1130, "module"]},
-	"blatt4": {"spaeher": ["bb_spaeher", Vector3(0, 0.6, 8.6), 58.0, 1500, 900, "riss"], "hauer": ["bb_hauer", Vector3(0, 0.6, 18.6), 42.0, 2000, 1160, "riss"], "schuett": ["bb_schuett", Vector3(0, 1.0, 27.0), 38.0, 2500, 1160, "riss"],
-		"werfter": ["bb_werfter", Vector3(0, 0.6, 17.0), 42.0, 1800, 960, "riss"], "sprenger": ["bb_sprenger", Vector3(0, 0.3, 7.2), 58.0, 1300, 860, "riss"]},
-	"blatt5": {"packesel": ["kb_packesel", Vector3(0, 0.4, 11.0), 74.0, 2000, 1050, "riss"], "greifer": ["kb_greifer", Vector3(0, 3.0, 9.0), 66.0, 1800, 1500, "riss"], "flicker": ["kb_flicker", Vector3(0, 0.2, 7.6), 88.0, 1500, 980, "riss"],
-		"schlepper": ["kb_schlepper", Vector3(0, 0.4, 6.5), 74.0, 1200, 900, "riss"], "karren": ["kb_karren", Vector3(0, 0.2, 7.0), 88.0, 1400, 940, "riss"], "geruest": ["kb_geruest", Vector3(0, 0.4, 6.0), 88.0, 1400, 980, "riss"]},
-	"blatt6": {"rohrlader": ["kb_rohrlader", Vector3(0, 0.6, 8.4), 100.0, 2100, 1300, "riss"], "kaefer": ["kb_kaefer", Vector3(0, 1.0, 5.5), 130.0, 1700, 1300, "riss"], "mastkahn": ["kb_mastkahn", Vector3(0, 1.0, 6.3), 118.0, 1800, 1300, "riss"]},
+	"blatt2": {"traeger": ["traeger", Vector3(0, 0.6, 30), 36.0, 2340, 1060, "riss"], "tanker": ["tanker", Vector3(0, 0.9, 26), 36.0, 2080, 960, "riss"], 
+		},
+	"blatt3": {"module": ["", Vector3.ZERO, 128.0, 4776, 1130, "module"]},
+	"blatt4": {
+		"sprenger": ["bb_sprenger", Vector3(0, 0.3, 7.2), 58.0, 1300, 860, "riss"]},
+	"blatt5": {
+		},
+	"blatt6": {"rohrlader": ["kb_rohrlader", Vector3(0, 0.6, 8.4), 100.0, 2100, 1300, "riss"], "mastkahn": ["kb_mastkahn", Vector3(0, 1.0, 6.3), 118.0, 1800, 1300, "riss"]},
 	"blatt7": {"yacht": ["lx_yacht", Vector3(0, 0.2, 13.0), 124.0, 3900, 2100, "riss"]},
-	"blatt8": {"alteisen": ["hd_alteisen", Vector3(0, 0.4, 17.0), 70.0, 2800, 1500, "riss"], "kolonial": ["hd_kolonial", Vector3(0, 0.4, 12.0), 74.0, 2100, 1300, "riss"]}}
+	"blatt8": {}}
 ## Schiffsmarder zum Groessenvergleich: Ort, Drehung um y, Neigung
 const MARDER := {"bauart_a": [[Vector3(1.75, 0.45, 45.9), 0.0, -0.05], [Vector3(0.6, -1.2, 26.2), 0.5, 0.25], [Vector3(-0.2, 2.5, 55.6), -0.9, 0.3]], "tanker": [[Vector3(1.2, 6.9, 30), 0.3, 0.1]], "traeger": [[Vector3(2.3, 2.6, 30.5), 0.2, 0.2]], "bergung": [[Vector3(1.2, 1.4, 21.4), 0.9, 0.2]],
 	"vermesser": [[Vector3(0.2, -0.2, 8.4), 0.4, 0.1]], "geologe": [[Vector3(0.4, 0.4, 14.2), 0.5, 0.1]], "labor": [[Vector3(0.4, 0.2, 14.0), 0.4, 0.1]],

@@ -41,6 +41,8 @@ const ARTEN := {
 		"einstellungen": {"Anzeige": {"stufen": ["Zug", "Bestwert"], "folge": ["was gerade daran zieht", "der stärkste Zug bisher"], "start": 0}}},
 	"nm_drohnenbucht": {"titel": "Drohnenbucht", "last": 3.0, "rang": 28, "an": {"netz": BUCHSE},
 		"einstellungen": {"Auftrag": {"stufen": ["warten", "flicken"], "folge": ["die Drohne bleibt zu Hause", "die Drohne flickt Kabel, je Bruch eine Drahtspule"], "start": 1}}},
+	"nm_schaltkasten": {"titel": "Schaltkasten", "last": 0.0, "rang": 2, "an": {"ein": BUCHSE, "aus": Vector3(-1, 0, 0)},
+		"einstellungen": {"Schalter": {"stufen": ["aus", "ein"], "folge": ["dahinter fehlen Strom und Signal", "Strom und Signal gehen durch"], "start": 1, "an": true}}},
 	"nm_zeitschaltuhr": {"titel": "Zeitschaltuhr", "last": 0.0, "rang": 2, "an": {"ein": BUCHSE, "aus": Vector3(-1, 0, 0)},
 		"einstellungen": {"Takt": {"stufen": ["5 s", "20 s", "60 s"], "folge": ["schaltet alle 5 Sekunden um", "schaltet alle 20 Sekunden um", "schaltet jede Minute um"], "start": 0}}}}
 const ANSCHLUSS := {"netz": "Strom", "ein": "Eingang", "aus": "Ausgang", "a": "Zuleitung A", "b": "Zuleitung B"}
@@ -49,12 +51,10 @@ const ANSCHLUSS := {"netz": "Strom", "ein": "Eingang", "aus": "Ausgang", "a": "Z
 const LIEGT := {
 	"wrack": ["nm_zerfallsbatterie", "nm_magnetgreifer", "nm_loeschanlage", "nm_zeitschaltuhr"],
 	"bauart_a": ["nm_kondensator", "nm_sicherung", "nm_sicherungspatrone", "nm_sicherungspatrone", "nm_umschalter", "nm_zuggeraet"],
-	"tanker": ["nm_waermepumpe", "nm_klappradiator"], "traeger": ["nm_prallschild", "nm_kreisel"], "vermesser": ["nm_radar"],
-	"bergung": ["nm_drohnenbucht", "nm_teiledrucker"], "geologe": ["nm_sortierer"],
-	"labor": ["nm_sauerstofferzeuger", "nm_co2filter", "nm_co2patrone", "nm_co2patrone"]}
+	"tanker": ["nm_waermepumpe", "nm_klappradiator"], "traeger": ["nm_prallschild", "nm_kreisel"]}
 const LOSE := {"nm_kondensator": [160, 320], "nm_sicherung": [26, 85], "nm_umschalter": [18, 70], "nm_zerfallsbatterie": [95, 720], "nm_waermepumpe": [110, 290], "nm_kreisel": [150, 380],
 	"nm_klappradiator": [85, 210], "nm_radar": [44, 190], "nm_prallschild": [130, 90], "nm_magnetgreifer": [140, 240], "nm_teiledrucker": [180, 640], "nm_sortierer": [150, 310], "nm_co2filter": [48, 150],
-	"nm_sauerstofferzeuger": [105, 380], "nm_loeschanlage": [32, 120], "nm_zuggeraet": [90, 60], "nm_drohnenbucht": [62, 280], "nm_zeitschaltuhr": [4, 45], "nm_flickdrohne": [14, 340],
+	"nm_sauerstofferzeuger": [105, 380], "nm_loeschanlage": [32, 120], "nm_zuggeraet": [90, 60], "nm_drohnenbucht": [62, 280], "nm_zeitschaltuhr": [4, 45], "nm_schaltkasten": [3, 30], "nm_flickdrohne": [14, 340],
 	"nm_sicherungspatrone": [0.6, 8], "nm_co2patrone": [3, 22]}
 const NAMEN := {"nm_sicherungspatrone": "Sicherungspatrone", "nm_co2patrone": "CO2-Patrone", "nm_flickdrohne": "Flickdrohne"}
 const DRUCKT := [["r_drahtspule", "Drahtspule", 1.2, 12, 3.0], ["schlauchkupplung", "Schlauchkupplung", 1.6, 12, 3.0], ["nm_sicherungspatrone", "Sicherungspatrone", 0.6, 8, 1.0], ["nm_co2patrone", "CO2-Patrone", 3.0, 22, 6.0]]
@@ -619,6 +619,7 @@ func _zeilen(x: Ding) -> Array:
 		"co2filter": return [["Patrone reicht noch %d s" % roundi(x.d.rest), float(x.d.rest) > 30.0]]
 		"sauerstofferzeuger": return [["Wasser %.1f kg" % float(x.d.wasser), float(x.d.wasser) > 0.4]]
 		"loeschanlage": return [["%d Stöße übrig" % int(x.d.stoesse), int(x.d.stoesse) > 0]]
+		"schaltkasten": return [["Durchgang offen" if x.g.an else "Durchgang gesperrt", x.g.an]]
 		"zeitschaltuhr": return [["%s, noch %d s" % ["ein" if x.g.an else "aus", ceili(x.d.rest)], true]]
 		"prallschild": return [["%d von 10 Treffern" % int(x.d.treffer), int(x.d.treffer) < 7]]
 		"drohnenbucht": return [["Drahtspulen: %d" % int(x.d.spulen), int(x.d.spulen) > 0], [_drohnentext(x), _drohnen.has(x.name)]]
@@ -774,6 +775,17 @@ func _lebt(x: Ding, p: String) -> bool:
 		if s.g.laeuft and s.g.gibt.has("strom") and da.has(s.g.gibt.strom) and werk.leistung(s) > 0.0:
 			return true
 	return false
+
+
+## B kippt ihn direkt, ohne Einstellpult (Stellwerk.bedienen)
+func _schaltkasten(x: Ding, _dt: float) -> void:
+	if not x.g.has_meta("schalter"):
+		x.g.set_meta("schalter", "Schalter")
+	x.g.set_meta("hinweis", "B: ausschalten" if x.g.an else "B: einschalten")
+	var soll := _stufe(x, "Schalter") == 1
+	if x.g.an != soll: # nach dem Laden
+		x.g.an = soll
+		werk.neu_rechnen()
 
 
 func _zeitschaltuhr(x: Ding, dt: float) -> void:

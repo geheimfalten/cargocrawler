@@ -30,7 +30,7 @@ func knips(at: Vector3, auf: Vector3) -> void:
 func _initialize() -> void:
 	root.set_flag(Window.FLAG_NO_FOCUS, true)
 	var arg := OS.get_cmdline_user_args()
-	Main.ort = arg[0] if arg.size() else "kontor"
+	Main.ort = arg[0] if arg.size() else "tanker"
 	Main._befehl = false
 	var m: Node = load("res://main.tscn").instantiate()
 	m.bot = true

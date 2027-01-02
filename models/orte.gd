@@ -17,11 +17,7 @@ const EIS := Color("a7ced3")
 
 static func ids() -> PackedStringArray:
 	return [
-		"od_ringschuerfer",
-		"od_eisfaenger",
-		"od_schwefelturm",
 		"od_spiegel",
-		"od_relais",
 		"od_boje"
 	]
 
@@ -30,21 +26,9 @@ static func build(id: String) -> MeshKit:
 	var k := MeshKit.new()
 	var mass := Vector3.ZERO
 	match id:
-		"od_ringschuerfer":
-			_ringschuerfer(k)
-			mass = Vector3(12.0, 6.0, 9.0)
-		"od_eisfaenger":
-			_eisfaenger(k)
-			mass = Vector3(14.0, 10.0, 4.0)
-		"od_schwefelturm":
-			_schwefelturm(k)
-			mass = Vector3(6.0, 16.0, 6.0)
 		"od_spiegel":
 			_spiegel(k)
 			mass = Vector3(16.0, 16.0, 3.0)
-		"od_relais":
-			_relais(k)
-			mass = Vector3(7.0, 9.0, 7.0)
 		"od_boje":
 			_boje(k)
 			mass = Vector3(1.4, 2.2, 1.4)
@@ -190,99 +174,6 @@ static func _bunker(k: MeshKit, seite: float) -> void:
 	k.push(Vector3(0, -1.59, 0)).cyl(0.79, 0.25, 16, 0.035).pop()
 
 
-static func _ringschuerfer(k: MeshKit) -> void:
-	# Durchgehender Kiel und begehbare Maschinenplattform.
-	k.mat(DUNKEL, 0.72, 0.58)
-	k.box(Vector3(9.4, 0.64, 6.45), 0.17, Vector3(0, -1.57, 0.93))
-	k.mat(GRUEN, 0.53, 0.62)
-	k.box(Vector3(10.3, 0.39, 5.85), 0.12, Vector3(0, -1.2, 1.22))
-	for s: float in [-1.0, 1.0]:
-		k.mat(STAHL, 0.67, 0.56)
-		k.box(Vector3(0.49, 0.82, 7.24), 0.08, Vector3(s * 4.66, -1.43, 0.47))
-		k.mat(GUMMI, 0.16, 0.8)
-		k.box(Vector3(0.62, 0.31, 5.5), 0.1, Vector3(s * 4.66, -1.92, 0.92))
-		k.mat(ROST, 0.5, 0.72)
-		_traeger(k, Vector3(s * 4.55, -1.2, -1.55), Vector3(s * 5.67, -1.28, -3.72), 0.39, 0.46)
-		k.push(Vector3(s * 5.45, -1.15, -3.14), Vector3(0, 90, 0))
-		k.mat(GRUEN, 0.49, 0.64)
-		k.extrude(PackedVector2Array([
-			Vector2(-1.6, -0.73), Vector2(0.99, -0.73),
-			Vector2(1.29, -0.39), Vector2(1.29, 0.42),
-			Vector2(0.91, 0.83), Vector2(-0.49, 0.83),
-			Vector2(-1.6, 0.18)
-		]), 0.49, 0.055)
-		k.pop()
-		k.mat(ORANGE, 0.55, 0.53)
-		_traeger(k, Vector3(s * 5.46, -0.36, -4.08), Vector3(s * 5.46, -0.36, -2.72), 0.19, 0.57)
-		k.push_dir(Vector3(s * 5.66, -1.12, -3.51), Vector3(s, 0, 0))
-		k.mat(DUNKEL, 0.74, 0.49).cyl(0.59, 0.44, 16, 0.045)
-		k.mat(ORANGE, 0.55, 0.58)
-		k.push(Vector3(0, 0.22, 0)).cyl(0.4, 0.15, 12, 0.025).pop()
-		k.mat(METALL, 0.82, 0.42)
-		k.push(Vector3(0, 0.31, 0)).cyl(0.21, 0.12, 8, 0.018).pop()
-		k.pop()
-
-	# Versetzt montierte Zahnkränze auf einer gemeinsamen Welle.
-	k.push(Vector3(0, -1.12, -3.51), Vector3(0, 0, 90))
-	k.mat(DUNKEL, 0.78, 0.55).cyl(0.58, 11.15, 20, 0.055)
-	for i: int in range(13):
-		var x := -4.92 + i * 0.82
-		k.push(Vector3(0, x, 0), Vector3(0, i * 13.0, 0))
-		k.mat(ROST if i == 3 or i == 10 else METALL, 0.75, 0.53)
-		k.push(Vector3.ZERO, Vector3(90, 0, 0))
-		k.extrude(MeshKit.gear_outline(0.98, 0.69, 7), 0.32, 0.025)
-		k.pop()
-		k.mat(ROST_DUNKEL, 0.53, 0.74)
-		k.push(Vector3(0, 0.19, 0)).cyl(0.66, 0.115, 12, 0.015).pop()
-		k.pop()
-	k.pop()
-
-	# Grobsieb vor dem steil ansteigenden Förderband.
-	k.mat(STAHL, 0.76, 0.55)
-	for i: int in range(25):
-		var x := -4.8 + i * 0.4
-		_stab(k, Vector3(x, -0.96, -2.96), Vector3(x * 0.65, -0.65, -1.28), 0.073)
-	for z: float in [-2.75, -2.04, -1.38]:
-		var f := (z + 2.96) / 1.68
-		var w := lerpf(4.95, 3.25, f)
-		k.mat(DUNKEL, 0.72, 0.58)
-		_stab(k, Vector3(-w, -0.99 + f * 0.31, z), Vector3(w, -0.99 + f * 0.31, z), 0.115)
-	k.push(Vector3(0, -0.03, -0.03), Vector3(-23, 0, 0))
-	k.mat(DUNKEL, 0.68, 0.58)
-	k.box(Vector3(3.62, 0.48, 4.22), 0.09)
-	k.mat(GUMMI, 0.12, 0.83)
-	k.box(Vector3(3.18, 0.21, 4.26), 0.07, Vector3(0, 0.24, 0))
-	for i: int in range(11):
-		k.mat(ROST if i == 7 else STAHL, 0.64, 0.61)
-		k.box(Vector3(3.05, 0.14, 0.115), 0.022, Vector3(0, 0.37, -1.92 + i * 0.38))
-	for s: float in [-1.0, 1.0]:
-		k.mat(ORANGE, 0.53, 0.59)
-		k.box(Vector3(0.16, 0.35, 4.2), 0.035, Vector3(s * 1.72, 0.24, 0))
-	k.pop()
-	for s: float in [-1.0, 1.0]:
-		k.push(Vector3(s * 3.49, 0.37, 2.13))
-		_bunker(k, s)
-		k.pop()
-		k.mat(STAHL, 0.7, 0.53)
-		for z: float in [1.01, 3.25]:
-			_traeger(k, Vector3(s * 4.68, -1.28, z), Vector3(s * 4.57, 0.35, z), 0.22, 0.22)
-		k.mat(CREME, 0.38, 0.62)
-		_traeger(k, Vector3(s * 1.14, 0.8, 1.59), Vector3(s * 2.48, 1.56, 1.79), 0.38, 0.64)
-	k.mat(STAHL, 0.72, 0.56)
-	k.box(Vector3(2.42, 2.98, 1.33), 0.12, Vector3(0, 0.31, 3.21))
-	k.mat(DUNKEL, 0.68, 0.53)
-	k.box(Vector3(3.38, 0.28, 2.52), 0.06, Vector3(0, 1.72, 2.96))
-	k.push(Vector3(0, 2.57, 2.92))
-	_kabine(k, 2.83, 1.52, 2.05)
-	k.pop()
-	k.mat(ORANGE, 0.51, 0.59)
-	for s: float in [-1.0, 1.0]:
-		_stab(k, Vector3(s * 1.54, 1.78, 1.86), Vector3(s * 1.54, 2.31, 1.86), 0.055)
-		_stab(k, Vector3(s * 1.54, 2.31, 1.86), Vector3(s * 1.54, 2.31, 3.88), 0.055)
-		_stab(k, Vector3(s * 1.54, 2.31, 3.88), Vector3(s * 1.54, 1.78, 3.88), 0.055)
-
-
-# Eisfänger
 
 static func _netzpunkt(x: float, y: float) -> Vector3:
 	var z := 0.84 * (1.0 - x * x) * (1.0 - y * y)
@@ -361,74 +252,6 @@ static func _eisbrocken(k: MeshKit) -> void:
 	k.raw(punkte, indizes, 12.0, farben)
 
 
-static func _eisfaenger(k: MeshKit) -> void:
-	for i: int in range(3):
-		k.push(Vector3((i - 1) * 4.47, 0, 0))
-		_fangnetz(k, i)
-		k.pop()
-	for s: float in [-1.0, 1.0]:
-		k.mat(GRUEN, 0.52, 0.61)
-		k.box(Vector3(13.78, 0.38, 0.65), 0.07, Vector3(0, s * 4.56, 0.05))
-		k.mat(STAHL, 0.73, 0.55)
-		_stab(k, Vector3(-6.77, s * 4.83, 0.3), Vector3(6.77, s * 4.83, 0.3), 0.13, 10)
-		for x: float in [-6.48, -2.23, 2.23, 6.48]:
-			k.mat(DUNKEL, 0.7, 0.54)
-			k.box(Vector3(0.34, 0.79, 0.72), 0.055, Vector3(x, s * 4.55, 0.13))
-	for s: float in [-1.0, 1.0]:
-		k.mat(GRUEN, 0.55, 0.58)
-		k.box(Vector3(0.35, 9.18, 0.53), 0.055, Vector3(s * 2.235, 0, 0.13))
-		k.mat(STAHL, 0.71, 0.55)
-		_stab(k, Vector3(s * 2.23, -3.48, 0.14), Vector3(s * 0.72, -1.65, -0.69), 0.13, 10)
-		_stab(k, Vector3(s * 2.23, 3.48, 0.14), Vector3(s * 0.72, 1.65, -0.69), 0.13, 10)
-	k.push(Vector3(-4.42, -1.66, 0.02), Vector3(-12, 19, -21))
-	_eisbrocken(k)
-	k.pop()
-
-	# Schmelztank mit isoliertem Mantel, Bändern und Ablauf.
-	k.push(Vector3(0, -0.18, -0.79))
-	k.mat(CREME, 0.39, 0.58)
-	k.lathe(PackedVector2Array([
-		Vector2(0, -2.35), Vector2(0.46, -2.35),
-		Vector2(0.6, -2.2), Vector2(0.92, -1.91),
-		Vector2(1.1, -1.56), Vector2(1.1, 1.48),
-		Vector2(1.04, 1.7), Vector2(0.82, 1.98),
-		Vector2(0.48, 2.14), Vector2(0, 2.14)
-	]), 20, 42.0)
-	for y: float in [-1.38, 0.0, 1.38]:
-		k.mat(STAHL, 0.76, 0.48)
-		k.push(Vector3(0, y, 0))
-		_ring(k, 1.04, 1.19, 0.2, 20)
-		k.pop()
-		for s: float in [-1.0, 1.0]:
-			k.mat(ORANGE, 0.55, 0.55)
-			k.box(Vector3(0.28, 0.34, 0.24), 0.035, Vector3(s * 1.1, y, -0.29))
-	k.mat(DUNKEL, 0.72, 0.55)
-	k.push(Vector3(0, 2.18, 0)).cyl(0.56, 0.27, 16, 0.035).pop()
-	k.mat(GRUEN, 0.51, 0.61)
-	k.push(Vector3(0, 2.36, 0)).cyl(0.67, 0.16, 16, 0.035).pop()
-	k.mat(ROST, 0.56, 0.69)
-	k.push(Vector3(0, -2.44, 0)).cyl(0.37, 0.34, 12, 0.035).pop()
-	k.mat(DUNKEL, 0.72, 0.55)
-	k.tube(MeshKit.smooth_points(PackedVector3Array([
-		Vector3(0, -2.53, 0),
-		Vector3(0, -2.97, 0),
-		Vector3(0.25, -3.35, 0.12),
-		Vector3(1.28, -3.59, 0.44),
-		Vector3(2.24, -3.59, 0.92)
-	]), 3), 0.16, 10)
-	k.pop()
-	k.mat(STAHL, 0.72, 0.53)
-	k.box(Vector3(3.42, 0.24, 1.84), 0.045, Vector3(0, 2.42, -0.28))
-	for s: float in [-1.0, 1.0]:
-		_traeger(k, Vector3(s * 1.58, 2.42, 0.18), Vector3(s * 2.24, 2.01, 0.1), 0.21, 0.19)
-	k.mat(GRUEN, 0.5, 0.58)
-	k.box(Vector3(1.55, 0.68, 0.85), 0.1, Vector3(0, 2.81, -0.18))
-	k.mat(GUMMI, 0.12, 0.79)
-	for i: int in range(5):
-		k.box(Vector3(0.13, 0.43, 0.09), 0.017, Vector3(-0.48 + i * 0.24, 2.83, -0.615))
-
-
-# Schwefelpumpstation
 
 static func _hitzeschild(k: MeshKit, r: float) -> void:
 	k.mat(CREME, 0.62, 0.52)
@@ -456,84 +279,6 @@ static func _hitzeschild(k: MeshKit, r: float) -> void:
 		k.pop()
 
 
-static func _schwefelturm(k: MeshKit) -> void:
-	_gittermast(k, -7.33, 5.81, 1.34, 0.88, 8)
-	k.mat(DUNKEL, 0.73, 0.59)
-	k.box(Vector3(3.69, 0.38, 3.69), 0.08, Vector3(0, -7.43, 0))
-	for sx: float in [-1.0, 1.0]:
-		for sz: float in [-1.0, 1.0]:
-			k.mat(ROST, 0.57, 0.71)
-			k.push(Vector3(sx * 1.39, -7.72, sz * 1.39))
-			k.cyl(0.48, 0.41, 12, 0.055, 0.34)
-			k.pop()
-	k.mat(GRUEN, 0.51, 0.62)
-	k.push(Vector3(0, -6.31, 0)).cyl(1.15, 1.92, 16, 0.12).pop()
-	for y: float in [-7.04, -5.63]:
-		k.mat(DUNKEL, 0.75, 0.53)
-		k.push(Vector3(0, y, 0))
-		_ring(k, 1.08, 1.28, 0.23, 16)
-		k.pop()
-
-	# Förderleitung und Rücklauf durch die Schildöffnungen.
-	for s: float in [-1.0, 1.0]:
-		var x := s * 0.48
-		var r := 0.32 if s < 0.0 else 0.23
-		k.mat(ROST if s < 0.0 else GRUEN, 0.52, 0.67)
-		_stab(k, Vector3(x, -5.93, 0.04), Vector3(x, 5.97, 0.04), r, 14)
-		for j: int in range(7):
-			var y := -5.05 + j * 1.72
-			k.mat(DUNKEL, 0.7, 0.57)
-			k.push(Vector3(x, y, 0.04)).cyl(r + 0.115, 0.17, 12, 0.025).pop()
-			k.mat(SCHWEFEL, 0.13, 0.88)
-			k.push(Vector3(x, y - 0.2, 0.04))
-			k.lathe(PackedVector2Array([
-				Vector2(r - 0.025, -0.23),
-				Vector2(r + 0.055, -0.15),
-				Vector2(r + 0.083, 0.025),
-				Vector2(r + 0.07, 0.14),
-				Vector2(r - 0.025, 0.14),
-				Vector2(r - 0.025, -0.23)
-			]), 10, 22.0)
-			k.pop()
-			if (j + int(s + 1.0)) % 3 == 0:
-				k.push(Vector3(x + s * r * 0.64, y - 0.37, -r * 0.63))
-				k.ellipsoid(Vector3(0.15, 0.3, 0.14), 7, 4)
-				k.pop()
-	for j: int in range(3):
-		k.push(Vector3(0, -4.65 + j * 2.87, 0))
-		_hitzeschild(k, 2.94 - j * 0.23)
-		k.pop()
-
-	# Außenliegende Steigleitung mit schwerem geknicktem Bogen.
-	k.mat(ROST, 0.56, 0.69)
-	k.tube(MeshKit.smooth_points(PackedVector3Array([
-		Vector3(0.32, -6.48, -0.8),
-		Vector3(0.41, -6.48, -1.6),
-		Vector3(0.41, -6.1, -1.94),
-		Vector3(0.41, -4.1, -1.94),
-		Vector3(0.41, 3.57, -1.94),
-		Vector3(0.41, 4.03, -1.71),
-		Vector3(0.41, 4.03, -0.67)
-	]), 3), 0.17, 10)
-	for y: float in [-5.71, -3.38, -0.64, 2.29, 3.61]:
-		k.mat(ORANGE, 0.49, 0.58)
-		k.push(Vector3(0.41, y, -1.94)).cyl(0.25, 0.19, 12, 0.02).pop()
-		k.mat(STAHL, 0.7, 0.56)
-		_traeger(k, Vector3(0.41, y, -1.94), Vector3(0.41, y, -0.02), 0.135, 0.15)
-	k.mat(STAHL, 0.73, 0.55)
-	k.box(Vector3(3.87, 0.32, 3.56), 0.075, Vector3(0, 5.72, 0))
-	k.mat(ORANGE, 0.5, 0.58)
-	k.box(Vector3(3.83, 0.13, 0.17), 0.025, Vector3(0, 5.76, -1.79))
-	k.push(Vector3(-0.18, 6.72, 0.17))
-	_kabine(k, 2.77, 1.82, 2.38)
-	k.pop()
-	k.mat(DUNKEL, 0.75, 0.51)
-	k.push(Vector3(0.55, 7.73, 0.61)).cyl(0.48, 0.27, 16, 0.035).pop()
-	k.mat(CREME, 0.43, 0.59)
-	k.push(Vector3(0.55, 7.91, 0.61)).cyl(0.53, 0.14, 16, 0.025).pop()
-
-
-# Sonnenspiegel
 
 static func _spiegelfeld(k: MeshKit, q: int, r: int) -> void:
 	var fehlt := (q == -2 and r == 1) or (q == 1 and r == 1) or (q == 0 and r == -1)
@@ -682,111 +427,6 @@ static func _batterie(k: MeshKit, nr: int) -> void:
 		k.pop()
 
 
-static func _relais(k: MeshKit) -> void:
-	_gittermast(k, -4.06, 1.63, 0.95, 0.57, 5)
-	k.mat(DUNKEL, 0.73, 0.56)
-	k.box(Vector3(3.52, 0.36, 3.52), 0.08, Vector3(0, -4.09, 0))
-	k.mat(GRUEN, 0.54, 0.6)
-	k.box(Vector3(3.12, 0.24, 3.12), 0.055, Vector3(0, -3.86, 0))
-	for i: int in range(4):
-		k.push(Vector3.ZERO, Vector3(0, i * 90.0, 0))
-		k.push(Vector3(0, -3.09, -1.16))
-		_batterie(k, i)
-		k.pop()
-		k.mat(GUMMI, 0.13, 0.81)
-		k.tube(MeshKit.smooth_points(PackedVector3Array([
-			Vector3(0.31, -2.33, -1.16),
-			Vector3(0.31, -2.06, -1.16),
-			Vector3(0.23, -1.89, -0.94),
-			Vector3(0.05, -1.86, -0.66)
-		]), 3), 0.061, 8)
-		k.pop()
-	k.mat(STAHL, 0.74, 0.51)
-	k.box(Vector3(1.44, 0.26, 1.44), 0.055, Vector3(0, 1.48, 0))
-	k.mat(ROST, 0.57, 0.69)
-	k.push(Vector3(0, 1.73, 0))
-	_ring(k, 0.42, 0.87, 0.35, 20)
-	k.pop()
-
-	# Offener Parabolspiegel mit dickem Rand und freiem Zentraldurchlass.
-	k.push(Vector3(0, 1.86, 0), Vector3(-13, 0, 7))
-	k.mat(CREME, 0.64, 0.47)
-	k.lathe(PackedVector2Array([
-		Vector2(0.51, -0.16),
-		Vector2(0.98, -0.095),
-		Vector2(1.55, 0.05),
-		Vector2(2.13, 0.29),
-		Vector2(2.72, 0.64),
-		Vector2(3.22, 1.03),
-		Vector2(3.47, 1.28),
-		Vector2(3.47, 1.48),
-		Vector2(3.34, 1.48),
-		Vector2(3.1, 1.22),
-		Vector2(2.61, 0.83),
-		Vector2(2.05, 0.5),
-		Vector2(1.49, 0.26),
-		Vector2(0.95, 0.12),
-		Vector2(0.51, 0.06),
-		Vector2(0.51, -0.16)
-	]), 36, 35.0)
-	k.mat(STAHL, 0.74, 0.51)
-	k.push(Vector3(0, 1.4, 0))
-	_ring(k, 3.31, 3.53, 0.22, 36)
-	k.pop()
-	k.mat(DUNKEL, 0.76, 0.53)
-	k.push(Vector3(0, -0.025, 0))
-	_ring(k, 0.44, 0.65, 0.32, 20)
-	k.pop()
-	for i: int in range(12):
-		k.push(Vector3.ZERO, Vector3(0, i * 30.0, 0))
-		k.mat(ROST if i == 7 else STAHL, 0.71, 0.56)
-		k.tube(PackedVector3Array([
-			Vector3(0, -0.16, 0.58),
-			Vector3(0, -0.05, 1.29),
-			Vector3(0, 0.19, 1.97),
-			Vector3(0, 0.55, 2.64),
-			Vector3(0, 1.04, 3.26),
-			Vector3(0, 1.35, 3.45)
-		]), 0.085, 7)
-		if i % 4 == 0:
-			k.mat(ORANGE, 0.53, 0.57)
-			k.box(Vector3(0.36, 0.32, 0.4), 0.045, Vector3(0, 1.39, 3.33))
-			k.mat(STAHL, 0.75, 0.5)
-			_stab(k, Vector3(0, 1.48, 3.29), Vector3(0, 2.69, 0.16), 0.067, 8)
-		k.pop()
-	k.mat(DUNKEL, 0.75, 0.5)
-	k.push(Vector3(0, 2.69, 0)).cyl(0.29, 0.51, 16, 0.035).pop()
-	k.mat(CREME, 0.49, 0.56)
-	k.push(Vector3(0, 2.44, 0)).cyl(0.43, 0.34, 16, 0.025, 0.24).pop()
-	k.mat(GUMMI, 0.12, 0.8)
-	k.push(Vector3(0, 2.27, 0)).cyl(0.33, 0.08, 16, 0.012).pop()
-	k.pop()
-
-	# Verformter Seitenausleger mit herabhängender Antenne.
-	k.mat(STAHL, 0.74, 0.53)
-	var gelenk := Vector3(2.32, 0.15, -0.26)
-	var ende := Vector3(2.93, -1.52, -0.63)
-	_traeger(k, Vector3(0.61, 0.1, -0.43), gelenk, 0.19, 0.22)
-	_traeger(k, Vector3(0.71, -1.11, -0.45), gelenk, 0.14, 0.18)
-	k.mat(ORANGE, 0.49, 0.6)
-	k.push_dir(gelenk, Vector3.BACK).cyl(0.24, 0.39, 12, 0.025).pop()
-	k.mat(ROST, 0.53, 0.72)
-	_traeger(k, gelenk, ende, 0.17, 0.19)
-	k.mat(DUNKEL, 0.71, 0.56)
-	_stab(k, ende + Vector3(-0.42, 0.12, 0), ende + Vector3(0.42, -0.12, 0), 0.095)
-	for j: int in range(4):
-		var p := ende + Vector3(-0.33 + j * 0.22, 0.095 - j * 0.063, 0)
-		k.mat(METALL, 0.72, 0.5)
-		_stab(k, p + Vector3(0, 0, -0.47), p + Vector3(0, 0, 0.47), 0.045)
-	k.mat(GUMMI, 0.12, 0.82)
-	k.tube(MeshKit.smooth_points(PackedVector3Array([
-		Vector3(0.64, 0.12, -0.48), Vector3(1.45, -0.27, -0.52),
-		Vector3(2.23, -0.14, -0.46), Vector3(2.35, -1.3, -0.66),
-		ende
-	]), 3), 0.049, 8)
-
-
-# Wegboje
 
 static func _solarstreifen(k: MeshKit, nr: int) -> void:
 	k.mat(DUNKEL, 0.7, 0.51)

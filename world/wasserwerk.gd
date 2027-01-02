@@ -13,9 +13,10 @@ const BEHAELTER := {
 	"wr_wassertank": {"liter": 140.0, "start": 140.0, "hohl": AABB(Vector3(-0.7, -0.7, -1.5), Vector3(1.4, 1.4, 3.0)), "name": "", "modul": true}}
 const DUESE := "ut_saugduese"
 const DUESE_LITER := 30.0
-const SOG_WEIT := 2.4
+const SOG_WEIT := 3.6
 const SOG_STARK := 9.0
 const SCHLUCK := 22.0               ## l/s
+const SCHLUCK_PUMPE := 70.0
 const SPRITZ_TEMPO := 6.0           ## m/s
 const SPRITZ_MENGE := 7.0           ## l/s
 const UMFUELLEN := 14.0             ## l/s
@@ -102,12 +103,6 @@ func _physics_process(dt: float) -> void:
 	if not is_instance_valid(level) or not _dran():
 		return
 	var t0 := Time.get_ticks_usec()
-	if _tick == 30 and String(level.get("schiff") if level is Werft else "") == "neu_wasserkammer":
-		_kammer()
-	if _tick == 30 and String(level.get("schiff") if level is Werft else "") == "neu_wasserhalle":
-		var s: Node = preload("res://world/wasserschwung.gd").new()
-		s.set("level", level)
-		level.add_child(s)
 	if _tick == 40 and OS.get_cmdline_user_args().has("wasser") and level.player:
 		_vorfuehrung()
 	if _tick % 12 == 1:
@@ -119,7 +114,7 @@ func _physics_process(dt: float) -> void:
 	if _tick % 12 == 5:
 		_leitungslecks(12.0 * dt)
 	if Wasser.da(level):
-		if _tick % 6 == 2:
+		if _tick % (2 if _saugt == "spritz" else 6) == 0:
 			_loeschen()
 		if _tick % 10 == 4:
 			_strom(10.0 * dt)
@@ -139,6 +134,8 @@ func _vorfuehrung() -> void:
 	var b := f.chest.global_basis
 	var o := f.com - b.z * 3.2
 	for q: Array in [["ut_saugduese", 4.0, 90, Vector3(0.75, -0.5, 1.5), -1.0, "Saugdüse"], ["ut_wassertank_sichtglas", 60.0, 300, Vector3(-1.9, -1.1, -1.2), 400.0, "Wassertank"], ["ut_auffangbecken", 20.0, 60, Vector3(1.9, -1.2, -0.9), 0.0, "Auffangbecken"]]:
+		if level.has_meta("wasserzeug"): # steht dort schon, main.gd
+			break
 		var l := Loot.make(q[0], q[5], q[1], q[2])
 		l.is_module = true
 		if q[4] >= 0.0:
@@ -157,27 +154,10 @@ func _vorfuehrung() -> void:
 			w.dazu(o + b * (Vector3(s * 1.15, 0.30 + s * 0.09, 0.5) + q), b * (Vector3(-s * 0.95, 0, 0) + Vector3(0, 0, 1.6).cross(q)), 0.5)
 	var boden := PhysicsRayQueryParameters3D.create(o + b * Vector3(-0.2, 0, -1.6), o + b * Vector3(-0.2, -6, -1.6), Player.LAYER_WORLD)
 	var t := level.get_world_3d().direct_space_state.intersect_ray(boden)
-	Spinne.setzen(level, (t.position as Vector3) + (t.normal as Vector3) * 0.95 if t else o - b.z * 2.0, t.normal if t else Vector3.UP)
+	if not level.has_meta("wasserzeug"):
+		Spinne.setzen(level, (t.position as Vector3) + (t.normal as Vector3) * 0.95 if t else o - b.z * 2.0, t.normal if t else Vector3.UP)
 	Feuer.bei(level).dazu(o + b * Vector3(1.6, 1.3, -1.2), Vector3.ZERO, 0.1, true)
 
-
-## Ausstattung der Wasserkammer (world/neu_wasserkammer.gd): alles zum Ausprobieren
-func _kammer() -> void:
-	for q: Array in [["ut_wassertank_gross", 60.0, 300, Vector3(-3, 0.0, 1.5), 450.0], ["ut_auffangbecken", 20.0, 60, Vector3(3, 0.0, 1.5), 0.0],
-		["ut_wassertank_trag", 9.0, 120, Vector3(-1.2, 1.1, 1.2), 50.0], ["ut_wassertank_trag", 9.0, 120, Vector3(-0.4, 1.8, 1.9), 100.0], ["ut_wassertank_trag", 9.0, 120, Vector3(0.6, 1.1, 1.9), 0.0],
-		["ut_saugduese", 4.0, 90, Vector3(0.4, 1.4, 0.8), -1.0], ["ut_sichtrohr_gerade", 3.0, 25, Vector3(1.6, 2.2, 1.2), -1.0], ["ut_sichtrohr_gerade", 3.0, 25, Vector3(1.6, 2.7, 0.6), -1.0]]:
-		if not level.has_mesh(q[0]):
-			continue
-		var l := Loot.make(q[0], String((BEHAELTER.get(q[0], {}) as Dictionary).get("name", {"ut_saugduese": "Saugdüse"}.get(q[0], "Sichtrohr"))), q[1], q[2])
-		l.is_module = true
-		if q[4] >= 0.0:
-			l.set_meta("pegel", q[4])
-		l.position = q[3]
-		level.add_child(l)
-	Feuer.bei(level).dazu(Vector3(2.4, 2.6, -1.6), Vector3.ZERO, 0.1)
-
-
-# --- Behaelter ---------------------------------------------------------------
 
 func _suchen() -> void:
 	for l: Loot in Loot.all:
@@ -496,10 +476,92 @@ func behaelter_bei(at: Vector3, weit: float) -> Tank:
 	return best
 
 
+## Vorrat der Duese: eigener Behaelter (eine Fluessigkeit) oder Pumpe am Schlauch (beide getrennt)
+static func _pumpe(d: Loot) -> Schlauchpumpe:
+	var s: Variant = d.get_meta("pumpe", null)
+	return s if is_instance_valid(s) and (s as Schlauchpumpe).verbunden() else null
+
+
+func _platz(d: Loot, art: String) -> float:
+	var s := _pumpe(d)
+	if s:
+		return s.platz(art)
+	var voll := float(d.get_meta("wasser", 0.0))
+	return DUESE_LITER - voll if voll < 0.05 or String(d.get_meta("mittel", "wasser")) == art else 0.0
+
+
+func _mittel(d: Loot) -> String:
+	var s := _pumpe(d)
+	return s.mittel if s else String(d.get_meta("mittel", "wasser"))
+
+
+func _vorrat(d: Loot, art: String) -> float:
+	var s := _pumpe(d)
+	if s:
+		return s.inhalt[art]
+	return float(d.get_meta("wasser", 0.0)) if String(d.get_meta("mittel", "wasser")) == art else 0.0
+
+
+## m negativ: entnehmen
+func _buchen(d: Loot, art: String, m: float, trueb := 0.0) -> void:
+	var s := _pumpe(d)
+	if s:
+		s.hinein(art, m, trueb)
+		return
+	var voll := float(d.get_meta("wasser", 0.0))
+	if voll < 0.05 and m > 0.0:
+		d.set_meta("mittel", art)
+	if m > 0.0:
+		d.set_meta("trueb", (float(d.get_meta("trueb", 0.0)) * voll + trueb * m) / (voll + m))
+	voll = maxf(0.0, voll + m)
+	if voll < 0.0005:
+		voll = 0.0
+	d.set_meta("wasser", voll)
+	d.title = "Saugdüse, %d l%s" % [roundi(voll), " Treibstoff" if voll > 0.0 and String(d.get_meta("mittel", "wasser")) == "sprit" else ""]
+	if not d.has_meta("leer_kg"):
+		d.set_meta("leer_kg", d.kg)
+	d.mass = float(d.get_meta("leer_kg")) + voll
+
+
+var _kegel: MeshInstance3D
+
+
+## Hauch des Ansaugbereichs, solange gesaugt wird
+func _kegel_zeigen(spitze: Vector3, vor: Vector3) -> void:
+	if _kegel == null:
+		var c := CylinderMesh.new()
+		c.bottom_radius = Wasser.KEGEL_VORN * 0.6
+		c.top_radius = Wasser.KEGEL_VORN + SOG_WEIT * Wasser.KEGEL_WEIT
+		c.height = SOG_WEIT
+		c.radial_segments = 28
+		c.rings = 1
+		c.cap_top = false
+		c.cap_bottom = false
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(0.6, 0.9, 1.0, 0.045)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_kegel = MeshInstance3D.new()
+		_kegel.mesh = c
+		_kegel.material_override = m
+		_kegel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_kegel.set_meta("buendel", true)
+		level.add_child(_kegel)
+	_kegel.visible = true
+	_kegel.global_transform = Transform3D(MeshKit.basis_y(vor), spitze + vor * SOG_WEIT * 0.5)
+
+
 func _duese(dt: float) -> void:
-	var w: Wasser = Wasser.bei(level) if Wasser.da(level) else null
-	if w:
-		w.sog.clear()
+	var quellen := []
+	if Wasser.da(level):
+		quellen.push_back([Wasser.bei(level), "wasser"])
+	if Wasser.sprit_da(level):
+		quellen.push_back([Wasser.sprit(level), "sprit"])
+	for q: Array in quellen:
+		(q[0] as Wasser).sog.clear()
+	if _kegel:
+		_kegel.visible = false
 	var d := _in_hand()
 	var will := _will() if d else ""
 	if will == "":
@@ -507,84 +569,107 @@ func _duese(dt: float) -> void:
 		return
 	var spitze := d.global_transform * Vector3(0, 0.114, -0.47)
 	var vor := -d.global_basis.z.normalized()
-	var voll := float(d.get_meta("wasser", 0.0))
-	var trueb := float(d.get_meta("trueb", 0.0))
-	var war := voll
+	var s := _pumpe(d)
+	if s and not s.gesteuert():
+		_melden("Kein Signal zur Pumpe: Das Datenkabel ist durch")
+		return
 	if will == "spritz":
-		_saugt = "spritz"
-		if voll > 0.0 and _tick % 3 == 0:
-			var m := minf(voll, SPRITZ_MENGE * 3.0 * dt)
-			var tempo := d.linear_velocity + vor * SPRITZ_TEMPO + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * 0.5
-			Wasser.bei(level).dazu(spitze + vor * 0.12, tempo, m, trueb)
-			voll -= m
-			if is_instance_valid(level.player):
-				level.player._impulse(-vor * SPRITZ_TEMPO * m)
-		elif voll <= 0.0:
-			_melden("Die Saugdüse ist leer")
-	else:
-		var kette := _rohrkette(spitze) if _tick % 6 == 0 or not d.has_meta("kette") else (d.get_meta("kette") as Array)
-		d.set_meta("kette", kette)
-		var ab := kette.size() >= 2 # Rohr dahinter: Duese pumpt durch
-		var nah := w != null and _wasser_vor(w, spitze, vor)
-		var t := behaelter_bei(spitze, 0.45)
-		if _saugt in ["", "spritz"] or _saugt == "frei" and not nah and t != null or _saugt != "frei" and t == null:
-			_saugt = "frei" if nah or t == null else ("in" if voll > 1.0 else "aus")
-		match _saugt:
-			"frei":
-				if w and (voll < DUESE_LITER - 0.1 or ab):
-					w.sog.push_back([spitze, vor, SOG_WEIT, SOG_STARK])
-					w.wecken()
-					var rest := SCHLUCK * dt
-					for i in range(w.p.size() - 1, -1, -1):
-						if rest <= 0.0:
-							break
-						var r := w.p[i] - spitze
-						if r.length() > 0.24 + Wasser.abstand(w.l[i]) * 0.4:
-							continue
-						var m := w.l[i] if ab else minf(w.l[i], DUESE_LITER - voll)
-						if m <= 0.001:
-							break
-						if ab:
-							_ins_rohr(kette, m, w.trueb[i])
-						else:
-							trueb = (trueb * voll + w.trueb[i] * m) / (voll + m)
-							voll += m
-						rest -= m
-						if m >= w.l[i] - 0.001:
-							w.weg(i)
-						else:
-							w.l[i] -= m
-				elif w:
-					_melden("Die Saugdüse ist voll")
-			"aus":
-				var m := minf(minf(t.liter, DUESE_LITER - voll), UMFUELLEN * dt)
-				if m > 0.0:
-					trueb = (trueb * voll + t.trueb * m) / (voll + m)
-					voll += m
-					pegel(t, t.liter - m)
-			"in":
-				var m := minf(minf(voll, float(t.art.liter) - t.liter), UMFUELLEN * dt)
-				if m > 0.0:
-					voll -= m
-					pegel(t, t.liter + m, trueb)
-				elif voll > 0.0:
-					_melden("%s ist voll" % t.name0)
-	if voll != war:
-		if voll < 0.0005:
-			voll = 0.0
-		d.set_meta("wasser", voll)
-		d.set_meta("trueb", trueb)
-		d.title = "Saugdüse, %d l" % roundi(voll)
-		if not d.has_meta("leer_kg"):
-			d.set_meta("leer_kg", d.kg)
-		d.mass = float(d.get_meta("leer_kg")) + voll
+		_spruehen(d, s, spitze, vor, dt)
+		return
+	var kette := _rohrkette(spitze) if _tick % 6 == 0 or not d.has_meta("kette") else (d.get_meta("kette") as Array)
+	d.set_meta("kette", kette)
+	var ab := kette.size() >= 2 # Rohr dahinter: Duese pumpt durch
+	var nah := false
+	for q: Array in quellen:
+		nah = nah or _wasser_vor(q[0], spitze, vor)
+	var t := behaelter_bei(spitze, 0.45)
+	var voll := _vorrat(d, "wasser")
+	if _saugt in ["", "spritz"] or _saugt == "frei" and not nah and t != null or _saugt != "frei" and t == null:
+		_saugt = "frei" if nah or t == null else ("in" if voll > 1.0 and s == null else "aus")
+	match _saugt:
+		"frei":
+			_kegel_zeigen(spitze, vor)
+			var rest := (SCHLUCK if s == null else SCHLUCK_PUMPE) * dt
+			for q: Array in quellen:
+				rest = _schlucken(q[0], q[1], d, spitze, vor, kette if ab else [], rest)
+		"aus":
+			var m := minf(minf(t.liter, _platz(d, "wasser")), UMFUELLEN * (1.0 if s == null else 3.0) * dt)
+			if m > 0.0:
+				_buchen(d, "wasser", m, t.trueb)
+				pegel(t, t.liter - m)
+		"in":
+			_in_tank(d, t, dt)
+
+
+func _in_tank(d: Loot, t: Tank, dt: float) -> void:
+	if _mittel(d) == "sprit" and _vorrat(d, "sprit") > 0.05:
+		_melden("In diesen Tank gehört Wasser")
+		return
+	var m := minf(minf(_vorrat(d, "wasser"), float(t.art.liter) - t.liter), UMFUELLEN * (1.0 if _pumpe(d) == null else 3.0) * dt)
+	if m > 0.0:
+		pegel(t, t.liter + m, float(d.get_meta("trueb", 0.0)))
+		_buchen(d, "wasser", -m)
+	elif _vorrat(d, "wasser") > 0.0:
+		_melden("%s ist voll" % t.name0)
+
+
+func _schlucken(w: Wasser, art: String, d: Loot, spitze: Vector3, vor: Vector3, kette: Array, rest: float) -> float:
+	if w.p.is_empty():
+		return rest
+	var ab := kette.size() >= 2 and art == "wasser"
+	if not ab and _platz(d, art) < 0.1:
+		if _wasser_vor(w, spitze, vor):
+			_melden("Voll" if _pumpe(d) else ("Die Saugdüse ist voll" if _mittel(d) == art else "Erst leeren: Wasser und Treibstoff nicht mischen"))
+		return rest
+	w.sog.push_back([spitze, vor, SOG_WEIT, SOG_STARK])
+	w.wecken()
+	for i in range(w.p.size() - 1, -1, -1):
+		if rest <= 0.0:
+			break
+		if (w.p[i] - spitze).length() > 0.30 + Wasser.abstand(w.l[i]) * 0.5:
+			continue
+		var m := w.l[i] if ab else minf(w.l[i], _platz(d, art))
+		if m <= 0.001:
+			break
+		if ab:
+			_ins_rohr(kette, m, w.trueb[i])
+		else:
+			_buchen(d, art, m, w.trueb[i])
+		rest -= m
+		if m >= w.l[i] - 0.001:
+			w.weg(i)
+		else:
+			w.l[i] -= m
+	return rest
+
+
+## Wasser loescht, Treibstoff brennt, sobald er eine Flamme trifft
+func _spruehen(d: Loot, s: Schlauchpumpe, spitze: Vector3, vor: Vector3, dt: float) -> void:
+	var art := _mittel(d)
+	var t := behaelter_bei(spitze, 0.45)
+	if t and s: # Tank fuellen
+		_in_tank(d, t, dt)
+		return
+	_saugt = "spritz"
+	var voll := _vorrat(d, art)
+	if voll <= 0.0:
+		_melden("Kein %s mehr. H wechselt" % ("Treibstoff" if art == "sprit" else "Wasser") if s else "Die Saugdüse ist leer")
+		return
+	if _tick % 3:
+		return
+	var m := minf(voll, (SPRITZ_MENGE if s == null else SPRITZ_MENGE * 1.6) * 3.0 * dt)
+	var tempo := SPRITZ_TEMPO if s == null else SPRITZ_TEMPO * 1.35
+	var v := d.linear_velocity + vor * tempo + Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (0.5 if s == null else 1.1)
+	Schlauchpumpe.freisetzen(level, art, spitze + vor * 0.12, v, m, s.trueb if s else float(d.get_meta("trueb", 0.0)))
+	_buchen(d, art, -m)
+	if is_instance_valid(level.player) and (level.player.held == d or hand == d):
+		level.player._impulse(-vor * tempo * m)
 
 
 func _wasser_vor(w: Wasser, spitze: Vector3, vor: Vector3) -> bool:
 	for q in w.p:
 		var r := q - spitze
-		var d := r.length()
-		if d < 0.4 or d < SOG_WEIT and r.dot(vor) > d * 0.25:
+		if r.length() < SOG_WEIT and Wasser.im_kegel(r, vor):
 			return true
 	return false
 
@@ -730,12 +815,18 @@ func _loeschen() -> void:
 			if not t.brennt:
 				continue
 			var weit := t.hitze() * 0.8
-			for q in w.p:
-				if q.distance_squared_to(t.p) < weit * weit:
-					for x: Feuer.Tropfen in f.tropfen: # eine gemeinsame Flamme geht ganz aus
-						if x.brennt and x.p.distance_to(t.p) < Feuer.BEISAMMEN * 1.5:
-							x.brennt = false
-							x.luft = 0.0
+			for i in w.p.size():
+				var q := w.p[i]
+				if w.v[i].length_squared() > 4.0: # schnelles Wasser: ganzer Weg seit der letzten Pruefung
+					q = Geometry3D.get_closest_point_to_segment(t.p, q, q - w.v[i] * 0.10)
+				var reicht := weit * 1.5 + 0.08 if _saugt == "spritz" else weit # Strahl reisst Gischt mit
+				if q.distance_squared_to(t.p) < reicht * reicht:
+					for x: Feuer.Tropfen in f.tropfen: # Spritzer ringsum: alles aus und eine Weile zu nass
+						if x.i >= 0 and x.p.distance_to(t.p) < 0.42:
+							x.nass = x.alt + 6.0
+							if x.brennt:
+								x.brennt = false
+								x.luft = 0.0
 					f.stats["geloescht"] = int(f.stats.get("geloescht", 0)) + 1
 					Fx.dust(t.p, Vector3.UP)
 					_melden("Das Wasser löscht die Flamme")
@@ -779,7 +870,7 @@ func _kabelende(hier: Vector3, drueben: Vector3) -> Vector3:
 	var bd := INF
 	_griff = []
 	for c: Cable in Cable.all:
-		if c.pts.size() < 2 or c.fray_a < 0.5 and c.fray_b < 0.5:
+		if c.pts.size() < 2 or c.has_meta("schlauch") or c.fray_a < 0.5 and c.fray_b < 0.5:
 			continue
 		for e in 2:
 			if (c.fray_a if e == 0 else c.fray_b) < 0.5:
@@ -1064,7 +1155,7 @@ func bilanz() -> Dictionary:
 		b.tanks += t.liter
 	for l: Loot in Loot.all:
 		if l.id == DUESE:
-			b.duese += float(l.get_meta("wasser", 0.0))
+			b.duese += _vorrat(l, "wasser")
 		if l.has_meta("eis_liter"):
 			b.eis += float(l.get_meta("eis_liter"))
 	return b

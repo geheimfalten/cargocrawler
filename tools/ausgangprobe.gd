@@ -19,7 +19,7 @@ func warte(n: int) -> void:
 
 
 func _los() -> void:
-	for ort: String in ["tanker", "kontor", "eigner"]:
+	for ort: String in ["tanker"]:
 		Main.ort = ort
 		change_scene_to_file("res://main.tscn")
 		await warte(60)

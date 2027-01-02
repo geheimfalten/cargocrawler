@@ -13,6 +13,7 @@ const Anselm := preload("res://orbit/anselm.gd")
 const Huelle := preload("res://orbit/huelle.gd")
 const Bergung := preload("res://orbit/bergung.gd")
 const Sprung := preload("res://orbit/sprung.gd")
+const Kralle := preload("res://orbit/kralle.gd")
 const Beutel := preload("res://rucksack.gd")
 const PLATTE := Vector3(3.4, 0.24, 3.4)
 const ABFLUG := 5.5             ## s
@@ -25,7 +26,6 @@ static var still := false       ## Testlauf: nichts bewegt sich
 static var samen := 1
 static var ort := 0
 static var im := ""             ## bei diesem Schiff ist man: Es steht echt im Feld, alles andere zieht daran vorbei. "" im freien Raum
-static var flug := false        ## Das eigene Schiff ist flugbereit: Dann ist es an jedem Ort dabei
 static var extra := ""           ## F5: dieses Stueck steht hier, obwohl es hier keinen festen Platz hat
 static var fort := {}           ## Quelle -> true: diese Beute ist schon weg. Gilt bis zum Beenden des Spiels
 static var mit := ""             ## Art des Schiffs, mit dem man hergeflogen ist. Es bleibt da, bis man mit einem anderen weiterfliegt
@@ -36,11 +36,11 @@ var anselm: Node3D              ## das echte Schiff, siehe im. null im freien Ra
 var kern: Level                 ## sein Inneres mit allen Raeumen, Kabeln und Teilen, gebaut wie in main.tscn
 var _frei := []                 ## [Sicht, Schneider] fuer die Zeit ohne echtes Schiff
 var nach_wrack := Callable()    ## orbit.gd raeumt mitgenommene Beute weg, bevor die Schiffe da sind
-var eigen: Node3D               ## das selbst gebaute Schiff, null solange es nicht fliegt
 var uhr: RefCounted
 var himmel: Node3D
 var anlage: RefCounted          ## stillgelegte Anlage auf dem Mond in der Mitte
 var eisregen: Node3D            ## Schauer aus Splittern, nur wo system.gd es sagt (eisregen.gd)
+var kralle: Node3D = null        ## Dockingkralle ueber dem Hangar der Anselm Frey, siehe kralle.gd
 var bergung := Bergung.new()     ## Teile der grossen Wracks, die ein Schlepper kauft
 var sprung: Node = null        ## Sprungantrieb des eigenen Schiffs, siehe sprung.gd
 var _quellen := {}              ## Quelle -> Loot, alles was dieser Ort hergibt
@@ -59,17 +59,14 @@ signal verlassen                ## Es geht fort von hier: orbit.gd baut erst das
 static func bahnen(u: RefCounted, nr: int) -> Array:
 	var o: Dictionary = System.ORTE[nr]
 	var out := []
-	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(nr, flug):
+	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(nr):
 		out.push_back([q[0], bahn(u, q[0], q[1], q[2])])
-	if flug: # zuletzt, damit die Beute der anderen ihre Nummern behaelt
-		out.push_back(["eigen", bahn(u, "eigen", 4, -0.42) if nr == 0 else bahn(u, "eigen", 0, luecke_im_ring(o, 0))])
 	if mit != "":
 		out.push_back([mit, bahn(u, mit, 4, -0.28) if nr == 0 else bahn(u, mit, 1, luecke_im_ring(o, 1))])
-	if im != "" and im != "wrack" and not out.any(func(q: Array) -> bool: return q[0] == "bord:" + im): # eins ohne festen Platz, oder das eigene von innen
-		out = out.filter(func(q: Array) -> bool: return q[0] != "eigen" or im != "eigner")
-		out.push_back(["bord:" + im, bahn(u, "bord:" + im, 4, luecke_im_ring({"schiffe": System.schiffe(nr, flug)}, 4))])
+	if im != "" and im != "wrack" and not out.any(func(q: Array) -> bool: return q[0] == "bord:" + im): # eins ohne festen Platz
+		out.push_back(["bord:" + im, bahn(u, "bord:" + im, 4, luecke_im_ring({"schiffe": System.schiffe(nr)}, 4))])
 	if extra != "":
-		out.push_back([extra, bahn(u, extra, 4, luecke_im_ring({"schiffe": System.schiffe(nr, flug)}, 4))])
+		out.push_back([extra, bahn(u, extra, 4, luecke_im_ring({"schiffe": System.schiffe(nr)}, 4))])
 	for q: Array in out:
 		_hoehe(nr, q[0], q[1])
 	return out
@@ -82,13 +79,11 @@ static func _hoehe(nr: int, art: String, s: RefCounted) -> void:
 		s.ebene = 13.0
 		s.hoch0 += 13.0
 		s.hoch = s.hoch0
-	elif art == "bord:eigner": # bleibt neben der Anselm
-		s.takt = Uhrwerk.RINGE[2].takt / Uhrwerk.AUSSEN[0].takt
 
 
 ## Mitte der groessten Luecke auf einem Ring
 static func luecke_im_ring(o: Dictionary, ring: int) -> float:
-	var w: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return q[1] == ring and q[0] != "bord:eigner").map(func(q: Array) -> float: return fposmod(q[2], TAU))
+	var w: Array = (o.schiffe as Array).filter(func(q: Array) -> bool: return q[1] == ring).map(func(q: Array) -> float: return fposmod(q[2], TAU))
 	w.sort()
 	var best := 0.0
 	var weit := 0.0
@@ -110,10 +105,6 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 		var s: RefCounted = u.dazu(System.titel(n), m.halb, 3000.0, ring, winkel, m.kloetze)
 		s.wackeln = 0.15
 		return s
-	if art == "eigen": # Rumpf, vorn die Kanzel, hinten die Duesen, oben der Tank
-		var h := System.EIGEN + Vector3.ONE * Rumpf_.DICKE
-		return u.dazu("Dein Schiff", Vector3(h.x + 0.45, h.y + 1.0, h.z + 2.4), 80.0, ring, winkel, [[Vector3.ZERO, h + puffer],
-			[Vector3(0, 0, -h.z - 1.2), Vector3(1.2, 0.9, 1.25)], [Vector3(0, 0, h.z + 0.65), Vector3(1.75, 0.6, 0.75)], [Vector3(0, h.y + 0.5, -1.0), Vector3(0.6, 0.6, 1.1)]])
 	if System.SCHIFFE.has(art):
 		var q: Array = System.SCHIFFE[art]
 		return u.dazu(q[0], (q[1] as Vector3) + Vector3.ONE * Rumpf_.DICKE + puffer, q[2], ring, winkel)
@@ -137,7 +128,7 @@ static func bahn(u: RefCounted, art: String, ring: int, winkel: float) -> RefCou
 		return x
 	var b: AABB = (load("res://assets/meshes/%s.res" % teil) as Mesh).get_aabb()
 	var gross := 0.75 if art.begins_with("fels:") else 1.0
-	var s: RefCounted = u.dazu(("Eisbrocken" if teil == "asteroid_eis" else "Fels") if gross < 1.0 else {"od_eisfaenger": "Eisfänger", "od_schwefelturm": "Schwefelturm", "od_spiegel": "Sonnenspiegel", "od_ringschuerfer": "Schürfkahn", "od_relais": "Relais", "fr_boot": "Morgenpost"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
+	var s: RefCounted = u.dazu(("Eisbrocken" if teil == "asteroid_eis" else "Fels") if gross < 1.0 else {"od_spiegel": "Sonnenspiegel"}.get(teil, "Station"), b.size * 0.5 * gross + Vector3.ONE * 0.2, 200.0, ring, winkel)
 	return s
 
 
@@ -174,6 +165,8 @@ func _ready() -> void:
 		uhr.schritt(1.0 / 60.0)
 	for q: Array in neu:
 		_bauen(q[0], q[1])
+	if kralle:
+		kralle.wiederholen()
 	var takt := preload("res://orbit/takt.gd").new()
 	takt.feld = self
 	add_child(takt)
@@ -243,6 +236,8 @@ func umstellen(name_: String, nach: Level = null) -> Dictionary:
 		koerper[k] = anselm
 		ziel.queue_free()
 	var q: Dictionary = uhr.umstellen(ziel.bahn if ziel else null, Transform3D(Basis.IDENTITY, anselm.mitte) if ziel else Transform3D.IDENTITY)
+	if kralle:
+		kralle.setzen(1.0 / 60.0)
 	for r in koerper:
 		r.fahren(1.0 / 60.0, INF)
 		r.reset_physics_interpolation()
@@ -396,6 +391,8 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 	if name_ != "" and name_ == im:
 		_echt(art, s)
 		koerper.push_back(anselm)
+		if name_ == "wrack":
+			_kralle_bauen(s)
 		return anselm
 	var r: Node3D = _huelle(art, s) if name_ != "" else Rumpf_.new()
 	r.art = art
@@ -416,17 +413,6 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		if zu and art == "kahn":
 			r.teil(MeshKit.new().box(Vector3(0.14, 1.5, 1.5)), Vector3(1.94, 0, 1.75), "huellenfeld")
 		r.bergekorb()
-	elif art == "eigen":
-		r.bord = "eigner"
-		r.innen = System.EIGEN
-		r.huette(1.4)
-		r.bergekorb()
-		var h: Vector3 = r.halb
-		r.modell("cockpit", Transform3D(Basis.IDENTITY, Vector3(0, 0, -h.z - 1.17)), [], false, "huellenfeld")
-		r.modell("tank", Transform3D(Basis.IDENTITY, Vector3(0, h.y + 0.47, -1.0)), [], false, "huellenfeld")
-		Sprung.einbauen(r)
-		for x: float in [-1.2, 1.2]:
-			r.modell("schubduese", Transform3D(Basis.IDENTITY, Vector3(x, 0, h.z + 0.62)), [], false, "huellenfeld")
 	elif art == "platte":
 		r.platte(PLATTE)
 	elif art.begins_with("wrack:"):
@@ -457,16 +443,10 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		sight.add(r, "")
 	koerper.push_back(r)
 	r.anmelden()
+	if name_ == "wrack":
+		_kralle_bauen(s)
 	_quelle = "%d/%s/%d" % [ort, art, koerper.filter(func(x: Node3D) -> bool: return x.titel == r.titel).size()]
-	if art == "eigen":
-		eigen = r
-		sprung = Sprung.new()
-		sprung.feld = self
-		add_child(sprung)
-		sprung.aufstellen(r)
-		if langsam: # beim Start legt orbit.gd die Ladung hinein
-			auslagern(r)
-	elif name_ != "":
+	if name_ != "":
 		pass
 	elif r.innen != Vector3.ZERO:
 		_kisten(r, 7)
@@ -477,6 +457,14 @@ func _bauen(art: String, s: RefCounted, langsam := false) -> Node3D:
 		if not langsam and kern == null: # erst, wenn der Mond an seinem Platz steht, siehe umstellen()
 			_anlage_bauen(r, art)
 	return r
+
+
+func _kralle_bauen(s: RefCounted) -> void:
+	kralle = Kralle.new()
+	kralle.feld = self
+	kralle.an = s
+	add_child(kralle)
+	kralle.bauen()
 
 
 func rumpf(s: RefCounted) -> Node3D:
@@ -507,7 +495,11 @@ func weiter(dt: float) -> void:
 		_reisen(dt)
 	uhr.ort = uhr.welt.affine_inverse() * p if player else Vector3.INF
 	var bei: Node3D = player.get("schiff") if player else null
+	if kralle:
+		kralle.rechnen(dt)
 	uhr.schritt(dt, null if bei == null or bei == anselm and bei.drin(p) else bei.bahn) # wer im Wrack steckt, dem fehlt draussen nichts
+	if kralle:
+		kralle.setzen(dt)
 	var rauscht: bool = reise.size() > 0 and reise.tempo > 5.0 # bei Reisetempo sind die anderen nur Bilder und stossen nichts an
 	for r in koerper:
 		r.fahren(dt, INF if rauscht and r.bahn != uhr.eigen else r.luecke(p))
@@ -522,12 +514,6 @@ func losfliegen(ziel: int) -> String:
 	if ziel == ort:
 		return "Da bist du schon"
 	var r: Node3D = player.schiff
-	if r and r.bord == "eigner" and r != eigen and r.drin(player.com):
-		return "Dein Schiff fliegt noch nicht. Bau erst alle fünf Teile ein und starte beide Triebwerke"
-	if r and r == eigen and r.drin(player.com):
-		return sprung.laden(ziel)
-	if ziel != 0 or flug: # nur wer ohne eigenes Schiff irgendwo gestrandet ist, kommt noch mit einem fremden nach Hause
-		return "Springen kann nur dein eigenes Schiff. " + ("Steig ein" if flug else "Bau es erst fertig")
 	if r == null or r.korb.size.x == 0.0 or not r.drin(player.com):
 		return "Steig erst in ein Schiff mit Bergekorb, etwa einen Kahn"
 	var los := func() -> void:
@@ -539,8 +525,9 @@ func losfliegen(ziel: int) -> String:
 
 
 func _abfahren(ziel: int, r: Node3D) -> void:
-	if r != eigen:
-		mit = r.art
+	if kralle and kralle.schiff == r.bahn: # wer abreist, bleibt nicht in der Kralle
+		kralle.sofort_frei()
+	mit = r.art
 	uhr.eigen = r.bahn
 	r.bahn.ziel = null
 	reise = {"t": 0.0, "ziel": ziel, "dir": -r.global_basis.z, "liste": [], "schiff": r, "tempo": 0.0, "weg": false, "alt": ort, "baut": 0}
@@ -606,8 +593,6 @@ func _reisen(dt: float) -> void:
 ## Der alte Ort verschwindet, die Bauliste des neuen entsteht.
 func _umziehen() -> void:
 	reise.weg = true
-	if is_instance_valid(eigen) and reise.schiff != eigen: # es fliegt von selbst hinterher, samt Ladung
-		einlagern(eigen)
 	abschied(reise.schiff)
 	if anlage:
 		anlage.abbauen()
@@ -617,11 +602,8 @@ func _umziehen() -> void:
 	var o: Dictionary = System.ORTE[ort]
 	_mitte_setzen(o.get("weite", 0.0))
 	uhr.versatz = (reise.dir as Vector3) * WEIT
-	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(ort, flug):
+	for q: Array in [[o.mitte, 3 if o.mitte == "anselm" else -1, 0.0]] + System.schiffe(ort):
 		reise.liste.push_back(q)
-	if flug and reise.schiff != eigen:
-		eigen = null
-		reise.liste.push_back(["eigen", 0, luecke_im_ring(o, 0)])
 
 
 func _naechstes_bauen() -> void:
@@ -681,14 +663,13 @@ var _dann := -1                 ## danach dieses Ziel holen
 
 func _auftrag_geben(ziel: int) -> void:
 	var o: Dictionary = System.ORTE[ziel]
-	var arten: Array = [o.mitte] + System.schiffe(ziel, flug).map(func(q: Array) -> String: return q[0])
+	var arten: Array = [o.mitte] + System.schiffe(ziel).map(func(q: Array) -> String: return q[0])
 	var plaene := _plaene.duplicate()
 	_geholt = {}
-	var auch: Array = ["cockpit", "tank", "schubduese"] if flug else []
 	_auftrag = WorkerThreadPool.add_task(func() -> void:
 		var neu := {}
 		var huellen := []
-		var ids := auch.duplicate()
+		var ids := []
 		for art: String in arten:
 			var teil := art.get_slice(":", 1)
 			if art.begins_with("wrack:"):
@@ -739,6 +720,9 @@ func _mitte_setzen(weite: float) -> void:
 ## Alles ausser dem eigenen Schiff und dem, was darin ist, verschwindet.
 func _raeumen() -> void:
 	var mein: Node3D = reise.schiff
+	if kralle:
+		kralle.weg()
+		kralle = null
 	for r: Node3D in koerper.duplicate():
 		if r == mein:
 			continue
@@ -814,7 +798,7 @@ func _kram(r: Node3D, plan: Dictionary) -> void:
 func _sprungfunde() -> void:
 	var orte: Array = koerper.filter(func(x: Node3D) -> bool: return x.offen)
 	if orte.is_empty():
-		orte = koerper.filter(func(x: Node3D) -> bool: return x.innen != Vector3.ZERO and x != eigen)
+		orte = koerper.filter(func(x: Node3D) -> bool: return x.innen != Vector3.ZERO)
 	if orte.is_empty():
 		return
 	var dinge: Array = Sprung.karten_bei(ort).map(func(k: int) -> Loot: return Sprung.karte(k))
@@ -991,15 +975,16 @@ func _physics_process(dt: float) -> void:
 		anlage.schritt(dt)
 	bergung.schritt(dt)
 	_nahe = koerper.filter(func(r: Node3D) -> bool: return r.nah and r != anselm)
+	var im_wrack: bool = kern != null and anselm.name_ == "wrack"
+	var monde := koerper.filter(func(r: Node3D) -> bool: return r.nah and r.mond.size() > 0)
 	for l in Loot.all:
 		if l.freeze:
 			continue
 		var ort_: Vector3 = l.global_position
-		if kern and anselm.gehoert(ort_): # darum kuemmert sich das Schiff
+		if im_wrack and Anselm.bereich(ort_) or kern and not im_wrack and anselm.gehoert(ort_): # darum kuemmert sich das Schiff
 			continue
-		l.wegrechnung()
 		l.continuous_cd = true
-		var zug := _schwere(l.global_position)
+		var zug: Vector3 = Monde.zug(monde[0].mond, ort_ - monde[0].global_position) if monde.size() else Vector3.ZERO
 		if zug != Vector3.ZERO: # liegt es still auf dem Mond, schlaeft es. Ab und zu nachsehen, ob der Boden noch da ist
 			if l.sleeping and (Engine.get_physics_frames() + l.get_index()) % 180 != 0:
 				continue
@@ -1013,13 +998,6 @@ func _physics_process(dt: float) -> void:
 
 
 var _nahe: Array = []           ## Ruempfe mit echten Teilen, je Tick einmal gesucht
-
-
-func _schwere(p: Vector3) -> Vector3:
-	for r in koerper:
-		if r.mond.size() and r.nah:
-			return Monde.zug(r.mond, p - r.global_position)
-	return Vector3.ZERO
 
 
 ## In einem Schiff faehrt Loses mit, draussen nimmt es die Stroemung mit.
